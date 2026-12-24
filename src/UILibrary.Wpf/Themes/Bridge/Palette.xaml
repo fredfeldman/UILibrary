@@ -45,6 +45,7 @@
   <SolidColorBrush x:Key="Ui.Brush.AccentText" Color="#115591" />
   <SolidColorBrush x:Key="Ui.Brush.AccentSubtle" Color="#261766AE" />
   <SolidColorBrush x:Key="Ui.Brush.Selected" Color="#3D2E8FE0" />
+  <SolidColorBrush x:Key="Ui.Brush.SelectedRow" Color="#3D2E8FE0" />
   <SolidColorBrush x:Key="Ui.Brush.OnAccent" Color="#FFFFFF" />
 
   <!-- Status -->

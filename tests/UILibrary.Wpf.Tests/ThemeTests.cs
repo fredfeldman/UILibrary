@@ -71,6 +71,7 @@ public class ThemeTests
             data.Add(theme, "Accent", "Subtle", "AccentText");
             foreach (var status in new[] { "Success", "Warning", "Danger" }) data.Add(theme, status, "Subtle", status);
             data.Add(theme, "Selected", "", "Text");
+            data.Add(theme, "SelectedRow", "", "Text");
         }
         return data;
     }
@@ -184,6 +185,27 @@ public class ThemeTests
         foreach (var key in new ResourceDictionary { Source = ThemeManager.Get(ThemeManager.HighContrastDark).Palette }.Keys.OfType<string>()
             .Where(k => k.StartsWith("Ui.Brush.Wire.", StringComparison.Ordinal) || k.StartsWith("Ui.Brush.Series.", StringComparison.Ordinal)))
             foreach (var surface in new[] { "Field", "Surface", "Device" }) Check(4.5, Get(key["Ui.Brush.".Length..]), Get(surface), $"{key} on {surface}");
+    });
+
+    [Fact]
+    public void Workbench_marks_a_table_row_in_yellow_and_a_list_item_in_gray() => Wpf.Run(window =>
+    {
+        ThemeManager.Apply(window, ThemeManager.Workbench);
+        Color Get(string key) => ((SolidColorBrush)window.FindResource("Ui.Brush." + key)).Color;
+        Assert.Equal((Colors.Yellow, Color.FromRgb(0xDE, 0xD9, 0xDB)), (Get("SelectedRow"), Get("Selected")));
+        ThemeManager.Apply(window, ThemeManager.Workbench, Colors.Teal);
+        Assert.Equal(Get("Selected"), Get("SelectedRow"));
+        ThemeManager.Apply(window, ThemeManager.ModernLight);
+        Assert.Equal(Get("Selected"), Get("SelectedRow"));
+    });
+
+    [Fact]
+    public void A_palette_without_a_color_for_rows_uses_that_of_lists() => Wpf.Run(window =>
+    {
+        var old = new ResourceDictionary { ["Ui.Brush.Selected"] = Brushes.Teal };
+        Assert.Equal(Brushes.Teal, ThemeResources.OverPalette(null, old)["Ui.Brush.SelectedRow"]);
+        old["Ui.Brush.SelectedRow"] = Brushes.Yellow;
+        Assert.Empty(ThemeResources.OverPalette(null, old));
     });
 
     [Fact]

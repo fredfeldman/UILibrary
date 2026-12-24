@@ -34,6 +34,7 @@ In XAML, `ui:ThemeManager.Theme` gives one part of a window another theme:
 `Workbench` looks like the desktop tools that engineers program controllers with: white panes, a dark gray title bar, blue devices in diagrams, square corners,
 and smaller text, fields and rows, so that more fits on the screen.
 
+- The selected row of a table is yellow, and the selected item of a list or tree is gray. With an accent of your own, both have its color.
 - The accent is blue. Red is left for errors and for buttons that delete.
 - What you put in `TitleBarContent` gets the theme `HighContrastDark`, because the bar is dark. An accent of your own does not reach it.
 - The other sizes can move a layout with fixed heights, so look at your windows after a switch.
@@ -192,5 +193,7 @@ ThemeManager.Register(new ThemeDefinition("MyTheme", new Uri("pack://application
 
 `Ui.Brush.Button` and `Ui.Brush.ButtonText` are for buttons that do something. In most themes they are the same as `Ui.Brush.Control` and `Ui.Brush.Text`, which toggles and drawings use.
 `Ui.TitleBar.CornerRadius` rounds the title bar. A palette that you made for an earlier version needs these three keys too.
+
+`Ui.Brush.SelectedRow` marks the selected rows and cells of tables, and `Ui.Brush.Selected` everything else that is selected. A palette without the first uses the second for both.
 
 A theme has to define every key. The tests check this for the built-in ones.

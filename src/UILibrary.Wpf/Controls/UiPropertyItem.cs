@@ -7,7 +7,7 @@ using System.Windows.Media;
 
 namespace UILibrary.Wpf.Controls;
 
-/// <summary>A row of a <see cref="UiPropertyGrid"/>, and what an editor template binds to.</summary>
+/// <summary>A row of a <see cref="UiPropertyGrid"/> or a field of a <see cref="UiDataForm"/>, and what an editor template binds to.</summary>
 public sealed class UiPropertyItem : INotifyPropertyChanged
 {
     private static readonly Dictionary<Type, (decimal? Low, decimal? High)> Numbers = new()
@@ -23,9 +23,9 @@ public sealed class UiPropertyItem : INotifyPropertyChanged
     private readonly PropertyDescriptor _property;
     private readonly bool _canBeNull;
 
-    internal UiPropertyItem(UiPropertyGrid grid, object target, PropertyDescriptor property)
+    internal UiPropertyItem(IPropertyHost host, object target, PropertyDescriptor property)
     {
-        (Grid, _target, _property) = (grid, target, property);
+        (Host, _target, _property) = (host, target, property);
         var type = Nullable.GetUnderlyingType(property.PropertyType);
         _canBeNull = type is not null || !property.PropertyType.IsValueType;
         ValueType = type ?? property.PropertyType;
@@ -36,7 +36,7 @@ public sealed class UiPropertyItem : INotifyPropertyChanged
             if (property.Attributes.OfType<RangeAttribute>().FirstOrDefault() is { } range)
                 (Minimum, Maximum) = (ToNumber(range.Minimum) ?? Minimum, ToNumber(range.Maximum) ?? Maximum);
         }
-        IsReadOnly = property.IsReadOnly || grid.IsReadOnly || EditorKey == "Text" && ValueType != typeof(string) && !property.Converter.CanConvertFrom(typeof(string));
+        IsReadOnly = property.IsReadOnly || host.IsReadOnly || EditorKey == "Text" && ValueType != typeof(string) && !property.Converter.CanConvertFrom(typeof(string));
     }
 
     /// <summary>Name of the property in the code.</summary>
@@ -51,10 +51,13 @@ public sealed class UiPropertyItem : INotifyPropertyChanged
     public bool IsEditable => !IsReadOnly;
     /// <summary>The values of an enum, otherwise null.</summary>
     public IEnumerable? Choices { get; }
+    /// <summary>True for a property with the attribute Required.</summary>
+    public bool IsRequired => _property.Attributes.OfType<RequiredAttribute>().Any();
     /// <summary>Lowest number, from a Range attribute or the type.</summary>
     public decimal? Minimum { get; }
     public decimal? Maximum { get; }
-    /// <summary>Why the last edit was not taken, or what the object says about its value through IDataErrorInfo.</summary>
+    /// <summary>Why the last edit was not taken, or what the object says about its value through IDataErrorInfo.
+    /// In a <see cref="UiDataForm"/> also what its validation attributes and INotifyDataErrorInfo say.</summary>
     public string? Error { get; private set; }
 
     /// <summary>The value. A value that the object refuses leaves the old one, and sets <see cref="Error"/>.</summary>
@@ -91,7 +94,7 @@ public sealed class UiPropertyItem : INotifyPropertyChanged
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
-    internal UiPropertyGrid Grid { get; }
+    internal IPropertyHost Host { get; }
     internal bool IsFor(object target) => ReferenceEquals(target, _target);
 
     /// <summary>Last part of the resource key of the standard editor.</summary>
@@ -100,7 +103,38 @@ public sealed class UiPropertyItem : INotifyPropertyChanged
         : ValueType == typeof(Color) ? "Color"
         : ValueType == typeof(DateTime) ? "Date"
         : ValueType == typeof(TimeOnly) ? "Time"
-        : Numbers.ContainsKey(ValueType) ? "Number" : "Text";
+        : Numbers.ContainsKey(ValueType) ? "Number"
+        : IsLongText ? "Note" : "Text";
+
+    /// <summary>Text of several lines, which only a form shows so.</summary>
+    internal bool IsLongText => Host.IsForm && ValueType == typeof(string) && _property.Attributes.OfType<DataTypeAttribute>().Any(a => a.DataType == DataType.MultilineText);
+
+    /// <summary>The last edit was not taken. The value is still the one before.</summary>
+    internal bool WasRefused { get; set; }
+
+    /// <summary>Reads the error of the value that the object has now.</summary>
+    internal void Check()
+    {
+        WasRefused = false;
+        Error = ReadError();
+        PropertyChanged?.Invoke(this, new(nameof(Error)));
+    }
+
+    internal void ClearError()
+    {
+        (WasRefused, Error) = (false, null);
+        Refresh();
+    }
+
+    private string? ReadError()
+    {
+        if (_target is IDataErrorInfo info && info[Name] is { Length: > 0 } error) return error;
+        if (!Host.IsForm) return null;
+        var context = new ValidationContext(_target) { MemberName = Name, DisplayName = DisplayName };
+        foreach (var rule in _property.Attributes.OfType<ValidationAttribute>())
+            if (rule.GetValidationResult(Value, context) is { } result) return result.ErrorMessage ?? "This value is not valid.";
+        return _target is INotifyDataErrorInfo notify ? notify.GetErrors(Name)?.Cast<object>().FirstOrDefault()?.ToString() : null;
+    }
 
     internal void Refresh() => PropertyChanged?.Invoke(this, new(null));
 
@@ -114,15 +148,16 @@ public sealed class UiPropertyItem : INotifyPropertyChanged
             var value = Fit(read());
             if (!Equals(value, old))
             {
+                Host.OnChanging();
                 _property.SetValue(_target, value);
                 changed = true;
             }
-            Error = _target is IDataErrorInfo info && info[Name] is { Length: > 0 } error ? error : null;
+            (WasRefused, Error) = (false, ReadError());
         }
         // Setters and converters are code of the app, and may throw anything.
-        catch (Exception e) { Error = (e is TargetInvocationException { InnerException: { } inner } ? inner : e).Message; }
+        catch (Exception e) { (WasRefused, Error) = (true, (e is TargetInvocationException { InnerException: { } inner } ? inner : e).Message); }
         Refresh(); // also puts an editor back to the value that stayed
-        if (changed) Grid.OnChanged(this, old, Value);
+        if (changed) Host.OnChanged(this, old, Value);
     }
 
     private object? Fit(object? value)

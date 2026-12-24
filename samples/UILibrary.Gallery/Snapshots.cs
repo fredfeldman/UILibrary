@@ -57,6 +57,18 @@ internal static class Snapshots
         await Settle(window);
         Save((FrameworkElement)VisualTreeHelper.GetChild(window, 0), Path.Combine(folder, "cycle-co2.png"));
 
+        window.Nav.SelectedIndex = 23;
+        await Settle(window);
+        Save((FrameworkElement)VisualTreeHelper.GetChild(window, 0), Path.Combine(folder, "guided.png"));
+        var guided = Descendants(window).OfType<Pages.GuidedPage>().First();
+        guided.NewProject.StepsOrientation = Orientation.Vertical;
+        guided.NewProject.CurrentIndex = 1;
+        ((UiStep)guided.Release.Items[1]).HasError = true;
+        guided.Parts.Groups[0].Items[0].Text = "K1";
+        guided.Parts.Groups[0].Items[2].Text = "";
+        await Settle(window);
+        Save((FrameworkElement)VisualTreeHelper.GetChild(window, 0), Path.Combine(folder, "guided-errors.png"));
+
         window.Nav.SelectedIndex = 14;
         await Settle(window);
         Save((FrameworkElement)VisualTreeHelper.GetChild(window, 0), Path.Combine(folder, "barcodes.png"));

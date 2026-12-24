@@ -7,28 +7,28 @@
 
   <!-- The standard editors, found by the end of their key -->
   <DataTemplate x:Key="Ui.PropertyGrid.Text">
-    <TextBox Text="{Binding Text}" IsReadOnly="{Binding IsReadOnly, Mode=OneWay}" ui:Field.ErrorText="{Binding Error}" AutomationProperties.Name="{Binding DisplayName}" />
+    <TextBox Text="{Binding Text}" IsReadOnly="{Binding IsReadOnly, Mode=OneWay}" ui:Field.ErrorText="{Binding Error}" AutomationProperties.Name="{Binding DisplayName}" AutomationProperties.IsRequiredForForm="{Binding IsRequired, Mode=OneWay}" />
   </DataTemplate>
   <DataTemplate x:Key="Ui.PropertyGrid.Number">
     <ui:UiNumericField Minimum="{Binding Minimum, Mode=OneWay}" Maximum="{Binding Maximum, Mode=OneWay}" Value="{Binding Number}"
-                       IsReadOnly="{Binding IsReadOnly, Mode=OneWay}" ErrorText="{Binding Error}" AutomationProperties.Name="{Binding DisplayName}" />
+                       IsReadOnly="{Binding IsReadOnly, Mode=OneWay}" ErrorText="{Binding Error}" AutomationProperties.Name="{Binding DisplayName}" AutomationProperties.IsRequiredForForm="{Binding IsRequired, Mode=OneWay}" />
   </DataTemplate>
   <DataTemplate x:Key="Ui.PropertyGrid.Switch">
     <ui:UiToggleSwitch Margin="0,6" HorizontalAlignment="Left" IsChecked="{Binding Value}" IsEnabled="{Binding IsEditable}" ToolTip="{Binding Error}"
-                       AutomationProperties.Name="{Binding DisplayName}" />
+                       AutomationProperties.Name="{Binding DisplayName}" AutomationProperties.IsRequiredForForm="{Binding IsRequired, Mode=OneWay}" />
   </DataTemplate>
   <DataTemplate x:Key="Ui.PropertyGrid.Choice">
     <ui:UiComboField ItemsSource="{Binding Choices}" SelectedItem="{Binding Value}" IsEnabled="{Binding IsEditable}" ErrorText="{Binding Error}"
-                     AutomationProperties.Name="{Binding DisplayName}" />
+                     AutomationProperties.Name="{Binding DisplayName}" AutomationProperties.IsRequiredForForm="{Binding IsRequired, Mode=OneWay}" />
   </DataTemplate>
   <DataTemplate x:Key="Ui.PropertyGrid.Date">
-    <ui:UiDateField SelectedDate="{Binding Value}" IsEnabled="{Binding IsEditable}" ErrorText="{Binding Error}" AutomationProperties.Name="{Binding DisplayName}" />
+    <ui:UiDateField SelectedDate="{Binding Value}" IsEnabled="{Binding IsEditable}" ErrorText="{Binding Error}" AutomationProperties.Name="{Binding DisplayName}" AutomationProperties.IsRequiredForForm="{Binding IsRequired, Mode=OneWay}" />
   </DataTemplate>
   <DataTemplate x:Key="Ui.PropertyGrid.Time">
-    <ui:UiTimeField Value="{Binding Value}" IsEnabled="{Binding IsEditable}" ErrorText="{Binding Error}" AutomationProperties.Name="{Binding DisplayName}" />
+    <ui:UiTimeField Value="{Binding Value}" IsEnabled="{Binding IsEditable}" ErrorText="{Binding Error}" AutomationProperties.Name="{Binding DisplayName}" AutomationProperties.IsRequiredForForm="{Binding IsRequired, Mode=OneWay}" />
   </DataTemplate>
   <DataTemplate x:Key="Ui.PropertyGrid.Color">
-    <ui:UiColorField Value="{Binding Value}" IsEnabled="{Binding IsEditable}" ErrorText="{Binding Error}" AutomationProperties.Name="{Binding DisplayName}" />
+    <ui:UiColorField Value="{Binding Value}" IsEnabled="{Binding IsEditable}" ErrorText="{Binding Error}" AutomationProperties.Name="{Binding DisplayName}" AutomationProperties.IsRequiredForForm="{Binding IsRequired, Mode=OneWay}" />
   </DataTemplate>
 
   <ui:PropertyEditorSelector x:Key="Ui.PropertyGrid.Selector" />

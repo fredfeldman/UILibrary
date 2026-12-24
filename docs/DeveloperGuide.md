@@ -266,7 +266,7 @@ Each field has its label above, and its help or error below. [Fields](fields.md)
 - `IsRequired` only marks the label. The check itself belongs in the view model.
 - An empty `UiNumericField` is null, so bind it to a `decimal?`.
 - `ui:Field.Label` puts a label on any plain control.
-- For the properties of any object, a [property grid](property-grid.md) makes the form by itself.
+- For the properties of any object, a [property grid](property-grid.md) makes the form by itself. A [data form](guided-work.md#data-form) does so with Save and Cancel.
 
 ## Tables
 

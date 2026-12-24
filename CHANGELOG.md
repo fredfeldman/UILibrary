@@ -2,6 +2,11 @@
 
 This repository starts with version 0.4.0. Earlier versions are not in it.
 
+## Next
+
+- [Wizard, step progress, breadcrumb and data form](docs/guided-work.md): `UiWizard`, `UiSteps`, `UiBreadcrumb` and `UiDataForm`.
+- The property grid tells a screen reader which properties are required.
+
 ## 0.4.0
 
 - The library has no controllers, drives, compressors, valves, transmitters or compressor envelopes of a make any more. This data belongs in the apps that need it. The general symbols and the panel parts of

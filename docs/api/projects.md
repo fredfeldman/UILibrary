@@ -522,7 +522,7 @@ Something on a piping component that needs wiring, such as the coil of a solenoi
 | Property | Type | About |
 |---|---|---|
 | `Also` | `IReadOnlyList<string>` | Ids of wiring devices that can stand for it as well, such as the general solenoid valve. |
-| `IsRequired` | `bool` | False when it also comes without a coil, such as an ICS with mechanical pilots only. |
+| `IsRequired` | `bool` | False when it also comes without a coil, such as a main valve with mechanical pilots only. |
 | `Offers` | `IReadOnlyList<string>` | Ids of the wiring devices that are this part, the usual one first. |
 | `Suffix` | `string` | What its tag has after that of the component. Empty but for the second part of a valve station with two. |
 

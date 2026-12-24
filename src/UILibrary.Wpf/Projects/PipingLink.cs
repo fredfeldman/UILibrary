@@ -7,7 +7,7 @@ namespace UILibrary.Wpf.Projects;
 /// <param name="Suffix">What its tag has after that of the component. Empty but for the second part of a valve station with two.</param>
 /// <param name="Offers">Ids of the wiring devices that are this part, the usual one first.</param>
 /// <param name="Also">Ids of wiring devices that can stand for it as well, such as the general solenoid valve.</param>
-/// <param name="IsRequired">False when it also comes without a coil, such as an ICS with mechanical pilots only.</param>
+/// <param name="IsRequired">False when it also comes without a coil, such as a main valve with mechanical pilots only.</param>
 public sealed record PoweredPart(string Suffix, IReadOnlyList<string> Offers, IReadOnlyList<string> Also, bool IsRequired = true)
 {
     // The component it is a part of, for the devices that name it themselves.

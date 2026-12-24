@@ -8,7 +8,7 @@ public class NamesTests
 {
     // Written so that this file does not contain what it looks for.
     private static readonly Regex Names = new("dan[f]oss|al[s]mart", RegexOptions.IgnoreCase);
-    private static readonly Regex Products = new(@"\bVL[T]\b|\bAS-(CX|XP|PS)\d|\bCDS?\d{3}\b|\bVZ[HFN]\d|\b(080G|027H|034G)\d|\bAK[-]SM|\bEKE \d|\bIC[A]D\b|\bAK[SV] ?\d");
+    private static readonly Regex Products = new(@"\bVL[T]\b|\bAS-(CX|XP|PS)\d|\bCDS?\d{3}\b|\bVZ[HFN]\d|\b(080G|027H|034G)\d|\bAK[-]SM|\bEKE \d|\bIC[A]D\b|\bIC[SM]\b|\bAK[SV] ?\d");
     private static readonly string[] Text = [".cs", ".xaml", ".md", ".csproj", ".props", ".targets", ".slnx", ".json", ".ps1", ".txt", ".csv", ".yml", ".html", ".gitignore", ""];
     private static readonly string[] Skipped = ["bin", "obj", "artifacts", "TestResults", "worktrees", ".git", ".vs"];
 

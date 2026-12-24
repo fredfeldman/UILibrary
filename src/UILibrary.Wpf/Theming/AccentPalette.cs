@@ -45,6 +45,7 @@ internal static class AccentPalette
             ["Ui.Brush.AccentText"] = Brush(text),
             ["Ui.Brush.AccentSubtle"] = Brush(WithAlpha(accent, subtle)),
             ["Ui.Brush.Selected"] = Brush(WithAlpha(accent, selected)),
+            ["Ui.Brush.SelectedRow"] = Brush(WithAlpha(accent, selected)),
             ["Ui.Brush.OnAccent"] = Brush(
                 Contrast(Colors.White, accent) >= (isHighContrast ? HighTextContrast : MinimumWhiteContrast) ? Colors.White : Colors.Black),
         };

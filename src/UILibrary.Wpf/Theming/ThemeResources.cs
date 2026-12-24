@@ -50,8 +50,17 @@ public class ThemeResources : ResourceDictionary
         }
     }
 
-    private void ApplyAccent() => MergedDictionaries[AccentSlot] =
-        _accent is { } color ? AccentPalette.Create(color, MergedDictionaries[PaletteSlot]) : new ResourceDictionary();
+    private void ApplyAccent() => MergedDictionaries[AccentSlot] = OverPalette(_accent, MergedDictionaries[PaletteSlot]);
+
+    /// <summary>What lies over a palette: the colors of an accent, and a color that a palette of an app may not have.</summary>
+    internal static ResourceDictionary OverPalette(Color? accent, ResourceDictionary palette)
+    {
+        if (accent is { } color) return AccentPalette.Create(color, palette);
+        var over = new ResourceDictionary();
+        // Palettes made before 0.5.0 have one color for all selections.
+        if (!palette.Contains("Ui.Brush.SelectedRow")) over["Ui.Brush.SelectedRow"] = palette["Ui.Brush.Selected"];
+        return over;
+    }
 
     private static Uri ControlsOf(ThemeDefinition theme) => theme.ControlStyles ?? ThemeManager.SharedControlStyles;
 }

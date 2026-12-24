@@ -2,10 +2,22 @@
 
 This repository starts with version 0.4.0. Earlier versions are not in it.
 
-## Next
+## 0.5.0
 
-- [Wizard, step progress, breadcrumb and data form](docs/guided-work.md): `UiWizard`, `UiSteps`, `UiBreadcrumb` and `UiDataForm`.
+Four controls for guided work, with [a guide](docs/guided-work.md):
+
+- `UiWizard` leads the user through pages. Next stays on a page while a field there shows an error, and pages can be left out.
+- `UiSteps` shows which steps are done, current and to come, across or down.
+- `UiBreadcrumb` shows the way to where the user is. What does not fit goes into a menu.
+- `UiDataForm` edits an object with Save and Cancel, checks its validation attributes, and can go through a list.
+
+Also new:
+
 - The property grid tells a screen reader which properties are required.
+- The theme `Workbench` marks the selected row of a table in yellow and the selected item of a list in gray, and its grays and blue are closer to the tools it is modeled on.
+- `Ui.Brush.SelectedRow` is a color for selected table rows. A palette of your own does not need it, and then uses `Ui.Brush.Selected` as before.
+
+Apps that use 0.4.0 need no changes.
 
 ## 0.4.0
 

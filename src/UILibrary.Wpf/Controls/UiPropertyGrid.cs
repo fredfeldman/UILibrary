@@ -10,7 +10,7 @@ namespace UILibrary.Wpf.Controls;
 /// Shows and edits the properties of an object, with an editor for each type. The attributes Category, DisplayName,
 /// Description, ReadOnly, Browsable and Range of the properties count.
 /// </summary>
-public class UiPropertyGrid : Control
+public class UiPropertyGrid : Control, IPropertyHost
 {
     private readonly HashSet<string> _closed = [];
     private IReadOnlyList<UiPropertyItem> _items = [];
@@ -65,13 +65,7 @@ public class UiPropertyGrid : Control
     public event EventHandler<UiPropertyChangedEventArgs>? PropertyValueChanged;
 
     /// <summary>Takes what is being typed. This happens by itself on Enter, when the focus leaves and before another object is shown.</summary>
-    public void CommitEdit()
-    {
-        if (!IsKeyboardFocusWithin || Keyboard.FocusedElement is not TextBox text) return;
-        if (text is UiNumericField number) number.Commit();
-        else if (text.TemplatedParent is UiColorField color) color.Commit();
-        else text.GetBindingExpression(TextBox.TextProperty)?.UpdateSource();
-    }
+    public void CommitEdit() => FieldEdit.Commit(this);
 
     protected override void OnPreviewKeyDown(KeyEventArgs e)
     {
@@ -79,7 +73,7 @@ public class UiPropertyGrid : Control
         if (e.Key == Key.Enter && Keyboard.FocusedElement is TextBox { AcceptsReturn: false }) CommitEdit();
     }
 
-    internal void OnChanged(UiPropertyItem item, object? old, object? now)
+    void IPropertyHost.OnChanged(UiPropertyItem item, object? old, object? now)
     {
         // Other properties may be made from this one, also in an object that does not tell.
         foreach (var other in _items) if (other != item) other.Refresh();
@@ -121,7 +115,7 @@ public sealed class UiPropertyChangedEventArgs(UiPropertyItem item, object? oldV
 }
 
 /// <summary>
-/// Editor for some properties of a <see cref="UiPropertyGrid"/>. The template binds to a <see cref="UiPropertyItem"/>:
+/// Editor for some properties of a <see cref="UiPropertyGrid"/> or <see cref="UiDataForm"/>. The template binds to a <see cref="UiPropertyItem"/>:
 /// its Value, Text or Number.
 /// </summary>
 [System.Windows.Markup.ContentProperty(nameof(Template))]
@@ -137,9 +131,21 @@ public class UiPropertyEditor
         && (PropertyType is null || PropertyType.IsAssignableFrom(item.ValueType));
 }
 
+/// <summary>What a <see cref="UiPropertyItem"/> needs of the control that shows it.</summary>
+internal interface IPropertyHost
+{
+    bool IsReadOnly { get; }
+    ObservableCollection<UiPropertyEditor> Editors { get; }
+    /// <summary>A form checks the validation attributes and shows long text in several lines.</summary>
+    bool IsForm => false;
+    /// <summary>Called before the object gets a value.</summary>
+    void OnChanging() { }
+    void OnChanged(UiPropertyItem item, object? old, object? now);
+}
+
 internal sealed class PropertyEditorSelector : DataTemplateSelector
 {
     public override DataTemplate? SelectTemplate(object? item, DependencyObject container) => item is not UiPropertyItem property ? null
-        : property.Grid.Editors.FirstOrDefault(e => e.Suits(property))?.Template
+        : property.Host.Editors.FirstOrDefault(e => e.Suits(property))?.Template
             ?? (container as FrameworkElement)?.TryFindResource("Ui.PropertyGrid." + property.EditorKey) as DataTemplate;
 }

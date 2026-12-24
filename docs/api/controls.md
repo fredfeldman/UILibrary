@@ -17,11 +17,16 @@ Made from the code by `tools/ApiDocs`; do not edit. [All documentation](../READM
 | [`UiAccordion`](#uiaccordion) | Sections under each other that fold in and out. |
 | [`UiAccordionItem`](#uiaccordionitem) | Section of a `UiAccordion`. |
 | [`UiBadge`](#uibadge) | Small status label. |
+| [`UiBreadcrumb`](#uibreadcrumb) | The way to where the user is, such as a project, a sheet and a drawing on it. |
+| [`UiBreadcrumbEventArgs`](#uibreadcrumbeventargs) | What the user chose in a `UiBreadcrumb`. |
+| [`UiBreadcrumbItem`](#uibreadcrumbitem) | Item of a `UiBreadcrumb`. |
 | [`UiBusyCover`](#uibusycover) | Covers its content while something is under way. |
 | [`UiCard`](#uicard) | Raised surface with an optional header. |
 | [`UiChoice`](#uichoice) | An item of a `UiMultiSelectField`, for its templates. |
 | [`UiColorField`](#uicolorfield) | Field for a color. |
 | [`UiComboField`](#uicombofield) | Drop-down field. |
+| [`UiDataForm`](#uidataform) | Edits one object as a form, with a field for each property that suits its type. |
+| [`UiDataFormEventArgs`](#uidataformeventargs) | The object of a `UiDataForm` that is saved or canceled. |
 | [`UiDateField`](#uidatefield) | Date field with a themed calendar drop-down. |
 | [`UiDocumentTab`](#uidocumenttab) | Tab of `UiDocumentTabs`. |
 | [`UiDocumentTabs`](#uidocumenttabs) | Tabs for open documents, which the user can close. |
@@ -37,11 +42,15 @@ Made from the code by `tools/ApiDocs`; do not edit. [All documentation](../READM
 | [`UiPathField`](#uipathfield) | Text field for the path of a file or folder. |
 | [`UiPathKind`](#uipathkind) | What a `UiPathField` asks for. |
 | [`UiPropertyChangedEventArgs`](#uipropertychangedeventargs) | What was edited in a `UiPropertyGrid`. |
-| [`UiPropertyEditor`](#uipropertyeditor) | Editor for some properties of a `UiPropertyGrid`. |
+| [`UiPropertyEditor`](#uipropertyeditor) | Editor for some properties of a `UiPropertyGrid` or `UiDataForm`. |
 | [`UiPropertyGrid`](#uipropertygrid) | Shows and edits the properties of an object, with an editor for each type. |
 | [`UiPropertyGroup`](#uipropertygroup) | Rows of one category of a `UiPropertyGrid`. |
-| [`UiPropertyItem`](#uipropertyitem) | A row of a `UiPropertyGrid`, and what an editor template binds to. |
+| [`UiPropertyItem`](#uipropertyitem) | A row of a `UiPropertyGrid` or a field of a `UiDataForm`, and what an editor template binds to. |
 | [`UiRangeSlider`](#uirangeslider) | Slider with two thumbs, for a range. |
+| [`UiStep`](#uistep) | Step of `UiSteps`. |
+| [`UiStepClickEventArgs`](#uistepclickeventargs) | The step that the user chose in `UiSteps`. |
+| [`UiStepState`](#uistepstate) | Where the work is with a `UiStep`. |
+| [`UiSteps`](#uisteps) | Shows how far some work is: the steps done, the one under way and those to come. |
 | [`UiSuggestField`](#uisuggestfield) | Text field that suggests values while the user types. |
 | [`UiSuggestion`](#uisuggestion) | A line in the list of a `UiSuggestField`. |
 | [`UiSuggestionEventArgs`](#uisuggestioneventargs) |  |
@@ -49,6 +58,9 @@ Made from the code by `tools/ApiDocs`; do not edit. [All documentation](../READM
 | [`UiTimeField`](#uitimefield) | Field for a time of day. |
 | [`UiToggleSwitch`](#uitoggleswitch) | On/off switch. |
 | [`UiWindow`](#uiwindow) | Window with a themed title bar. |
+| [`UiWizard`](#uiwizard) | Leads the user through some pages, with Back, Next and Finish. |
+| [`UiWizardLeavingEventArgs`](#uiwizardleavingeventargs) | The user is about to leave a page of a `UiWizard`. |
+| [`UiWizardPage`](#uiwizardpage) | Page of a `UiWizard`. |
 | [`UiZoomSurface`](#uizoomsurface) | A drawing that can be zoomed with Ctrl+wheel and panned by dragging, with any mouse button. |
 
 ## DocumentClosedEventArgs
@@ -291,6 +303,49 @@ Small status label.
 | `Tone` | `Tone` | Default: `Neutral`. |
 
 
+## UiBreadcrumb
+
+`class UiBreadcrumb : ItemsControl`
+
+The way to where the user is, such as a project, a sheet and a drawing on it. A click goes back up. What does not fit goes into a menu at the start.
+
+| Property | Type | About |
+|---|---|---|
+| `Command` | `ICommand?` | Runs with the chosen item as its parameter. |
+| `HasOverflow` | `bool` | True while some items are in the menu. |
+
+| Event | About |
+|---|---|
+| `ItemClick` | Raised when the user chooses an item. The breadcrumb does not change by itself: the app sets the new way. |
+
+
+## UiBreadcrumbEventArgs
+
+`sealed class UiBreadcrumbEventArgs : EventArgs`
+
+What the user chose in a `UiBreadcrumb`.
+
+| Constructor | About |
+|---|---|
+| `UiBreadcrumbEventArgs(object item, int index)` | What the user chose in a `UiBreadcrumb`. |
+
+| Property | Type | About |
+|---|---|---|
+| `Index` | `int` |  |
+| `Item` | `object` | The object of ItemsSource, or the `UiBreadcrumbItem` without one. |
+
+
+## UiBreadcrumbItem
+
+`class UiBreadcrumbItem : Button`
+
+Item of a `UiBreadcrumb`. The last one is where the user is, and cannot be chosen.
+
+| Property | Type | About |
+|---|---|---|
+| `IsCurrent` | `bool` | True for the last one. |
+
+
 ## UiBusyCover
 
 `class UiBusyCover : ContentControl`
@@ -363,6 +418,60 @@ Drop-down field. Everything ComboBox supports works here too, including IsEditab
 | `IsRequired` | `bool` |  |
 | `Label` | `string?` |  |
 | `Placeholder` | `string?` |  |
+
+
+## UiDataForm
+
+`class UiDataForm : Control`
+
+Edits one object as a form, with a field for each property that suits its type. The object gets each value at once. Save checks and keeps them, and Cancel puts the old ones back. It reads the same attributes as `UiPropertyGrid`, and also those for validation.
+
+| Property | Type | About |
+|---|---|---|
+| `CancelText` | `string` | Default: `"Cancel"`. |
+| `ColumnWidth` | `double` | Least width of a field while `UiDataForm.Columns` is 0. Default: `260`. |
+| `Columns` | `int` | Fields next to each other. 0 takes as many as fit. Default: `0`. |
+| `Editors` | `ObservableCollection<UiPropertyEditor>` | Editors of your own. The first that suits a property goes before the standard one. |
+| `Groups` | `IReadOnlyList<UiPropertyGroup>` | The fields on show. |
+| `HasChanges` | `bool` | True after an edit, until it is saved or canceled. |
+| `IsReadOnly` | `bool` |  |
+| `Item` | `object?` | The object to edit. When another one comes, edits that pass the checks are saved first, and others are put back. |
+| `ItemsSource` | `IEnumerable?` | The objects that Previous and Next go through. Without it, there are no such buttons. |
+| `PositionText` | `string` | Such as "3 of 12". |
+| `Properties` | `string?` | Names of the properties to show, in this order and with commas between them. Null shows all. |
+| `SaveCommand` | `ICommand?` | Runs after `UiDataForm.Saved`, with the object as its parameter. |
+| `SaveText` | `string` | Default: `"Save"`. |
+| `ShowButtons` | `bool` | Has the buttons Save and Cancel. Default: `True`. |
+| `ShowCategories` | `bool` | Puts the fields under their category, when there is more than one. Default: `True`. |
+
+| Method | About |
+|---|---|
+| `void CancelEdit()` | Puts the values back that the object had before the edits. |
+| `bool Next()` | Saves, and goes to the next object of `UiDataForm.ItemsSource`. |
+| `bool Previous()` | Saves, and goes to the object before. |
+| `bool Save()` | Checks all fields and keeps the changes. False when one has an error, which then gets the focus. Without changes it only checks. |
+
+| Event | About |
+|---|---|
+| `Canceled` | Raised after the old values are back. |
+| `PropertyValueChanged` | Raised after each edit of a field. |
+| `Saved` | Raised after the changes are saved in the object. Write them to a file or database here. |
+| `Saving` | Raised when all fields are right. Set Cancel to go on editing. |
+
+
+## UiDataFormEventArgs
+
+`sealed class UiDataFormEventArgs : CancelEventArgs`
+
+The object of a `UiDataForm` that is saved or canceled. Cancel counts in Saving only.
+
+| Constructor | About |
+|---|---|
+| `UiDataFormEventArgs(object item)` | The object of a `UiDataForm` that is saved or canceled. Cancel counts in Saving only. |
+
+| Property | Type | About |
+|---|---|---|
+| `Item` | `object` |  |
 
 
 ## UiDateField
@@ -650,7 +759,7 @@ What was edited in a `UiPropertyGrid`.
 
 `class UiPropertyEditor`
 
-Editor for some properties of a `UiPropertyGrid`. The template binds to a `UiPropertyItem`: its Value, Text or Number.
+Editor for some properties of a `UiPropertyGrid` or `UiDataForm`. The template binds to a `UiPropertyItem`: its Value, Text or Number.
 
 | Property | Type | About |
 |---|---|---|
@@ -702,7 +811,7 @@ Rows of one category of a `UiPropertyGrid`.
 
 `sealed class UiPropertyItem`
 
-A row of a `UiPropertyGrid`, and what an editor template binds to.
+A row of a `UiPropertyGrid` or a field of a `UiDataForm`, and what an editor template binds to.
 
 | Property | Type | About |
 |---|---|---|
@@ -710,9 +819,10 @@ A row of a `UiPropertyGrid`, and what an editor template binds to.
 | `Choices` | `IEnumerable?` | The values of an enum, otherwise null. |
 | `Description` | `string?` | Null when the property has none. |
 | `DisplayName` | `string` |  |
-| `Error` | `string?` | Why the last edit was not taken, or what the object says about its value through IDataErrorInfo. |
+| `Error` | `string?` | Why the last edit was not taken, or what the object says about its value through IDataErrorInfo. In a `UiDataForm` also what its validation attributes and INotifyDataErrorInfo say. |
 | `IsEditable` | `bool` |  |
 | `IsReadOnly` | `bool` |  |
+| `IsRequired` | `bool` | True for a property with the attribute Required. |
 | `Maximum` | `decimal?` |  |
 | `Minimum` | `decimal?` | Lowest number, from a Range attribute or the type. |
 | `Name` | `string` | Name of the property in the code. |
@@ -743,6 +853,70 @@ Slider with two thumbs, for a range. The arrow keys move the focused thumb by a 
 | Event | About |
 |---|---|
 | `RangeChanged` | Raised for each change of either end, also during a drag. |
+
+
+## UiStep
+
+`class UiStep : Button`
+
+Step of `UiSteps`. Its content is the title.
+
+| Property | Type | About |
+|---|---|---|
+| `CanChoose` | `bool` | True when a click goes back to this step. |
+| `Description` | `string?` | Smaller text under the title. |
+| `HasError` | `bool` | Marks a step in which something is wrong. |
+| `IsFirst` | `bool` |  |
+| `IsLast` | `bool` |  |
+| `Number` | `int` | From 1. Default: `1`. |
+| `Orientation` | `Orientation` | Default: `Horizontal`. |
+| `State` | `UiStepState` | Default: `Upcoming`. |
+
+
+## UiStepClickEventArgs
+
+`sealed class UiStepClickEventArgs : EventArgs`
+
+The step that the user chose in `UiSteps`.
+
+| Constructor | About |
+|---|---|
+| `UiStepClickEventArgs(int index)` | The step that the user chose in `UiSteps`. |
+
+| Property | Type | About |
+|---|---|---|
+| `Handled` | `bool` | Set this to keep `UiSteps.CurrentIndex` as it is. |
+| `Index` | `int` |  |
+
+
+## UiStepState
+
+`enum UiStepState`
+
+Where the work is with a `UiStep`.
+
+| Value | About |
+|---|---|
+| `Upcoming` |  |
+| `Current` |  |
+| `Done` |  |
+
+
+## UiSteps
+
+`class UiSteps : ItemsControl`
+
+Shows how far some work is: the steps done, the one under way and those to come.
+
+| Property | Type | About |
+|---|---|---|
+| `CanGoBack` | `bool` | Lets the user choose a step that is done, to go back to it. |
+| `CurrentIndex` | `int` | The step under way, from 0. The number of steps when all are done, and -1 before the first. Default: `0`. |
+| `Orientation` | `Orientation` | Default: `Horizontal`. |
+
+| Event | About |
+|---|---|
+| `StepClick` | Raised when the user chooses a step to go back to. Set Handled to stay, or to move in your own way. |
 
 
 ## UiSuggestField
@@ -854,6 +1028,73 @@ Window with a themed title bar.
 | `MaximizedInset` | `Thickness` | A maximized window extends past the screen by its resize border; the template insets by this much. |
 | `TitleBarContent` | `object?` | Content placed in the title bar, left of the window buttons. |
 | `UseDarkFrame` | `bool` | Asks Windows for a dark frame. Set by the theme. |
+
+
+## UiWizard
+
+`class UiWizard : ItemsControl`
+
+Leads the user through some pages, with Back, Next and Finish. Enter goes on, and Esc cancels.
+
+| Property | Type | About |
+|---|---|---|
+| `BackText` | `string` | Default: `"Back"`. |
+| `CancelCommand` | `ICommand?` | Runs after `UiWizard.Canceled`. |
+| `CancelText` | `string` | Default: `"Cancel"`. |
+| `CurrentIndex` | `int` | The page on show, from 0. Setting it goes there without a check, and without `UiWizard.Leaving`. Default: `0`. |
+| `CurrentPage` | `UiWizardPage?` |  |
+| `FinishCommand` | `ICommand?` | Runs after `UiWizard.Finished`. While it cannot run, the last page has no way on. |
+| `FinishText` | `string` | Text of the Next button on the last page, such as "Create project". Default: `"Finish"`. |
+| `NextText` | `string` | Default: `"Next"`. |
+| `ShowCancel` | `bool` | Has a Cancel button. Without it, Esc does nothing either. Default: `True`. |
+| `ShowSteps` | `bool` | Shows the titles of the pages as steps. The user can choose an earlier one. Default: `True`. |
+| `StepsOrientation` | `Orientation` | Horizontal puts the steps above the page, Vertical to the left of it. Default: `Horizontal`. |
+
+| Method | About |
+|---|---|
+| `bool Back()` | Goes to the page before. False when there is none, or when the page may not be left. |
+| `void Cancel()` | Does what the Cancel button does. |
+| `bool Next()` | Goes to the next page, or finishes on the last. False when the page may not be left. |
+
+| Event | About |
+|---|---|
+| `Canceled` | Raised by the Cancel button and Esc. The wizard does nothing else. |
+| `Finished` | Raised when the last page is done. The wizard stays as it is, so the app closes its window. |
+| `Leaving` | Raised before the user leaves a page, also to finish. Set Cancel to stay. |
+| `PageChanged` | Raised when another page shows. |
+
+
+## UiWizardLeavingEventArgs
+
+`sealed class UiWizardLeavingEventArgs : CancelEventArgs`
+
+The user is about to leave a page of a `UiWizard`.
+
+| Constructor | About |
+|---|---|
+| `UiWizardLeavingEventArgs(UiWizardPage page, UiWizardPage? target, bool isForward)` | The user is about to leave a page of a `UiWizard`. |
+
+| Property | Type | About |
+|---|---|---|
+| `IsForward` | `bool` | True for Next and Finish. Checks are for these: let the user go back with errors. |
+| `Page` | `UiWizardPage` |  |
+| `Target` | `UiWizardPage?` | Where the user goes, or null to finish. |
+
+
+## UiWizardPage
+
+`class UiWizardPage : HeaderedContentControl`
+
+Page of a `UiWizard`. Its header is the title.
+
+| Property | Type | About |
+|---|---|---|
+| `CanGoNext` | `bool` | False disables Next. Bind it to what the page needs, and say on the page what is missing. Default: `True`. |
+| `Description` | `string?` | What to do on the page, under its title. |
+| `IsCurrent` | `bool` |  |
+| `IsIncluded` | `bool` | False leaves the page out, for example when an earlier answer makes it needless. Default: `True`. |
+| `ShortTitle` | `string?` | Title among the steps, when the header is too long for that. |
+| `StepTitle` | `string` | The short title, or else the header as text. |
 
 
 ## UiZoomSurface

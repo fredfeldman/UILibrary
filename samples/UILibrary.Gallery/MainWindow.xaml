@@ -18,29 +18,30 @@
   <DockPanel>
     <ListBox x:Name="Nav" DockPanel.Dock="Left" Width="180" Background="Transparent" BorderThickness="0" Padding="10,4" SelectedIndex="0"
              AutomationProperties.Name="Pages">
-      <ListBoxItem Content="Table" Padding="10,8" />
-      <ListBoxItem Content="Fields" Padding="10,8" />
-      <ListBoxItem Content="Standard controls" Padding="10,8" />
-      <ListBoxItem Content="Wiring diagram" Padding="10,8" />
-      <ListBoxItem Content="Instruments" Padding="10,8" />
-      <ListBoxItem Content="Piping diagram" Padding="10,8" />
-      <ListBoxItem Content="Live data" Padding="10,8" />
-      <ListBoxItem Content="Properties and choices" Padding="10,8" />
-      <ListBoxItem Content="Tree list" Padding="10,8" />
-      <ListBoxItem Content="Busy and messages" Padding="10,8" />
-      <ListBoxItem Content="Docking" Padding="10,8" />
-      <ListBoxItem Content="Ribbon" Padding="10,8" />
-      <ListBoxItem Content="Document tabs" Padding="10,8" />
-      <ListBoxItem Content="PDF viewer" Padding="10,8" />
-      <ListBoxItem Content="Barcodes" Padding="10,8" />
-      <ListBoxItem Content="Table editing" Padding="10,8" />
-      <ListBoxItem Content="Table rows" Padding="10,8" />
-      <ListBoxItem Content="Compare revisions" Padding="10,8" />
-      <ListBoxItem Content="Radio receiver" Padding="10,8" />
-      <ListBoxItem Content="Operator controls" Padding="10,8" />
-      <ListBoxItem Content="Oscilloscope" Padding="10,8" />
-      <ListBoxItem Content="Process charts" Padding="10,8" />
-      <ListBoxItem Content="Refrigeration cycle" Padding="10,8" />
+      <ListBoxItem Content="Table" Padding="10,6" />
+      <ListBoxItem Content="Fields" Padding="10,6" />
+      <ListBoxItem Content="Standard controls" Padding="10,6" />
+      <ListBoxItem Content="Wiring diagram" Padding="10,6" />
+      <ListBoxItem Content="Instruments" Padding="10,6" />
+      <ListBoxItem Content="Piping diagram" Padding="10,6" />
+      <ListBoxItem Content="Live data" Padding="10,6" />
+      <ListBoxItem Content="Properties and choices" Padding="10,6" />
+      <ListBoxItem Content="Tree list" Padding="10,6" />
+      <ListBoxItem Content="Busy and messages" Padding="10,6" />
+      <ListBoxItem Content="Docking" Padding="10,6" />
+      <ListBoxItem Content="Ribbon" Padding="10,6" />
+      <ListBoxItem Content="Document tabs" Padding="10,6" />
+      <ListBoxItem Content="PDF viewer" Padding="10,6" />
+      <ListBoxItem Content="Barcodes" Padding="10,6" />
+      <ListBoxItem Content="Table editing" Padding="10,6" />
+      <ListBoxItem Content="Table rows" Padding="10,6" />
+      <ListBoxItem Content="Compare revisions" Padding="10,6" />
+      <ListBoxItem Content="Radio receiver" Padding="10,6" />
+      <ListBoxItem Content="Operator controls" Padding="10,6" />
+      <ListBoxItem Content="Oscilloscope" Padding="10,6" />
+      <ListBoxItem Content="Process charts" Padding="10,6" />
+      <ListBoxItem Content="Refrigeration cycle" Padding="10,6" />
+      <ListBoxItem Content="Guided work" Padding="10,6" />
     </ListBox>
     <Grid Margin="6,4,20,20">
       <pages:TablePage>
@@ -273,6 +274,16 @@
           </Style>
         </pages:CyclePage.Style>
       </pages:CyclePage>
+      <pages:GuidedPage>
+        <pages:GuidedPage.Style>
+          <Style TargetType="UserControl">
+            <Setter Property="Visibility" Value="Collapsed" />
+            <Style.Triggers>
+              <DataTrigger Binding="{Binding SelectedIndex, ElementName=Nav}" Value="23"><Setter Property="Visibility" Value="Visible" /></DataTrigger>
+            </Style.Triggers>
+          </Style>
+        </pages:GuidedPage.Style>
+      </pages:GuidedPage>
     </Grid>
   </DockPanel>
 </ui:UiWindow>

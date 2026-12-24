@@ -1,0 +1,71 @@
+<UserControl x:Class="UILibrary.Gallery.Pages.GuidedPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="urn:uilibrary:wpf">
+  <Grid>
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition />
+      <ColumnDefinition Width="16" />
+      <ColumnDefinition />
+    </Grid.ColumnDefinitions>
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="16" />
+      <RowDefinition />
+    </Grid.RowDefinitions>
+
+    <ui:UiCard Header="Breadcrumb">
+      <StackPanel>
+        <ui:UiBreadcrumb x:Name="Way" ItemClick="OnPlace" />
+        <TextBlock Text="Without room" Margin="0,16,0,4" Foreground="{DynamicResource Ui.Brush.TextMuted}" />
+        <ui:UiBreadcrumb x:Name="ShortWay" Width="250" HorizontalAlignment="Left" ItemClick="OnPlace" />
+        <Button Content="Show all again" Margin="0,16,0,0" HorizontalAlignment="Left" Click="OnResetWay" />
+      </StackPanel>
+    </ui:UiCard>
+
+    <ui:UiCard Grid.Column="2" Header="Step progress">
+      <StackPanel>
+        <ui:UiSteps x:Name="Release" CurrentIndex="1" CanGoBack="True">
+          <ui:UiStep Content="Draft" Description="Until 4 January" />
+          <ui:UiStep Content="Checked" Description="By a second person" />
+          <ui:UiStep Content="Released" Description="No more changes" />
+        </ui:UiSteps>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,16,0,0">
+          <Button Content="Next step" Click="OnNextStep" />
+          <CheckBox Content="Problem" Margin="16,0,0,0" IsChecked="{Binding Items[1].HasError, ElementName=Release}" />
+        </StackPanel>
+      </StackPanel>
+    </ui:UiCard>
+
+    <ui:UiCard Grid.Row="2" Header="Wizard">
+      <ui:UiWizard x:Name="NewProject" FinishText="Create project" Finished="OnFinished" Canceled="OnCanceled">
+        <ui:UiWizardPage Header="What is the project called?" ShortTitle="Name" CanGoNext="{Binding HasName}">
+          <StackPanel>
+            <ui:UiTextField Label="Project" IsRequired="True" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" />
+            <CheckBox Margin="0,16,0,0" Content="It has motors" IsChecked="{Binding HasMotors}" />
+          </StackPanel>
+        </ui:UiWizardPage>
+        <ui:UiWizardPage Header="What feeds the panel?" ShortTitle="Supply">
+          <ui:UiDataForm x:Name="Supply" ShowButtons="False" ColumnWidth="200" />
+        </ui:UiWizardPage>
+        <ui:UiWizardPage Header="How are the motors protected?" ShortTitle="Motors" IsIncluded="{Binding HasMotors}"
+                         Description="This page is left out when there are no motors.">
+          <StackPanel>
+            <RadioButton Content="Motor protection switch" IsChecked="True" />
+            <RadioButton Content="Overload relay" Margin="0,10,0,0" />
+          </StackPanel>
+        </ui:UiWizardPage>
+        <ui:UiWizardPage Header="Ready" ShortTitle="Create">
+          <TextBlock TextWrapping="Wrap"><Run Text="The project" /> <Run FontWeight="SemiBold" Text="{Binding Name, Mode=OneWay}" /> <Run Text="gets a title sheet and one empty sheet." /></TextBlock>
+        </ui:UiWizardPage>
+      </ui:UiWizard>
+    </ui:UiCard>
+
+    <ui:UiCard Grid.Row="2" Grid.Column="2" Header="Data form">
+      <DockPanel>
+        <TextBlock x:Name="Log" DockPanel.Dock="Bottom" Margin="0,10,0,0" Text="Nothing saved yet" Foreground="{DynamicResource Ui.Brush.TextMuted}" />
+        <ui:UiDataForm x:Name="Parts" ColumnWidth="200" Saved="OnSaved" Canceled="OnEditCanceled" />
+      </DockPanel>
+    </ui:UiCard>
+  </Grid>
+</UserControl>

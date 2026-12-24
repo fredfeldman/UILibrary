@@ -1,0 +1,96 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:ui="clr-namespace:UILibrary.Wpf.Controls">
+  <ResourceDictionary.MergedDictionaries>
+    <ResourceDictionary Source="/UILibrary.Wpf;component/Themes/Controls/PropertyGrid.xaml" />
+  </ResourceDictionary.MergedDictionaries>
+
+  <!-- Text of several lines. The others are those of the property grid. -->
+  <DataTemplate x:Key="Ui.PropertyGrid.Note">
+    <TextBox Text="{Binding Text}" IsReadOnly="{Binding IsReadOnly, Mode=OneWay}" ui:Field.ErrorText="{Binding Error}" AcceptsReturn="True" TextWrapping="Wrap"
+             MinHeight="84" MaxHeight="240" VerticalContentAlignment="Top" VerticalScrollBarVisibility="Auto"
+             AutomationProperties.Name="{Binding DisplayName}" AutomationProperties.IsRequiredForForm="{Binding IsRequired, Mode=OneWay}" />
+  </DataTemplate>
+
+  <DataTemplate x:Key="Ui.DataForm.Field">
+    <StackPanel Margin="0,0,0,14">
+      <TextBlock Margin="0,0,0,5" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Ui.Brush.TextSecondary}"><Run Text="{Binding DisplayName, Mode=OneWay}" /><Run x:Name="Required" Foreground="{DynamicResource Ui.Brush.Danger}" /></TextBlock>
+      <ContentControl Tag="Editor" Focusable="False" Content="{Binding}" ContentTemplateSelector="{StaticResource Ui.PropertyGrid.Selector}" />
+      <TextBlock x:Name="Description" Margin="0,4,0,0" Text="{Binding Description}" TextWrapping="Wrap" FontSize="{DynamicResource Ui.FontSize.Small}"
+                 Foreground="{DynamicResource Ui.Brush.TextMuted}" />
+    </StackPanel>
+    <DataTemplate.Triggers>
+      <DataTrigger Binding="{Binding IsRequired}" Value="True">
+        <Setter TargetName="Required" Property="Text" Value=" *" />
+      </DataTrigger>
+      <DataTrigger Binding="{Binding Description}" Value="{x:Null}">
+        <Setter TargetName="Description" Property="Visibility" Value="Collapsed" />
+      </DataTrigger>
+    </DataTemplate.Triggers>
+  </DataTemplate>
+
+  <DataTemplate x:Key="Ui.DataForm.Group">
+    <StackPanel Margin="0,0,0,6">
+      <TextBlock x:Name="Name" Text="{Binding Name}" Margin="0,0,0,10" FontWeight="SemiBold" AutomationProperties.HeadingLevel="Level3" />
+      <ItemsControl Focusable="False" ItemsSource="{Binding Items}" ItemTemplate="{StaticResource Ui.DataForm.Field}">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <ui:FormPanel Columns="{Binding Columns, RelativeSource={RelativeSource AncestorType=ui:UiDataForm}}"
+                          ColumnWidth="{Binding ColumnWidth, RelativeSource={RelativeSource AncestorType=ui:UiDataForm}}" />
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+      </ItemsControl>
+    </StackPanel>
+    <DataTemplate.Triggers>
+      <DataTrigger Binding="{Binding Name}" Value="{x:Null}">
+        <Setter TargetName="Name" Property="Visibility" Value="Collapsed" />
+      </DataTrigger>
+    </DataTemplate.Triggers>
+  </DataTemplate>
+
+  <Style TargetType="ui:UiDataForm">
+    <Setter Property="Foreground" Value="{DynamicResource Ui.Brush.Text}" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ui:UiDataForm">
+          <DockPanel Background="{TemplateBinding Background}">
+            <DockPanel x:Name="Bar" DockPanel.Dock="Bottom" Margin="0,8,0,0" LastChildFill="False">
+              <StackPanel x:Name="Browse" Orientation="Horizontal">
+                <Button x:Name="PART_Previous" Width="36" Padding="0" ui:UiIcon.Glyph="{x:Static ui:Glyphs.ChevronLeft}" ToolTip="Previous" AutomationProperties.Name="Previous" />
+                <TextBlock Margin="10,0" VerticalAlignment="Center" Foreground="{DynamicResource Ui.Brush.TextSecondary}"
+                           Text="{TemplateBinding PositionText}" AutomationProperties.LiveSetting="Polite" />
+                <Button x:Name="PART_Next" Width="36" Padding="0" ui:UiIcon.Glyph="{x:Static ui:Glyphs.ChevronRight}" ToolTip="Next" AutomationProperties.Name="Next" />
+              </StackPanel>
+              <StackPanel x:Name="Buttons" DockPanel.Dock="Right" Orientation="Horizontal">
+                <Button x:Name="PART_Save" MinWidth="90" Style="{DynamicResource Ui.Button.Primary}" Content="{TemplateBinding SaveText}" IsEnabled="{TemplateBinding HasChanges}" />
+                <Button x:Name="PART_Cancel" MinWidth="90" Margin="8,0,0,0" Content="{TemplateBinding CancelText}" IsEnabled="{TemplateBinding HasChanges}" />
+              </StackPanel>
+            </DockPanel>
+            <ScrollViewer Margin="-3,-3,-3,0" VerticalScrollBarVisibility="Auto" Focusable="False">
+              <!-- Room for the frame of the focus, which is outside the fields -->
+              <ItemsControl Margin="3,3,3,0" Focusable="False" ItemsSource="{TemplateBinding Groups}" ItemTemplate="{StaticResource Ui.DataForm.Group}" />
+            </ScrollViewer>
+          </DockPanel>
+          <ControlTemplate.Triggers>
+            <Trigger Property="ItemsSource" Value="{x:Null}">
+              <Setter TargetName="Browse" Property="Visibility" Value="Collapsed" />
+            </Trigger>
+            <Trigger Property="ShowButtons" Value="False">
+              <Setter TargetName="Buttons" Property="Visibility" Value="Collapsed" />
+            </Trigger>
+            <Trigger Property="IsReadOnly" Value="True">
+              <Setter TargetName="Buttons" Property="Visibility" Value="Collapsed" />
+            </Trigger>
+            <MultiTrigger>
+              <MultiTrigger.Conditions>
+                <Condition Property="ItemsSource" Value="{x:Null}" />
+                <Condition Property="ShowButtons" Value="False" />
+              </MultiTrigger.Conditions>
+              <Setter TargetName="Bar" Property="Visibility" Value="Collapsed" />
+            </MultiTrigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+</ResourceDictionary>

@@ -88,6 +88,9 @@ public class UiNumericField : TextBox
         UpdateText();
     }
 
+    internal bool IsTyping => Text != DisplayText;
+    internal void Revert() => UpdateText();
+
     protected override void OnGotKeyboardFocus(KeyboardFocusChangedEventArgs e)
     {
         base.OnGotKeyboardFocus(e);

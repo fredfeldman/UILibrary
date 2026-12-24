@@ -1,0 +1,70 @@
+<UserControl x:Class="UILibrary.Gallery.Pages.OverviewPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="urn:uilibrary:wpf">
+  <Border BorderThickness="1" BorderBrush="{DynamicResource Ui.Brush.Border}">
+    <ui:UiNavigationPane x:Name="Pages" PaneHeader="Pump station">
+      <ui:UiNavigationPane.PaneFooter>
+        <Button Style="{DynamicResource Ui.Button.Icon}" ui:UiIcon.Glyph="{x:Static ui:Glyphs.Settings}" HorizontalAlignment="Left" Width="40" ToolTip="Settings"
+                AutomationProperties.Name="Settings" />
+      </ui:UiNavigationPane.PaneFooter>
+
+      <ui:UiNavigationItem Header="Overview" Icon="{x:Static ui:Glyphs.List}">
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+          <StackPanel>
+            <DockPanel Margin="0,0,0,16">
+              <Button x:Name="ResetTiles" DockPanel.Dock="Right" Content="Usual order" Click="OnResetTiles" />
+              <TextBlock VerticalAlignment="Center" Text="Drag a tile to another place, or press Alt and an arrow key." Foreground="{DynamicResource Ui.Brush.TextMuted}" />
+            </DockPanel>
+            <ui:UiTileBoard x:Name="Board" AllowMove="True" TileHeight="136">
+              <ui:UiTile TileId="checks" Header="Checks" Icon="{x:Static ui:Glyphs.Error}" Value="3" Detail="2 errors, 1 warning" Tone="Danger" Click="OnChecks" />
+              <ui:UiTile TileId="sheets" Header="Sheets" Icon="{x:Static ui:Glyphs.Columns}" Value="14" Detail="2 changed today" />
+              <ui:UiTile TileId="cost" Header="Cost of parts" Value="1,284.50" Detail="Of 1,500.00 planned" Tone="Success" Columns="2">
+                <ProgressBar Value="85.6" VerticalAlignment="Center" AutomationProperties.Name="Used" />
+              </ui:UiTile>
+              <ui:UiTile TileId="orders" Header="Orders per week" Columns="2" Rows="2" IsClickable="False">
+                <ui:UiBarChart x:Name="Weeks" />
+              </ui:UiTile>
+              <ui:UiTile TileId="load" Header="Load of the supply" Value="78 %" Detail="Highest of today" Tone="Warning">
+                <ui:UiSparkline x:Name="Load" />
+              </ui:UiTile>
+              <ui:UiTile TileId="release" Header="Next release" Icon="{x:Static ui:Glyphs.Calendar}" Value="B" Detail="In 11 days" Tone="Accent" />
+              <ui:UiTile TileId="new" Icon="{x:Static ui:Glyphs.Add}" Header="New sheet" Columns="2" />
+            </ui:UiTileBoard>
+          </StackPanel>
+        </ScrollViewer>
+      </ui:UiNavigationItem>
+
+      <ui:UiNavigationItem Header="Orders" Icon="{x:Static ui:Glyphs.Mail}" Badge="6">
+        <DockPanel>
+          <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,16">
+            <ui:UiDateRangeField x:Name="Period" Width="260" Label="Ordered" Placeholder="At any time" Icon="{x:Static ui:Glyphs.Calendar}" RangeChanged="OnPeriod" />
+            <TextBlock x:Name="Count" Margin="16,0,0,8" VerticalAlignment="Bottom" Foreground="{DynamicResource Ui.Brush.TextSecondary}" />
+          </StackPanel>
+          <ui:UiCardList x:Name="Orders" TitlePath="Number" SubtitlePath="Maker">
+            <ui:UiCardList.Fields>
+              <ui:UiCardField Header="Ordered" Path="Ordered" Format="d" />
+              <ui:UiCardField Header="Parts" Path="Parts" />
+              <ui:UiCardField Header="Price" Path="Price" Format="N2" />
+              <ui:UiCardField Header="State" Path="State">
+                <ui:UiCardField.Template>
+                  <DataTemplate>
+                    <ui:UiBadge Content="{Binding}" />
+                  </DataTemplate>
+                </ui:UiCardField.Template>
+              </ui:UiCardField>
+            </ui:UiCardList.Fields>
+          </ui:UiCardList>
+        </DockPanel>
+      </ui:UiNavigationItem>
+
+      <ui:UiNavigationItem Section="Panel A1" Header="Diagram" Icon="{x:Static ui:Glyphs.Edit}">
+        <TextBlock Text="A page of the app" Foreground="{DynamicResource Ui.Brush.TextMuted}" />
+      </ui:UiNavigationItem>
+      <ui:UiNavigationItem Header="Checks" Icon="{x:Static ui:Glyphs.Check}" Badge="3">
+        <TextBlock Text="A page of the app" Foreground="{DynamicResource Ui.Brush.TextMuted}" />
+      </ui:UiNavigationItem>
+      <ui:UiNavigationItem Header="Print" Icon="{x:Static ui:Glyphs.Print}" IsEnabled="False" />
+    </ui:UiNavigationPane>
+  </Border>
+</UserControl>

@@ -13,6 +13,7 @@
     <ResourceDictionary Source="/UILibrary.Wpf;component/Themes/Controls/PropertyGrid.xaml" />
     <ResourceDictionary Source="/UILibrary.Wpf;component/Themes/Controls/DataForm.xaml" />
     <ResourceDictionary Source="/UILibrary.Wpf;component/Themes/Controls/Guided.xaml" />
+    <ResourceDictionary Source="/UILibrary.Wpf;component/Themes/Controls/Overview.xaml" />
     <ResourceDictionary Source="/UILibrary.Wpf;component/Themes/Controls/Feedback.xaml" />
     <ResourceDictionary Source="/UILibrary.Wpf;component/Themes/Controls/Printing.xaml" />
     <ResourceDictionary Source="/UILibrary.Wpf;component/Themes/Controls/Table.xaml" />

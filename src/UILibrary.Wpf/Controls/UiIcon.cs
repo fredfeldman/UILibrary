@@ -37,6 +37,7 @@ public static class Glyphs
     public const string List = "\uE8FD";
     public const string Lock = "\uE72E";
     public const string Mail = "\uE715";
+    public const string Menu = "\uE700";
     public const string More = "\uE712";
     public const string OpenFolder = "\uE838";
     public const string Pause = "\uE769";

@@ -27,6 +27,7 @@ Read the guide of the area first, then search the reference for the exact member
 | Adding it to an app | `getting-started.md` | | |
 | Themes, icons, standard controls | `themes.md` | `theming.md`, `controls.md` | `ControlsPage.xaml` |
 | Fields and validation | `fields.md` | `controls.md` | `FieldsPage.xaml`, `EditorsPage.xaml` |
+| Tiles, cards, navigation pane, date range | `overview.md` | `controls.md` | `OverviewPage.xaml` |
 | Wizard, step progress, breadcrumb, data form | `guided-work.md` | `controls.md` | `GuidedPage.xaml` |
 | Property grid, accordion, range slider | `property-grid.md` | `controls.md` | `EditorsPage.xaml` |
 | Tables | `table.md`, `speed.md` | `table.md` | `TablePage.xaml` |

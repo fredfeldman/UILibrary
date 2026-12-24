@@ -1,0 +1,38 @@
+# UILibrary.Wpf.LiveData
+
+Made from the code by `tools/ApiDocs`; do not edit. [All documentation](../README.md)
+
+| Type | About |
+|---|---|
+| [`Live`](#live) | Shows a point of a `PointSource` in a component by its name. |
+| [`PointFollowing`](#pointfollowing) | Feeds charts, alarms, envelopes and drawings from a `PointSource`. |
+
+## Live
+
+`static class Live`
+
+Shows a point of a `PointSource` in a component by its name. Set `ui:Live.Source` once on a page, and `ui:Live.Point="Suction pressure"` on each gauge, readout, lamp or text block in it.
+
+A gauge also takes its label, unit and format from the point, unless they are set on it. Without a signal the component says so, and its tooltip gives the reason.
+
+| Attached property | Type | About |
+|---|---|---|
+| `Live.Source` | `PointSource` | The source for this element and everything in it. |
+| `Live.Point` | `string` | Name of the point to show. For a gauge, readout, lamp or text block. |
+
+
+## PointFollowing
+
+`static class PointFollowing`
+
+Feeds charts, alarms, envelopes and drawings from a `PointSource`. Each call goes on until its result is disposed.
+
+| Method | About |
+|---|---|
+| `IDisposable Follow(TrendSeries series, PointSource source, string point)` (static) | Adds a reading in every round, also when the value stays the same. Without a signal the line has a gap. |
+| `IDisposable Follow(BarItem bar, PointSource source, string point)` (static) |  |
+| `IDisposable Follow(AlarmItem alarm, PointSource source, string point, Func<double, bool> isActive)` (static) | Raises and clears an alarm by a value, such as `v => v > 25`. Without a signal the alarm stays as it is, because nobody knows; add one with `PointFollowing.FollowSignal` for that. |
+| `IDisposable Follow(UiCompressorEnvelope envelope, PointSource source, string evaporating, string condensing)` (static) | Moves the operating point. Both points have to be saturated temperatures, not pressures. |
+| `IDisposable FollowSignal(AlarmItem alarm, PointSource source, string point)` (static) | Raises an alarm while a point has no signal. |
+| `IDisposable ShowPoints(UiWiringDiagram diagram, PointSource source)` (static) | Writes live values next to the symbols on a drawing: each point beside the device whose tag is its `PointDefinition.Device`. Devices drawn as a box have no room for it. The values are not part of the document. |
+

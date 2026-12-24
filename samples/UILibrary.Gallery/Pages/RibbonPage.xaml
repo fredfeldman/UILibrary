@@ -1,0 +1,91 @@
+<UserControl x:Class="UILibrary.Gallery.Pages.RibbonPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="urn:uilibrary:wpf">
+  <UserControl.Resources>
+    <BooleanToVisibilityConverter x:Key="Visible" />
+  </UserControl.Resources>
+  <DockPanel>
+    <ui:UiRibbon x:Name="Ribbon" DockPanel.Dock="Top" ButtonBase.Click="OnClick" MenuItem.Click="OnClick">
+      <ui:UiRibbon.QuickAccess>
+        <Button Content="Save" Command="ApplicationCommands.Save" ui:UiIcon.Glyph="{x:Static ui:Glyphs.Save}" ui:UiRibbon.KeyTip="1" />
+        <Button Content="Refresh" ui:UiIcon.Glyph="{x:Static ui:Glyphs.Refresh}" ui:UiRibbon.KeyTip="2" />
+      </ui:UiRibbon.QuickAccess>
+      <ui:UiRibbon.TabRowContent>
+        <TextBlock Text="Pump panel, 12 sheets" Foreground="{DynamicResource Ui.Brush.TextMuted}" />
+      </ui:UiRibbon.TabRowContent>
+      <ui:UiRibbonTab Header="Home">
+        <ui:UiRibbonGroup Header="Project" ui:UiIcon.Glyph="{x:Static ui:Glyphs.Contact}">
+          <Button Content="New project" ui:UiRibbon.Size="Large" ui:UiIcon.Glyph="{x:Static ui:Glyphs.Add}" />
+          <ui:UiMenuButton Content="Save" IsSplit="True" ui:UiRibbon.Size="Large" ui:UiIcon.Glyph="{x:Static ui:Glyphs.Save}">
+            <ui:UiMenuButton.Menu>
+              <ContextMenu>
+                <MenuItem Header="Save as" />
+                <MenuItem Header="Save a copy" />
+              </ContextMenu>
+            </ui:UiMenuButton.Menu>
+          </ui:UiMenuButton>
+          <Button Content="Print" ui:UiIcon.Glyph="{x:Static ui:Glyphs.Print}" />
+          <ui:UiMenuButton Content="Export" ui:UiIcon.Glyph="{x:Static ui:Glyphs.Export}">
+            <ui:UiMenuButton.Menu>
+              <ContextMenu>
+                <MenuItem Header="Excel workbook" />
+                <MenuItem Header="Word document" />
+                <MenuItem Header="CSV file" />
+                <Separator />
+                <MenuItem Header="PDF of all sheets" />
+              </ContextMenu>
+            </ui:UiMenuButton.Menu>
+          </ui:UiMenuButton>
+          <Button Content="Send" ui:UiIcon.Glyph="{x:Static ui:Glyphs.Mail}" />
+        </ui:UiRibbonGroup>
+        <ui:UiRibbonGroup Header="Edit" ui:UiIcon.Glyph="{x:Static ui:Glyphs.Edit}">
+          <Button Content="Paste" ui:UiRibbon.Size="Large" Command="ApplicationCommands.Paste" ui:UiIcon.Glyph="{x:Static ui:Glyphs.Edit}" />
+          <Button Content="Cut" Command="ApplicationCommands.Cut" ui:UiIcon.Glyph="{x:Static ui:Glyphs.Clear}" />
+          <Button Content="Copy" Command="ApplicationCommands.Copy" ui:UiIcon.Glyph="{x:Static ui:Glyphs.Columns}" />
+          <Button Content="Delete" Command="ApplicationCommands.Delete" ui:UiIcon.Glyph="{x:Static ui:Glyphs.Delete}" />
+        </ui:UiRibbonGroup>
+        <ui:UiRibbonGroup Header="Sheet" ui:UiIcon.Glyph="{x:Static ui:Glyphs.Settings}">
+          <ComboBox Width="150" SelectedIndex="0" AutomationProperties.Name="Paper">
+            <ComboBoxItem Content="ISO A3" />
+            <ComboBoxItem Content="ANSI B" />
+          </ComboBox>
+          <CheckBox Content="Show the frame" IsChecked="True" Margin="2,0" />
+          <CheckBox Content="Show the grid" Margin="2,0" />
+          <Separator />
+          <ToggleButton Content="Snap to grid" IsChecked="True" ui:UiIcon.Glyph="{x:Static ui:Glyphs.Pin}" />
+          <ToggleButton Content="Lock sheet" ui:UiIcon.Glyph="{x:Static ui:Glyphs.Lock}" />
+        </ui:UiRibbonGroup>
+        <ui:UiRibbonGroup Header="Check" ui:UiIcon.Glyph="{x:Static ui:Glyphs.Check}">
+          <Button Content="Check drawing" ui:UiRibbon.Size="Large" ui:UiIcon.Glyph="{x:Static ui:Glyphs.Check}" />
+          <Button Content="Find" ui:UiRibbon.Size="Large" ui:UiIcon.Glyph="{x:Static ui:Glyphs.Search}" IsEnabled="False" />
+        </ui:UiRibbonGroup>
+      </ui:UiRibbonTab>
+      <ui:UiRibbonTab Header="View">
+        <ui:UiRibbonGroup Header="Zoom" ui:UiIcon.Glyph="{x:Static ui:Glyphs.ZoomIn}">
+          <Button Content="Zoom in" ui:UiRibbon.Size="Large" ui:UiIcon.Glyph="{x:Static ui:Glyphs.ZoomIn}" />
+          <Button Content="Zoom out" ui:UiRibbon.Size="Large" ui:UiIcon.Glyph="{x:Static ui:Glyphs.ZoomOut}" />
+        </ui:UiRibbonGroup>
+        <ui:UiRibbonGroup Header="Symbols">
+          <RadioButton Content="IEC" IsChecked="True" />
+          <RadioButton Content="North American" />
+        </ui:UiRibbonGroup>
+      </ui:UiRibbonTab>
+      <ui:UiRibbonTab Header="Wire" IsContextual="True" Visibility="{Binding IsChecked, ElementName=HasWire, Converter={StaticResource Visible}}">
+        <ui:UiRibbonGroup Header="Selected wire">
+          <Button Content="Reroute" ui:UiRibbon.Size="Large" ui:UiIcon.Glyph="{x:Static ui:Glyphs.Refresh}" />
+          <Button Content="Lock the route" ui:UiIcon.Glyph="{x:Static ui:Glyphs.Lock}" />
+          <Button Content="Delete wire" ui:UiIcon.Glyph="{x:Static ui:Glyphs.Delete}" />
+        </ui:UiRibbonGroup>
+      </ui:UiRibbonTab>
+    </ui:UiRibbon>
+    <ui:UiCard Margin="0,12,0,0" Header="Work">
+      <StackPanel>
+        <CheckBox x:Name="HasWire" Content="A wire is selected, which shows the Wire tab" Margin="0,0,0,16" />
+        <TextBox x:Name="Note" AcceptsReturn="True" Height="120" VerticalContentAlignment="Top"
+                 Text="Select some of this text. Cut and Copy in the ribbon work on it, because it keeps the focus." AutomationProperties.Name="Note" />
+        <TextBlock x:Name="Last" Margin="0,16,0,0" Text="Press Alt for the letters, and make the window narrower to see the groups shrink." Foreground="{DynamicResource Ui.Brush.TextMuted}" />
+      </StackPanel>
+    </ui:UiCard>
+  </DockPanel>
+</UserControl>

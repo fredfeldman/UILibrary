@@ -1,0 +1,43 @@
+<UserControl x:Class="UILibrary.Gallery.Pages.BarcodesPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="urn:uilibrary:wpf">
+  <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <StackPanel Margin="0,0,8,0">
+      <ui:UiCard Header="Try it">
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="340" />
+            <ColumnDefinition />
+          </Grid.ColumnDefinitions>
+          <StackPanel>
+            <ui:UiTextField x:Name="Text" Label="Text" Text="https://example.com/panel/-K1" />
+            <ui:UiComboField x:Name="Kinds" Label="Kind" Margin="0,12,0,0" />
+            <ui:UiComboField x:Name="Corrections" Label="Correction of a QR code" Margin="0,12,0,0" />
+            <CheckBox x:Name="Words" Content="Text below bars" IsChecked="True" Margin="0,12,0,0" />
+            <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
+              <ui:UiPrintButton Target="{Binding ElementName=Code}" />
+              <ui:UiExportButton Target="{Binding ElementName=Code}" FileName="Barcode" Margin="8,0,0,0" />
+            </StackPanel>
+          </StackPanel>
+          <ui:UiBarcode x:Name="Code" Grid.Column="1" MinHeight="240" ModuleSize="5" BarHeight="120" Margin="24,0,0,0" Value="{Binding Text, ElementName=Text}"
+                        Kind="{Binding SelectedItem, ElementName=Kinds}" Correction="{Binding SelectedItem, ElementName=Corrections}"
+                        ShowText="{Binding IsChecked, ElementName=Words}" />
+        </Grid>
+      </ui:UiCard>
+      <ui:UiCard Header="All kinds" Margin="0,16,0,0">
+        <WrapPanel x:Name="All" />
+      </ui:UiCard>
+      <ui:UiCard x:Name="InTable" Header="In a table" Margin="0,16,0,0">
+        <ui:UiTable x:Name="Parts" Title="Spare parts" Height="330" ShowPrintButton="True" ShowExportButton="True" IsReadOnly="True" AutoGenerateColumns="False" CanUserAddRows="False">
+          <ui:UiTable.Columns>
+            <DataGridTextColumn Header="Tag" Binding="{Binding Tag}" Width="80" />
+            <DataGridTextColumn Header="Part" Binding="{Binding Name}" Width="*" />
+            <ui:UiBarcodeColumn Header="Number" Binding="{Binding Number}" Kind="Code128" ModuleSize="1" Width="200" />
+            <ui:UiBarcodeColumn Header="Label" Binding="{Binding Label}" Kind="DataMatrix" Width="120" />
+          </ui:UiTable.Columns>
+        </ui:UiTable>
+      </ui:UiCard>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

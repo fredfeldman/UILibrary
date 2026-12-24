@@ -1,0 +1,78 @@
+<UserControl x:Class="UILibrary.Gallery.Pages.LivePage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="urn:uilibrary:wpf">
+  <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <StackPanel x:Name="Root">
+      <DockPanel Margin="0,0,0,12">
+        <Button x:Name="Demo" DockPanel.Dock="Right" Content="Back to the demo" Margin="8,0,0,0" Visibility="Collapsed" Click="OnDemo" />
+        <Button DockPanel.Dock="Right" Content="Open point file" Click="OnOpen" ToolTip="A JSON file with Modbus and BACnet connections. This page only reads." />
+        <TextBlock x:Name="Intro" VerticalAlignment="Center" TextWrapping="Wrap" Foreground="{DynamicResource Ui.Brush.TextMuted}" />
+      </DockPanel>
+      <ui:UiCard Header="Connections" Margin="0,0,0,16">
+        <ItemsControl x:Name="Connections" Focusable="False">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <StackPanel Orientation="Horizontal" Margin="0,0,32,0">
+                <ui:UiLed Label="{Binding Name}" IsOn="{Binding IsConnected}" OnText="" OffText="" />
+                <TextBlock Text="{Binding StateText}" VerticalAlignment="Center" Margin="4,0,0,0" Foreground="{DynamicResource Ui.Brush.TextSecondary}" />
+              </StackPanel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ui:UiCard>
+      <StackPanel x:Name="Components">
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="3*" />
+            <ColumnDefinition Width="16" />
+            <ColumnDefinition Width="2*" />
+          </Grid.ColumnDefinitions>
+          <ui:UiCard Header="Components take a point by its name">
+            <UniformGrid Rows="1">
+              <ui:UiRadialGauge ui:Live.Point="Suction pressure" Maximum="8" Height="170" />
+              <ui:UiRadialGauge ui:Live.Point="Discharge pressure" Label="Discharge" Maximum="35" Height="170">
+                <ui:UiRadialGauge.Ranges>
+                  <ui:InstrumentRange To="25" Tone="Success" Name="Normal" />
+                  <ui:InstrumentRange From="25" Tone="Warning" Name="High" />
+                </ui:UiRadialGauge.Ranges>
+              </ui:UiRadialGauge>
+              <ui:UiTankGauge ui:Live.Point="Receiver level" Height="170" />
+            </UniformGrid>
+          </ui:UiCard>
+          <ui:UiCard Grid.Column="2" Header="States and texts">
+            <StackPanel>
+              <ui:UiLed ui:Live.Point="Compressor running" OnText="Running" OffText="Stopped" HorizontalAlignment="Left" Margin="0,0,0,10" />
+              <ui:UiLed ui:Live.Point="Door open" Tone="Warning" OnText="Open" OffText="Closed" HorizontalAlignment="Left" Margin="0,0,0,10" />
+              <ui:UiReadout ui:Live.Point="Room temperature" Minimum="-40" Maximum="20" HorizontalAlignment="Left" Margin="0,0,0,10" />
+              <StackPanel Orientation="Horizontal">
+                <TextBlock Text="Speed in a text block: " Foreground="{DynamicResource Ui.Brush.TextSecondary}" />
+                <TextBlock ui:Live.Point="Compressor speed" />
+              </StackPanel>
+            </StackPanel>
+          </ui:UiCard>
+        </Grid>
+        <ui:UiCard Margin="0,16,0,0">
+          <ui:UiAlarmPanel x:Name="Alarms" Columns="3" />
+        </ui:UiCard>
+        <ui:UiWiringDiagram x:Name="Diagram" Title="Values on the drawing" Height="330" Margin="0,16,0,0" ShowDevices="False" ShowInspector="False" />
+        <ui:UiCard Header="Pressures" Margin="0,16,0,0">
+          <ui:UiTrendChart x:Name="Trend" Unit="bar" Height="200" />
+        </ui:UiCard>
+      </StackPanel>
+      <ui:UiTable x:Name="Points" Title="Points" Margin="0,16,0,0" MaxHeight="420" AutoGenerateColumns="False" IsReadOnly="True" ShowExportButton="True">
+        <ui:UiTable.Columns>
+          <DataGridTextColumn Header="Name" Width="*" MinWidth="150" Binding="{Binding Name, Mode=OneWay}" />
+          <DataGridTextColumn Header="Value" Width="130" Binding="{Binding ValueText, Mode=OneWay}" />
+          <DataGridTextColumn Header="Connection" Width="170" Binding="{Binding Definition.Connection, Mode=OneWay}" />
+          <DataGridTextColumn Header="Address" Width="190" Binding="{Binding Definition.Address, Mode=OneWay}" />
+          <DataGridTextColumn Header="Read at" Width="110" Binding="{Binding Time, Mode=OneWay, StringFormat=T}" />
+          <DataGridTextColumn Header="Problem" Width="*" MinWidth="150" Binding="{Binding Error, Mode=OneWay}" />
+        </ui:UiTable.Columns>
+      </ui:UiTable>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

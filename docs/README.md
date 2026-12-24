@@ -1,0 +1,56 @@
+# UILibrary documentation
+
+## Guides
+
+| Guide | About |
+|---|---|
+| [Getting started](getting-started.md) | Add the library to an app, and show a first window |
+| [Developer guide](DeveloperGuide.md) | Build an app with the library, from an empty project to one you can give to others, with pictures |
+| [Themes](themes.md) | Choose, switch and make themes; styles for the standard controls |
+| [Fields](fields.md) | Text, number, date, list and password fields, with validation |
+| [Property grid, accordion and range slider](property-grid.md) | Edit the properties of any object; folding sections; a range |
+| [Busy cover, notifications and messages](feedback.md) | Block a page while work is under way; short messages over a window |
+| [Table](table.md) | Search, filters, groups, totals and special columns |
+| [Edit tables like a spreadsheet](table-editing.md) | Paste from Excel, fill, number on, undo, and columns with fields |
+| [Rows that open, move and have colors](table-rows.md) | Colors by condition, details, dragging, and headings over several columns |
+| [Compare two revisions](compare-table.md) | What was added, removed and changed in a list |
+| [Tree list](tree-list.md) | A table whose rows have rows below them |
+| [Docking](docking.md) | Panes around a drawing that the user can move, float and close, and saved layouts |
+| [Reports, printing and export](reports.md) | Pages, preview, Excel, Word, CSV and pictures |
+| [PDF viewer](pdf-viewer.md) | Show data sheets and manuals: search, links, copying and printing |
+| [Barcodes](barcodes.md) | QR, Data Matrix and bars, on screen, in tables and on labels |
+| [Wiring diagram](wiring-diagram.md) | The editor, its document, lists, checks, sheets and files |
+| [Projects of several sheets](projects.md) | Many drawings as one panel: lists, checks, mounting plate, Excel and print |
+| [UL 508A, NFPA 79 and IEC 60204-1](standards.md) | What of the three standards is compared with the drawings, and where it comes from |
+| [Devices](devices.md) | What the device library has, and how to add your own devices |
+| [Piping diagram](piping-diagram.md) | Pipes, components and valves for refrigeration drawings |
+| [Instruments](instruments.md) | Gauges, lamps, charts, recorders, envelopes, oscilloscope, operator controls, refrigeration cycle, radio receivers and alarms |
+| [Live data](live-data.md) | One source of values for all components, read over Modbus and BACnet |
+| [Speed](speed.md) | What large tables and diagrams cost |
+| [Ribbon](ribbon.md) | Commands in tabs and groups, and a button with a menu |
+| [Document tabs](document-tabs.md) | Open documents that the user can close, with a question first |
+| [Claude agents](claude-agents.md) | Agents for Claude Code that help use the library in your app |
+| [What is missing](coverage.md) | The library next to three control suites, and what comes next |
+| [Work on the library](contributing.md) | Build, test, make pictures and update these pages |
+
+## Reference
+
+Every public type, made from the code:
+[Theming](api/theming.md), [Controls](api/controls.md), [Docking](api/docking.md), [Ribbon](api/ribbon.md), [Table](api/table.md), [Reports](api/reports.md), [Barcodes](api/barcodes.md), [Diagrams](api/diagrams.md), [Projects](api/projects.md), [Instruments](api/instruments.md), [LiveData](api/livedata.md), [Pdf](api/pdf.md),
+[Data](api/data.md), [Modbus](api/modbus.md), [BACnet](api/bacnet.md).
+
+## Sources of the device data
+
+| Page | About |
+|---|---|
+| [Wiring devices](wiring-devices.md) | Terminals of real products, with the document each came from |
+
+## Apps
+
+[Panel Wiring](https://github.com/fredfeldman/PanelWiring) is a control panel design app built on the library, in a repository of its own. AI apps can use it over MCP.
+
+## What the library does not do
+
+It compares drawings with [a small part of UL 508A, NFPA 79 and IEC 60204-1](standards.md), taken from documents that quote them. It implements no standard, and it assesses no safety
+function.
+Alarms, trips and interlocks belong in the controller. No finding from a check does not mean that a design is safe or compliant.

@@ -1,0 +1,25 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">
+  <!-- Theme-independent control styles. They only use Ui.* palette keys, through DynamicResource. -->
+  <ResourceDictionary.MergedDictionaries>
+    <ResourceDictionary Source="/UILibrary.Wpf;component/Themes/Controls/Base.xaml" />
+    <ResourceDictionary Source="/UILibrary.Wpf;component/Themes/Controls/Buttons.xaml" />
+    <ResourceDictionary Source="/UILibrary.Wpf;component/Themes/Controls/Scrolling.xaml" />
+    <ResourceDictionary Source="/UILibrary.Wpf;component/Themes/Controls/Fields.xaml" />
+    <ResourceDictionary Source="/UILibrary.Wpf;component/Themes/Controls/Calendar.xaml" />
+    <ResourceDictionary Source="/UILibrary.Wpf;component/Themes/Controls/Lists.xaml" />
+    <ResourceDictionary Source="/UILibrary.Wpf;component/Themes/Controls/Menus.xaml" />
+    <ResourceDictionary Source="/UILibrary.Wpf;component/Themes/Controls/Containers.xaml" />
+    <ResourceDictionary Source="/UILibrary.Wpf;component/Themes/Controls/Editors.xaml" />
+    <ResourceDictionary Source="/UILibrary.Wpf;component/Themes/Controls/PropertyGrid.xaml" />
+    <ResourceDictionary Source="/UILibrary.Wpf;component/Themes/Controls/Feedback.xaml" />
+    <ResourceDictionary Source="/UILibrary.Wpf;component/Themes/Controls/Printing.xaml" />
+    <ResourceDictionary Source="/UILibrary.Wpf;component/Themes/Controls/Table.xaml" />
+    <ResourceDictionary Source="/UILibrary.Wpf;component/Themes/Controls/Diagram.xaml" />
+    <ResourceDictionary Source="/UILibrary.Wpf;component/Themes/Controls/DevicePicker.xaml" />
+    <ResourceDictionary Source="/UILibrary.Wpf;component/Themes/Controls/Instruments.xaml" />
+    <ResourceDictionary Source="/UILibrary.Wpf;component/Themes/Controls/Window.xaml" />
+    <ResourceDictionary Source="/UILibrary.Wpf;component/Themes/Controls/Docking.xaml" />
+    <ResourceDictionary Source="/UILibrary.Wpf;component/Themes/Controls/Ribbon.xaml" />
+    <ResourceDictionary Source="/UILibrary.Wpf;component/Themes/Controls/DocumentTabs.xaml" />
+  </ResourceDictionary.MergedDictionaries>
+</ResourceDictionary>

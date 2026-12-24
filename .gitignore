@@ -1,0 +1,11 @@
+bin/
+obj/
+.vs/
+*.user
+artifacts/
+TestResults/
+.claude/worktrees/
+.claude/settings.local.json
+
+# Manuals of makers: their copyright.
+docs/*.pdf

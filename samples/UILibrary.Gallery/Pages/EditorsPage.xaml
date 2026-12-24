@@ -1,0 +1,56 @@
+<UserControl x:Class="UILibrary.Gallery.Pages.EditorsPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="urn:uilibrary:wpf">
+  <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <Grid>
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition />
+        <ColumnDefinition Width="16" />
+        <ColumnDefinition />
+      </Grid.ColumnDefinitions>
+      <ui:UiCard Header="Property grid" VerticalAlignment="Top">
+        <StackPanel>
+          <ui:UiPropertyGrid x:Name="Properties" PropertyValueChanged="OnPropertyValueChanged" />
+          <TextBlock x:Name="LastEdit" Text="Change a value" Margin="0,4,0,0" Foreground="{DynamicResource Ui.Brush.TextMuted}" />
+        </StackPanel>
+      </ui:UiCard>
+      <StackPanel Grid.Column="2">
+        <ui:UiCard Header="Choices">
+          <StackPanel>
+            <ui:UiMultiSelectField x:Name="Approvals" Label="Approvals" Placeholder="Choose approvals" ShowSearch="True" Margin="0,0,0,16" />
+            <ui:UiMaskedField Label="Controller address" Mask="099.099.099.099" IncludeLiterals="True" Value="10.0.12.7" HelperText="A point goes to the next part" Margin="0,0,0,16" />
+            <ui:UiMaskedField Label="Drawing number" Mask=">LL-0000" Placeholder="AB-1234" Margin="0,0,0,16" />
+            <ui:UiSuggestField x:Name="Operand" Label="Operand" Placeholder="Type a name, such as motor" DisplayMember="Name" DetailMember="Type"
+                               Hint="Up and Down: choose   Enter: take" Margin="0,0,0,16" />
+            <ui:UiPathField Label="Drawing file" Placeholder="Choose or drop a file" Filter="Drawings (*.dwg;*.dxf)|*.dwg;*.dxf|All files|*.*" MustExist="True" Margin="0,0,0,16" />
+            <Grid Margin="0,0,0,16">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition />
+                <ColumnDefinition Width="12" />
+                <ColumnDefinition />
+              </Grid.ColumnDefinitions>
+              <ui:UiColorField x:Name="WireColor" Label="Wire color" Value="#2A6FDB" />
+              <ui:UiTimeField x:Name="Inspection" Grid.Column="2" Label="Inspection at" Minimum="07:00" Maximum="17:00" Value="13:30" />
+            </Grid>
+            <TextBlock Foreground="{DynamicResource Ui.Brush.TextSecondary}" Margin="0,0,0,4">
+              <Run Text="Ambient temperature: " /><Run Text="{Binding LowerValue, ElementName=Ambient, Mode=OneWay}" /><Run Text=" to " /><Run Text="{Binding UpperValue, ElementName=Ambient, Mode=OneWay}" /><Run Text=" °C" />
+            </TextBlock>
+            <ui:UiRangeSlider x:Name="Ambient" Minimum="-40" Maximum="60" Step="5" LowerValue="-10" UpperValue="40" />
+          </StackPanel>
+        </ui:UiCard>
+        <ui:UiAccordion Margin="0,16,0,0">
+          <ui:UiAccordionItem Header="Supply" IsExpanded="True">
+            <TextBlock Text="Three-phase, 400 V, 50 Hz. Main switch on the door." TextWrapping="Wrap" />
+          </ui:UiAccordionItem>
+          <ui:UiAccordionItem Header="Enclosure">
+            <TextBlock Text="Steel, 800 × 600 × 250 mm, with a mounting plate." TextWrapping="Wrap" />
+          </ui:UiAccordionItem>
+          <ui:UiAccordionItem Header="Delivery">
+            <TextBlock Text="Two weeks after the drawings are approved." TextWrapping="Wrap" />
+          </ui:UiAccordionItem>
+        </ui:UiAccordion>
+      </StackPanel>
+    </Grid>
+  </ScrollViewer>
+</UserControl>

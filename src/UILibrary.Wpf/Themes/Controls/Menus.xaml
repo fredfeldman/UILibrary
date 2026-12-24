@@ -1,0 +1,108 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:ui="clr-namespace:UILibrary.Wpf.Controls"
+                    xmlns:table="clr-namespace:UILibrary.Wpf.Table">
+
+  <Style x:Key="{x:Static MenuItem.SeparatorStyleKey}" TargetType="Separator">
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Separator">
+          <Border Height="1" Margin="4" Background="{DynamicResource Ui.Brush.Border}" />
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <Style TargetType="Menu">
+    <Setter Property="FontFamily" Value="{DynamicResource Ui.FontFamily}" />
+    <Setter Property="FontSize" Value="{DynamicResource Ui.FontSize}" />
+    <Setter Property="Foreground" Value="{DynamicResource Ui.Brush.Text}" />
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+
+  <Style TargetType="MenuItem">
+    <Setter Property="Foreground" Value="{DynamicResource Ui.Brush.Text}" />
+    <Setter Property="ScrollViewer.PanningMode" Value="Both" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="MenuItem">
+          <Border x:Name="Back" Background="Transparent" CornerRadius="4" Padding="4,6">
+            <Grid x:Name="Root">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition x:Name="IconColumn" Width="26" />
+                <ColumnDefinition />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition x:Name="ArrowColumn" Width="20" />
+              </Grid.ColumnDefinitions>
+              <ContentPresenter x:Name="Icon" ContentSource="Icon" HorizontalAlignment="Center" VerticalAlignment="Center" />
+              <TextBlock x:Name="Check" Style="{DynamicResource Ui.Icon}" FontSize="12" Text="{x:Static ui:Glyphs.Check}"
+                         Foreground="{DynamicResource Ui.Brush.AccentText}" Visibility="Collapsed" />
+              <ContentPresenter Grid.Column="1" Margin="4,0" ContentSource="Header" RecognizesAccessKey="True" VerticalAlignment="Center" />
+              <TextBlock x:Name="Gesture" Grid.Column="2" Margin="24,0,0,0" VerticalAlignment="Center" Text="{TemplateBinding InputGestureText}"
+                         Foreground="{DynamicResource Ui.Brush.TextMuted}" />
+              <TextBlock x:Name="Arrow" Grid.Column="3" Style="{DynamicResource Ui.Icon}" FontSize="9" Text="{x:Static ui:Glyphs.ChevronRight}" Visibility="Collapsed" />
+              <Popup x:Name="PART_Popup" AllowsTransparency="True" Focusable="False" Placement="Right" HorizontalOffset="-4" VerticalOffset="-10"
+                     PlacementTarget="{Binding RelativeSource={RelativeSource TemplatedParent}}"
+                     IsOpen="{Binding IsSubmenuOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
+                <ContentControl Style="{DynamicResource Ui.PopupFrame}">
+                  <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                    <ItemsPresenter MinWidth="160" KeyboardNavigation.TabNavigation="Cycle" KeyboardNavigation.DirectionalNavigation="Cycle" />
+                  </ScrollViewer>
+                </ContentControl>
+              </Popup>
+            </Grid>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="Role" Value="TopLevelHeader">
+              <Setter TargetName="IconColumn" Property="Width" Value="0" />
+              <Setter TargetName="ArrowColumn" Property="Width" Value="0" />
+              <Setter TargetName="Back" Property="Padding" Value="8,6" />
+              <Setter TargetName="PART_Popup" Property="Placement" Value="Bottom" />
+              <Setter TargetName="PART_Popup" Property="HorizontalOffset" Value="-8" />
+              <Setter TargetName="PART_Popup" Property="VerticalOffset" Value="0" />
+            </Trigger>
+            <Trigger Property="Role" Value="TopLevelItem">
+              <Setter TargetName="IconColumn" Property="Width" Value="0" />
+              <Setter TargetName="ArrowColumn" Property="Width" Value="0" />
+              <Setter TargetName="Back" Property="Padding" Value="8,6" />
+            </Trigger>
+            <Trigger Property="Role" Value="SubmenuHeader">
+              <Setter TargetName="Arrow" Property="Visibility" Value="Visible" />
+            </Trigger>
+            <Trigger Property="InputGestureText" Value="">
+              <Setter TargetName="Gesture" Property="Visibility" Value="Collapsed" />
+            </Trigger>
+            <Trigger Property="IsChecked" Value="True">
+              <Setter TargetName="Check" Property="Visibility" Value="Visible" />
+              <Setter TargetName="Icon" Property="Visibility" Value="Collapsed" />
+            </Trigger>
+            <Trigger Property="IsHighlighted" Value="True">
+              <Setter TargetName="Back" Property="Background" Value="{DynamicResource Ui.Brush.Hover}" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter TargetName="Root" Property="Opacity" Value="0.4" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <Style TargetType="ContextMenu">
+    <Setter Property="Foreground" Value="{DynamicResource Ui.Brush.Text}" />
+    <Setter Property="FontFamily" Value="{DynamicResource Ui.FontFamily}" />
+    <Setter Property="FontSize" Value="{DynamicResource Ui.FontSize}" />
+    <Setter Property="HasDropShadow" Value="True" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ContextMenu">
+          <ContentControl Style="{DynamicResource Ui.PopupFrame}">
+            <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+              <ItemsPresenter MinWidth="160" KeyboardNavigation.DirectionalNavigation="Cycle" />
+            </ScrollViewer>
+          </ContentControl>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+</ResourceDictionary>

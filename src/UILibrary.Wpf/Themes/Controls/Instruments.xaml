@@ -1,0 +1,253 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:instruments="clr-namespace:UILibrary.Wpf.Instruments"
+                    xmlns:controls="clr-namespace:UILibrary.Wpf.Controls">
+  <!-- Instruments draw themselves. This style only hands them the theme's brushes. -->
+  <Style x:Key="{x:Type instruments:UiInstrument}" TargetType="instruments:UiInstrument">
+    <Setter Property="Foreground" Value="{DynamicResource Ui.Brush.Text}" />
+    <Setter Property="Background" Value="{DynamicResource Ui.Brush.Surface}" />
+    <Setter Property="FontFamily" Value="{DynamicResource Ui.FontFamily}" />
+    <Setter Property="FontSize" Value="{DynamicResource Ui.FontSize}" />
+    <Setter Property="SecondaryBrush" Value="{DynamicResource Ui.Brush.TextSecondary}" />
+    <Setter Property="LineBrush" Value="{DynamicResource Ui.Brush.BorderStrong}" />
+    <Setter Property="TrackBrush" Value="{DynamicResource Ui.Brush.Control}" />
+    <Setter Property="AccentBrush" Value="{DynamicResource Ui.Brush.AccentText}" />
+    <Setter Property="SuccessBrush" Value="{DynamicResource Ui.Brush.Signal.Success}" />
+    <Setter Property="WarningBrush" Value="{DynamicResource Ui.Brush.Signal.Warning}" />
+    <Setter Property="DangerBrush" Value="{DynamicResource Ui.Brush.Signal.Danger}" />
+    <Setter Property="instruments:UiChart.TipBrush" Value="{DynamicResource Ui.Brush.SurfaceRaised}" />
+    <Setter Property="instruments:UiSpectrumBase.DisplayBrush" Value="{DynamicResource Ui.Brush.Field}" />
+    <Setter Property="instruments:UiChartRecorder.PaperBrush" Value="{DynamicResource Ui.Brush.Paper}" />
+    <Setter Property="instruments:UiChartRecorder.PaperLineBrush" Value="{DynamicResource Ui.Brush.PaperLine}" />
+    <Setter Property="instruments:UiChartRecorder.PaperInkBrush" Value="{DynamicResource Ui.Brush.PaperInk}" />
+    <Setter Property="FocusVisualStyle" Value="{DynamicResource Ui.FocusVisual}" />
+    <Setter Property="SnapsToDevicePixels" Value="True" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="instruments:UiInstrument">
+          <Grid />
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+    <Style.Triggers>
+      <Trigger Property="IsEnabled" Value="False">
+        <Setter Property="Opacity" Value="0.45" />
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+
+  <Style x:Key="{x:Type instruments:UiFrequencyReadout}" TargetType="instruments:UiFrequencyReadout">
+    <Setter Property="Foreground" Value="{DynamicResource Ui.Brush.Text}" />
+    <Setter Property="FontFamily" Value="{DynamicResource Ui.FontFamily}" />
+    <Setter Property="FontSize" Value="36" />
+    <Setter Property="SecondaryBrush" Value="{DynamicResource Ui.Brush.TextMuted}" />
+    <Setter Property="AccentBrush" Value="{DynamicResource Ui.Brush.AccentText}" />
+    <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+    <Setter Property="HorizontalAlignment" Value="Left" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="instruments:UiFrequencyReadout">
+          <Grid />
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+    <Style.Triggers>
+      <Trigger Property="IsEnabled" Value="False">
+        <Setter Property="Opacity" Value="0.45" />
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+
+  <Style x:Key="{x:Type instruments:UiKnob}" TargetType="instruments:UiKnob">
+    <Setter Property="Foreground" Value="{DynamicResource Ui.Brush.Text}" />
+    <Setter Property="Background" Value="{DynamicResource Ui.Brush.Control}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Ui.Brush.BorderStrong}" />
+    <Setter Property="TrackBrush" Value="{DynamicResource Ui.Brush.Track}" />
+    <Setter Property="AccentBrush" Value="{DynamicResource Ui.Brush.AccentText}" />
+    <Setter Property="FocusVisualStyle" Value="{DynamicResource Ui.FocusVisual}" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="instruments:UiKnob">
+          <Grid />
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+    <Style.Triggers>
+      <Trigger Property="IsEnabled" Value="False">
+        <Setter Property="Opacity" Value="0.45" />
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+
+  <Style x:Key="{x:Type instruments:UiFaceplate}" TargetType="instruments:UiFaceplate">
+    <Setter Property="Foreground" Value="{DynamicResource Ui.Brush.Text}" />
+    <Setter Property="Background" Value="{DynamicResource Ui.Brush.Surface}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Ui.Brush.Border}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Padding" Value="14,12" />
+    <Setter Property="FontFamily" Value="{DynamicResource Ui.FontFamily}" />
+    <Setter Property="FontSize" Value="{DynamicResource Ui.FontSize}" />
+    <Setter Property="Focusable" Value="False" />
+    <Setter Property="AutomationProperties.Name" Value="{Binding Label, RelativeSource={RelativeSource Self}, TargetNullValue=''}" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="instruments:UiFaceplate">
+          <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
+                  Padding="{TemplateBinding Padding}" CornerRadius="{DynamicResource Ui.CornerRadius}">
+            <DockPanel>
+              <TextBlock DockPanel.Dock="Top" Text="{TemplateBinding Label}" FontSize="{DynamicResource Ui.FontSize.Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+              <TextBlock DockPanel.Dock="Top" Margin="0,2,0,10" Foreground="{DynamicResource Ui.Brush.TextSecondary}" TextTrimming="CharacterEllipsis"><Run Text="From setpoint" /> <Run Text="{Binding DeviationText, RelativeSource={RelativeSource TemplatedParent}, Mode=OneWay}" /></TextBlock>
+              <Grid DockPanel.Dock="Bottom" Margin="0,12,0,0">
+                <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="10" /><ColumnDefinition /></Grid.ColumnDefinitions>
+                <controls:UiNumericField x:Name="PART_Setpoint" Label="Setpoint" Value="{Binding Setpoint, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay, Converter={x:Static instruments:DoubleToDecimal.Instance}}" Step="{Binding Step, RelativeSource={RelativeSource TemplatedParent}, Converter={x:Static instruments:DoubleToDecimal.Instance}}"
+                                         Format="{TemplateBinding Format}" Suffix="{TemplateBinding Unit}" IsReadOnly="{TemplateBinding IsReadOnly}" />
+                <controls:UiNumericField x:Name="OutputField" Grid.Column="2" Label="Output" Value="{Binding Output, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay, Converter={x:Static instruments:DoubleToDecimal.Instance}}" Minimum="0" Maximum="100" Format="0.#" Suffix="%"
+                                         IsReadOnly="{TemplateBinding IsReadOnly}" />
+              </Grid>
+              <UniformGrid DockPanel.Dock="Bottom" Columns="2" Margin="-3,12,-3,0">
+                <ToggleButton x:Name="PART_Auto" Content="Auto" Margin="3,0" />
+                <ToggleButton x:Name="PART_Manual" Content="Manual" Margin="3,0" />
+              </UniformGrid>
+              <Grid MinHeight="160">
+                <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition /></Grid.ColumnDefinitions>
+                <instruments:UiSetpointScale Orientation="Vertical" Label="Measured" Background="Transparent" Value="{TemplateBinding Measured}" Setpoint="{Binding Setpoint, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
+                                             LowLimit="{Binding LowLimit, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}" HighLimit="{Binding HighLimit, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
+                                             Minimum="{TemplateBinding Minimum}" Maximum="{TemplateBinding Maximum}" Step="{TemplateBinding Step}"
+                                             Unit="{TemplateBinding Unit}" Format="{TemplateBinding Format}" IsReadOnly="{TemplateBinding IsReadOnly}" />
+                <instruments:UiSetpointScale x:Name="OutputScale" Grid.Column="1" Orientation="Vertical" Label="Output" Background="Transparent" Value="{TemplateBinding Output}"
+                                             Setpoint="{Binding Output, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}" Unit="%" IsReadOnly="{TemplateBinding IsReadOnly}" />
+              </Grid>
+            </DockPanel>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="Mode" Value="Auto">
+              <Setter TargetName="OutputScale" Property="IsReadOnly" Value="True" />
+              <Setter TargetName="OutputScale" Property="Setpoint" Value="NaN" />
+              <Setter TargetName="OutputField" Property="IsReadOnly" Value="True" />
+            </Trigger>
+            <Trigger Property="IsReadOnly" Value="True">
+              <Setter TargetName="PART_Auto" Property="IsEnabled" Value="False" />
+              <Setter TargetName="PART_Manual" Property="IsEnabled" Value="False" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter Property="Opacity" Value="0.45" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- One alarm. Mark shape = severity, border and words = state. The flashing layer is behind the text, which never flashes. -->
+  <Style x:Key="Ui.AlarmTile" TargetType="Button">
+    <Setter Property="Foreground" Value="{DynamicResource Ui.Brush.Text}" />
+    <Setter Property="FocusVisualStyle" Value="{DynamicResource Ui.FocusVisual}" />
+    <Setter Property="AutomationProperties.Name" Value="{Binding Description}" />
+    <Setter Property="ToolTip" Value="{Binding Name}" />
+    <Setter Property="Margin" Value="4" />
+    <Setter Property="MinHeight" Value="78" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Button">
+          <Grid>
+            <Border Background="{DynamicResource Ui.Brush.Field}" CornerRadius="{DynamicResource Ui.CornerRadius}" />
+            <Border x:Name="Fill" CornerRadius="{DynamicResource Ui.CornerRadius}" />
+            <Border x:Name="Edge" BorderThickness="1" BorderBrush="{DynamicResource Ui.Brush.Border}" CornerRadius="{DynamicResource Ui.CornerRadius}" />
+            <Border x:Name="Overlay" CornerRadius="{DynamicResource Ui.CornerRadius}" />
+            <Grid Margin="12,10">
+              <Grid.ColumnDefinitions><ColumnDefinition Width="22" /><ColumnDefinition /></Grid.ColumnDefinitions>
+              <Path x:Name="Mark" Width="13" Height="13" Stretch="Uniform" Margin="0,3,0,0" HorizontalAlignment="Left" VerticalAlignment="Top"
+                    Data="M6,0 L12,6 L6,12 L0,6 Z" Stroke="{DynamicResource Ui.Brush.TextMuted}" StrokeThickness="1.5" StrokeLineJoin="Round" />
+              <StackPanel Grid.Column="1">
+                <TextBlock x:Name="AlarmName" Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap" MaxHeight="36" TextTrimming="CharacterEllipsis" />
+                <TextBlock x:Name="AlarmState" Text="{Binding StateText}" Margin="0,3,0,0" FontSize="{DynamicResource Ui.FontSize.Small}" TextTrimming="CharacterEllipsis" />
+                <TextBlock x:Name="AlarmDetail" Text="{Binding Detail}" FontSize="{DynamicResource Ui.FontSize.Small}" Foreground="{DynamicResource Ui.Brush.TextSecondary}" TextTrimming="CharacterEllipsis" />
+              </StackPanel>
+            </Grid>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <DataTrigger Binding="{Binding Severity}" Value="Warning">
+              <Setter TargetName="Mark" Property="Data" Value="M6,0 L12,11 L0,11 Z" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding State}" Value="Normal">
+              <Setter TargetName="AlarmName" Property="Foreground" Value="{DynamicResource Ui.Brush.TextSecondary}" />
+              <Setter TargetName="AlarmState" Property="Foreground" Value="{DynamicResource Ui.Brush.TextMuted}" />
+            </DataTrigger>
+            <MultiDataTrigger>
+              <MultiDataTrigger.Conditions><Condition Binding="{Binding IsActive}" Value="True" /><Condition Binding="{Binding Severity}" Value="Alarm" /></MultiDataTrigger.Conditions>
+              <Setter TargetName="Fill" Property="Background" Value="{DynamicResource Ui.Brush.DangerSubtle}" />
+              <Setter TargetName="Edge" Property="BorderBrush" Value="{DynamicResource Ui.Brush.Signal.Danger}" />
+              <Setter TargetName="Mark" Property="Fill" Value="{DynamicResource Ui.Brush.Signal.Danger}" />
+              <Setter TargetName="Mark" Property="Stroke" Value="{DynamicResource Ui.Brush.Signal.Danger}" />
+            </MultiDataTrigger>
+            <MultiDataTrigger>
+              <MultiDataTrigger.Conditions><Condition Binding="{Binding IsActive}" Value="True" /><Condition Binding="{Binding Severity}" Value="Warning" /></MultiDataTrigger.Conditions>
+              <Setter TargetName="Fill" Property="Background" Value="{DynamicResource Ui.Brush.WarningSubtle}" />
+              <Setter TargetName="Edge" Property="BorderBrush" Value="{DynamicResource Ui.Brush.Signal.Warning}" />
+              <Setter TargetName="Mark" Property="Fill" Value="{DynamicResource Ui.Brush.Signal.Warning}" />
+              <Setter TargetName="Mark" Property="Stroke" Value="{DynamicResource Ui.Brush.Signal.Warning}" />
+            </MultiDataTrigger>
+            <DataTrigger Binding="{Binding State}" Value="Cleared">
+              <Setter TargetName="Edge" Property="BorderBrush" Value="{DynamicResource Ui.Brush.TextSecondary}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding NeedsAcknowledge}" Value="True">
+              <Setter TargetName="Edge" Property="BorderThickness" Value="3" />
+              <Setter TargetName="Edge" Property="Opacity" Value="{Binding Flash, RelativeSource={RelativeSource AncestorType={x:Type instruments:UiAlarmPanel}}}" />
+              <Setter TargetName="Fill" Property="Opacity" Value="{Binding Flash, RelativeSource={RelativeSource AncestorType={x:Type instruments:UiAlarmPanel}}}" />
+              <Setter Property="Cursor" Value="Hand" />
+              <Setter Property="ToolTip" Value="Click to acknowledge" />
+            </DataTrigger>
+            <MultiDataTrigger>
+              <MultiDataTrigger.Conditions>
+                <Condition Binding="{Binding NeedsAcknowledge}" Value="True" />
+                <Condition Binding="{Binding IsMouseOver, RelativeSource={RelativeSource Self}}" Value="True" />
+              </MultiDataTrigger.Conditions>
+              <Setter TargetName="Overlay" Property="Background" Value="{DynamicResource Ui.Brush.Hover}" />
+            </MultiDataTrigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <Style TargetType="instruments:UiAlarmPanel">
+    <Setter Property="Foreground" Value="{DynamicResource Ui.Brush.Text}" />
+    <Setter Property="FontFamily" Value="{DynamicResource Ui.FontFamily}" />
+    <Setter Property="FontSize" Value="{DynamicResource Ui.FontSize}" />
+    <Setter Property="AutomationProperties.Name" Value="{Binding Label, RelativeSource={RelativeSource Self}}" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="instruments:UiAlarmPanel">
+          <DockPanel Background="{TemplateBinding Background}">
+            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+              <Button x:Name="AcknowledgeAll" DockPanel.Dock="Right" Content="Acknowledge all" Command="{x:Static instruments:UiAlarmPanel.AcknowledgeAllCommand}" />
+              <TextBlock Text="{TemplateBinding Label}" FontSize="{DynamicResource Ui.FontSize.Title}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,14,0" />
+              <TextBlock x:Name="PART_Summary" Text="{TemplateBinding Summary}" Foreground="{DynamicResource Ui.Brush.TextSecondary}" VerticalAlignment="Center"
+                         TextTrimming="CharacterEllipsis" AutomationProperties.LiveSetting="Assertive" />
+            </DockPanel>
+            <instruments:AlarmScroller Style="{DynamicResource {x:Type ScrollViewer}}" VerticalScrollBarVisibility="Auto" Focusable="False" Margin="-4">
+              <ItemsControl ItemsSource="{TemplateBinding Alarms}" Focusable="False">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <UniformGrid Columns="{Binding Columns, RelativeSource={RelativeSource AncestorType={x:Type instruments:UiAlarmPanel}}}" VerticalAlignment="Top" />
+                  </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <Button Style="{DynamicResource Ui.AlarmTile}" />
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </instruments:AlarmScroller>
+          </DockPanel>
+          <ControlTemplate.Triggers>
+            <Trigger Property="AllowAcknowledgeAll" Value="False">
+              <Setter TargetName="AcknowledgeAll" Property="Visibility" Value="Collapsed" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+</ResourceDictionary>

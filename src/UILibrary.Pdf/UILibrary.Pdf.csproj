@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>PDF viewer for UILibrary. Draws with PDFium.</Description>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591;CS1573</NoWarn>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Reads files of strangers in native code: keep it up to date. -->
+    <PackageReference Include="bblanchon.PDFium.Win32" Version="162.0.8230" />
+    <ProjectReference Include="..\UILibrary.Wpf\UILibrary.Wpf.csproj" />
+  </ItemGroup>
+</Project>

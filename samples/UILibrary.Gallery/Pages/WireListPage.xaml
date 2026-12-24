@@ -1,0 +1,23 @@
+<UserControl x:Class="UILibrary.Gallery.Pages.WireListPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="urn:uilibrary:wpf">
+  <DockPanel>
+    <TextBlock DockPanel.Dock="Bottom" Margin="4,10,0,0" TextWrapping="Wrap" Foreground="{DynamicResource Ui.Brush.TextMuted}"
+               Text="Paste cells from Excel with Ctrl+V. Select wire numbers and press Ctrl+Shift+D to number them on from the first, or Ctrl+D to copy it down. Delete empties cells, Ctrl+Z takes back." />
+    <ui:UiTable x:Name="Wires" Title="Wire list" AutoGenerateColumns="False" CanUserAddRows="True" AllowBlockEdit="True"
+                ShowViewsButton="True" ShowFilterBuilderButton="True" ShowExportButton="True">
+      <ui:UiTable.Columns>
+        <DataGridTextColumn Header="Wire" Width="110" Binding="{Binding Number}" />
+        <ui:UiComboColumn x:Name="Sizes" Header="Size" Width="120" Binding="{Binding Size}" />
+        <ui:UiColorColumn Header="Color" Width="190" Binding="{Binding Color}" UseWireCodes="True" />
+        <ui:UiComboColumn Header="Use" Width="120" Binding="{Binding Use}" />
+        <ui:UiNumberColumn Header="Length" Width="125" Binding="{Binding Length, StringFormat={}{0:N1} m, ValidatesOnDataErrors=True}" ui:UiColumn.Summary="Sum" />
+        <ui:UiSuggestColumn x:Name="Parts" Header="Ferrule" Width="*" MinWidth="130" Binding="{Binding Part}" DisplayMember="Number" DetailMember="Name" />
+        <ui:UiDateColumn Header="Tested" Width="140" Binding="{Binding Tested}" />
+        <ui:UiToggleColumn Header="Shielded" Width="115" Binding="{Binding Shielded}" />
+        <ui:UiButtonColumn Width="90" Content="Show" ToolTip="Show the ends of the wire" Click="OnShow" />
+      </ui:UiTable.Columns>
+    </ui:UiTable>
+  </DockPanel>
+</UserControl>

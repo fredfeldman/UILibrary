@@ -1,0 +1,41 @@
+<UserControl x:Class="UILibrary.Gallery.Pages.DocumentsPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="urn:uilibrary:wpf">
+  <DockPanel>
+    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12" LastChildFill="False">
+      <Button Content="New document" ui:UiIcon.Glyph="{x:Static ui:Glyphs.Add}" Click="OnNew" />
+      <Button Content="Save" Margin="8,0,0,0" ui:UiIcon.Glyph="{x:Static ui:Glyphs.Save}" Click="OnSave" />
+      <Button Content="Close all" Margin="8,0,0,0" Style="{DynamicResource Ui.Button.Ghost}" Command="ui:UiDocumentTabs.CloseAllCommand" CommandTarget="{Binding ElementName=Documents}" />
+      <TextBlock Margin="16,0,0,0" VerticalAlignment="Center" Foreground="{DynamicResource Ui.Brush.TextMuted}" Text="Type in a document and close it. The middle mouse button and Ctrl+F4 close too" />
+    </DockPanel>
+    <ui:UiDocumentTabs x:Name="Documents" TabClosing="OnClosing">
+      <ui:UiDocumentTab Header="Read me" CanClose="False" ui:UiIcon.Glyph="{x:Static ui:Glyphs.Info}">
+        <TextBlock Margin="16" TextWrapping="Wrap" Text="This tab cannot be closed. The others ask first when they have unsaved changes." />
+      </ui:UiDocumentTab>
+      <!-- An app has a code editor here. The colors of the theme are what this shows. -->
+      <ui:UiDocumentTab x:Name="CodeTab" Header="Code colors">
+        <Border Background="{DynamicResource Ui.Brush.Field}" Padding="16">
+          <TextBlock FontFamily="Cascadia Mono, Consolas" FontSize="14" LineHeight="22">
+          <Run Text="(* Starts the pump when the tank is full. *)" Foreground="{DynamicResource Ui.Brush.Code.Comment}" /><LineBreak />
+          <Run Text="PROGRAM" Foreground="{DynamicResource Ui.Brush.Code.Keyword}" /><Run Text=" PumpControl" /><LineBreak />
+          <Run Text="VAR" Foreground="{DynamicResource Ui.Brush.Code.Keyword}" /><LineBreak />
+          <Run Text="    Level " /><Run Text="AT" Foreground="{DynamicResource Ui.Brush.Code.Keyword}" /><Run Text=" " /><Run Text="%IW2" Foreground="{DynamicResource Ui.Brush.Code.Address}" /><Run Text=" : " /><Run Text="INT" Foreground="{DynamicResource Ui.Brush.Code.Type}" /><Run Text=";" /><LineBreak />
+          <Run Text="    Pump " /><Run Text="AT" Foreground="{DynamicResource Ui.Brush.Code.Keyword}" /><Run Text=" " /><Run Text="%QX0.1" Foreground="{DynamicResource Ui.Brush.Code.Address}" /><Run Text=" : " /><Run Text="BOOL" Foreground="{DynamicResource Ui.Brush.Code.Type}" /><Run Text=";" /><LineBreak />
+          <Run Text="    Delay : " /><Run Text="TON" Foreground="{DynamicResource Ui.Brush.Code.Type}" /><Run Text=";" /><LineBreak />
+          <Run Text="    State : " /><Run Text="STRING" Foreground="{DynamicResource Ui.Brush.Code.Type}" /><Run Text=" := " /><Run Text="'Waiting'" Foreground="{DynamicResource Ui.Brush.Code.String}" /><Run Text=";" /><LineBreak />
+          <Run Text="END_VAR" Foreground="{DynamicResource Ui.Brush.Code.Keyword}" /><LineBreak />
+          <LineBreak />
+          <Run Text="Delay(IN := Level > " /><Run Text="850" Foreground="{DynamicResource Ui.Brush.Code.Number}" /><Run Text=", PT := " /><Run Text="T#5s" Foreground="{DynamicResource Ui.Brush.Code.Number}" /><Run Text=");" /><LineBreak />
+          <Run Text="IF" Foreground="{DynamicResource Ui.Brush.Code.Keyword}" /><Run Text=" Delay.Q " /><Run Text="THEN" Foreground="{DynamicResource Ui.Brush.Code.Keyword}" /><Run Text="  " /><Run Text="// full for five seconds" Foreground="{DynamicResource Ui.Brush.Code.Comment}" /><LineBreak />
+          <Run Text="    Pump := " /><Run Text="TRUE" Foreground="{DynamicResource Ui.Brush.Code.Keyword}" /><Run Text=";" /><LineBreak />
+          <Run Text="    State := " /><Run Text="'Running'" Foreground="{DynamicResource Ui.Brush.Code.String}" /><Run Text=";" /><LineBreak />
+          <Run Text="END_IF" Foreground="{DynamicResource Ui.Brush.Code.Keyword}" /><LineBreak />
+          <Run Text="Pmup" Foreground="{DynamicResource Ui.Brush.Code.Error}" TextDecorations="Underline" /><Run Text=" := " /><Run Text="FALSE" Foreground="{DynamicResource Ui.Brush.Code.Keyword}" /><Run Text=";  " /><Run Text="// a name that does not exist" Foreground="{DynamicResource Ui.Brush.Code.Comment}" /><LineBreak />
+          <Run Text="END_PROGRAM" Foreground="{DynamicResource Ui.Brush.Code.Keyword}" />
+          </TextBlock>
+        </Border>
+      </ui:UiDocumentTab>
+    </ui:UiDocumentTabs>
+  </DockPanel>
+</UserControl>

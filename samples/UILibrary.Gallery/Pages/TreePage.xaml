@@ -1,0 +1,24 @@
+<UserControl x:Class="UILibrary.Gallery.Pages.TreePage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="urn:uilibrary:wpf">
+  <ui:UiTreeList x:Name="Parts" Title="Parts of the panel" ChildrenPath="Parts" AutoExpandLevels="2" ShowPrintButton="True" ShowExportButton="True">
+    <ui:UiTreeList.ToolbarContent>
+      <StackPanel Orientation="Horizontal">
+        <Button Content="Expand all" Command="{x:Static ui:UiTreeList.ExpandAllCommand}" CommandTarget="{Binding ElementName=Parts}" />
+        <Button Content="Collapse all" Margin="8,0,0,0" Command="{x:Static ui:UiTreeList.CollapseAllCommand}" CommandTarget="{Binding ElementName=Parts}" />
+      </StackPanel>
+    </ui:UiTreeList.ToolbarContent>
+    <ui:UiTreeList.Columns>
+      <DataGridTextColumn Header="Part" Width="2*" MinWidth="220" Binding="{Binding Name}" />
+      <DataGridTextColumn Header="Tag" Width="*" MinWidth="90" Binding="{Binding Tag}" />
+      <ui:UiStatusColumn Header="Status" Width="130" Binding="{Binding Status}">
+        <ui:StatusRule Value="Mounted" Tone="Success" />
+        <ui:StatusRule Value="Ordered" Tone="Accent" />
+        <ui:StatusRule Value="Missing" Tone="Danger" />
+      </ui:UiStatusColumn>
+      <ui:UiNumberColumn Header="Quantity" Width="130" Binding="{Binding Quantity, StringFormat=N0}" ui:UiColumn.Summary="Sum" />
+      <ui:UiNumberColumn Header="Weight (kg)" Width="140" Binding="{Binding Weight, StringFormat=N1}" ui:UiColumn.Summary="Sum" />
+    </ui:UiTreeList.Columns>
+  </ui:UiTreeList>
+</UserControl>

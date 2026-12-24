@@ -1,0 +1,36 @@
+# UILibrary releases
+
+This repository starts with version 0.4.0. Earlier versions are not in it.
+
+## 0.4.0
+
+- The library has no controllers, drives, compressors, valves, transmitters or compressor envelopes of a make any more. This data belongs in the apps that need it. The general symbols and the panel parts of
+  real makers, such as contactors, relays, breakers and power supplies, are still here.
+- A device now says itself what the library knew before: other search words, outline sizes, the parts and limits of its expansion chain, and which piping component it can be.
+  [Devices of your own maker](docs/devices.md#devices-of-your-own-maker) tells how.
+- `CompressorEnvelope` holds an envelope that a maker published.
+
+For apps that used the devices that are gone: a saved file opens when the app adds devices with the same ids to its library. `ProjectChecks.Run` no longer has checks for one make: put them in `Check` of
+your project. The parts list puts no maker first unless `FirstManufacturer` names one.
+
+## 0.3.0
+
+The first release of the library on its own, as three packages: `UILibrary.Wpf`, `UILibrary.Data` and `UILibrary.Pdf`.
+
+What it has:
+
+- **Fields:** text, number, date, time, path, list, password, color, masks and suggestions, with validation. A property grid and an accordion.
+- **Tables:** search, filters with conditions, groups, totals, named views, editing like a spreadsheet with undo, colors by condition, row details, a tree list, and comparing two revisions.
+- **Windows:** docking panes, a ribbon, document tabs, a busy cover, notifications and messages.
+- **Paper and files:** reports, preview, printing, Excel, Word, CSV and pictures, barcodes, and a PDF viewer.
+- **Diagrams:** an editor for wiring and piping with devices of real makers, checks, parts lists, and projects of several sheets.
+- **Instruments:** gauges, lamps, alarms, trend and bar charts, recorders and compressor envelopes. New are an oscilloscope, a heat map, a state timeline, an X-Y chart, a pressure-enthalpy diagram for 18 refrigerants,
+  a controller faceplate, a setpoint scale, a selector switch, a push button, and the parts of a radio receiver.
+- **Live values** over Modbus and BACnet/IP.
+- **Themes:** `ModernDark`, `ModernLight`, `Paper`, `Workbench`, `ControlRoom`, `RadioConsole`, `Spectrum`, `Starship`, `Hologram`, `Bridge`, `HighContrastDark` and `Print`.
+
+For apps that used the source code before:
+
+- A palette of your own needs the keys `Ui.Brush.Button`, `Ui.Brush.ButtonText` and `Ui.TitleBar.CornerRadius`. [Add a theme](docs/themes.md#add-a-theme) tells what they are for.
+- Drawings are painted again when the theme changes.
+- Members can still change before version 1.0. This page will name what breaks.

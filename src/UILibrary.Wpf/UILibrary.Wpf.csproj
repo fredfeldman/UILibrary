@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>Themeable WPF controls: fields, data tables, docking, ribbon, reports, barcodes, wiring and piping diagrams, instruments.</Description>
+    <!-- Shows the comments in IntelliSense, and tools/ApiDocs makes docs/api from them. Not every member needs a comment. -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591;CS1573</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\UILibrary.Data\UILibrary.Data.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Made by tools/Refrigerants/make.py -->
+    <EmbeddedResource Include="Instruments\Refrigerants.bin" LogicalName="Refrigerants.bin" />
+  </ItemGroup>
+</Project>

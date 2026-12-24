@@ -1,0 +1,145 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:ui="clr-namespace:UILibrary.Wpf.Controls">
+
+  <Style TargetType="ui:UiBusyCover">
+    <Setter Property="Background" Value="{DynamicResource Ui.Brush.Window}" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ui:UiBusyCover">
+          <Grid>
+            <ContentPresenter x:Name="PART_Content" />
+            <!-- See-through until it covers, but in the way of the mouse from the start -->
+            <Border x:Name="PART_Cover" Background="Transparent" Visibility="Collapsed" Focusable="True" FocusVisualStyle="{x:Null}"
+                    KeyboardNavigation.IsTabStop="False" Cursor="Wait">
+              <Grid x:Name="Panel" Visibility="Collapsed">
+                <Border Background="{TemplateBinding Background}" Opacity="0.7" />
+                <ContentControl Style="{DynamicResource Ui.PopupFrame}" Padding="20,16" MaxWidth="360" HorizontalAlignment="Center" VerticalAlignment="Center">
+                  <StackPanel MinWidth="200">
+                    <TextBlock x:Name="Text" Text="{TemplateBinding Message}" TextWrapping="Wrap" TextAlignment="Center" Margin="0,0,0,12" />
+                    <ProgressBar x:Name="Bar" Value="{Binding Progress, RelativeSource={RelativeSource TemplatedParent}, Mode=OneWay, TargetNullValue=0}"
+                                 AutomationProperties.Name="Progress" />
+                    <Button x:Name="Cancel" Content="Cancel" Command="{TemplateBinding CancelCommand}" HorizontalAlignment="Center" Margin="0,16,0,0" Cursor="Arrow" />
+                  </StackPanel>
+                </ContentControl>
+              </Grid>
+            </Border>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsCovering" Value="True">
+              <Setter TargetName="Panel" Property="Visibility" Value="Visible" />
+            </Trigger>
+            <Trigger Property="Message" Value="{x:Null}">
+              <Setter TargetName="Text" Property="Visibility" Value="Collapsed" />
+            </Trigger>
+            <Trigger Property="Message" Value="">
+              <Setter TargetName="Text" Property="Visibility" Value="Collapsed" />
+            </Trigger>
+            <!-- Only while it shows: a bar that moves out of sight costs time too -->
+            <MultiTrigger>
+              <MultiTrigger.Conditions>
+                <Condition Property="Progress" Value="{x:Null}" />
+                <Condition Property="IsCovering" Value="True" />
+              </MultiTrigger.Conditions>
+              <Setter TargetName="Bar" Property="IsIndeterminate" Value="True" />
+            </MultiTrigger>
+            <Trigger Property="CancelCommand" Value="{x:Null}">
+              <Setter TargetName="Cancel" Property="Visibility" Value="Collapsed" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <DataTemplate x:Key="Ui.Notification" DataType="{x:Type ui:Notification}">
+    <ContentControl x:Name="Card" Style="{DynamicResource Ui.PopupFrame}" Padding="12,10,8,10">
+      <DockPanel>
+        <TextBlock x:Name="Icon" DockPanel.Dock="Left" Style="{DynamicResource Ui.Icon}" FontSize="16" VerticalAlignment="Top" Margin="0,1,10,0"
+                   Text="{x:Static ui:Glyphs.Info}" Foreground="{DynamicResource Ui.Brush.TextSecondary}" />
+        <Button DockPanel.Dock="Right" Style="{DynamicResource Ui.Button.Icon}" FontSize="10" VerticalAlignment="Top" Margin="8,-2,0,0" ui:UiIcon.Glyph="{x:Static ui:Glyphs.Clear}"
+                Command="{x:Static ui:UiNotifications.CloseCommand}" CommandParameter="{Binding}" AutomationProperties.Name="Close" />
+        <ui:UiBadge x:Name="Count" DockPanel.Dock="Right" VerticalAlignment="Top" Margin="8,0,0,0" Content="{Binding Count}" ContentStringFormat="×{0}" />
+        <StackPanel>
+          <TextBlock x:Name="Title" Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,2" />
+          <ScrollViewer MaxHeight="104" VerticalScrollBarVisibility="Auto" Focusable="False">
+            <TextBlock Text="{Binding Text}" TextWrapping="Wrap" />
+          </ScrollViewer>
+          <Button x:Name="Act" Content="{Binding ActionText}" Command="{x:Static ui:UiNotifications.ActCommand}" CommandParameter="{Binding}"
+                  HorizontalAlignment="Left" MinHeight="28" Margin="0,8,0,0" />
+        </StackPanel>
+      </DockPanel>
+    </ContentControl>
+    <DataTemplate.Triggers>
+      <EventTrigger RoutedEvent="FrameworkElement.Loaded">
+        <BeginStoryboard>
+          <Storyboard>
+            <DoubleAnimation Storyboard.TargetName="Card" Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.15" />
+          </Storyboard>
+        </BeginStoryboard>
+      </EventTrigger>
+      <DataTrigger Binding="{Binding Title}" Value="{x:Null}">
+        <Setter TargetName="Title" Property="Visibility" Value="Collapsed" />
+      </DataTrigger>
+      <DataTrigger Binding="{Binding Count}" Value="1">
+        <Setter TargetName="Count" Property="Visibility" Value="Collapsed" />
+      </DataTrigger>
+      <DataTrigger Binding="{Binding ActionText}" Value="{x:Null}">
+        <Setter TargetName="Act" Property="Visibility" Value="Collapsed" />
+      </DataTrigger>
+      <DataTrigger Binding="{Binding Tone}" Value="Accent">
+        <Setter TargetName="Icon" Property="Foreground" Value="{DynamicResource Ui.Brush.AccentText}" />
+      </DataTrigger>
+      <DataTrigger Binding="{Binding Tone}" Value="Success">
+        <Setter TargetName="Icon" Property="Foreground" Value="{DynamicResource Ui.Brush.Success}" />
+        <Setter TargetName="Icon" Property="Text" Value="{x:Static ui:Glyphs.Check}" />
+      </DataTrigger>
+      <DataTrigger Binding="{Binding Tone}" Value="Warning">
+        <Setter TargetName="Icon" Property="Foreground" Value="{DynamicResource Ui.Brush.Warning}" />
+        <Setter TargetName="Icon" Property="Text" Value="{x:Static ui:Glyphs.Warning}" />
+      </DataTrigger>
+      <DataTrigger Binding="{Binding Tone}" Value="Danger">
+        <Setter TargetName="Icon" Property="Foreground" Value="{DynamicResource Ui.Brush.Danger}" />
+        <Setter TargetName="Icon" Property="Text" Value="{x:Static ui:Glyphs.Error}" />
+      </DataTrigger>
+    </DataTemplate.Triggers>
+  </DataTemplate>
+
+  <!-- No background anywhere around the messages: the mouse goes through to what is below. -->
+  <Style TargetType="ui:UiNotifications">
+    <Setter Property="Width" Value="360" />
+    <Setter Property="Margin" Value="8" />
+    <Setter Property="HorizontalAlignment" Value="Right" />
+    <Setter Property="VerticalAlignment" Value="Bottom" />
+    <Setter Property="KeyboardNavigation.TabNavigation" Value="Continue" />
+    <Setter Property="AutomationProperties.Name" Value="Messages" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ui:UiNotifications">
+          <StackPanel>
+            <ContentControl x:Name="More" Style="{DynamicResource Ui.PopupFrame}" HorizontalAlignment="Right" Padding="12,2,2,2">
+              <StackPanel Orientation="Horizontal">
+                <TextBlock VerticalAlignment="Center" Foreground="{DynamicResource Ui.Brush.TextSecondary}"
+                           Text="{Binding HiddenCount, RelativeSource={RelativeSource TemplatedParent}, StringFormat={}{0} more}" />
+                <Button Content="Close all" Style="{DynamicResource Ui.Button.Ghost}" MinHeight="26" Margin="4,0,0,0" Command="{x:Static ui:UiNotifications.CloseAllCommand}" />
+              </StackPanel>
+            </ContentControl>
+            <ItemsControl x:Name="PART_Items" Focusable="False" ItemTemplate="{StaticResource Ui.Notification}"
+                          ItemsSource="{Binding Shown, RelativeSource={RelativeSource TemplatedParent}}">
+              <ItemsControl.Template>
+                <ControlTemplate TargetType="ItemsControl">
+                  <ItemsPresenter />
+                </ControlTemplate>
+              </ItemsControl.Template>
+            </ItemsControl>
+          </StackPanel>
+          <ControlTemplate.Triggers>
+            <Trigger Property="HiddenCount" Value="0">
+              <Setter TargetName="More" Property="Visibility" Value="Collapsed" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+</ResourceDictionary>

@@ -1,0 +1,126 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=System.Runtime">
+  <!-- Paper: ink on warm cream paper. It has the same keys as Modern Dark; a test checks that. -->
+  <sys:Boolean x:Key="Ui.IsDark">False</sys:Boolean>
+  <sys:Boolean x:Key="Ui.IsHighContrast">False</sys:Boolean>
+
+  <!-- Surfaces, back to front -->
+  <SolidColorBrush x:Key="Ui.Brush.Window" Color="#EDE6D4" />
+  <SolidColorBrush x:Key="Ui.Brush.Surface" Color="#FAF6EA" />
+  <SolidColorBrush x:Key="Ui.Brush.SurfaceRaised" Color="#FDFAF1" />
+  <SolidColorBrush x:Key="Ui.Brush.TableHeader" Color="#F1EAD9" />
+  <SolidColorBrush x:Key="Ui.Brush.RowAlternate" Color="#08503C14" />
+
+  <!-- Lines -->
+  <SolidColorBrush x:Key="Ui.Brush.BorderSubtle" Color="#E0D7C1" />
+  <SolidColorBrush x:Key="Ui.Brush.Border" Color="#CBBFA4" />
+  <SolidColorBrush x:Key="Ui.Brush.BorderStrong" Color="#857A63" />
+  <SolidColorBrush x:Key="Ui.Brush.WindowEdge" Color="Transparent" />
+
+  <!-- Title bar of a window. Its content has the theme named here, or that of the window when empty -->
+  <SolidColorBrush x:Key="Ui.Brush.TitleBar" Color="Transparent" />
+  <SolidColorBrush x:Key="Ui.Brush.TitleBarText" Color="#514939" />
+  <x:Static x:Key="Ui.TitleBar.Theme" Member="sys:String.Empty" />
+  <CornerRadius x:Key="Ui.TitleBar.CornerRadius">0</CornerRadius>
+
+  <!-- Text -->
+  <SolidColorBrush x:Key="Ui.Brush.Text" Color="#2B2620" />
+  <SolidColorBrush x:Key="Ui.Brush.TextSecondary" Color="#514939" />
+  <SolidColorBrush x:Key="Ui.Brush.TextMuted" Color="#625946" />
+
+  <!-- Interactive fills. Hover and Pressed are overlays drawn on top of any fill. -->
+  <SolidColorBrush x:Key="Ui.Brush.Field" Color="#FEFCF5" />
+  <SolidColorBrush x:Key="Ui.Brush.Control" Color="#E8DFCA" />
+  <SolidColorBrush x:Key="Ui.Brush.Button" Color="#E8DFCA" />
+  <SolidColorBrush x:Key="Ui.Brush.ButtonText" Color="#2B2620" />
+  <SolidColorBrush x:Key="Ui.Brush.Hover" Color="#12503C14" />
+  <SolidColorBrush x:Key="Ui.Brush.Pressed" Color="#1C503C14" />
+  <SolidColorBrush x:Key="Ui.Brush.Track" Color="#CFC4AB" />
+  <SolidColorBrush x:Key="Ui.Brush.ScrollThumb" Color="#BDB196" />
+  <SolidColorBrush x:Key="Ui.Brush.ScrollThumbHover" Color="#857A63" />
+
+  <!-- Accent. ThemeResources.Accent replaces this family. -->
+  <SolidColorBrush x:Key="Ui.Brush.Accent" Color="#2F5F8F" />
+  <SolidColorBrush x:Key="Ui.Brush.AccentText" Color="#28547F" />
+  <SolidColorBrush x:Key="Ui.Brush.AccentSubtle" Color="#262F5F8F" />
+  <SolidColorBrush x:Key="Ui.Brush.Selected" Color="#332F5F8F" />
+  <SolidColorBrush x:Key="Ui.Brush.OnAccent" Color="#FFFFFF" />
+
+  <!-- Status -->
+  <SolidColorBrush x:Key="Ui.Brush.Success" Color="#2F6338" />
+  <SolidColorBrush x:Key="Ui.Brush.SuccessSubtle" Color="#242F6338" />
+  <SolidColorBrush x:Key="Ui.Brush.Warning" Color="#7A4A00" />
+  <SolidColorBrush x:Key="Ui.Brush.WarningSubtle" Color="#38D9951A" />
+  <SolidColorBrush x:Key="Ui.Brush.Danger" Color="#A02A22" />
+  <SolidColorBrush x:Key="Ui.Brush.DangerSubtle" Color="#1FA02A22" />
+  <SolidColorBrush x:Key="Ui.Brush.DangerFill" Color="#AE372E" />
+  <SolidColorBrush x:Key="Ui.Brush.OnDanger" Color="#FFFFFF" />
+
+  <!-- Status as a filled shape: lamps, gauge ranges, alarm marks. Never text, so a light theme can keep them bright. -->
+  <SolidColorBrush x:Key="Ui.Brush.Signal.Success" Color="#3B8A4A" />
+  <SolidColorBrush x:Key="Ui.Brush.Signal.Warning" Color="#BF7400" />
+  <SolidColorBrush x:Key="Ui.Brush.Signal.Danger" Color="#BF3329" />
+
+  <!-- Diagrams, on the Field color: what lies around a paper sheet, and device boxes -->
+  <SolidColorBrush x:Key="Ui.Brush.Desk" Color="#D8CEB6" />
+  <SolidColorBrush x:Key="Ui.Brush.Device" Color="#F3ECDB" />
+
+  <!-- Wire insulation in diagrams, by IEC 60757 code. Shifted where needed to show on the Field surface: white is a
+       light grey here, so diagrams also print the code. -->
+  <SolidColorBrush x:Key="Ui.Brush.Wire.BK" Color="#2B2620" />
+  <SolidColorBrush x:Key="Ui.Brush.Wire.BN" Color="#85502A" />
+  <SolidColorBrush x:Key="Ui.Brush.Wire.RD" Color="#C22A24" />
+  <SolidColorBrush x:Key="Ui.Brush.Wire.OG" Color="#CF640A" />
+  <SolidColorBrush x:Key="Ui.Brush.Wire.YE" Color="#A98C00" />
+  <SolidColorBrush x:Key="Ui.Brush.Wire.GN" Color="#24803A" />
+  <SolidColorBrush x:Key="Ui.Brush.Wire.BU" Color="#2A62B8" />
+  <SolidColorBrush x:Key="Ui.Brush.Wire.VT" Color="#7549B8" />
+  <SolidColorBrush x:Key="Ui.Brush.Wire.GY" Color="#6F6E6A" />
+  <SolidColorBrush x:Key="Ui.Brush.Wire.WH" Color="#AAA492" />
+  <SolidColorBrush x:Key="Ui.Brush.Wire.PK" Color="#CC568B" />
+  <SolidColorBrush x:Key="Ui.Brush.Wire.TQ" Color="#0F8282" />
+
+  <!-- Chart series, in fixed order. Neighbors stay apart for color-blind readers on the Surface color; check that again when
+       changing one. -->
+  <SolidColorBrush x:Key="Ui.Brush.Series.1" Color="#2A6FC4" />
+  <SolidColorBrush x:Key="Ui.Brush.Series.2" Color="#DB5E1F" />
+  <SolidColorBrush x:Key="Ui.Brush.Series.3" Color="#00A083" />
+  <SolidColorBrush x:Key="Ui.Brush.Series.4" Color="#CC8A00" />
+  <SolidColorBrush x:Key="Ui.Brush.Series.5" Color="#DB6697" />
+  <SolidColorBrush x:Key="Ui.Brush.Series.6" Color="#1B7A28" />
+  <SolidColorBrush x:Key="Ui.Brush.Series.7" Color="#6A4CC8" />
+  <SolidColorBrush x:Key="Ui.Brush.Series.8" Color="#CF3A38" />
+
+  <!-- Code in an editor, on the Field color. Told apart from each other and from Text by color-blind readers too; a test checks that. -->
+  <SolidColorBrush x:Key="Ui.Brush.Code.Keyword" Color="#173DCB" />
+  <SolidColorBrush x:Key="Ui.Brush.Code.Type" Color="#00535C" />
+  <SolidColorBrush x:Key="Ui.Brush.Code.Number" Color="#02602A" />
+  <SolidColorBrush x:Key="Ui.Brush.Code.String" Color="#632908" />
+  <SolidColorBrush x:Key="Ui.Brush.Code.Comment" Color="#576158" />
+  <SolidColorBrush x:Key="Ui.Brush.Code.Address" Color="#7B178D" />
+  <SolidColorBrush x:Key="Ui.Brush.Code.Error" Color="#A02A22" />
+
+  <!-- Chart recorder. Paper is light in every theme. The pens are told apart by color-blind readers on this paper color. -->
+  <SolidColorBrush x:Key="Ui.Brush.Paper" Color="#EFE9D8" />
+  <SolidColorBrush x:Key="Ui.Brush.PaperLine" Color="#A9B89C" />
+  <SolidColorBrush x:Key="Ui.Brush.PaperInk" Color="#43503C" />
+  <SolidColorBrush x:Key="Ui.Brush.Pen.1" Color="#B3201F" />
+  <SolidColorBrush x:Key="Ui.Brush.Pen.2" Color="#1A56B8" />
+  <SolidColorBrush x:Key="Ui.Brush.Pen.3" Color="#00876C" />
+  <SolidColorBrush x:Key="Ui.Brush.Pen.4" Color="#B87400" />
+
+  <!-- Shadow under popups -->
+  <sys:Double x:Key="Ui.ShadowOpacity">0.2</sys:Double>
+
+  <!-- Type and metrics -->
+  <FontFamily x:Key="Ui.FontFamily">Segoe UI Variable Text, Segoe UI</FontFamily>
+  <FontFamily x:Key="Ui.FontFamily.Icon">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
+  <sys:Double x:Key="Ui.FontSize">13</sys:Double>
+  <sys:Double x:Key="Ui.FontSize.Small">12</sys:Double>
+  <sys:Double x:Key="Ui.FontSize.Title">16</sys:Double>
+  <sys:Double x:Key="Ui.ControlHeight">32</sys:Double>
+  <sys:Double x:Key="Ui.RowHeight">36</sys:Double>
+  <CornerRadius x:Key="Ui.CornerRadius">3</CornerRadius>
+  <CornerRadius x:Key="Ui.CornerRadius.Large">4</CornerRadius>
+</ResourceDictionary>

@@ -1,0 +1,20 @@
+<UserControl x:Class="UILibrary.Gallery.Pages.CyclePage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="urn:uilibrary:wpf">
+  <DockPanel>
+    <ui:UiCard DockPanel.Dock="Left" Width="260" Margin="0,0,12,0">
+      <StackPanel>
+        <TextBlock Text="Refrigerant" Margin="0,0,0,4" />
+        <ComboBox x:Name="Kind" SelectionChanged="OnKind" AutomationProperties.Name="Refrigerant" />
+        <ui:UiNumericField x:Name="Evaporating" Label="Evaporating temperature" Suffix="°C" Format="0.0" Margin="0,12,0,0" ValueChanged="OnChanged" />
+        <ui:UiNumericField x:Name="High" Label="High pressure, absolute" Suffix="bar" Format="0.0" Margin="0,8,0,0" ValueChanged="OnChanged" />
+        <ui:UiNumericField x:Name="Superheat" Label="Superheat" Suffix="K" Format="0.0" Value="8" Margin="0,8,0,0" ValueChanged="OnChanged" />
+        <ui:UiNumericField x:Name="Liquid" Label="Temperature before the valve" Suffix="°C" Format="0.0" Margin="0,8,0,0" ValueChanged="OnChanged" />
+        <ui:UiNumericField x:Name="Discharge" Label="Discharge temperature" Suffix="°C" Format="0.0" Margin="0,8,0,0" ValueChanged="OnChanged" />
+        <TextBlock x:Name="Result" Margin="0,16,0,0" TextWrapping="Wrap" />
+      </StackPanel>
+    </ui:UiCard>
+    <ui:UiCard><ui:UiPressureEnthalpyDiagram x:Name="Diagram" Background="{DynamicResource Ui.Brush.Surface}" /></ui:UiCard>
+  </DockPanel>
+</UserControl>

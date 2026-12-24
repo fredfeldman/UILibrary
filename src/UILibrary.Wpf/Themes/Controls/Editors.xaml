@@ -1,0 +1,368 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:ui="clr-namespace:UILibrary.Wpf.Controls">
+  <ResourceDictionary.MergedDictionaries>
+    <ResourceDictionary Source="/UILibrary.Wpf;component/Themes/Controls/Buttons.xaml" />
+    <ResourceDictionary Source="/UILibrary.Wpf;component/Themes/Controls/Scrolling.xaml" />
+    <ResourceDictionary Source="/UILibrary.Wpf;component/Themes/Controls/Fields.xaml" />
+    <ResourceDictionary Source="/UILibrary.Wpf;component/Themes/Controls/Lists.xaml" />
+  </ResourceDictionary.MergedDictionaries>
+
+  <Style TargetType="ui:UiMaskedField" BasedOn="{StaticResource {x:Type TextBox}}">
+    <Setter Property="VerticalAlignment" Value="Top" />
+  </Style>
+
+  <!-- Suggestions -->
+  <Style TargetType="ui:UiSuggestField" BasedOn="{StaticResource {x:Type ui:UiTextField}}">
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ui:UiSuggestField">
+          <ui:FieldChrome x:Name="Chrome" Owner="{Binding RelativeSource={RelativeSource TemplatedParent}}"
+                          Counter="{TemplateBinding CharacterCountText}"
+                          VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}">
+            <ui:FieldChrome.Actions>
+              <Button x:Name="PART_Clear" Style="{DynamicResource Ui.Button.Icon}" ui:UiIcon.Glyph="{x:Static ui:Glyphs.Clear}"
+                      Margin="0,0,3,0" Focusable="False" Visibility="Collapsed" FontSize="10" ToolTip="Clear" AutomationProperties.Name="Clear" />
+            </ui:FieldChrome.Actions>
+            <Grid>
+              <ScrollViewer x:Name="PART_ContentHost" Focusable="False" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+              <!-- Nothing in here takes the focus, which stays in the text -->
+              <Popup x:Name="PART_Popup" AllowsTransparency="True" Focusable="False" StaysOpen="True" Placement="Bottom" HorizontalOffset="-8"
+                     PlacementTarget="{Binding Box, ElementName=Chrome}"
+                     IsOpen="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
+                <Grid>
+                  <Border Margin="8,0" MinWidth="{Binding Box.ActualWidth, ElementName=Chrome}" />
+                  <ContentControl Style="{DynamicResource Ui.PopupFrame}">
+                    <DockPanel>
+                      <TextBlock x:Name="Hint" DockPanel.Dock="Bottom" Margin="12,4,12,6" Text="{TemplateBinding Hint}" TextTrimming="CharacterEllipsis"
+                                 FontSize="{DynamicResource Ui.FontSize.Small}" Foreground="{DynamicResource Ui.Brush.TextMuted}" />
+                      <ListBox x:Name="PART_List" MaxHeight="260" BorderThickness="0" Background="Transparent" Focusable="False" AutomationProperties.Name="Suggestions"
+                               ItemsSource="{TemplateBinding Suggestions}">
+                        <ListBox.ItemContainerStyle>
+                          <Style TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
+                            <Setter Property="Focusable" Value="False" />
+                          </Style>
+                        </ListBox.ItemContainerStyle>
+                        <ListBox.ItemTemplate>
+                          <DataTemplate>
+                            <DockPanel>
+                              <TextBlock DockPanel.Dock="Right" Text="{Binding Detail}" Margin="16,0,0,0" Foreground="{DynamicResource Ui.Brush.TextMuted}" />
+                              <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
+                            </DockPanel>
+                          </DataTemplate>
+                        </ListBox.ItemTemplate>
+                      </ListBox>
+                    </DockPanel>
+                  </ContentControl>
+                </Grid>
+              </Popup>
+            </Grid>
+          </ui:FieldChrome>
+          <ControlTemplate.Triggers>
+            <Trigger Property="Hint" Value="{x:Null}">
+              <Setter TargetName="Hint" Property="Visibility" Value="Collapsed" />
+            </Trigger>
+            <Trigger Property="ShowClearButton" Value="True">
+              <Setter TargetName="PART_Clear" Property="Visibility" Value="Visible" />
+            </Trigger>
+            <Trigger Property="Text" Value="">
+              <Setter TargetName="Chrome" Property="IsEmpty" Value="True" />
+              <Setter TargetName="PART_Clear" Property="Visibility" Value="Collapsed" />
+            </Trigger>
+            <Trigger Property="IsReadOnly" Value="True">
+              <Setter TargetName="PART_Clear" Property="Visibility" Value="Collapsed" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- Path -->
+  <Style TargetType="ui:UiPathField" BasedOn="{StaticResource {x:Type ui:UiTextField}}">
+    <!-- A path is often longer than its field -->
+    <Setter Property="ToolTip" Value="{Binding Text, RelativeSource={RelativeSource Self}}" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ui:UiPathField">
+          <ui:FieldChrome x:Name="Chrome" Owner="{Binding RelativeSource={RelativeSource TemplatedParent}}"
+                          Counter="{TemplateBinding CharacterCountText}"
+                          VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}">
+            <ui:FieldChrome.Actions>
+              <StackPanel Orientation="Horizontal">
+                <Button x:Name="PART_Clear" Style="{DynamicResource Ui.Button.Icon}" ui:UiIcon.Glyph="{x:Static ui:Glyphs.Clear}"
+                        Focusable="False" Visibility="Collapsed" FontSize="10" ToolTip="Clear" AutomationProperties.Name="Clear" />
+                <Button x:Name="PART_Browse" Style="{DynamicResource Ui.Button.Icon}" ui:UiIcon.Glyph="{x:Static ui:Glyphs.OpenFolder}"
+                        Margin="0,0,3,0" Focusable="False" ToolTip="Browse (F4)" AutomationProperties.Name="Browse" />
+              </StackPanel>
+            </ui:FieldChrome.Actions>
+            <ScrollViewer x:Name="PART_ContentHost" Focusable="False" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+          </ui:FieldChrome>
+          <ControlTemplate.Triggers>
+            <Trigger Property="ShowClearButton" Value="True">
+              <Setter TargetName="PART_Clear" Property="Visibility" Value="Visible" />
+            </Trigger>
+            <Trigger Property="Text" Value="">
+              <Setter TargetName="Chrome" Property="IsEmpty" Value="True" />
+              <Setter TargetName="PART_Clear" Property="Visibility" Value="Collapsed" />
+            </Trigger>
+            <Trigger Property="IsReadOnly" Value="True">
+              <Setter TargetName="PART_Clear" Property="Visibility" Value="Collapsed" />
+              <Setter TargetName="PART_Browse" Property="Visibility" Value="Collapsed" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+    <Style.Triggers>
+      <Trigger Property="Text" Value="">
+        <Setter Property="ToolTip" Value="{x:Null}" />
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+
+  <!-- Time -->
+  <Style TargetType="ui:UiTimeField" BasedOn="{StaticResource Ui.Field}">
+    <Setter Property="VerticalAlignment" Value="Top" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ui:UiTimeField">
+          <ui:FieldChrome x:Name="Chrome" Owner="{Binding RelativeSource={RelativeSource TemplatedParent}}">
+            <ui:FieldChrome.Actions>
+              <ToggleButton x:Name="Toggle" Style="{DynamicResource Ui.Button.Icon}" ui:UiIcon.Glyph="{x:Static ui:Glyphs.Clock}" Margin="0,0,3,0"
+                            Focusable="False" ToolTip="Choose a time" AutomationProperties.Name="Choose a time"
+                            IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}" />
+            </ui:FieldChrome.Actions>
+            <Grid>
+              <TextBox x:Name="PART_Text" Style="{StaticResource Ui.TextBox.Bare}" AutomationProperties.Name="{TemplateBinding AutomationProperties.Name}" />
+              <Popup x:Name="PART_Popup" AllowsTransparency="True" Focusable="False" StaysOpen="False" Placement="Bottom" HorizontalOffset="-8"
+                     PlacementTarget="{Binding Box, ElementName=Chrome}"
+                     IsOpen="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
+                <Grid>
+                  <Border Margin="8,0" MinWidth="{Binding Box.ActualWidth, ElementName=Chrome}" />
+                  <ContentControl Style="{DynamicResource Ui.PopupFrame}">
+                    <ListBox x:Name="PART_List" MaxHeight="260" BorderThickness="0" Background="Transparent" AutomationProperties.Name="Times">
+                      <ListBox.ItemContainerStyle>
+                        <Style TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
+                          <!-- WPF's own bindings for these two fail for a moment when the list is filled again -->
+                          <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                          <Setter Property="VerticalContentAlignment" Value="Center" />
+                        </Style>
+                      </ListBox.ItemContainerStyle>
+                    </ListBox>
+                  </ContentControl>
+                </Grid>
+              </Popup>
+            </Grid>
+          </ui:FieldChrome>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsDropDownOpen" Value="True">
+              <Setter TargetName="Toggle" Property="IsHitTestVisible" Value="False" />
+            </Trigger>
+            <Trigger SourceName="PART_Text" Property="Text" Value="">
+              <Setter TargetName="Chrome" Property="IsEmpty" Value="True" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- Range slider -->
+  <Style x:Key="Ui.RangeThumb" TargetType="Thumb" BasedOn="{StaticResource Ui.SliderThumb}">
+    <Setter Property="Focusable" Value="True" />
+    <Setter Property="FocusVisualStyle" Value="{DynamicResource Ui.FocusVisual}" />
+    <Setter Property="HorizontalAlignment" Value="Left" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+
+  <Style TargetType="ui:UiRangeSlider">
+    <Setter Property="MinHeight" Value="24" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ui:UiRangeSlider">
+          <Grid x:Name="Root" Background="Transparent">
+            <Border Height="4" CornerRadius="2" Margin="6,0" Background="{DynamicResource Ui.Brush.Track}" />
+            <Border x:Name="PART_Range" Height="4" HorizontalAlignment="Left" Background="{DynamicResource Ui.Brush.Accent}" />
+            <Thumb x:Name="PART_Lower" Style="{StaticResource Ui.RangeThumb}" />
+            <Thumb x:Name="PART_Upper" Style="{StaticResource Ui.RangeThumb}" />
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter TargetName="Root" Property="Opacity" Value="0.4" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- Multi-select -->
+  <Style TargetType="ui:UiMultiSelectField" BasedOn="{StaticResource Ui.Field}">
+    <Setter Property="VerticalAlignment" Value="Top" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ui:UiMultiSelectField">
+          <ui:FieldChrome x:Name="Chrome" Owner="{Binding RelativeSource={RelativeSource TemplatedParent}}">
+            <Grid>
+              <!-- Not there for the mouse while open: the click that closes the popup must not open it again -->
+              <ToggleButton x:Name="Toggle" Style="{StaticResource Ui.ComboToggle}"
+                            IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}" />
+              <ItemsControl x:Name="PART_Tags" Margin="6,2,30,2" VerticalAlignment="Center" Focusable="False" ItemsSource="{TemplateBinding SelectedChoices}">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <WrapPanel />
+                  </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <Border Margin="0,2,4,2" CornerRadius="4" Background="{DynamicResource Ui.Brush.AccentSubtle}">
+                      <DockPanel>
+                        <Button DockPanel.Dock="Right" Style="{StaticResource Ui.Button.Icon}" ui:UiIcon.Glyph="{x:Static ui:Glyphs.Clear}" Focusable="False"
+                                Width="20" Height="22" FontSize="8" ToolTip="Remove" AutomationProperties.Name="{Binding Text, StringFormat=Remove {0}}" />
+                        <TextBlock Text="{Binding Text}" Margin="8,2,0,2" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" IsHitTestVisible="False"
+                                   Foreground="{DynamicResource Ui.Brush.Text}" />
+                      </DockPanel>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <Popup x:Name="PART_Popup" AllowsTransparency="True" Focusable="False" StaysOpen="False" Placement="Bottom" HorizontalOffset="-8"
+                     PlacementTarget="{Binding Box, ElementName=Chrome}"
+                     IsOpen="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
+                <Grid KeyboardNavigation.TabNavigation="Cycle" KeyboardNavigation.DirectionalNavigation="Contained">
+                  <Border Margin="8,0" MinWidth="{Binding Box.ActualWidth, ElementName=Chrome}" />
+                  <ContentControl Style="{DynamicResource Ui.PopupFrame}">
+                    <DockPanel>
+                      <TextBox x:Name="Search" DockPanel.Dock="Top" Margin="4" ui:Field.Placeholder="Search" ui:UiIcon.Glyph="{x:Static ui:Glyphs.Search}"
+                               AutomationProperties.Name="Search" Visibility="Collapsed"
+                               Text="{Binding SearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, RelativeSource={RelativeSource TemplatedParent}}" />
+                      <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,4,0,0">
+                        <Button x:Name="PART_SelectAll" Style="{StaticResource Ui.Button.Ghost}" Content="Select all" />
+                        <Button x:Name="PART_Clear" Style="{StaticResource Ui.Button.Ghost}" Content="Clear" />
+                      </StackPanel>
+                      <ScrollViewer MaxHeight="280" VerticalScrollBarVisibility="Auto" Focusable="False">
+                        <ItemsControl Focusable="False" ItemsSource="{TemplateBinding Choices}">
+                          <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                              <CheckBox Margin="8,6" Content="{Binding Text}" IsChecked="{Binding IsSelected}" />
+                            </DataTemplate>
+                          </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                      </ScrollViewer>
+                    </DockPanel>
+                  </ContentControl>
+                </Grid>
+              </Popup>
+            </Grid>
+          </ui:FieldChrome>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsDropDownOpen" Value="True">
+              <Setter TargetName="Toggle" Property="IsHitTestVisible" Value="False" />
+            </Trigger>
+            <Trigger Property="ShowSearch" Value="True">
+              <Setter TargetName="Search" Property="Visibility" Value="Visible" />
+            </Trigger>
+            <DataTrigger Binding="{Binding SelectedChoices.Count, RelativeSource={RelativeSource Self}}" Value="0">
+              <Setter TargetName="Chrome" Property="IsEmpty" Value="True" />
+            </DataTrigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- Color -->
+  <ui:ColorToBrushConverter x:Key="Ui.ColorToBrush" />
+  <Style x:Key="Ui.ColorSwatch" TargetType="Button">
+    <Setter Property="Width" Value="24" />
+    <Setter Property="Height" Value="24" />
+    <Setter Property="Margin" Value="2" />
+    <Setter Property="FocusVisualStyle" Value="{DynamicResource Ui.FocusVisual}" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Button">
+          <Border x:Name="Edge" CornerRadius="4" BorderThickness="1" BorderBrush="{DynamicResource Ui.Brush.Border}"
+                  Background="{Binding Converter={StaticResource Ui.ColorToBrush}}" />
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Edge" Property="BorderBrush" Value="{DynamicResource Ui.Brush.Text}" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <Style TargetType="ui:UiColorField" BasedOn="{StaticResource Ui.Field}">
+    <Setter Property="VerticalAlignment" Value="Top" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ui:UiColorField">
+          <ui:FieldChrome x:Name="Chrome" Owner="{Binding RelativeSource={RelativeSource TemplatedParent}}">
+            <ui:FieldChrome.Actions>
+              <ToggleButton x:Name="Toggle" Style="{DynamicResource Ui.Button.Icon}" ui:UiIcon.Glyph="{x:Static ui:Glyphs.ChevronDown}" FontSize="10" Margin="0,0,3,0"
+                            Focusable="False" ToolTip="Choose a color" AutomationProperties.Name="Choose a color"
+                            IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}" />
+            </ui:FieldChrome.Actions>
+            <Grid>
+              <DockPanel>
+                <Border x:Name="Preview" Width="18" Height="18" Margin="9,0,0,0" CornerRadius="3" BorderThickness="1" BorderBrush="{DynamicResource Ui.Brush.Border}"
+                        Background="{TemplateBinding Swatch}" />
+                <TextBox x:Name="PART_Text" Style="{StaticResource Ui.TextBox.Bare}" AutomationProperties.Name="{TemplateBinding AutomationProperties.Name}" />
+              </DockPanel>
+              <Popup x:Name="PART_Popup" AllowsTransparency="True" Focusable="False" StaysOpen="False" Placement="Bottom" HorizontalOffset="-8"
+                     PlacementTarget="{Binding Box, ElementName=Chrome}"
+                     IsOpen="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
+                <ContentControl Style="{DynamicResource Ui.PopupFrame}" Padding="10" KeyboardNavigation.TabNavigation="Cycle">
+                  <StackPanel Width="224">
+                    <ItemsControl x:Name="PART_Palette" Focusable="False" ItemsSource="{TemplateBinding Palette}" KeyboardNavigation.DirectionalNavigation="Contained">
+                      <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                          <WrapPanel />
+                        </ItemsPanelTemplate>
+                      </ItemsControl.ItemsPanel>
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                          <Button Style="{StaticResource Ui.ColorSwatch}" ToolTip="{Binding}" AutomationProperties.Name="{Binding Mode=OneWay}" />
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <Grid Margin="2,10,2,0">
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition />
+                      </Grid.ColumnDefinitions>
+                      <Grid.RowDefinitions>
+                        <RowDefinition />
+                        <RowDefinition />
+                        <RowDefinition />
+                      </Grid.RowDefinitions>
+                      <TextBlock Text="Hue" VerticalAlignment="Center" Margin="0,0,10,0" Foreground="{DynamicResource Ui.Brush.TextSecondary}" />
+                      <TextBlock Grid.Row="1" Text="Saturation" VerticalAlignment="Center" Margin="0,0,10,0" Foreground="{DynamicResource Ui.Brush.TextSecondary}" />
+                      <TextBlock Grid.Row="2" Text="Brightness" VerticalAlignment="Center" Margin="0,0,10,0" Foreground="{DynamicResource Ui.Brush.TextSecondary}" />
+                      <Slider x:Name="PART_Hue" Grid.Column="1" Maximum="359" LargeChange="30" AutomationProperties.Name="Hue" />
+                      <Slider x:Name="PART_Saturation" Grid.Row="1" Grid.Column="1" Maximum="100" LargeChange="10" AutomationProperties.Name="Saturation" />
+                      <Slider x:Name="PART_Brightness" Grid.Row="2" Grid.Column="1" Maximum="100" LargeChange="10" AutomationProperties.Name="Brightness" />
+                    </Grid>
+                  </StackPanel>
+                </ContentControl>
+              </Popup>
+            </Grid>
+          </ui:FieldChrome>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsDropDownOpen" Value="True">
+              <Setter TargetName="Toggle" Property="IsHitTestVisible" Value="False" />
+            </Trigger>
+            <Trigger Property="Value" Value="{x:Null}">
+              <Setter TargetName="Preview" Property="Visibility" Value="Collapsed" />
+            </Trigger>
+            <Trigger SourceName="PART_Text" Property="Text" Value="">
+              <Setter TargetName="Chrome" Property="IsEmpty" Value="True" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+</ResourceDictionary>

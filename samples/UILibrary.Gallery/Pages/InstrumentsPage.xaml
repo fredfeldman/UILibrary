@@ -1,0 +1,161 @@
+<UserControl x:Class="UILibrary.Gallery.Pages.InstrumentsPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="urn:uilibrary:wpf">
+  <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <StackPanel>
+      <DockPanel Margin="0,0,0,12">
+        <ui:UiToggleSwitch x:Name="Live" DockPanel.Dock="Right" Content="Live" IsChecked="True" />
+        <TextBlock Text="Simulated values. The limits are examples, not settings for real equipment." VerticalAlignment="Center"
+                   Foreground="{DynamicResource Ui.Brush.TextMuted}" />
+      </DockPanel>
+      <Grid>
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="3*" />
+          <ColumnDefinition Width="16" />
+          <ColumnDefinition Width="2*" />
+        </Grid.ColumnDefinitions>
+        <ui:UiCard Header="Gauges">
+          <UniformGrid Rows="1">
+            <ui:UiRadialGauge x:Name="Discharge" Label="Discharge temp." Unit="°C" Minimum="0" Maximum="150" Setpoint="90" Format="0" Height="190" Margin="0,0,8,0">
+              <ui:UiRadialGauge.Ranges>
+                <ui:InstrumentRange To="105" Tone="Success" Name="Normal" />
+                <ui:InstrumentRange From="105" To="125" Tone="Warning" Name="High" />
+                <ui:InstrumentRange From="125" Tone="Danger" Name="Trip" />
+              </ui:UiRadialGauge.Ranges>
+            </ui:UiRadialGauge>
+            <ui:UiRadialGauge x:Name="Speed" Label="Compressor speed" Unit="rpm" Maximum="6000" Format="N0" Height="190" Margin="8,0" />
+            <ui:UiTankGauge x:Name="Receiver" Label="Receiver level" Unit="%" Format="0" Height="190">
+              <ui:UiTankGauge.Ranges>
+                <ui:InstrumentRange To="20" Tone="Danger" Name="Low" />
+                <ui:InstrumentRange From="80" Tone="Warning" Name="High" />
+              </ui:UiTankGauge.Ranges>
+            </ui:UiTankGauge>
+          </UniformGrid>
+        </ui:UiCard>
+        <ui:UiCard Grid.Column="2" Header="Status LEDs">
+          <Grid>
+            <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition /></Grid.ColumnDefinitions>
+            <StackPanel>
+              <ui:UiLed Label="Compressor" IsOn="True" OnText="Running" HorizontalAlignment="Left" Margin="0,0,0,10" />
+              <ui:UiLed Label="Heater" OffText="Off" HorizontalAlignment="Left" Margin="0,0,0,10" />
+              <ui:UiLed Label="Manual mode" IsOn="True" Tone="Accent" OnText="On" HorizontalAlignment="Left" Margin="0,0,0,10" />
+              <ui:UiLed Label="Filter" IsOn="True" Tone="Warning" OnText="Service due" HorizontalAlignment="Left" Margin="0,0,0,10" />
+              <ui:UiLed x:Name="Alarm" Label="High pressure" IsOn="True" IsBlinking="True" Tone="Danger" OnText="Alarm" OffText="Normal" HorizontalAlignment="Left" />
+            </StackPanel>
+            <StackPanel Grid.Column="1">
+              <WrapPanel>
+                <ui:UiLed Shape="Square" IsOn="True" OnText="" LampSize="18" ToolTip="DO1 on" AutomationProperties.Name="DO1" />
+                <ui:UiLed Shape="Square" OffText="" LampSize="18" ToolTip="DO2 off" AutomationProperties.Name="DO2" />
+                <ui:UiLed Shape="Square" IsOn="True" OnText="" LampSize="18" ToolTip="DO3 on" AutomationProperties.Name="DO3" />
+                <ui:UiLed Shape="Square" OffText="" LampSize="18" ToolTip="DO4 off" AutomationProperties.Name="DO4" />
+              </WrapPanel>
+              <TextBlock Text="Outputs DO1 to DO4" Margin="4,4,0,16" Foreground="{DynamicResource Ui.Brush.TextMuted}" />
+              <ui:UiReadout x:Name="Power" Label="Drive power" Unit="kW" Format="0.0" HorizontalAlignment="Left" />
+            </StackPanel>
+          </Grid>
+        </ui:UiCard>
+        </Grid>
+      <ui:UiCard Margin="0,16,0,0">
+        <ui:UiAlarmPanel x:Name="Alarms" Operator="Operator 1" />
+      </ui:UiCard>
+      <ui:UiAlarmHistory x:Name="History" Height="380" Margin="0,16,0,0" />
+      <Grid Margin="0,16,0,0">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="3*" />
+          <ColumnDefinition Width="16" />
+          <ColumnDefinition Width="2*" />
+        </Grid.ColumnDefinitions>
+        <ui:UiCard>
+          <ui:UiTrendChart x:Name="Trend" Label="Pressures" Unit="bar" Format="0.00" Span="0:2:0" Height="250">
+            <ui:UiTrendChart.Limits>
+              <ui:ChartLimit Name="High pressure limit" Value="28" />
+            </ui:UiTrendChart.Limits>
+          </ui:UiTrendChart>
+        </ui:UiCard>
+        <ui:UiCard Grid.Column="2" Header="LED bars and linear gauges">
+          <StackPanel>
+            <ui:UiLedBar x:Name="Load" Label="Motor load" Unit="%" Format="0" HoldPeak="True">
+              <ui:UiLedBar.Ranges>
+                <ui:InstrumentRange To="75" Tone="Success" Name="Normal" />
+                <ui:InstrumentRange From="75" To="90" Tone="Warning" Name="High" />
+                <ui:InstrumentRange From="90" Tone="Danger" Name="Overload" />
+              </ui:UiLedBar.Ranges>
+            </ui:UiLedBar>
+            <ui:UiLinearGauge x:Name="Valve" Label="Expansion valve" Unit="%" Format="0" Setpoint="50" Margin="0,10,0,0" />
+            <ui:UiLinearGauge Label="Ambient sensor" Unit="°C" Minimum="-40" Maximum="60" Margin="0,10,0,0" />
+          </StackPanel>
+        </ui:UiCard>
+      </Grid>
+      <ui:UiCard Margin="0,16,0,0">
+        <Grid>
+          <Grid.ColumnDefinitions><ColumnDefinition Width="3*" /><ColumnDefinition Width="24" /><ColumnDefinition Width="2*" /></Grid.ColumnDefinitions>
+          <StackPanel>
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+            <ui:UiPrintButton x:Name="PrintEnergy" Target="{Binding ElementName=Energy}" />
+            <ui:UiExportButton Target="{Binding ElementName=Energy}" Margin="8,0,0,0" />
+          </StackPanel>
+          <ui:UiBarChart x:Name="Energy" Label="Energy by motor, today" Unit="kWh" Format="0.0" Height="240">
+            <ui:UiBarChart.Limits>
+              <ui:ChartLimit Name="Target" Value="45" />
+            </ui:UiBarChart.Limits>
+          </ui:UiBarChart>
+          </StackPanel>
+          <DataGrid Grid.Column="2" ItemsSource="{Binding Items, ElementName=Energy}" AutoGenerateColumns="False" IsReadOnly="True" Height="240"
+                    AutomationProperties.Name="Energy by motor as a table">
+            <DataGrid.Columns>
+              <DataGridTextColumn Header="Motor" Binding="{Binding Name}" Width="*" />
+              <ui:UiNumberColumn Header="kWh" Binding="{Binding Value, StringFormat=0.0}" Width="100" />
+            </DataGrid.Columns>
+          </DataGrid>
+        </Grid>
+      </ui:UiCard>
+      <ui:UiCard x:Name="Sparklines" Header="Sparklines" Margin="0,16,0,0">
+        <StackPanel>
+          <WrapPanel Margin="0,0,0,12">
+            <TextBlock Text="Suction, live" VerticalAlignment="Center" Margin="0,0,10,0" />
+            <ui:UiSparkline x:Name="SuctionLine" Label="Suction" Unit="bar" Format="0.00" Width="200" />
+            <TextBlock Text="Output by hour" VerticalAlignment="Center" Margin="32,0,10,0" />
+            <ui:UiSparkline Label="Output by hour" Unit="pieces" Kind="Columns" Width="160" Values="42 48 51 47 12 0 38 55 57 53 49 44" />
+            <TextBlock Text="Profit by month" VerticalAlignment="Center" Margin="32,0,10,0" />
+            <ui:UiSparkline Label="Profit by month" Kind="Columns" Width="160" Values="3 5 4 -2 -4 1 6 7 5 -1 2 4" />
+          </WrapPanel>
+          <ui:UiTable x:Name="Sensors" Title="Cold rooms, last 24 hours" Height="270" ShowExportButton="True" IsReadOnly="True" AutoGenerateColumns="False" CanUserAddRows="False">
+            <ui:UiTable.Columns>
+              <DataGridTextColumn Header="Room" Binding="{Binding Name}" Width="*" />
+              <ui:UiNumberColumn Header="Now (°C)" Binding="{Binding Now, StringFormat=0.0}" Width="130" />
+              <ui:UiSparklineColumn Header="Temperature" Binding="{Binding Temperatures}" Unit="°C" Format="0.0" Width="240" Minimum="-26" Maximum="-8" NormalTo="-15" ShowExtremes="True" />
+              <ui:UiSparklineColumn Header="Energy" Binding="{Binding Energy}" Unit="kWh" Format="0.0" Kind="Columns" Width="200" />
+            </ui:UiTable.Columns>
+          </ui:UiTable>
+        </StackPanel>
+      </ui:UiCard>
+      <ui:UiCard Header="Compressor envelope, 15 zones" Margin="0,16,0,0">
+        <ui:UiCompressorEnvelope x:Name="Envelope" Label="Example zones, not from a data sheet" Height="440" />
+      </ui:UiCard>
+      <Grid x:Name="Recorders" Margin="0,16,0,0">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition />
+          <ColumnDefinition Width="16" />
+          <ColumnDefinition />
+        </Grid.ColumnDefinitions>
+        <ui:UiCard Header="Paper chart recorder, round">
+          <StackPanel>
+            <ui:UiChartRecorder x:Name="Round" Paper="Round" Label="Cold room" Unit="°C" Format="0.0" Minimum="-30" Maximum="20" Height="470">
+              <ui:UiChartRecorder.Limits>
+                <ui:ChartLimit Name="Room limit" Value="-15" />
+              </ui:UiChartRecorder.Limits>
+            </ui:UiChartRecorder>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,12,0,0">
+              <Button Content="Previous day" Click="OnPreviousChart" Margin="0,0,8,0" />
+              <Button Content="Next day" Click="OnNextChart" />
+            </StackPanel>
+          </StackPanel>
+        </ui:UiCard>
+        <ui:UiCard Grid.Column="2" Header="Paper chart recorder, strip">
+          <ui:UiChartRecorder x:Name="Strip" Label="Pressures" Unit="bar" Format="0.00" Span="0:2:0" Minimum="0" Maximum="30" Height="514" VerticalAlignment="Top" />
+        </ui:UiCard>
+      </Grid>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

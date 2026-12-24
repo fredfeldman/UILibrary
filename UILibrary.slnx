@@ -1,0 +1,17 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/UILibrary.Data/UILibrary.Data.csproj" />
+    <Project Path="src/UILibrary.Pdf/UILibrary.Pdf.csproj" />
+    <Project Path="src/UILibrary.Wpf/UILibrary.Wpf.csproj" />
+  </Folder>
+  <Folder Name="/samples/">
+    <Project Path="samples/UILibrary.Gallery/UILibrary.Gallery.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/UILibrary.Data.Tests/UILibrary.Data.Tests.csproj" />
+    <Project Path="tests/UILibrary.Wpf.Tests/UILibrary.Wpf.Tests.csproj" />
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/ApiDocs/ApiDocs.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,209 @@
+using System.Globalization;
+using UILibrary.Wpf.Diagrams;
+
+namespace UILibrary.Wpf.Projects;
+
+public sealed record BomRow(int Quantity, string Manufacturer, string PartNumber, string Description, string Tags);
+
+/// <param name="Length">In meters: the length on the wire, or else an estimate from the layout.</param>
+public sealed record WireRow(string SheetId, string WireId, int Sheet, string Number, string From, string To, string Circuit, double? Voltage,
+    string Size, string Color, double? Length, bool IsEstimate, string Place)
+{
+    public string LengthText => Length is { } l ? l.ToString("0.0", CultureInfo.CurrentCulture) + (IsEstimate ? " est." : "") : "";
+}
+
+public sealed record TerminalRow(string Strip, string Terminal, string WiresA, string ToA, string WiresB, string ToB);
+
+public sealed record IoRow(string Key, string SheetId, string DeviceId, string Controller, string Type, string Terminal, string Label, string Kind,
+    string ConnectedTo, string Wire, string Comment)
+{
+    public string State => ConnectedTo == "" ? "Spare" : "Used";
+}
+
+public sealed record ReferenceRow(string SheetId, string DeviceId, string Name, string Kind, string Position, string Symbol, string Others);
+
+/// <summary>The lists for the workshop and for purchasing. All follow from the drawings.</summary>
+public static class ProjectLists
+{
+    /// <param name="piping">A piping drawing that belongs to the project. Its components are listed too, but for pipe fittings. One with the tag of a wired device is the same part.</param>
+    /// <param name="pipingSheetId">Its components have what the user entered under this id, a slash and their own id, see <see cref="WiringProject.SetPart"/>.</param>
+    public static IReadOnlyList<BomRow> Bom(ProjectIndex index, WiringDocument? piping = null, string pipingSheetId = "")
+    {
+        var piped = piping?.Devices.Where(PipingLink.IsPart).ToList() ?? [];
+        var joined = piped.ToDictionary(d => d.Id, d => PipingLink.WiredAs(index, d));
+        var wired = joined.Values.SelectMany(c => c).ToHashSet();
+        var rows = index.Components.Where(c => !wired.Contains(c)).SelectMany(c => PartsOf(index, c)).ToList();
+        foreach (var device in piped)
+            rows.AddRange(PartsOf(index, device, index.Project.Parts.GetValueOrDefault($"{pipingSheetId}/{device.Id}") ?? new PartInfo(), joined[device.Id]));
+        rows.AddRange(index.Project.Sheets.SelectMany(s => PartsListEntry.ModulePlugs(s.Document.State)).Select(p => (p.Tag, p.Manufacturer ?? "", p.PartNumber ?? "", p.Name)));
+        return [.. rows.GroupBy(r => (r.Maker, r.Number, r.Description))
+            .OrderByDescending(g => g.Key.Maker != "" && g.Key.Maker == index.Project.FirstManufacturer).ThenBy(g => g.Key.Maker == "").ThenBy(g => g.Key.Maker).ThenBy(g => g.Key.Description)
+            .Select(g => new BomRow(g.Count(), g.Key.Maker, g.Key.Number, g.Key.Description, string.Join(", ", g.Select(r => r.Tag).Where(t => t != "").Distinct())))];
+    }
+
+    // As in the parts list of a single drawing: real parts and terminals with one tag count one by one, symbols of one device once.
+    private static IEnumerable<(string Tag, string Maker, string Number, string Description)> PartsOf(ProjectIndex index, Component component)
+    {
+        var (own, main) = (index.PartOf(component), component.Main.Device);
+        var parts = PartsListEntry.CountedOneByOne(component.Places.Select(p => p.Device));
+        // A number that the user entered makes a symbol a real part.
+        if (parts.Count == 0 || own.PartNumber is not null && !parts.Exists(d => d.Definition == main.Definition)) parts.Insert(0, main);
+        return parts.Select(d => d.Definition == main.Definition
+            ? (component.Tag, own.Manufacturer ?? d.Definition.Manufacturer ?? "", own.PartNumber ?? d.Definition.PartNumber ?? "", own.Description ?? DescriptionOf(index, component))
+            : (component.Tag, d.Definition.Manufacturer ?? "", d.Definition.PartNumber ?? "", d.Definition.Name));
+    }
+
+    // A piping component and its wiring devices are one part. What the user entered goes first, then the drawing that knows the product better.
+    private static IEnumerable<(string Tag, string Maker, string Number, string Description)> PartsOf(ProjectIndex index, DiagramDevice piped, PartInfo own, IReadOnlyList<Component> wired)
+    {
+        var name = piped.Definition;
+        if (wired.Count == 0)
+        {
+            yield return (piped.Tag, own.Manufacturer ?? name.Manufacturer ?? "", own.PartNumber ?? name.PartNumber ?? "", own.Description ?? name.Name);
+            yield break;
+        }
+        var (main, entered) = (wired[0].Definition, index.PartOf(wired[0]));
+        var byWiring = string.IsNullOrEmpty(name.Manufacturer) || !string.IsNullOrEmpty(main.PartNumber);
+        yield return (PipingLink.IsSame(wired[0].Tag, piped.Tag) ? wired[0].Tag : piped.Tag, entered.Manufacturer ?? own.Manufacturer ?? (byWiring ? main.Manufacturer : null) ?? name.Manufacturer ?? "",
+            entered.PartNumber ?? own.PartNumber ?? main.PartNumber ?? name.PartNumber ?? "",
+            entered.Description ?? own.Description ?? (byWiring && !string.IsNullOrEmpty(main.Manufacturer) ? DescriptionOf(index, wired[0]) : name.Name));
+        // Real parts with the same tag, and the second module of a valve station when the user gave it a number of its own.
+        foreach (var more in PartsOf(index, wired[0]).Skip(1)) yield return more;
+        foreach (var more in wired.Skip(1).Where(c => index.PartOf(c).PartNumber is not null).SelectMany(c => PartsOf(index, c))) yield return more;
+    }
+
+    public static string DescriptionOf(ProjectIndex index, Component component) =>
+        index.Project.Layout.State.Find(component.Key)?.Variant is { } size ? $"{component.Definition.Name}, enclosure {size}" : component.Definition.Name;
+
+    /// <summary>
+    /// The real wires. One that is drawn in two parts, with an off-page reference between them, is one row. Where a reference
+    /// has more than two places, the first one feeds all others; another order of the same connections is just as right.
+    /// </summary>
+    public static IReadOnlyList<WireRow> Wires(ProjectIndex index)
+    {
+        var placed = index.Project.Sheets.SelectMany(s => s.Document.Wires.Select(w => (Sheet: s, Wire: w))).ToList();
+        (TerminalRef Far, string? Link) Split(ProjectSheet sheet, DiagramWire wire)
+        {
+            string? LinkOf(TerminalRef end) => sheet.Document.State.FindDevice(end.DeviceId) is { } d && d.Definition.Kind == DeviceKind.OffPageReference && d.Tag != "" ? d.Tag : null;
+            return (LinkOf(wire.From), LinkOf(wire.To)) switch
+            {
+                (null, { } to) => (wire.From, to), ({ } from, null) => (wire.To, from), _ => (wire.From, null),
+            };
+        }
+        var first = placed.Where(p => Split(p.Sheet, p.Wire).Link is not null).GroupBy(p => Split(p.Sheet, p.Wire).Link!, StringComparer.OrdinalIgnoreCase)
+            .Where(g => g.Count() > 1).ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
+
+        var rows = new List<WireRow>();
+        foreach (var (sheet, wire) in placed)
+        {
+            var (far, link) = Split(sheet, wire);
+            if (link is not null && first.TryGetValue(link, out var origin))
+            {
+                if (origin.Wire == wire && origin.Sheet == sheet) continue; // part of the rows of the others
+                var start = Split(origin.Sheet, origin.Wire).Far;
+                double? length = origin.Wire.Length is { } a && wire.Length is { } b ? a + b : null;
+                rows.Add(Row(index, origin.Sheet, start, sheet, far, sheet, wire, length));
+            }
+            else rows.Add(Row(index, sheet, wire.From, sheet, wire.To, sheet, wire, wire.Length));
+        }
+        return rows;
+    }
+
+    private static WireRow Row(ProjectIndex index, ProjectSheet fromSheet, TerminalRef from, ProjectSheet toSheet, TerminalRef to, ProjectSheet sheet, DiagramWire wire, double? length)
+    {
+        var state = sheet.Document.State;
+        var bus = wire.From.TerminalId.StartsWith("BUS-") && state.FindTerminal(wire.From)?.Signal == SignalType.ExpansionBus;
+        var ends = new[] { index.ComponentOf(fromSheet, from.DeviceId), index.ComponentOf(toSheet, to.DeviceId) };
+        var estimate = length is null && !bus && ends is [{ } a, { } b] ? EstimateLength(index, a, b) : null;
+        var known = ends.OfType<Component>().Select(index.IsOnPlate).ToList();
+        return new WireRow(sheet.Id, wire.Id, index.Project.NumberOf(sheet), wire.Number, NameOf(index, fromSheet, from), NameOf(index, toSheet, to),
+            bus ? "Module connector" : CircuitTypes.All.First(c => c.Type == wire.Circuit).Name, wire.Voltage, wire.Size?.ToString() ?? "",
+            bus ? "" : state.ColorOf(wire), length ?? estimate, estimate is not null, known.Count == 0 ? "" : known.All(p => p) ? "Panel" : "Field");
+    }
+
+    // A reference is not where a wire ends, so the list says where it goes on.
+    private static string NameOf(ProjectIndex index, ProjectSheet sheet, TerminalRef end)
+    {
+        var device = sheet.Document.State.FindDevice(end.DeviceId)!;
+        return device.Definition.Kind == DeviceKind.OffPageReference ? $"{device.Tag} {index.OtherPlaces(sheet, device)}".Trim() : $"{device.Tag}:{end.TerminalId}";
+    }
+
+    /// <summary>Along the plate's edges between the middles of both devices, plus the allowance. Null unless both are placed.</summary>
+    private static double? EstimateLength(ProjectIndex index, Component from, Component to)
+    {
+        var layout = index.Project.Layout.State;
+        LayoutItem? Item(Component c) => c.Places.Select(p => layout.Find($"{p.Sheet.Id}/{p.Device.Id}")).FirstOrDefault(i => i is not null);
+        if (Item(from) is not { } a || Item(to) is not { } b) return null;
+        var distance = Math.Abs(a.X + a.Width / 2 - b.X - b.Width / 2) + Math.Abs(a.Y + a.Height / 2 - b.Y - b.Height / 2);
+        return Math.Ceiling((distance + layout.WireAllowance) / 100) / 10;
+    }
+
+    /// <summary>The terminal strips, with what is wired to each side.</summary>
+    public static IReadOnlyList<TerminalRow> Terminals(ProjectIndex index)
+    {
+        var rows = new List<TerminalRow>();
+        foreach (var component in index.Components.Where(c => c.Definition.Kind == DeviceKind.TerminalBlock))
+        {
+            var groups = component.Definition.Terminals.GroupBy(t => t.Id.EndsWith('a') || t.Id.EndsWith('b') ? t.Id[..^1] : t.Id);
+            foreach (var group in groups)
+            {
+                var a = SideOf(index, component, group.First().Id);
+                var b = group.Count() > 1 ? SideOf(index, component, group.Last().Id) : ("", "");
+                rows.Add(new TerminalRow(component.Tag, group.Key, a.Item1, a.Item2, b.Item1, b.Item2));
+            }
+        }
+        return rows;
+    }
+
+    private static (string Wires, string To) SideOf(ProjectIndex index, Component component, string terminal)
+    {
+        var wires = new List<string>();
+        var ends = new List<string>();
+        foreach (var place in component.Places)
+        {
+            var here = new TerminalRef(place.Device.Id, terminal);
+            foreach (var wire in place.Sheet.Document.Wires.Where(w => w.Touches(here)))
+            {
+                wires.Add(wire.Number);
+                ends.Add(NameOf(index, place.Sheet, wire.From == here ? wire.To : wire.From));
+            }
+        }
+        return (string.Join(", ", wires.Where(w => w != "").Distinct()), string.Join(", ", ends));
+    }
+
+    /// <summary>Every input, output and bus terminal of the controllers, modules and drives of a make. General symbols are left out.</summary>
+    public static IReadOnlyList<IoRow> Io(ProjectIndex index)
+    {
+        var rows = new List<IoRow>();
+        foreach (var component in index.Components.Where(c => c.Definition is { Kind: DeviceKind.Controller or DeviceKind.Drive, Manufacturer: not null }))
+        {
+            var place = component.Main;
+            foreach (var terminal in component.Definition.Terminals)
+            {
+                var kind = terminal.Signal switch
+                {
+                    SignalType.AnalogInput => "Analog input", SignalType.AnalogOutput => "Analog output", SignalType.DigitalInput => "Digital input",
+                    SignalType.Relay => "Relay", SignalType.Stepper => "Stepper", SignalType.Communication when int.TryParse(terminal.Id, out _) => "Bus", _ => null,
+                };
+                if (kind is null) continue;
+                var wired = index.IsWired(component, terminal.Id);
+                var net = index.NetOf(component, terminal.Id);
+                var others = net.Ends.Where(t => t.Component != component).Select(t => t.Name).Distinct().ToList();
+                var to = !wired ? "" : others.Count == 0 ? "wired, no device" : string.Join(", ", others.Take(5)) + (others.Count > 5 ? " …" : "");
+                var key = WiringProject.IoKey(component.Key, terminal.Id);
+                rows.Add(new IoRow(key, place.Sheet.Id, place.Device.Id, component.Tag, component.Definition.Name, terminal.Id, terminal.Label, kind, to,
+                    wired ? string.Join(", ", net.Wires.Select(w => w.Wire.Number).Where(n => n != "").Distinct()) : "", index.Project.IoComments.GetValueOrDefault(key, "")));
+            }
+        }
+        return rows;
+    }
+
+    /// <summary>Off-page references, and devices drawn in more than one place.</summary>
+    public static IReadOnlyList<ReferenceRow> References(ProjectIndex index)
+    {
+        ReferenceRow Row(Placement p, string kind) => new(p.Sheet.Id, p.Device.Id, p.Device.Tag, kind, p.Position, p.Device.Definition.Name,
+            index.OtherPlaces(p.Sheet, p.Device) ?? "nowhere else");
+        return [.. index.Links.OrderBy(l => l.Key, StringComparer.OrdinalIgnoreCase).SelectMany(l => l).Select(p => Row(p, "Off-page reference")),
+            .. index.Components.Where(c => c.Places.Count > 1).SelectMany(c => c.Places).Select(p => Row(p, "Device"))];
+    }
+}

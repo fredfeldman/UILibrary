@@ -1,0 +1,278 @@
+<ui:UiWindow x:Class="UILibrary.Gallery.MainWindow"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="urn:uilibrary:wpf"
+             xmlns:pages="clr-namespace:UILibrary.Gallery.Pages"
+             Title="UILibrary Gallery" Width="1400" Height="820" MinWidth="820" MinHeight="520"
+             WindowStartupLocation="CenterScreen">
+  <ui:UiWindow.TitleBarContent>
+    <StackPanel Orientation="Horizontal">
+      <TextBlock Text="Theme" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="{DynamicResource Ui.Brush.TextMuted}" />
+      <ComboBox x:Name="Themes" Width="160" MinHeight="26" VerticalAlignment="Center" Margin="0,0,20,0" DisplayMemberPath="Name" SelectedValuePath="Name"
+                AutomationProperties.Name="Theme" SelectionChanged="OnThemeChanged" />
+      <StackPanel x:Name="Accents" Orientation="Horizontal" ButtonBase.Click="OnAccentClick">
+        <TextBlock Text="Accent" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="{DynamicResource Ui.Brush.TextMuted}" />
+      </StackPanel>
+    </StackPanel>
+  </ui:UiWindow.TitleBarContent>
+  <DockPanel>
+    <ListBox x:Name="Nav" DockPanel.Dock="Left" Width="180" Background="Transparent" BorderThickness="0" Padding="10,4" SelectedIndex="0"
+             AutomationProperties.Name="Pages">
+      <ListBoxItem Content="Table" Padding="10,8" />
+      <ListBoxItem Content="Fields" Padding="10,8" />
+      <ListBoxItem Content="Standard controls" Padding="10,8" />
+      <ListBoxItem Content="Wiring diagram" Padding="10,8" />
+      <ListBoxItem Content="Instruments" Padding="10,8" />
+      <ListBoxItem Content="Piping diagram" Padding="10,8" />
+      <ListBoxItem Content="Live data" Padding="10,8" />
+      <ListBoxItem Content="Properties and choices" Padding="10,8" />
+      <ListBoxItem Content="Tree list" Padding="10,8" />
+      <ListBoxItem Content="Busy and messages" Padding="10,8" />
+      <ListBoxItem Content="Docking" Padding="10,8" />
+      <ListBoxItem Content="Ribbon" Padding="10,8" />
+      <ListBoxItem Content="Document tabs" Padding="10,8" />
+      <ListBoxItem Content="PDF viewer" Padding="10,8" />
+      <ListBoxItem Content="Barcodes" Padding="10,8" />
+      <ListBoxItem Content="Table editing" Padding="10,8" />
+      <ListBoxItem Content="Table rows" Padding="10,8" />
+      <ListBoxItem Content="Compare revisions" Padding="10,8" />
+      <ListBoxItem Content="Radio receiver" Padding="10,8" />
+      <ListBoxItem Content="Operator controls" Padding="10,8" />
+      <ListBoxItem Content="Oscilloscope" Padding="10,8" />
+      <ListBoxItem Content="Process charts" Padding="10,8" />
+      <ListBoxItem Content="Refrigeration cycle" Padding="10,8" />
+    </ListBox>
+    <Grid Margin="6,4,20,20">
+      <pages:TablePage>
+        <pages:TablePage.Style>
+          <Style TargetType="UserControl">
+            <Setter Property="Visibility" Value="Collapsed" />
+            <Style.Triggers>
+              <DataTrigger Binding="{Binding SelectedIndex, ElementName=Nav}" Value="0"><Setter Property="Visibility" Value="Visible" /></DataTrigger>
+            </Style.Triggers>
+          </Style>
+        </pages:TablePage.Style>
+      </pages:TablePage>
+      <pages:FieldsPage>
+        <pages:FieldsPage.Style>
+          <Style TargetType="UserControl">
+            <Setter Property="Visibility" Value="Collapsed" />
+            <Style.Triggers>
+              <DataTrigger Binding="{Binding SelectedIndex, ElementName=Nav}" Value="1"><Setter Property="Visibility" Value="Visible" /></DataTrigger>
+            </Style.Triggers>
+          </Style>
+        </pages:FieldsPage.Style>
+      </pages:FieldsPage>
+      <pages:ControlsPage>
+        <pages:ControlsPage.Style>
+          <Style TargetType="UserControl">
+            <Setter Property="Visibility" Value="Collapsed" />
+            <Style.Triggers>
+              <DataTrigger Binding="{Binding SelectedIndex, ElementName=Nav}" Value="2"><Setter Property="Visibility" Value="Visible" /></DataTrigger>
+            </Style.Triggers>
+          </Style>
+        </pages:ControlsPage.Style>
+      </pages:ControlsPage>
+      <pages:DiagramPage>
+        <pages:DiagramPage.Style>
+          <Style TargetType="UserControl">
+            <Setter Property="Visibility" Value="Collapsed" />
+            <Style.Triggers>
+              <DataTrigger Binding="{Binding SelectedIndex, ElementName=Nav}" Value="3"><Setter Property="Visibility" Value="Visible" /></DataTrigger>
+            </Style.Triggers>
+          </Style>
+        </pages:DiagramPage.Style>
+      </pages:DiagramPage>
+      <pages:InstrumentsPage>
+        <pages:InstrumentsPage.Style>
+          <Style TargetType="UserControl">
+            <Setter Property="Visibility" Value="Collapsed" />
+            <Style.Triggers>
+              <DataTrigger Binding="{Binding SelectedIndex, ElementName=Nav}" Value="4"><Setter Property="Visibility" Value="Visible" /></DataTrigger>
+            </Style.Triggers>
+          </Style>
+        </pages:InstrumentsPage.Style>
+      </pages:InstrumentsPage>
+      <pages:PipingPage>
+        <pages:PipingPage.Style>
+          <Style TargetType="UserControl">
+            <Setter Property="Visibility" Value="Collapsed" />
+            <Style.Triggers>
+              <DataTrigger Binding="{Binding SelectedIndex, ElementName=Nav}" Value="5"><Setter Property="Visibility" Value="Visible" /></DataTrigger>
+            </Style.Triggers>
+          </Style>
+        </pages:PipingPage.Style>
+      </pages:PipingPage>
+      <pages:LivePage>
+        <pages:LivePage.Style>
+          <Style TargetType="UserControl">
+            <Setter Property="Visibility" Value="Collapsed" />
+            <Style.Triggers>
+              <DataTrigger Binding="{Binding SelectedIndex, ElementName=Nav}" Value="6"><Setter Property="Visibility" Value="Visible" /></DataTrigger>
+            </Style.Triggers>
+          </Style>
+        </pages:LivePage.Style>
+      </pages:LivePage>
+      <pages:EditorsPage>
+        <pages:EditorsPage.Style>
+          <Style TargetType="UserControl">
+            <Setter Property="Visibility" Value="Collapsed" />
+            <Style.Triggers>
+              <DataTrigger Binding="{Binding SelectedIndex, ElementName=Nav}" Value="7"><Setter Property="Visibility" Value="Visible" /></DataTrigger>
+            </Style.Triggers>
+          </Style>
+        </pages:EditorsPage.Style>
+      </pages:EditorsPage>
+      <pages:TreePage>
+        <pages:TreePage.Style>
+          <Style TargetType="UserControl">
+            <Setter Property="Visibility" Value="Collapsed" />
+            <Style.Triggers>
+              <DataTrigger Binding="{Binding SelectedIndex, ElementName=Nav}" Value="8"><Setter Property="Visibility" Value="Visible" /></DataTrigger>
+            </Style.Triggers>
+          </Style>
+        </pages:TreePage.Style>
+      </pages:TreePage>
+      <pages:FeedbackPage>
+        <pages:FeedbackPage.Style>
+          <Style TargetType="UserControl">
+            <Setter Property="Visibility" Value="Collapsed" />
+            <Style.Triggers>
+              <DataTrigger Binding="{Binding SelectedIndex, ElementName=Nav}" Value="9"><Setter Property="Visibility" Value="Visible" /></DataTrigger>
+            </Style.Triggers>
+          </Style>
+        </pages:FeedbackPage.Style>
+      </pages:FeedbackPage>
+      <pages:DockingPage>
+        <pages:DockingPage.Style>
+          <Style TargetType="UserControl">
+            <Setter Property="Visibility" Value="Collapsed" />
+            <Style.Triggers>
+              <DataTrigger Binding="{Binding SelectedIndex, ElementName=Nav}" Value="10"><Setter Property="Visibility" Value="Visible" /></DataTrigger>
+            </Style.Triggers>
+          </Style>
+        </pages:DockingPage.Style>
+      </pages:DockingPage>
+      <pages:RibbonPage>
+        <pages:RibbonPage.Style>
+          <Style TargetType="UserControl">
+            <Setter Property="Visibility" Value="Collapsed" />
+            <Style.Triggers>
+              <DataTrigger Binding="{Binding SelectedIndex, ElementName=Nav}" Value="11"><Setter Property="Visibility" Value="Visible" /></DataTrigger>
+            </Style.Triggers>
+          </Style>
+        </pages:RibbonPage.Style>
+      </pages:RibbonPage>
+      <pages:DocumentsPage>
+        <pages:DocumentsPage.Style>
+          <Style TargetType="UserControl">
+            <Setter Property="Visibility" Value="Collapsed" />
+            <Style.Triggers>
+              <DataTrigger Binding="{Binding SelectedIndex, ElementName=Nav}" Value="12"><Setter Property="Visibility" Value="Visible" /></DataTrigger>
+            </Style.Triggers>
+          </Style>
+        </pages:DocumentsPage.Style>
+      </pages:DocumentsPage>
+      <pages:PdfPage>
+        <pages:PdfPage.Style>
+          <Style TargetType="UserControl">
+            <Setter Property="Visibility" Value="Collapsed" />
+            <Style.Triggers>
+              <DataTrigger Binding="{Binding SelectedIndex, ElementName=Nav}" Value="13"><Setter Property="Visibility" Value="Visible" /></DataTrigger>
+            </Style.Triggers>
+          </Style>
+        </pages:PdfPage.Style>
+      </pages:PdfPage>
+      <pages:BarcodesPage>
+        <pages:BarcodesPage.Style>
+          <Style TargetType="UserControl">
+            <Setter Property="Visibility" Value="Collapsed" />
+            <Style.Triggers>
+              <DataTrigger Binding="{Binding SelectedIndex, ElementName=Nav}" Value="14"><Setter Property="Visibility" Value="Visible" /></DataTrigger>
+            </Style.Triggers>
+          </Style>
+        </pages:BarcodesPage.Style>
+      </pages:BarcodesPage>
+      <pages:WireListPage>
+        <pages:WireListPage.Style>
+          <Style TargetType="UserControl">
+            <Setter Property="Visibility" Value="Collapsed" />
+            <Style.Triggers>
+              <DataTrigger Binding="{Binding SelectedIndex, ElementName=Nav}" Value="15"><Setter Property="Visibility" Value="Visible" /></DataTrigger>
+            </Style.Triggers>
+          </Style>
+        </pages:WireListPage.Style>
+      </pages:WireListPage>
+      <pages:RowsPage>
+        <pages:RowsPage.Style>
+          <Style TargetType="UserControl">
+            <Setter Property="Visibility" Value="Collapsed" />
+            <Style.Triggers>
+              <DataTrigger Binding="{Binding SelectedIndex, ElementName=Nav}" Value="16"><Setter Property="Visibility" Value="Visible" /></DataTrigger>
+            </Style.Triggers>
+          </Style>
+        </pages:RowsPage.Style>
+      </pages:RowsPage>
+      <pages:ComparePage>
+        <pages:ComparePage.Style>
+          <Style TargetType="UserControl">
+            <Setter Property="Visibility" Value="Collapsed" />
+            <Style.Triggers>
+              <DataTrigger Binding="{Binding SelectedIndex, ElementName=Nav}" Value="17"><Setter Property="Visibility" Value="Visible" /></DataTrigger>
+            </Style.Triggers>
+          </Style>
+        </pages:ComparePage.Style>
+      </pages:ComparePage>
+      <pages:ReceiverPage>
+        <pages:ReceiverPage.Style>
+          <Style TargetType="UserControl">
+            <Setter Property="Visibility" Value="Collapsed" />
+            <Style.Triggers>
+              <DataTrigger Binding="{Binding SelectedIndex, ElementName=Nav}" Value="18"><Setter Property="Visibility" Value="Visible" /></DataTrigger>
+            </Style.Triggers>
+          </Style>
+        </pages:ReceiverPage.Style>
+      </pages:ReceiverPage>
+      <pages:OperatorPage>
+        <pages:OperatorPage.Style>
+          <Style TargetType="UserControl">
+            <Setter Property="Visibility" Value="Collapsed" />
+            <Style.Triggers>
+              <DataTrigger Binding="{Binding SelectedIndex, ElementName=Nav}" Value="19"><Setter Property="Visibility" Value="Visible" /></DataTrigger>
+            </Style.Triggers>
+          </Style>
+        </pages:OperatorPage.Style>
+      </pages:OperatorPage>
+      <pages:ScopePage>
+        <pages:ScopePage.Style>
+          <Style TargetType="UserControl">
+            <Setter Property="Visibility" Value="Collapsed" />
+            <Style.Triggers>
+              <DataTrigger Binding="{Binding SelectedIndex, ElementName=Nav}" Value="20"><Setter Property="Visibility" Value="Visible" /></DataTrigger>
+            </Style.Triggers>
+          </Style>
+        </pages:ScopePage.Style>
+      </pages:ScopePage>
+      <pages:ProcessChartsPage>
+        <pages:ProcessChartsPage.Style>
+          <Style TargetType="UserControl">
+            <Setter Property="Visibility" Value="Collapsed" />
+            <Style.Triggers>
+              <DataTrigger Binding="{Binding SelectedIndex, ElementName=Nav}" Value="21"><Setter Property="Visibility" Value="Visible" /></DataTrigger>
+            </Style.Triggers>
+          </Style>
+        </pages:ProcessChartsPage.Style>
+      </pages:ProcessChartsPage>
+      <pages:CyclePage>
+        <pages:CyclePage.Style>
+          <Style TargetType="UserControl">
+            <Setter Property="Visibility" Value="Collapsed" />
+            <Style.Triggers>
+              <DataTrigger Binding="{Binding SelectedIndex, ElementName=Nav}" Value="22"><Setter Property="Visibility" Value="Visible" /></DataTrigger>
+            </Style.Triggers>
+          </Style>
+        </pages:CyclePage.Style>
+      </pages:CyclePage>
+    </Grid>
+  </DockPanel>
+</ui:UiWindow>

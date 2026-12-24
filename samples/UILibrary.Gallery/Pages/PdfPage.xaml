@@ -1,0 +1,12 @@
+<UserControl x:Class="UILibrary.Gallery.Pages.PdfPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="urn:uilibrary:wpf"
+             xmlns:pdf="urn:uilibrary:pdf">
+  <DockPanel>
+    <ui:UiPathField x:Name="File" DockPanel.Dock="Top" Label="PDF file" Placeholder="The sample. Choose or drop a file of your own" Filter="PDF files|*.pdf" ShowClearButton="True" Margin="0,0,0,12" TextChanged="OnFileChanged" />
+    <Border BorderBrush="{DynamicResource Ui.Brush.Border}" BorderThickness="1">
+      <pdf:UiPdfViewer x:Name="Viewer" ShowBookmarks="True" />
+    </Border>
+  </DockPanel>
+</UserControl>

@@ -1,0 +1,61 @@
+<UserControl x:Class="UILibrary.Gallery.Pages.DockingPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="urn:uilibrary:wpf">
+  <DockPanel>
+    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12" LastChildFill="False">
+      <Menu VerticalAlignment="Center">
+        <MenuItem Header="_View">
+          <MenuItem Header="_Devices" IsCheckable="True" IsChecked="{Binding IsOpen, ElementName=DevicesPane}" />
+          <MenuItem Header="_Sheets" IsCheckable="True" IsChecked="{Binding IsOpen, ElementName=SheetsPane}" />
+          <MenuItem Header="_Properties" IsCheckable="True" IsChecked="{Binding IsOpen, ElementName=PropertiesPane}" />
+          <MenuItem Header="_Findings" IsCheckable="True" IsChecked="{Binding IsOpen, ElementName=FindingsPane}" />
+          <MenuItem Header="_Wires" IsCheckable="True" IsChecked="{Binding IsOpen, ElementName=WiresPane}" />
+          <MenuItem Header="_Notes" IsCheckable="True" IsChecked="{Binding IsOpen, ElementName=NotesPane}" />
+        </MenuItem>
+      </Menu>
+      <Button Content="Save layout" Margin="8,0,0,0" ui:UiIcon.Glyph="{x:Static ui:Glyphs.Save}" Click="OnSave" />
+      <Button x:Name="LoadButton" Content="Load layout" Margin="8,0,0,0" IsEnabled="False" Click="OnLoad" />
+      <Button Content="Reset layout" Margin="8,0,0,0" Style="{DynamicResource Ui.Button.Ghost}" Click="OnReset" />
+      <TextBlock Margin="16,0,0,0" VerticalAlignment="Center" Foreground="{DynamicResource Ui.Brush.TextMuted}" Text="Drop a tab on another pane to put it there. F6 goes to the next pane, and Alt+Minus opens its menu" />
+    </DockPanel>
+    <ui:UiDockHost x:Name="Host">
+      <ui:UiDockHost.Panes>
+        <ui:UiDockPane x:Name="DevicesPane" PaneId="devices" Title="Devices" DefaultSize="250" Padding="4" ui:UiIcon.Glyph="{x:Static ui:Glyphs.Search}">
+          <TreeView BorderThickness="0" Background="Transparent">
+            <TreeViewItem Header="Protection" IsExpanded="True"><TreeViewItem Header="Circuit breaker, 3 poles" /><TreeViewItem Header="Fuse" /></TreeViewItem>
+            <TreeViewItem Header="Contactors" IsExpanded="True"><TreeViewItem Header="Contactor, 3 poles" /><TreeViewItem Header="Auxiliary contact" /></TreeViewItem>
+            <TreeViewItem Header="Motors"><TreeViewItem Header="Motor, 3 phases" /></TreeViewItem>
+            <TreeViewItem Header="Terminals"><TreeViewItem Header="Terminal strip" /></TreeViewItem>
+          </TreeView>
+        </ui:UiDockPane>
+        <ui:UiDockPane x:Name="SheetsPane" PaneId="sheets" Title="Sheets" TabWith="devices" Padding="4">
+          <ListBox BorderThickness="0" Background="Transparent" SelectedIndex="0">
+            <ListBoxItem Content="1  Supply" /><ListBoxItem Content="2  Motor" /><ListBoxItem Content="3  Control" />
+          </ListBox>
+        </ui:UiDockPane>
+        <ui:UiDockPane x:Name="PropertiesPane" PaneId="properties" Title="Properties" DefaultSide="Right" DefaultSize="250" ui:UiIcon.Glyph="{x:Static ui:Glyphs.Settings}">
+          <StackPanel>
+            <ui:UiTextField Label="Tag" Text="-Q1" />
+            <ui:UiNumericField Label="Rated current" Suffix="A" Value="16" Margin="0,12,0,0" />
+            <CheckBox Content="On the parts list" IsChecked="True" Margin="0,12,0,0" />
+          </StackPanel>
+        </ui:UiDockPane>
+        <ui:UiDockPane x:Name="NotesPane" PaneId="notes" Title="Notes" DefaultSide="Right">
+          <TextBox AcceptsReturn="True" TextWrapping="Wrap" Text="Ask for the length of the motor cable." AutomationProperties.Name="Notes" />
+        </ui:UiDockPane>
+        <ui:UiDockPane x:Name="FindingsPane" PaneId="findings" Title="Findings" DefaultSide="Bottom" DefaultSize="150" Padding="4">
+          <ListBox BorderThickness="0" Background="Transparent">
+            <ListBoxItem Content="-M1: terminal PE has no wire" /><ListBoxItem Content="Wire 12 has no size" />
+          </ListBox>
+        </ui:UiDockPane>
+        <ui:UiDockPane x:Name="WiresPane" PaneId="wires" Title="Wires" DefaultSide="Bottom" StartsCollapsed="True" Padding="4">
+          <ListBox BorderThickness="0" Background="Transparent">
+            <ListBoxItem Content="1  -Q1:2 to -M1:U" /><ListBoxItem Content="2  -Q1:4 to -M1:V" /><ListBoxItem Content="3  -Q1:6 to -M1:W" />
+          </ListBox>
+        </ui:UiDockPane>
+      </ui:UiDockHost.Panes>
+      <ui:UiWiringDiagram x:Name="Drawing" Title="Motor" ShowDevices="False" />
+    </ui:UiDockHost>
+  </DockPanel>
+</UserControl>

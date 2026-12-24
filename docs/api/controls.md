@@ -1,0 +1,873 @@
+# UILibrary.Wpf.Controls
+
+Made from the code by `tools/ApiDocs`; do not edit. [All documentation](../README.md)
+
+| Type | About |
+|---|---|
+| [`DocumentClosedEventArgs`](#documentclosedeventargs) | Says which tab has closed. |
+| [`DocumentClosingEventArgs`](#documentclosingeventargs) | Says which tab is about to close. |
+| [`DrawingPalette`](#drawingpalette) | The colors and the font of a drawing that is shown on screen and printed by the same code. |
+| [`Field`](#field) | Field metadata. |
+| [`FieldChrome`](#fieldchrome) | The shared look of every field: label, box, icon, prefix/suffix, placeholder, helper text and error. |
+| [`Glyphs`](#glyphs) | Glyphs available in both Segoe Fluent Icons (Windows 11) and Segoe MDL2 Assets (Windows 10). |
+| [`MenuArrow`](#menuarrow) | What the arrow of a button does. |
+| [`Notification`](#notification) | A message to the user. |
+| [`NotificationList`](#notificationlist) | The messages of a `UiNotifications`, oldest first. |
+| [`Tone`](#tone) |  |
+| [`UiAccordion`](#uiaccordion) | Sections under each other that fold in and out. |
+| [`UiAccordionItem`](#uiaccordionitem) | Section of a `UiAccordion`. |
+| [`UiBadge`](#uibadge) | Small status label. |
+| [`UiBusyCover`](#uibusycover) | Covers its content while something is under way. |
+| [`UiCard`](#uicard) | Raised surface with an optional header. |
+| [`UiChoice`](#uichoice) | An item of a `UiMultiSelectField`, for its templates. |
+| [`UiColorField`](#uicolorfield) | Field for a color. |
+| [`UiComboField`](#uicombofield) | Drop-down field. |
+| [`UiDateField`](#uidatefield) | Date field with a themed calendar drop-down. |
+| [`UiDocumentTab`](#uidocumenttab) | Tab of `UiDocumentTabs`. |
+| [`UiDocumentTabs`](#uidocumenttabs) | Tabs for open documents, which the user can close. |
+| [`UiDropDownField`](#uidropdownfield) | Base of the fields with a drop-down that is not a plain list. |
+| [`UiIcon`](#uiicon) | Attaches an icon-font glyph to a button, toggle button or field. |
+| [`UiMaskedField`](#uimaskedfield) | Text field that only takes what fits a mask, such as `000-0000`. |
+| [`UiMenuButton`](#uimenubutton) | Button that opens a menu. |
+| [`UiMessage`](#uimessage) | Messages and questions in a window with the theme of the app, instead of the message box of Windows. |
+| [`UiMultiSelectField`](#uimultiselectfield) | Field for choosing several items of a list. |
+| [`UiNotifications`](#uinotifications) | Short messages over a window, in the lower right corner unless its alignment is set. |
+| [`UiNumericField`](#uinumericfield) | Numeric field. |
+| [`UiPasswordField`](#uipasswordfield) | Password field with a reveal toggle. |
+| [`UiPathField`](#uipathfield) | Text field for the path of a file or folder. |
+| [`UiPathKind`](#uipathkind) | What a `UiPathField` asks for. |
+| [`UiPropertyChangedEventArgs`](#uipropertychangedeventargs) | What was edited in a `UiPropertyGrid`. |
+| [`UiPropertyEditor`](#uipropertyeditor) | Editor for some properties of a `UiPropertyGrid`. |
+| [`UiPropertyGrid`](#uipropertygrid) | Shows and edits the properties of an object, with an editor for each type. |
+| [`UiPropertyGroup`](#uipropertygroup) | Rows of one category of a `UiPropertyGrid`. |
+| [`UiPropertyItem`](#uipropertyitem) | A row of a `UiPropertyGrid`, and what an editor template binds to. |
+| [`UiRangeSlider`](#uirangeslider) | Slider with two thumbs, for a range. |
+| [`UiSuggestField`](#uisuggestfield) | Text field that suggests values while the user types. |
+| [`UiSuggestion`](#uisuggestion) | A line in the list of a `UiSuggestField`. |
+| [`UiSuggestionEventArgs`](#uisuggestioneventargs) |  |
+| [`UiTextField`](#uitextfield) | Text field with a label, messages, and an optional clear button and character counter. |
+| [`UiTimeField`](#uitimefield) | Field for a time of day. |
+| [`UiToggleSwitch`](#uitoggleswitch) | On/off switch. |
+| [`UiWindow`](#uiwindow) | Window with a themed title bar. |
+| [`UiZoomSurface`](#uizoomsurface) | A drawing that can be zoomed with Ctrl+wheel and panned by dragging, with any mouse button. |
+
+## DocumentClosedEventArgs
+
+`sealed class DocumentClosedEventArgs : EventArgs`
+
+Says which tab has closed.
+
+| Constructor | About |
+|---|---|
+| `DocumentClosedEventArgs(UiDocumentTab tab, object item)` | Says which tab has closed. |
+
+| Property | Type | About |
+|---|---|---|
+| `Item` | `object` | The object from ItemsSource, or the tab itself. |
+| `Tab` | `UiDocumentTab` |  |
+
+
+## DocumentClosingEventArgs
+
+`sealed class DocumentClosingEventArgs : CancelEventArgs`
+
+Says which tab is about to close. Set Cancel to keep it.
+
+| Constructor | About |
+|---|---|
+| `DocumentClosingEventArgs(UiDocumentTab tab, object item)` | Says which tab is about to close. Set Cancel to keep it. |
+
+| Property | Type | About |
+|---|---|---|
+| `Item` | `object` | The object from ItemsSource, or the tab itself. |
+| `Tab` | `UiDocumentTab` |  |
+
+
+## DrawingPalette
+
+`sealed record DrawingPalette`
+
+The colors and the font of a drawing that is shown on screen and printed by the same code.
+
+| Constructor | About |
+|---|---|
+| `DrawingPalette(Brush Plate, Brush Line, Brush Fill, Brush Text, Brush Muted, Brush Accent, Brush Danger, FontFamily Font)` | The colors and the font of a drawing that is shown on screen and printed by the same code. |
+
+| Property | Type | About |
+|---|---|---|
+| `Accent` | `Brush` |  |
+| `Danger` | `Brush` |  |
+| `Fill` | `Brush` |  |
+| `Font` | `FontFamily` |  |
+| `Line` | `Brush` |  |
+| `Muted` | `Brush` |  |
+| `Paper` (static) | `DrawingPalette` | Black on white, for print. |
+| `Plate` | `Brush` | Background. |
+| `Text` | `Brush` |  |
+
+| Method | About |
+|---|---|
+| `DrawingPalette Of(FrameworkElement element)` (static) | The colors of the theme that an element has now. |
+
+
+## Field
+
+`static class Field`
+
+Field metadata. The Ui\*Field controls expose these as ordinary properties; they can also be attached to a plain TextBox, ComboBox, DatePicker or PasswordBox, e.g. `ui:Field.Label="Name"`.
+
+| Attached property | Type | About |
+|---|---|---|
+| `Field.Label` | `string` |  |
+| `Field.Placeholder` | `string` |  |
+| `Field.HelperText` | `string` |  |
+| `Field.ErrorText` | `string` | Error shown under the field. Takes priority over WPF binding validation errors. |
+| `Field.IsRequired` | `bool` | Marks the label as required. This is visual only; validate through the binding. |
+| `Field.Prefix` | `string` |  |
+| `Field.Suffix` | `string` |  |
+
+
+## FieldChrome
+
+`class FieldChrome : ContentControl`
+
+The shared look of every field: label, box, icon, prefix/suffix, placeholder, helper text and error. Used inside control templates; set `FieldChrome.Owner` to the templated control.
+
+| Property | Type | About |
+|---|---|---|
+| `Actions` | `object?` | Buttons shown at the right edge of the box. |
+| `Box` | `FrameworkElement?` | The bordered box, for popups to align to. |
+| `Counter` | `string?` |  |
+| `HasError` | `bool` |  |
+| `Icon` | `string?` |  |
+| `IsEmpty` | `bool` | True while the editor has no value, which shows the placeholder. |
+| `IsRequired` | `bool` |  |
+| `Label` | `string?` |  |
+| `Message` | `string?` | The error if there is one, otherwise the helper text. |
+| `Owner` | `Control?` |  |
+| `Placeholder` | `string?` |  |
+| `Prefix` | `string?` |  |
+| `Suffix` | `string?` |  |
+
+
+## Glyphs
+
+`static class Glyphs`
+
+Glyphs available in both Segoe Fluent Icons (Windows 11) and Segoe MDL2 Assets (Windows 10).
+
+| Constant or field | About |
+|---|---|
+| `Add` | Value: `U+E710`. |
+| `Calendar` | Value: `U+E787`. |
+| `Check` | Value: `U+E73E`. |
+| `ChevronDown` | Value: `U+E70D`. |
+| `ChevronLeft` | Value: `U+E76B`. |
+| `ChevronRight` | Value: `U+E76C`. |
+| `ChevronUp` | Value: `U+E70E`. |
+| `Clear` | Value: `U+E711`. |
+| `Clock` | Value: `U+E823`. |
+| `Columns` | Value: `U+E71D`. |
+| `Contact` | Value: `U+E77B`. |
+| `Delete` | Value: `U+E74D`. |
+| `DockLeft` | Value: `U+E90C`. |
+| `Edit` | Value: `U+E70F`. |
+| `Error` | Value: `U+E783`. |
+| `Export` | Value: `U+EDE1`. |
+| `Filter` | Value: `U+E71C`. |
+| `Grip` | Value: `U+E784`. |
+| `Info` | Value: `U+E946`. |
+| `List` | Value: `U+E8FD`. |
+| `Lock` | Value: `U+E72E`. |
+| `Mail` | Value: `U+E715`. |
+| `More` | Value: `U+E712`. |
+| `OpenFolder` | Value: `U+E838`. |
+| `Pause` | Value: `U+E769`. |
+| `Pin` | Value: `U+E718`. |
+| `Play` | Value: `U+E768`. |
+| `Print` | Value: `U+E749`. |
+| `Refresh` | Value: `U+E72C`. |
+| `Restart` | Value: `U+E777`. |
+| `Reveal` | Value: `U+E7B3`. |
+| `Save` | Value: `U+E74E`. |
+| `Search` | Value: `U+E721`. |
+| `Settings` | Value: `U+E713`. |
+| `Step` | Value: `U+E893`. |
+| `Stop` | Value: `U+E71A`. |
+| `Warning` | Value: `U+E7BA`. |
+| `WindowClose` | Value: `U+E8BB`. |
+| `WindowMaximize` | Value: `U+E922`. |
+| `WindowMinimize` | Value: `U+E921`. |
+| `WindowRestore` | Value: `U+E923`. |
+| `ZoomIn` | Value: `U+E8A3`. |
+| `ZoomOut` | Value: `U+E71F`. |
+
+
+## MenuArrow
+
+`enum MenuArrow`
+
+What the arrow of a button does.
+
+| Value | About |
+|---|---|
+| `None` | There is no arrow. |
+| `Menu` | The whole button opens the menu. |
+| `Split` | The arrow alone opens the menu. |
+
+
+## Notification
+
+`class Notification`
+
+A message to the user. It may change while it is on show; its time then starts again.
+
+| Property | Type | About |
+|---|---|---|
+| `Action` | `Action?` |  |
+| `ActionText` | `string?` | Text of a button that runs `Notification.Action` and closes the message. |
+| `Count` | `int` | How often the same message came while it was on show. |
+| `Duration` | `TimeSpan?` | Time on show. Zero or less stays until it is closed. Null, the start value, means that warnings and errors stay, a message with a button has 10 seconds, and others have 5. |
+| `Text` | `string` |  |
+| `Title` | `string?` |  |
+| `Tone` | `Tone` | Gives the color and the icon. |
+
+| Event | About |
+|---|---|
+| `PropertyChanged` |  |
+
+
+## NotificationList
+
+`class NotificationList : ObservableCollection<Notification>`
+
+The messages of a `UiNotifications`, oldest first. A view model can have one. Change it on the thread of the window.
+
+| Method | About |
+|---|---|
+| `Notification Show(string text, Tone tone = Neutral, string? title = null, string? actionText = null, Action? action = null)` | Shows a message. One that is there already, without a button, is counted instead of shown twice. |
+
+
+## Tone
+
+`enum Tone`
+
+| Value | About |
+|---|---|
+| `Neutral` |  |
+| `Accent` |  |
+| `Success` |  |
+| `Warning` |  |
+| `Danger` |  |
+
+
+## UiAccordion
+
+`class UiAccordion : ItemsControl`
+
+Sections under each other that fold in and out. One is open at a time, unless `UiAccordion.AllowMultiple` is set.
+
+| Property | Type | About |
+|---|---|---|
+| `AllowMultiple` | `bool` | Lets several sections be open. |
+| `HeaderTemplate` | `DataTemplate?` | Header of the sections made from ItemsSource. ItemTemplate is their content. |
+
+
+## UiAccordionItem
+
+`class UiAccordionItem : Expander`
+
+Section of a `UiAccordion`.
+
+
+## UiBadge
+
+`class UiBadge : ContentControl`
+
+Small status label.
+
+| Property | Type | About |
+|---|---|---|
+| `Tone` | `Tone` | Default: `Neutral`. |
+
+
+## UiBusyCover
+
+`class UiBusyCover : ContentControl`
+
+Covers its content while something is under way. The content takes no input from the moment `UiBusyCover.IsBusy` is set. The Background is what the content fades to: set it to the color below the content when that is not the window.
+
+| Property | Type | About |
+|---|---|---|
+| `CancelCommand` | `ICommand?` | Shows a Cancel button that runs this. |
+| `Delay` | `TimeSpan` | Time before the cover shows, so that short work does not flash. 0.3 seconds unless set. Default: `00:00:00.3000000`. |
+| `IsBusy` | `bool` | Blocks the content, and covers it after `UiBusyCover.Delay`. |
+| `IsCovering` | `bool` | Whether the cover is on show. |
+| `Message` | `string?` | What is under way. |
+| `Progress` | `double?` | How far it is, from 0 to 100. Null when that is not known. |
+
+
+## UiCard
+
+`class UiCard : HeaderedContentControl`
+
+Raised surface with an optional header.
+
+
+## UiChoice
+
+`sealed class UiChoice`
+
+An item of a `UiMultiSelectField`, for its templates.
+
+| Property | Type | About |
+|---|---|---|
+| `IsSelected` | `bool` | Setting this chooses the item in the field. |
+| `Item` | `object` |  |
+| `Text` | `string` |  |
+
+| Event | About |
+|---|---|
+| `PropertyChanged` |  |
+
+
+## UiColorField
+
+`class UiColorField : UiDropDownField`
+
+Field for a color. Takes a hex code or a color name, and has a drop-down with swatches and sliders. Text that is no color goes back to the last value. Colors are always opaque.
+
+| Property | Type | About |
+|---|---|---|
+| `DefaultPalette` (static) | `IReadOnlyList<Color>` | Greys, then eight hues in a strong, a middle and a light tint. |
+| `Palette` | `IEnumerable<Color>` | The swatches in the drop-down. |
+| `Swatch` | `Brush?` | The value as a brush, null without a value. |
+| `Value` | `Color?` |  |
+
+| Method | About |
+|---|---|
+| `void Commit()` | Takes the typed text as the value. |
+
+
+## UiComboField
+
+`class UiComboField : ComboBox`
+
+Drop-down field. Everything ComboBox supports works here too, including IsEditable.
+
+| Property | Type | About |
+|---|---|---|
+| `ErrorText` | `string?` |  |
+| `HelperText` | `string?` |  |
+| `Icon` | `string?` |  |
+| `IsRequired` | `bool` |  |
+| `Label` | `string?` |  |
+| `Placeholder` | `string?` |  |
+
+
+## UiDateField
+
+`class UiDateField : DatePicker`
+
+Date field with a themed calendar drop-down.
+
+| Property | Type | About |
+|---|---|---|
+| `ErrorText` | `string?` |  |
+| `HelperText` | `string?` |  |
+| `Icon` | `string?` |  |
+| `IsRequired` | `bool` |  |
+| `Label` | `string?` |  |
+| `Placeholder` | `string?` |  |
+
+
+## UiDocumentTab
+
+`class UiDocumentTab : TabItem`
+
+Tab of `UiDocumentTabs`. An icon comes from `ui:UiIcon.Glyph`.
+
+| Property | Type | About |
+|---|---|---|
+| `CanClose` | `bool` | Whether the user may close the tab. Code always can. Default: `True`. |
+| `IsModified` | `bool` | Marks unsaved changes with a dot. |
+
+
+## UiDocumentTabs
+
+`class UiDocumentTabs : TabControl`
+
+Tabs for open documents, which the user can close. The app can ask first, and a dot marks unsaved changes.
+
+| Method | About |
+|---|---|
+| `bool CloseAllTabs()` | Closes all tabs, also those that the user may not close. When `UiDocumentTabs.TabClosing` stops one of them, all stay. Call it when the window closes. |
+| `bool CloseTab(object item)` | Closes a tab, unless `UiDocumentTabs.TabClosing` stops it. To close one without asking, remove it from the items. |
+
+| Event | About |
+|---|---|
+| `TabClosed` | Comes after a tab has closed. |
+| `TabClosing` | Comes before a tab closes, also for each tab that closes with others. This is the place to ask about unsaved changes. |
+
+| Constant or field | About |
+|---|---|
+| `CloseCommand` | Closes the tab that it comes from, or else the selected one. |
+| `CloseOthersCommand` | Closes all tabs but the one that it comes from, or the selected one. |
+| `CloseAllCommand` | Closes all tabs. |
+
+
+## UiDropDownField
+
+`abstract class UiDropDownField : Control`
+
+Base of the fields with a drop-down that is not a plain list. F4 and Alt+Down open it, Escape closes it.
+
+| Property | Type | About |
+|---|---|---|
+| `ErrorText` | `string?` |  |
+| `HelperText` | `string?` |  |
+| `Icon` | `string?` |  |
+| `IsDropDownOpen` | `bool` |  |
+| `IsRequired` | `bool` |  |
+| `Label` | `string?` |  |
+| `Placeholder` | `string?` |  |
+
+
+## UiIcon
+
+`static class UiIcon`
+
+Attaches an icon-font glyph to a button, toggle button or field.
+
+| Attached property | Type | About |
+|---|---|---|
+| `UiIcon.Glyph` | `string` |  |
+
+
+## UiMaskedField
+
+`class UiMaskedField : TextBox`
+
+Text field that only takes what fits a mask, such as `000-0000`. Fixed characters fill in by themselves. Without a mask it holds any text.
+
+The mask has the characters of `MaskedTextProvider`: 0 a digit, 9 a digit or nothing, L a letter, ? a letter or nothing, A a letter or digit, > and &lt; upper and lower case from there on, and \ before a character that is meant as itself.
+
+| Property | Type | About |
+|---|---|---|
+| `ErrorText` | `string?` |  |
+| `HelperText` | `string?` |  |
+| `Icon` | `string?` |  |
+| `IncludeLiterals` | `bool` | Whether `UiMaskedField.Value` has the fixed characters of the mask too. |
+| `IsComplete` | `bool` | True when every character that the mask needs is there. Without a mask, when there is any text. |
+| `IsRequired` | `bool` |  |
+| `Label` | `string?` |  |
+| `Mask` | `string?` |  |
+| `Placeholder` | `string?` |  |
+| `PromptChar` | `Char` | Shown where a character is still missing. |
+| `Value` | `string?` | What was typed, empty when nothing was. Bind to this, not to Text. A gap before other characters is a space. |
+
+
+## UiMenuButton
+
+`class UiMenuButton : Button`
+
+Button that opens a menu. With `UiMenuButton.IsSplit`, only its arrow does, and the rest is a button of its own.
+
+| Property | Type | About |
+|---|---|---|
+| `IsSplit` | `bool` | Lets the button do its own Command or Click, and only the arrow open the menu. |
+| `Menu` | `ContextMenu?` | The menu. It has the data context of the button, unless it has its own. |
+
+| Attached property | Type | About |
+|---|---|---|
+| `UiMenuButton.Arrow` | `MenuArrow` | What the arrow of a button does. Templates of buttons use it. |
+
+| Method | About |
+|---|---|
+| `void OpenMenu()` | Opens the menu below the button. |
+
+
+## UiMessage
+
+`static class UiMessage`
+
+Messages and questions in a window with the theme of the app, instead of the message box of Windows. They wait for the answer.
+
+| Method | About |
+|---|---|
+| `int Ask(DependencyObject? owner, string text, string title, IReadOnlyList<string> buttons, Tone tone = Neutral, int defaultButton = 0)` (static) | Asks a question with buttons of its own, and gives the index of the one chosen. |
+| `bool Confirm(DependencyObject? owner, string text, string title, string action = "OK", string cancel = "Cancel", Tone tone = Neutral)` (static) | Asks for a yes. False when the user cancels or closes the window. |
+| `void Show(DependencyObject? owner, string text, string title, Tone tone = Neutral)` (static) | Shows a message with an OK button. |
+
+
+## UiMultiSelectField
+
+`class UiMultiSelectField : UiDropDownField`
+
+Field for choosing several items of a list. The chosen items show as tags, in the order they were chosen. Bind `UiMultiSelectField.SelectedItems` to a collection of the view model: the field adds and removes items in it.
+
+| Property | Type | About |
+|---|---|---|
+| `Choices` | `IReadOnlyList<UiChoice>` | The items in the drop-down, after the search. |
+| `DisplayMember` | `string?` | Property of the items to show. Without it, the text of the item itself. |
+| `ItemsSource` | `IEnumerable?` |  |
+| `SearchText` | `string` |  |
+| `SelectedChoices` | `IReadOnlyList<UiChoice>` | The items shown as tags. |
+| `SelectedItems` | `IList?` | The chosen items. The field changes this list itself, so it must not be null, read-only or of fixed size. |
+| `ShowSearch` | `bool` | Shows a search box above the list. |
+
+| Method | About |
+|---|---|
+| `void Clear()` |  |
+| `void SelectAll()` | Chooses every item that the search shows. |
+
+
+## UiNotifications
+
+`class UiNotifications : Control`
+
+Short messages over a window, in the lower right corner unless its alignment is set. Put it last in the grid it lies over.
+
+| Property | Type | About |
+|---|---|---|
+| `HiddenCount` | `int` | How many messages do not fit in `UiNotifications.MaxShown`. Default: `0`. |
+| `MaxShown` | `int` | How many show at once: the newest. The others are counted above them. Default: `4`. |
+| `Messages` | `NotificationList?` | All messages. The control has a list of its own until this is set. |
+| `Shown` | `ReadOnlyObservableCollection<Notification>` | The messages on show. |
+
+| Method | About |
+|---|---|
+| `Notification Show(string text, Tone tone = Neutral, string? title = null, string? actionText = null, Action? action = null)` | Shows a message, as `NotificationList.Show` does. |
+
+| Constant or field | About |
+|---|---|
+| `ActCommand` | Runs the action of the message in the parameter, and closes it. |
+| `CloseCommand` | Closes the message in the parameter. |
+| `CloseAllCommand` |  |
+
+
+## UiNumericField
+
+`class UiNumericField : TextBox`
+
+Numeric field. Shows a formatted value, and the plain number while editing. Typed text is committed on Enter or when focus leaves; text that is not a number reverts. Up/Down step, Page Up/Down step by ten.
+
+| Property | Type | About |
+|---|---|---|
+| `ErrorText` | `string?` |  |
+| `Format` | `string?` | A .NET numeric format such as "N2", "C0" or "0.0". Uses the current culture. |
+| `HelperText` | `string?` |  |
+| `Icon` | `string?` |  |
+| `IsRequired` | `bool` |  |
+| `Label` | `string?` |  |
+| `Maximum` | `decimal?` |  |
+| `Minimum` | `decimal?` |  |
+| `Placeholder` | `string?` |  |
+| `Prefix` | `string?` |  |
+| `ShowSpinButtons` | `bool` | Default: `True`. |
+| `Step` | `decimal` | Default: `1`. |
+| `Suffix` | `string?` |  |
+| `Value` | `decimal?` |  |
+
+| Method | About |
+|---|---|
+| `void Commit()` | Parses the typed text into `UiNumericField.Value`. Invalid text is reverted. |
+
+| Event | About |
+|---|---|
+| `ValueChanged` |  |
+
+
+## UiPasswordField
+
+`class UiPasswordField : Control`
+
+Password field with a reveal toggle. `UiPasswordField.Password` is bindable, which keeps the password in memory as a plain string; use a PasswordBox and SecurePassword where that matters.
+
+| Property | Type | About |
+|---|---|---|
+| `ErrorText` | `string?` |  |
+| `HelperText` | `string?` |  |
+| `Icon` | `string?` |  |
+| `IsRequired` | `bool` |  |
+| `IsRevealed` | `bool` |  |
+| `Label` | `string?` |  |
+| `MaxLength` | `int` | Default: `0`. |
+| `Password` | `string` |  |
+| `Placeholder` | `string?` |  |
+
+
+## UiPathField
+
+`class UiPathField : UiTextField`
+
+Text field for the path of a file or folder. The button, F4 and Alt+Down open the dialog of Windows, and a file can be dropped on the field. The path is in Text.
+
+| Property | Type | About |
+|---|---|---|
+| `DialogTitle` | `string?` | Title of the dialog. Without it the label is used. |
+| `Filter` | `string?` | File types of the dialog, such as "Drawings (\*.dwg)\|\*.dwg\|All files\|\*.\*". |
+| `Kind` | `UiPathKind` | Default: `OpenFile`. |
+| `MustExist` | `bool` | Shows an error for a path that is not there. For a file to write, its folder has to be there. |
+| `StartFolder` | `string?` | Where the dialog starts while the field has no path of its own. |
+
+| Method | About |
+|---|---|
+| `void Browse()` | Lets the user choose a path in the dialog of Windows. |
+
+
+## UiPathKind
+
+`enum UiPathKind`
+
+What a `UiPathField` asks for.
+
+| Value | About |
+|---|---|
+| `OpenFile` | A file to read. |
+| `SaveFile` | A file to write, which may be new. |
+| `Folder` |  |
+
+
+## UiPropertyChangedEventArgs
+
+`sealed class UiPropertyChangedEventArgs : EventArgs`
+
+What was edited in a `UiPropertyGrid`.
+
+| Constructor | About |
+|---|---|
+| `UiPropertyChangedEventArgs(UiPropertyItem item, object? oldValue, object? newValue)` | What was edited in a `UiPropertyGrid`. |
+
+| Property | Type | About |
+|---|---|---|
+| `Item` | `UiPropertyItem` |  |
+| `NewValue` | `object?` |  |
+| `OldValue` | `object?` |  |
+
+
+## UiPropertyEditor
+
+`class UiPropertyEditor`
+
+Editor for some properties of a `UiPropertyGrid`. The template binds to a `UiPropertyItem`: its Value, Text or Number.
+
+| Property | Type | About |
+|---|---|---|
+| `PropertyName` | `string?` | Only for the property of this name. |
+| `PropertyType` | `Type?` | Only for properties of this type or one made from it. |
+| `Template` | `DataTemplate?` |  |
+
+
+## UiPropertyGrid
+
+`class UiPropertyGrid : Control`
+
+Shows and edits the properties of an object, with an editor for each type. The attributes Category, DisplayName, Description, ReadOnly, Browsable and Range of the properties count.
+
+| Property | Type | About |
+|---|---|---|
+| `Editors` | `ObservableCollection<UiPropertyEditor>` | Editors of your own. The first that suits a property goes before the standard one. |
+| `Groups` | `IReadOnlyList<UiPropertyGroup>` | The rows on show. |
+| `IsReadOnly` | `bool` |  |
+| `NameWidth` | `GridLength` | Width of the names. The editors have three stars. |
+| `SearchText` | `string` | Shows only the rows with this in their name or category. |
+| `SelectedObject` | `object?` |  |
+| `ShowCategories` | `bool` | Puts the rows under their category. Default: `True`. |
+| `ShowSearch` | `bool` | Default: `True`. |
+
+| Method | About |
+|---|---|
+| `void CommitEdit()` | Takes what is being typed. This happens by itself on Enter, when the focus leaves and before another object is shown. |
+
+| Event | About |
+|---|---|
+| `PropertyValueChanged` | Raised after an edit in the grid, for undo and for marking a document as changed. |
+
+
+## UiPropertyGroup
+
+`sealed class UiPropertyGroup`
+
+Rows of one category of a `UiPropertyGrid`.
+
+| Property | Type | About |
+|---|---|---|
+| `IsExpanded` | `bool` | Remembered by the grid for the next object. |
+| `Items` | `IReadOnlyList<UiPropertyItem>` |  |
+| `Name` | `string?` | The category, or null when the grid shows none. |
+
+
+## UiPropertyItem
+
+`sealed class UiPropertyItem`
+
+A row of a `UiPropertyGrid`, and what an editor template binds to.
+
+| Property | Type | About |
+|---|---|---|
+| `Category` | `string` |  |
+| `Choices` | `IEnumerable?` | The values of an enum, otherwise null. |
+| `Description` | `string?` | Null when the property has none. |
+| `DisplayName` | `string` |  |
+| `Error` | `string?` | Why the last edit was not taken, or what the object says about its value through IDataErrorInfo. |
+| `IsEditable` | `bool` |  |
+| `IsReadOnly` | `bool` |  |
+| `Maximum` | `decimal?` |  |
+| `Minimum` | `decimal?` | Lowest number, from a Range attribute or the type. |
+| `Name` | `string` | Name of the property in the code. |
+| `Number` | `decimal?` | The value of a number property. Held between `UiPropertyItem.Minimum` and `UiPropertyItem.Maximum`. |
+| `Text` | `string` | The value as text of the current culture. |
+| `Value` | `object?` | The value. A value that the object refuses leaves the old one, and sets `UiPropertyItem.Error`. |
+| `ValueType` | `Type` | Type of the value, without Nullable. |
+
+| Event | About |
+|---|---|
+| `PropertyChanged` |  |
+
+
+## UiRangeSlider
+
+`class UiRangeSlider : Control`
+
+Slider with two thumbs, for a range. The arrow keys move the focused thumb by a step, Page Up and Page Down by ten, Home and End as far as it goes. A click on the track moves the nearest thumb.
+
+| Property | Type | About |
+|---|---|---|
+| `LowerValue` | `double` | Start of the range. Never above `UiRangeSlider.UpperValue`, which goes first when both are set. Default: `0`. |
+| `Maximum` | `double` | Default: `100`. |
+| `Minimum` | `double` | Default: `0`. |
+| `Step` | `double` | The values are whole steps from the minimum on. Zero allows any value. Default: `1`. |
+| `UpperValue` | `double` | End of the range. Default: `100`. |
+
+| Event | About |
+|---|---|
+| `RangeChanged` | Raised for each change of either end, also during a drag. |
+
+
+## UiSuggestField
+
+`class UiSuggestField : UiTextField`
+
+Text field that suggests values while the user types. The focus stays in the text: Up and Down go through the list, Enter takes the chosen line or else what was typed, Escape closes the list. F4 and Alt+Down open it without typing.
+
+| Property | Type | About |
+|---|---|---|
+| `DetailMember` | `string?` | Property to show in a muted color at the right, such as a type. |
+| `DisplayMember` | `string?` | Property of the items to show. Without it, the text of the item itself. |
+| `Hint` | `string?` | Line under the list. |
+| `IsDropDownOpen` | `bool` | Opens only when there is something to suggest. |
+| `IsFiltered` | `bool` | Shows only what has the typed text in it. Turn it off to fill `UiSuggestField.ItemsSource` yourself on each change of the text. Default: `True`. |
+| `ItemsSource` | `IEnumerable?` | Texts, or objects that the members below read. |
+| `OnlyFromList` | `bool` | Takes no other text than that of an item. An empty field stays allowed. |
+| `Suggestions` | `IReadOnlyList<UiSuggestion>` | The lines in the list. |
+| `TabTakesFirst` | `bool` | Lets Tab take the first line when none is chosen. With `UiSuggestField.OnlyFromList` it always does. |
+| `TextMember` | `string?` | Property that goes into the field, where that is not what the list shows. |
+
+| Event | About |
+|---|---|
+| `SuggestionChosen` | The user took a line of the list. Its text is in the field already. |
+
+
+## UiSuggestion
+
+`sealed class UiSuggestion`
+
+A line in the list of a `UiSuggestField`.
+
+| Property | Type | About |
+|---|---|---|
+| `Detail` | `string?` |  |
+| `Item` | `object` |  |
+| `Label` | `string` |  |
+| `Text` | `string` | What goes into the field. |
+
+
+## UiSuggestionEventArgs
+
+`sealed class UiSuggestionEventArgs : RoutedEventArgs`
+
+| Property | Type | About |
+|---|---|---|
+| `Item` | `object` | The object of ItemsSource. |
+
+
+## UiTextField
+
+`class UiTextField : TextBox`
+
+Text field with a label, messages, and an optional clear button and character counter.
+
+| Property | Type | About |
+|---|---|---|
+| `CharacterCountText` | `string?` |  |
+| `ErrorText` | `string?` |  |
+| `HelperText` | `string?` |  |
+| `Icon` | `string?` |  |
+| `IsRequired` | `bool` |  |
+| `Label` | `string?` |  |
+| `Placeholder` | `string?` |  |
+| `Prefix` | `string?` |  |
+| `ShowCharacterCount` | `bool` | Shows the length, and the limit when MaxLength is set. |
+| `ShowClearButton` | `bool` |  |
+| `Suffix` | `string?` |  |
+
+
+## UiTimeField
+
+`class UiTimeField : UiDropDownField`
+
+Field for a time of day. Takes short forms such as "930" and "9 pm", and has a list of times. Typed text counts from Enter or when the focus leaves; text that is no time reverts. Up and Down go to the next time of the list, Page Up and Page Down go an hour.
+
+| Property | Type | About |
+|---|---|---|
+| `Format` | `string?` | A .NET time format such as "HH:mm". Without it, the short time of the current culture. |
+| `Maximum` | `TimeOnly?` |  |
+| `Minimum` | `TimeOnly?` | Earliest time. The list starts here. |
+| `Step` | `TimeSpan` | Time between two entries of the list, half an hour unless set. Any other time can be typed. Default: `00:30:00`. |
+| `Value` | `TimeOnly?` |  |
+
+| Method | About |
+|---|---|
+| `void Commit()` | Takes the typed text as the value. |
+
+| Event | About |
+|---|---|
+| `ValueChanged` |  |
+
+
+## UiToggleSwitch
+
+`class UiToggleSwitch : ToggleButton`
+
+On/off switch. Content is the caption.
+
+
+## UiWindow
+
+`class UiWindow : Window`
+
+Window with a themed title bar.
+
+| Property | Type | About |
+|---|---|---|
+| `MaximizedInset` | `Thickness` | A maximized window extends past the screen by its resize border; the template insets by this much. |
+| `TitleBarContent` | `object?` | Content placed in the title bar, left of the window buttons. |
+| `UseDarkFrame` | `bool` | Asks Windows for a dark frame. Set by the theme. |
+
+
+## UiZoomSurface
+
+`abstract class UiZoomSurface : FrameworkElement`
+
+A drawing that can be zoomed with Ctrl+wheel and panned by dragging, with any mouse button.
+
+| Property | Type | About |
+|---|---|---|
+| `Zoom` | `double` |  |
+
+| Method | About |
+|---|---|
+| `void Fit()` |  |
+| `void ZoomBy(double factor)` |  |
+

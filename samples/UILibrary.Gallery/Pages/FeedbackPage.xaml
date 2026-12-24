@@ -1,0 +1,48 @@
+<UserControl x:Class="UILibrary.Gallery.Pages.FeedbackPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="urn:uilibrary:wpf">
+  <Grid>
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition />
+      <ColumnDefinition Width="16" />
+      <ColumnDefinition />
+    </Grid.ColumnDefinitions>
+    <ui:UiCard Header="Busy cover" VerticalAlignment="Top">
+      <ui:UiBusyCover x:Name="Cover" Background="{DynamicResource Ui.Brush.Surface}">
+        <StackPanel>
+          <ui:UiTextField Label="Project" Text="Pump panel" Margin="0,0,0,16" />
+          <ui:UiTextField Label="Customer" Text="Harbor cold store" Margin="0,0,0,16" />
+          <ui:UiNumericField Label="Sheets" Value="12" Margin="0,0,0,16" />
+          <WrapPanel>
+            <Button Content="Import with progress" Style="{DynamicResource Ui.Button.Primary}" Margin="0,0,8,8" Click="OnImport" />
+            <Button Content="Check for 2 seconds" Margin="0,0,8,8" Click="OnCheck" />
+            <Button Content="Save quickly, no cover" Margin="0,0,0,8" Click="OnSave" />
+          </WrapPanel>
+        </StackPanel>
+      </ui:UiBusyCover>
+    </ui:UiCard>
+    <StackPanel Grid.Column="2">
+      <ui:UiCard Header="Notifications">
+        <WrapPanel>
+          <Button Content="Information" Margin="0,0,8,8" Click="OnInformation" />
+          <Button Content="Success" Margin="0,0,8,8" Click="OnSave" />
+          <Button Content="Warning" Margin="0,0,8,8" Click="OnWarning" />
+          <Button Content="Error" Margin="0,0,8,8" Click="OnError" />
+          <Button Content="With a button" Margin="0,0,0,8" Click="OnUndo" />
+        </WrapPanel>
+      </ui:UiCard>
+      <ui:UiCard Header="Message window" Margin="0,16,0,0">
+        <StackPanel>
+          <WrapPanel>
+            <Button Content="Message" Margin="0,0,8,8" Click="OnMessage" />
+            <Button Content="Save the changes?" Margin="0,0,8,8" Click="OnSaveQuestion" />
+            <Button Content="Remove a sheet" Margin="0,0,0,8" Click="OnRemove" />
+          </WrapPanel>
+          <TextBlock x:Name="Answer" Foreground="{DynamicResource Ui.Brush.TextMuted}" />
+        </StackPanel>
+      </ui:UiCard>
+    </StackPanel>
+    <ui:UiNotifications x:Name="Messages" Grid.ColumnSpan="3" />
+  </Grid>
+</UserControl>

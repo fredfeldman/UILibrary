@@ -1,0 +1,22 @@
+<UserControl x:Class="UILibrary.Gallery.Pages.ProcessChartsPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="urn:uilibrary:wpf">
+  <Grid>
+    <Grid.RowDefinitions><RowDefinition /><RowDefinition Height="12" /><RowDefinition Height="1.2*" /></Grid.RowDefinitions>
+    <ui:UiCard>
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,8,0,0">
+          <TextBlock Text="Colors" VerticalAlignment="Center" Margin="0,0,8,0" />
+          <ComboBox x:Name="Colors" Width="130" SelectedItem="{Binding Colors, ElementName=Map}" AutomationProperties.Name="Colors" />
+        </StackPanel>
+        <ui:UiHeatMap x:Name="Map" Label="Temperatures in the cold room" Unit="°C" Format="0.0" Colors="Diverging" Minimum="-24" Maximum="-12" Background="Transparent" />
+      </DockPanel>
+    </ui:UiCard>
+    <Grid Grid.Row="2">
+      <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="12" /><ColumnDefinition /></Grid.ColumnDefinitions>
+      <ui:UiCard><ui:UiXYChart x:Name="Pump" Label="Head" Unit="m" XLabel="Flow" XUnit="m³/h" Background="Transparent" Minimum="0" /></ui:UiCard>
+      <ui:UiCard Grid.Column="2"><ui:UiXYChart x:Name="Valve" Label="Capacity" Unit="%" XLabel="Opening" XUnit="%" Background="Transparent" /></ui:UiCard>
+    </Grid>
+  </Grid>
+</UserControl>

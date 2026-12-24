@@ -1,0 +1,20 @@
+<UserControl x:Class="UILibrary.Gallery.Pages.ScopePage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="urn:uilibrary:wpf">
+  <DockPanel>
+    <TextBlock DockPanel.Dock="Top" Margin="0,0,0,12" Foreground="{DynamicResource Ui.Brush.TextMuted}" TextWrapping="Wrap"
+               Text="Simulated output of a frequency converter. Drag the cursors and the trigger level, change the time with Ctrl and the wheel, and stop with the space bar." />
+    <WrapPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
+      <ui:UiToggleSwitch Content="Run" IsChecked="{Binding IsRunning, ElementName=Scope}" VerticalAlignment="Center" Margin="0,0,24,0" />
+      <TextBlock Text="Time per division" VerticalAlignment="Center" Margin="0,0,8,0" />
+      <Button Content="Shorter" Tag="-1" Click="OnTime" />
+      <Button Content="Longer" Tag="1" Click="OnTime" Margin="6,0,24,0" />
+      <TextBlock Text="Trigger" VerticalAlignment="Center" Margin="0,0,8,0" />
+      <ComboBox x:Name="Trigger" Width="110" SelectedItem="{Binding TriggerMode, ElementName=Scope}" AutomationProperties.Name="Trigger" />
+      <ComboBox x:Name="Slope" Width="110" SelectedItem="{Binding TriggerSlope, ElementName=Scope}" AutomationProperties.Name="Slope" Margin="6,0,24,0" />
+      <CheckBox Content="Cursors" IsChecked="{Binding ShowCursors, ElementName=Scope}" VerticalAlignment="Center" />
+    </WrapPanel>
+    <ui:UiScope x:Name="Scope" Background="{DynamicResource Ui.Brush.Window}" TimePerDivision="0.005" ShowCursors="True" CursorA="-0.01" CursorB="0.01" />
+  </DockPanel>
+</UserControl>

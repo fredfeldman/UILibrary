@@ -1,0 +1,12 @@
+{
+  "name": "uilibrary",
+  "owner": { "name": "fredfeldman" },
+  "description": "Claude agents for apps that use UILibrary",
+  "plugins": [
+    {
+      "name": "uilibrary",
+      "source": "./plugins/uilibrary",
+      "description": "Agents that add UILibrary to a WPF app, build pages, drawings and live data with it, and review the result"
+    }
+  ]
+}

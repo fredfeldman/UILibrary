@@ -267,6 +267,7 @@ Each field has its label above, and its help or error below. [Fields](fields.md)
 - An empty `UiNumericField` is null, so bind it to a `decimal?`.
 - `ui:Field.Label` puts a label on any plain control.
 - For the properties of any object, a [property grid](property-grid.md) makes the form by itself. A [data form](guided-work.md#data-form) does so with Save and Cancel.
+- For the pages of an app, take a [navigation pane](overview.md#navigation-pane), and [tiles](overview.md#tiles) for the first page.
 
 ## Tables
 

@@ -9,6 +9,7 @@
 | [Themes](themes.md) | Choose, switch and make themes; styles for the standard controls |
 | [Fields](fields.md) | Text, number, date, list and password fields, with validation |
 | [Property grid, accordion and range slider](property-grid.md) | Edit the properties of any object; folding sections; a range |
+| [Tiles, cards, navigation pane and date range](overview.md) | A first page with numbers; rows as cards; the pages of an app in a list; choose a first and a last day |
 | [Wizard, step progress, breadcrumb and data form](guided-work.md) | Lead the user through pages; show how far work is and where the user is; edit an object with Save and Cancel |
 | [Busy cover, notifications and messages](feedback.md) | Block a page while work is under way; short messages over a window |
 | [Table](table.md) | Search, filters, groups, totals and special columns |

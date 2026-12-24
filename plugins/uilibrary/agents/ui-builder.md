@@ -45,6 +45,7 @@ You build the user interface of a WPF app with UILibrary. The skill `using-uilib
 - `UiBusyCover` only covers. The work has to run off the thread of the window, and `IsBusy` goes back to false in a `finally`. `CancelCommand` asks the work to stop and does not uncover.
 - `UiNotifications` goes last in the `Grid` it lies over, or the content covers it. Call `Show` from the thread of the window. A message can be missed, so alarms go into a `UiAlarmPanel`.
 - Use `UiMessage` instead of `MessageBox`, which ignores the theme. Its last button counts as cancel.
+- `UiDateRangeField`: compare with `Contains`, since `End` is a whole day without a time. Each `UiTile` needs a `TileId` before its order can be saved. `UiCardList` needs a height, or it makes all cards.
 - `UiWizard` closes nothing: do that in `Finished` and `Canceled`. Checks in `Leaving` are for `IsForward` only, so that the user can always go back. `CurrentIndex` skips all checks.
 - `UiBreadcrumb` only says what was chosen. Set its `ItemsSource` anew once the app has gone there.
 - `UiDataForm` writes each value to the object at once. Save to a file or database in `Saved`, not in `PropertyValueChanged`.

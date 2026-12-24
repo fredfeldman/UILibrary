@@ -69,6 +69,24 @@ internal static class Snapshots
         await Settle(window);
         Save((FrameworkElement)VisualTreeHelper.GetChild(window, 0), Path.Combine(folder, "guided-errors.png"));
 
+        window.Nav.SelectedIndex = 24;
+        await Settle(window);
+        Save((FrameworkElement)VisualTreeHelper.GetChild(window, 0), Path.Combine(folder, "overview.png"));
+        var overview = Descendants(window).OfType<Pages.OverviewPage>().First();
+        overview.Pages.SelectedIndex = 1;
+        overview.Orders.SelectedIndex = 1;
+        await Settle(window);
+        overview.Period.SetRange(new(2026, 11, 20), new(2026, 12, 23));
+        overview.Orders.SelectedIndex = 1;
+        overview.Period.IsDropDownOpen = true;
+        await Settle(window);
+        Save((FrameworkElement)((System.Windows.Controls.Primitives.Popup)overview.Period.Template.FindName("PART_Popup", overview.Period)).Child, Path.Combine(folder, "overview-range.png"));
+        overview.Period.IsDropDownOpen = false;
+        Save((FrameworkElement)VisualTreeHelper.GetChild(window, 0), Path.Combine(folder, "overview-cards.png"));
+        overview.Pages.IsOpen = false;
+        await Settle(window);
+        Save((FrameworkElement)VisualTreeHelper.GetChild(window, 0), Path.Combine(folder, "overview-narrow.png"));
+
         window.Nav.SelectedIndex = 14;
         await Settle(window);
         Save((FrameworkElement)VisualTreeHelper.GetChild(window, 0), Path.Combine(folder, "barcodes.png"));

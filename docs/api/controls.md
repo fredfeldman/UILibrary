@@ -22,12 +22,17 @@ Made from the code by `tools/ApiDocs`; do not edit. [All documentation](../READM
 | [`UiBreadcrumbItem`](#uibreadcrumbitem) | Item of a `UiBreadcrumb`. |
 | [`UiBusyCover`](#uibusycover) | Covers its content while something is under way. |
 | [`UiCard`](#uicard) | Raised surface with an optional header. |
+| [`UiCardField`](#uicardfield) | Line of the cards of a `UiCardList`: a name and a value. |
+| [`UiCardList`](#uicardlist) | Shows the rows of a list as cards, each with a title and some `UiCardList.Fields`. |
+| [`UiCardListItem`](#uicardlistitem) | Card of a `UiCardList`. |
 | [`UiChoice`](#uichoice) | An item of a `UiMultiSelectField`, for its templates. |
 | [`UiColorField`](#uicolorfield) | Field for a color. |
 | [`UiComboField`](#uicombofield) | Drop-down field. |
 | [`UiDataForm`](#uidataform) | Edits one object as a form, with a field for each property that suits its type. |
 | [`UiDataFormEventArgs`](#uidataformeventargs) | The object of a `UiDataForm` that is saved or canceled. |
 | [`UiDateField`](#uidatefield) | Date field with a themed calendar drop-down. |
+| [`UiDatePreset`](#uidatepreset) | A range with a name, for `UiDateRangeField.Presets`. |
+| [`UiDateRangeField`](#uidaterangefield) | Field for a first and a last day. |
 | [`UiDocumentTab`](#uidocumenttab) | Tab of `UiDocumentTabs`. |
 | [`UiDocumentTabs`](#uidocumenttabs) | Tabs for open documents, which the user can close. |
 | [`UiDropDownField`](#uidropdownfield) | Base of the fields with a drop-down that is not a plain list. |
@@ -36,6 +41,8 @@ Made from the code by `tools/ApiDocs`; do not edit. [All documentation](../READM
 | [`UiMenuButton`](#uimenubutton) | Button that opens a menu. |
 | [`UiMessage`](#uimessage) | Messages and questions in a window with the theme of the app, instead of the message box of Windows. |
 | [`UiMultiSelectField`](#uimultiselectfield) | Field for choosing several items of a list. |
+| [`UiNavigationItem`](#uinavigationitem) | Page of a `UiNavigationPane`. |
+| [`UiNavigationPane`](#uinavigationpane) | The pages of an app, with a list of them on the left. |
 | [`UiNotifications`](#uinotifications) | Short messages over a window, in the lower right corner unless its alignment is set. |
 | [`UiNumericField`](#uinumericfield) | Numeric field. |
 | [`UiPasswordField`](#uipasswordfield) | Password field with a reveal toggle. |
@@ -55,6 +62,8 @@ Made from the code by `tools/ApiDocs`; do not edit. [All documentation](../READM
 | [`UiSuggestion`](#uisuggestion) | A line in the list of a `UiSuggestField`. |
 | [`UiSuggestionEventArgs`](#uisuggestioneventargs) |  |
 | [`UiTextField`](#uitextfield) | Text field with a label, messages, and an optional clear button and character counter. |
+| [`UiTile`](#uitile) | Tile of a `UiTileBoard`, with a header, a large value, a small text and content of any kind. |
+| [`UiTileBoard`](#uitileboard) | Tiles in columns that fill the width, for a first page with numbers, charts and ways on. |
 | [`UiTimeField`](#uitimefield) | Field for a time of day. |
 | [`UiToggleSwitch`](#uitoggleswitch) | On/off switch. |
 | [`UiWindow`](#uiwindow) | Window with a themed title bar. |
@@ -192,6 +201,7 @@ Glyphs available in both Segoe Fluent Icons (Windows 11) and Segoe MDL2 Assets (
 | `List` | Value: `U+E8FD`. |
 | `Lock` | Value: `U+E72E`. |
 | `Mail` | Value: `U+E715`. |
+| `Menu` | Value: `U+E700`. |
 | `More` | Value: `U+E712`. |
 | `OpenFolder` | Value: `U+E838`. |
 | `Pause` | Value: `U+E769`. |
@@ -369,6 +379,43 @@ Covers its content while something is under way. The content takes no input from
 Raised surface with an optional header.
 
 
+## UiCardField
+
+`class UiCardField`
+
+Line of the cards of a `UiCardList`: a name and a value.
+
+| Property | Type | About |
+|---|---|---|
+| `Format` | `string?` | A .NET format such as "N2" or "{0:N2} mm". |
+| `Header` | `string?` | The name. Without it, that of the property. |
+| `Path` | `string?` | Property of the row. |
+| `Template` | `DataTemplate?` | Shows the value in another way, such as in a badge. Its data context is the value. |
+
+
+## UiCardList
+
+`class UiCardList : ListBox`
+
+Shows the rows of a list as cards, each with a title and some `UiCardList.Fields`. It is a ListBox, so the selection works as it does there. Only the cards in view exist, so a long list is no problem.
+
+| Property | Type | About |
+|---|---|---|
+| `CardHeight` | `double` | Height of a card. By default that of the tallest one seen so far. Default: `NaN`. |
+| `CardWidth` | `double` | Least width of a card. The cards grow to fill the width. Default: `240`. |
+| `Fields` | `ObservableCollection<UiCardField>` | The lines of a card. With an ItemTemplate, that is the whole card and these do nothing. |
+| `Gap` | `double` | Default: `12`. |
+| `SubtitlePath` | `string?` | Property for the smaller text under the title. |
+| `TitlePath` | `string?` | Property of the rows for the title. |
+
+
+## UiCardListItem
+
+`class UiCardListItem : ListBoxItem`
+
+Card of a `UiCardList`.
+
+
 ## UiChoice
 
 `sealed class UiChoice`
@@ -488,6 +535,48 @@ Date field with a themed calendar drop-down.
 | `IsRequired` | `bool` |  |
 | `Label` | `string?` |  |
 | `Placeholder` | `string?` |  |
+
+
+## UiDatePreset
+
+`sealed class UiDatePreset`
+
+A range with a name, for `UiDateRangeField.Presets`.
+
+| Constructor | About |
+|---|---|
+| `UiDatePreset(string name, Func<DateTime, (DateTime, DateTime)> range)` | A range with a name, for `UiDateRangeField.Presets`. |
+
+| Property | Type | About |
+|---|---|---|
+| `Name` | `string` |  |
+| `Range` | `Func<DateTime, (DateTime, DateTime)>` |  |
+
+
+## UiDateRangeField
+
+`class UiDateRangeField : UiDropDownField`
+
+Field for a first and a last day. The drop-down has usual ranges, two boxes to type in, and a calendar in which two clicks choose a range. Without a first day it goes back without end, and without a last day it goes on without end.
+
+| Property | Type | About |
+|---|---|---|
+| `End` | `DateTime?` | The last day, which belongs to the range. It has no time either, so compare with `UiDateRangeField.Contains`. |
+| `Maximum` | `DateTime?` | The latest day that the user can choose. |
+| `Minimum` | `DateTime?` | The earliest day that the user can choose. |
+| `Presets` | `ObservableCollection<UiDatePreset>` | The ranges with a name. Add your own, or clear the usual ones. |
+| `ShowPresets` | `bool` | Default: `True`. |
+| `Start` | `DateTime?` | The first day, without a time. |
+| `Text` | `string` | The range as the field shows it. |
+
+| Method | About |
+|---|---|
+| `bool Contains(DateTime time)` | True for a time on a day of the range, also late on the last one. |
+| `void SetRange(DateTime? start, DateTime? end)` | Sets both days. They may come in any order. |
+
+| Event | About |
+|---|---|
+| `RangeChanged` | Raised once for each change of the range, also when both days change. |
 
 
 ## UiDocumentTab
@@ -629,6 +718,38 @@ Field for choosing several items of a list. The chosen items show as tags, in th
 |---|---|
 | `void Clear()` |  |
 | `void SelectAll()` | Chooses every item that the search shows. |
+
+
+## UiNavigationItem
+
+`class UiNavigationItem : TabItem`
+
+Page of a `UiNavigationPane`. The header is its name, and the content the page.
+
+| Property | Type | About |
+|---|---|---|
+| `Badge` | `string?` | Short text at the end, such as a number of findings. A dot while the list is narrow. |
+| `HasBadge` | `bool` |  |
+| `HasSection` | `bool` |  |
+| `Icon` | `string?` | From `Glyphs`. An item without one is empty while the list is narrow. |
+| `IsNarrow` | `bool` | True while the pane shows only the icons. |
+| `Section` | `string?` | Heading above this item, for it and those after it. |
+
+
+## UiNavigationPane
+
+`class UiNavigationPane : TabControl`
+
+The pages of an app, with a list of them on the left. The list can be narrowed to its icons. It is a TabControl, so the selection, the pages and the keys work as they do there.
+
+| Property | Type | About |
+|---|---|---|
+| `IsOpen` | `bool` | False shows only the icons, with the names as tooltips. Default: `True`. |
+| `OpenWidth` | `double` | Width of the list while it is open. Default: `220`. |
+| `PaneFooter` | `object?` | At the bottom of the list, such as the user or a button for the settings. It has 52 units of width while the list is narrow. |
+| `PaneHeader` | `object?` | Beside the button at the top, such as the name of the app. Hidden while the list is narrow. |
+| `ShowContent` | `bool` | False leaves out the page. The app then shows its own for the SelectedItem. Default: `True`. |
+| `ShowToggle` | `bool` | Has the button that narrows the list. Default: `True`. |
 
 
 ## UiNotifications
@@ -985,6 +1106,51 @@ Text field with a label, messages, and an optional clear button and character co
 | `ShowCharacterCount` | `bool` | Shows the length, and the limit when MaxLength is set. |
 | `ShowClearButton` | `bool` |  |
 | `Suffix` | `string?` |  |
+
+
+## UiTile
+
+`class UiTile : ButtonBase`
+
+Tile of a `UiTileBoard`, with a header, a large value, a small text and content of any kind. A click leads on.
+
+| Property | Type | About |
+|---|---|---|
+| `Columns` | `int` | Width in columns. On a narrow board it is as many as there are. Default: `1`. |
+| `Detail` | `string?` | Small text at the bottom. |
+| `Header` | `string?` |  |
+| `Icon` | `string?` | Icon before the header, from `Glyphs`. |
+| `IsClickable` | `bool` | False for a tile that only shows something. Default: `True`. |
+| `IsDragged` | `bool` | True while the user drags it. |
+| `Rows` | `int` | Height in rows. Default: `1`. |
+| `TileId` | `string?` | Name in saved layouts. Never change it. |
+| `Tone` | `Tone` | Colors the edge, the icon and the value. Say the same in words, since not everybody sees it. Default: `Neutral`. |
+| `Value` | `string?` | Large text, such as a number. |
+
+
+## UiTileBoard
+
+`class UiTileBoard : ItemsControl`
+
+Tiles in columns that fill the width, for a first page with numbers, charts and ways on. The user can put them in another order.
+
+| Property | Type | About |
+|---|---|---|
+| `AllowMove` | `bool` | Lets the user drag tiles, and move the one with the focus with Alt and an arrow key. |
+| `Gap` | `double` | Default: `12`. |
+| `TileHeight` | `double` | Height of a tile of one row. Default: `120`. |
+| `TileWidth` | `double` | Least width of a tile of one column. The columns grow to fill the board. Default: `180`. |
+| `Tiles` | `IReadOnlyList<UiTile>` | The tiles as they are on the board. |
+
+| Method | About |
+|---|---|
+| `void LoadLayout(string layout)` | Puts the tiles in a saved order. Those that it does not have come after the others, and an id without a tile is skipped. |
+| `void Move(UiTile tile, int index)` | Puts a tile at another place among the `UiTileBoard.Tiles`. |
+| `string SaveLayout()` | The order of the tiles that have a `UiTile.TileId`, as text for the settings of the app. |
+
+| Event | About |
+|---|---|
+| `LayoutChanged` | Raised after the user moved a tile. Save the layout here. |
 
 
 ## UiTimeField

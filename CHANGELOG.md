@@ -2,7 +2,7 @@
 
 This repository starts with version 0.4.0. Earlier versions are not in it.
 
-## Unreleased
+## 0.6.0
 
 Four controls for an overview, with [a guide](docs/overview.md):
 
@@ -10,6 +10,8 @@ Four controls for an overview, with [a guide](docs/overview.md):
 - `UiTileBoard` shows tiles with numbers, small charts and ways on. The user can put them in another order, which can be saved.
 - `UiCardList` shows rows as cards, also many of them.
 - `UiDateRangeField` is a field for a first and a last day, with ranges such as "Last 7 days".
+
+`Glyphs.Menu` is a new icon. Apps that use 0.5.0 need no changes.
 
 ## 0.5.0
 

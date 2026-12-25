@@ -16,6 +16,7 @@
 | [Edit tables like a spreadsheet](table-editing.md) | Paste from Excel, fill, number on, undo, and columns with fields |
 | [Rows that open, move and have colors](table-rows.md) | Colors by condition, details, dragging, and headings over several columns |
 | [Compare two revisions](compare-table.md) | What was added, removed and changed in a list |
+| [Pivot table, pie chart, bullet graph and treemap](numbers.md) | Sum up a list by its properties; parts of a whole; a value against a target |
 | [Tree list](tree-list.md) | A table whose rows have rows below them |
 | [Docking](docking.md) | Panes around a drawing that the user can move, float and close, and saved layouts |
 | [Reports, printing and export](reports.md) | Pages, preview, Excel, Word, CSV and pictures |

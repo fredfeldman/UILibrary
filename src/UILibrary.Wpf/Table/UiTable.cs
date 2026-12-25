@@ -425,15 +425,7 @@ public partial class UiTable : DataGrid
         _refreshPending = false;
         _refreshTimer?.Stop();
         var started = Stopwatch.GetTimestamp();
-        List<object> rows = !HideSummaries && Columns.Any(c => UiColumn.GetSummary(c) != SummaryKind.None)
-            ? RowsToSummarize : [];
-        var cells = new List<SummaryCell>();
-        foreach (var column in Columns)
-        {
-            var kind = UiColumn.GetSummary(column);
-            if (!HideSummaries && kind != SummaryKind.None && CellReader.For(column, Culture) is { } reader)
-                cells.Add(new SummaryCell(column, Caption(kind), Summarize(kind, rows, reader, UiColumn.GetSummaryFormat(column))));
-        }
+        var cells = HideSummaries ? [] : MakeSummaries();
         Summaries = cells;
         SetValue(HasSummariesKey, cells.Count > 0);
         SummariesChanged?.Invoke();
@@ -443,6 +435,19 @@ public partial class UiTable : DataGrid
         UpdateStatus();
         _refreshCost = Stopwatch.GetElapsedTime(started);
         _refreshedAt = Stopwatch.GetTimestamp();
+    }
+
+    private protected virtual List<SummaryCell> MakeSummaries()
+    {
+        List<object> rows = Columns.Any(c => UiColumn.GetSummary(c) != SummaryKind.None) ? RowsToSummarize : [];
+        var cells = new List<SummaryCell>();
+        foreach (var column in Columns)
+        {
+            var kind = UiColumn.GetSummary(column);
+            if (kind != SummaryKind.None && CellReader.For(column, Culture) is { } reader)
+                cells.Add(new SummaryCell(column, Caption(kind), Summarize(kind, rows, reader, UiColumn.GetSummaryFormat(column))));
+        }
+        return cells;
     }
 
     private void UpdateStatus()

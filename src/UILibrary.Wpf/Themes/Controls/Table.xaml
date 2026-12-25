@@ -166,13 +166,13 @@
         <Setter Property="Foreground" Value="{DynamicResource Ui.Brush.Text}" />
       </Trigger>
       <!-- With full-row selection the row paints the selection -->
-      <MultiDataTrigger>
-        <MultiDataTrigger.Conditions>
-          <Condition Binding="{Binding IsSelected, RelativeSource={RelativeSource Self}}" Value="True" />
-          <Condition Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=DataGridRow}}" Value="False" />
-        </MultiDataTrigger.Conditions>
+      <MultiTrigger>
+        <MultiTrigger.Conditions>
+          <Condition Property="IsSelected" Value="True" />
+          <Condition Property="table:TableFormat.IsRowSelected" Value="False" />
+        </MultiTrigger.Conditions>
         <Setter Property="Background" Value="{DynamicResource Ui.Brush.SelectedRow}" />
-      </MultiDataTrigger>
+      </MultiTrigger>
       <Trigger Property="IsKeyboardFocusWithin" Value="True">
         <Setter Property="BorderBrush" Value="{DynamicResource Ui.Brush.AccentText}" />
       </Trigger>
@@ -204,7 +204,8 @@
                 <!-- Behind the cells only, so that a table in the details keeps its own colors -->
                 <Border x:Name="Tint" Grid.ColumnSpan="2" />
                 <Border x:Name="Overlay" Grid.ColumnSpan="2" />
-                <table:TableCellsPresenter Grid.Column="1" ItemsPanel="{TemplateBinding ItemsPanel}" SnapsToDevicePixels="True" />
+                <table:TableCellsPresenter Grid.Column="1" ItemsPanel="{TemplateBinding ItemsPanel}" SnapsToDevicePixels="True"
+                    table:TableFormat.IsRowSelected="{TemplateBinding IsSelected}" />
                 <table:TableDetailsPresenter Grid.Row="1" Grid.Column="1" HorizontalAlignment="Left" Visibility="{TemplateBinding DetailsVisibility}"
                     SelectiveScrollingGrid.SelectiveScrollingOrientation="{Binding AreRowDetailsFrozen, RelativeSource={RelativeSource AncestorType=DataGrid}, Converter={x:Static DataGrid.RowDetailsScrollingConverter}, ConverterParameter={x:Static SelectiveScrollingOrientation.Vertical}}" />
                 <DataGridRowHeader Grid.RowSpan="2" SelectiveScrollingGrid.SelectiveScrollingOrientation="Vertical"
@@ -478,6 +479,20 @@
   </Style>
   <Style TargetType="table:UiTreeList" BasedOn="{StaticResource {x:Type table:UiTable}}" />
   <Style TargetType="table:UiCompareTable" BasedOn="{StaticResource {x:Type table:UiTable}}" />
+  <Style TargetType="table:UiPivotTable" BasedOn="{StaticResource {x:Type table:UiTable}}" />
+
+  <Style TargetType="table:UiPivotFields">
+    <Setter Property="Foreground" Value="{DynamicResource Ui.Brush.Text}" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="table:UiPivotFields">
+          <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False" Padding="{TemplateBinding Padding}">
+            <Border x:Name="PART_Fields" TextElement.Foreground="{TemplateBinding Foreground}" />
+          </ScrollViewer>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
 
   <Style TargetType="table:UiFilterBuilder">
     <Setter Property="Foreground" Value="{DynamicResource Ui.Brush.Text}" />

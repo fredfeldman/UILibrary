@@ -40,6 +40,12 @@ public class TableFormat
         "AppliedTone", typeof(Tone), typeof(TableFormat), new PropertyMetadata(Tone.Neutral));
     public static Tone GetAppliedTone(DependencyObject d) => (Tone)d.GetValue(AppliedToneProperty);
     internal static void SetAppliedTone(DependencyObject d, Tone value) => d.SetValue(AppliedToneProperty, value);
+
+    /// <summary>Set by the style of the rows for the cells in them. Unlike a binding to the row, it also holds for a cell whose column is just being removed.</summary>
+    public static readonly DependencyProperty IsRowSelectedProperty = DependencyProperty.RegisterAttached(
+        "IsRowSelected", typeof(bool), typeof(TableFormat), new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.Inherits));
+    public static bool GetIsRowSelected(DependencyObject d) => (bool)d.GetValue(IsRowSelectedProperty);
+    public static void SetIsRowSelected(DependencyObject d, bool value) => d.SetValue(IsRowSelectedProperty, value);
 }
 
 /// <summary>The formats that fit one row.</summary>

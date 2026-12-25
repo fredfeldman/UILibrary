@@ -119,7 +119,7 @@ public class UiTreeList : UiTable
     }
 
     /// <summary>Reads the tree again, for objects whose collections do not tell of changes. Open rows stay open.</summary>
-    public void Reload()
+    public virtual void Reload()
     {
         EndEdit();
         var expanded = _nodes.ToDictionary(n => n.Key, n => n.Value.Expanded, ReferenceEqualityComparer.Instance as IEqualityComparer<object>);
@@ -221,6 +221,15 @@ public class UiTreeList : UiTable
         }
         UpdateRows();
     }
+
+    /// <summary>Follows changed collections at once, and sorts and filters again.</summary>
+    private protected void RefreshRows()
+    {
+        if (_dirty.Count > 0) Flush();
+        else UpdateRows();
+    }
+
+    internal bool Matches(object item) => _nodes.GetValueOrDefault(item) is { Matches: true };
 
     /// <summary>Puts the rows on show that are in no closed row and pass the filter.</summary>
     private void UpdateRows(bool force = false)
@@ -327,6 +336,10 @@ public class UiTreeList : UiTable
 
     private protected override IEnumerable<object> AllRows => _nodes.Keys;
     internal override List<object> RowsToSummarize => Original is not null ? base.RowsToSummarize : [.. _root.Descendants().Where(n => n.Matches).Select(n => n.Item!)];
+    // The totals of a pivot table do not come from its rows, so a page takes them from the table itself.
+    private protected override List<SummaryCell> MakeSummaries() => Original is UiPivotTable pivot
+        ? [.. pivot.MakeSummaries().Select(s => (Cell: s, Column: Columns.FirstOrDefault(c => c.GetValue(RowFormat.OriginalProperty) == s.Column))).Where(s => s.Column is not null).Select(s => s.Cell with { Column = s.Column! })]
+        : base.MakeSummaries();
     private protected override bool CanGroupRows => false;
     private protected override bool HasMovableRows => false;
     private protected override bool CanHide(DataGridColumn column) => !GetIsTreeColumn(column) && base.CanHide(column);

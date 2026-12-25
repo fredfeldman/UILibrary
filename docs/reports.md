@@ -22,6 +22,8 @@ There are three ways, from least to most work: a [button](#buttons) on a table o
 | `UiTable` | The rows shown, as in `UiReport` | Excel (`.xlsx`), Word (`.docx`) or CSV |
 | `UiWiringDiagram` | At true size on its sheet. Without a sheet it shrinks to fit | Picture (`.png`) |
 | Charts, gauges, LEDs | In the colors for paper, as large as on screen | Picture (`.png`) |
+| [`UiGantt`](planning.md) | The tasks shown with all their days, on as many pages as they need | Picture (`.png`). For Excel, take its `Table` |
+| [`UiFlowChart`, `UiOrganizationChart`](planning.md) | The whole chart on one page | Picture (`.png`) |
 | [`UiBarcode`](barcodes.md) | At its exact size | Picture (`.png`) |
 
 - Printing opens a `UiPrintPreview` first; `ShowPreview="False"` goes straight to the printer dialog. The paper is Letter or A4, by the

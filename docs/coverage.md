@@ -17,16 +17,15 @@ names are this library's own, and nothing here is compatible with those products
 | Navigation | `UiRibbon`, `UiMenuButton`, `UiBreadcrumb`, `UiNavigationPane`, themed menu, tabs and tree of WPF | Radial menu |
 | Charts | `UiBarChart`, `UiPieChart`, `UiTreemap`, `UiTrendChart`, `UiSparkline`, `UiChartRecorder`, `UiCompressorEnvelope`, `UiXYChart`, `UiHeatMap`, `UiStateTimeline`, `UiScope`, `UiPressureEnthalpyDiagram` | Financial, 3D, maps |
 | Gauges | `UiRadialGauge`, `UiLinearGauge`, `UiBulletGraph`, `UiLed`, `UiSetpointScale`, `UiFaceplate`, `UiSignalMeter`, `UiKnob` | Nothing of note |
-| Diagrams | `UiWiringDiagram`, for wiring and piping | Flow charts, organization charts, Gantt |
+| Diagrams | `UiWiringDiagram`, for wiring and piping; `UiFlowChart`; `UiOrganizationChart` | An editor for flow charts |
 | Documents | `UiReport`, print preview, Excel, Word and CSV export, `UiPdfViewer`, `UiBarcode` | Nothing of note |
-| Scheduling | Themed `Calendar` | Appointments, timeline |
+| Scheduling | `UiGantt`, themed `Calendar` | Appointments |
 | Feedback | `UiBusyCover`, `UiNotifications`, `UiMessage`, `UiBadge`, `UiSteps`, themed tooltip and progress bar, `UiAlarmPanel` | Nothing of note |
 
 ## Order
 
 The library is for a panel design app, so what that app needs goes first:
 
-1. Planning: Gantt, flow chart and organization chart
-2. Text and formulas: a formula field and a code editor
+1. Text and formulas: a formula field and a code editor
 
 Not planned: spreadsheet, appointments, rating, radial menu, financial charts, 3D charts and maps.

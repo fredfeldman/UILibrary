@@ -27,6 +27,8 @@ public abstract class UiZoomSurface : FrameworkElement
 
     /// <summary>What <see cref="Fit"/> shows. Without a height only the width counts.</summary>
     protected abstract Size? FitSize { get; }
+    /// <summary>The largest zoom that <see cref="Fit"/> gives, so that a small drawing does not fill the screen.</summary>
+    protected virtual double LargestFit => 4;
     /// <summary>Draws in the units of the drawing; the surface zooms and moves it.</summary>
     protected abstract void DrawContent(DrawingContext context, DrawingPalette palette);
     /// <summary>A click with the left button, in the units of the drawing.</summary>
@@ -47,7 +49,7 @@ public abstract class UiZoomSurface : FrameworkElement
         _fits = true;
         if (FitSize is not { } size || ActualWidth < 60 || ActualHeight < 60) return;
         _zoomSize = RenderSize;
-        _zoom = Math.Clamp(FitZoom(RenderSize, size), 0.1, 4);
+        _zoom = Math.Clamp(FitZoom(RenderSize, size), 0.1, LargestFit);
         _offset = size.Height > 0 ? new Vector((ActualWidth - size.Width * _zoom) / 2, (ActualHeight - size.Height * _zoom) / 2) : new Vector(Gap, Gap);
         InvalidateVisual();
     }
@@ -79,6 +81,24 @@ public abstract class UiZoomSurface : FrameworkElement
         var next = Math.Clamp(_zoom * factor, 0.1, 4);
         _offset = (Vector)at - ((Vector)at - _offset) * (next / _zoom);
         (_zoom, _fits) = (next, false);
+        InvalidateVisual();
+    }
+
+    /// <summary>Whether the user has left the zoom and the place of the drawing to <see cref="Fit"/>.</summary>
+    private protected bool IsFitted => _fits;
+
+    /// <summary>Fits a drawing that changed, unless the user zoomed or panned it.</summary>
+    private protected void FitAgain()
+    {
+        if (_fits) Fit();
+        else InvalidateVisual();
+    }
+
+    /// <summary>Moves the view, in pixels.</summary>
+    private protected void MoveBy(Vector by)
+    {
+        if (by.Length < 0.01) return;
+        (_offset, _fits) = (_offset + by, false);
         InvalidateVisual();
     }
 

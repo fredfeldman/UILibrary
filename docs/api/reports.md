@@ -8,10 +8,10 @@ Made from the code by `tools/ApiDocs`; do not edit. [All documentation](../READM
 | [`PrintingEventHandler`](#printingeventhandler) |  |
 | [`ReportPages`](#reportpages) | Pages of any size for one print job, such as drawings on A3 and lists on A4. |
 | [`ReportTable`](#reporttable) | A table without a control, for lists that are not on screen. |
-| [`UiExport`](#uiexport) | Writes tables to Excel, Word and CSV files, and diagrams, charts, gauges and barcodes to pictures. |
+| [`UiExport`](#uiexport) | Writes tables to Excel, Word and CSV files, and diagrams, plans, charts, gauges and barcodes to pictures. |
 | [`UiExportButton`](#uiexportbutton) | Saves its `UiExportButton.Target` to a file the user chooses: a table as Excel, Word or CSV, a diagram, chart, gauge or barcode as a picture. |
 | [`UiPageViewer`](#uipageviewer) | A DocumentViewer with the theme's look. |
-| [`UiPrintButton`](#uiprintbutton) | Prints its `UiPrintButton.Target`: a table with the rows shown, a diagram at true size, or a chart or gauge. |
+| [`UiPrintButton`](#uiprintbutton) | Prints its `UiPrintButton.Target`: a table with the rows shown, a diagram at true size, a plan on as many pages as it needs, or a chart or gauge. |
 | [`UiPrintPreview`](#uiprintpreview) | Window that shows pages before they are printed, with a print button, zoom and page buttons. |
 | [`UiReport`](#uireport) | Puts text, tables, charts and other elements below one another on pages. |
 
@@ -68,7 +68,7 @@ A table without a control, for lists that are not on screen. `UiExport.WriteExce
 
 `static class UiExport`
 
-Writes tables to Excel, Word and CSV files, and diagrams, charts, gauges and barcodes to pictures.
+Writes tables to Excel, Word and CSV files, and diagrams, plans, charts, gauges and barcodes to pictures.
 
 | Method | About |
 |---|---|
@@ -78,7 +78,7 @@ Writes tables to Excel, Word and CSV files, and diagrams, charts, gauges and bar
 | `void WriteCsv(UiTable table, Stream target)` (static) | The rows and columns shown, in UTF-8 with the separators of the user's region, as Excel expects them. Numbers have no currency or thousands signs. A program that opens the file decides what text means: Excel reads "-K1" as a formula. |
 | `void WriteExcel(UiTable table, Stream target)` (static) | The rows and columns shown, as numbers, dates and text with the formats of the columns. Totals are left out. |
 | `void WriteExcel(IReadOnlyList<ReportTable> tables, Stream target)` (static) | One workbook with a sheet for each table. |
-| `void WritePng(FrameworkElement source, Stream target)` (static) | The whole diagram, a chart or gauge as large as on screen, or a barcode at its exact size, in the colors for paper. |
+| `void WritePng(FrameworkElement source, Stream target)` (static) | The whole diagram, plan, flow chart or organization chart, a chart or gauge as large as on screen, or a barcode at its exact size, in the colors for paper. |
 | `void WriteWord(UiTable table, Stream target)` (static) | A Word document with the rows, groups, columns and totals shown, on the usual paper of the region. It lies on its side when the table is wide. For more than one table, use `UiReport.WriteWord`. |
 | `void WriteWord(IReadOnlyList<ReportTable> tables, Stream target, string? title = null)` (static) | One Word document with all tables, each below its name. |
 
@@ -106,14 +106,14 @@ A DocumentViewer with the theme's look. It prints on the paper the pages were ma
 
 `class UiPrintButton : Button`
 
-Prints its `UiPrintButton.Target`: a table with the rows shown, a diagram at true size, or a chart or gauge. It opens a preview first, unless `UiPrintButton.ShowPreview` is off.
+Prints its `UiPrintButton.Target`: a table with the rows shown, a diagram at true size, a plan on as many pages as it needs, or a chart or gauge. It opens a preview first, unless `UiPrintButton.ShowPreview` is off.
 
 | Property | Type | About |
 |---|---|---|
 | `Orientation` | `SheetOrientation` | How the paper starts out. The user can turn it in the preview. A diagram follows its sheet. Default: `Portrait`. |
 | `ReportTitle` | `string?` | Heading of the report. Null uses the target's own title. |
 | `ShowPreview` | `bool` | Default: `True`. |
-| `Target` | `FrameworkElement?` | A `UiTable`, a `UiWiringDiagram`, or a chart, gauge or `UiBarcode`. Leave it out to fill the report in `UiPrintButton.Printing`. |
+| `Target` | `FrameworkElement?` | A `UiTable`, a `UiWiringDiagram`, a `UiGantt`, a flow chart or organization chart, or a chart, gauge or `UiBarcode`. Leave it out to fill the report in `UiPrintButton.Printing`. |
 
 | Method | About |
 |---|---|

@@ -17,6 +17,7 @@
 | [Rows that open, move and have colors](table-rows.md) | Colors by condition, details, dragging, and headings over several columns |
 | [Compare two revisions](compare-table.md) | What was added, removed and changed in a list |
 | [Pivot table, pie chart, bullet graph and treemap](numbers.md) | Sum up a list by its properties; parts of a whole; a value against a target |
+| [Gantt chart, flow chart and organization chart](planning.md) | When each part of a job is done; the steps of some work; who belongs under whom |
 | [Tree list](tree-list.md) | A table whose rows have rows below them |
 | [Docking](docking.md) | Panes around a drawing that the user can move, float and close, and saved layouts |
 | [Reports, printing and export](reports.md) | Pages, preview, Excel, Word, CSV and pictures |
@@ -39,7 +40,7 @@
 ## Reference
 
 Every public type, made from the code:
-[Theming](api/theming.md), [Controls](api/controls.md), [Docking](api/docking.md), [Ribbon](api/ribbon.md), [Table](api/table.md), [Reports](api/reports.md), [Barcodes](api/barcodes.md), [Diagrams](api/diagrams.md), [Projects](api/projects.md), [Instruments](api/instruments.md), [LiveData](api/livedata.md), [Pdf](api/pdf.md),
+[Theming](api/theming.md), [Controls](api/controls.md), [Docking](api/docking.md), [Ribbon](api/ribbon.md), [Table](api/table.md), [Reports](api/reports.md), [Barcodes](api/barcodes.md), [Diagrams](api/diagrams.md), [Projects](api/projects.md), [Planning](api/planning.md), [Instruments](api/instruments.md), [LiveData](api/livedata.md), [Pdf](api/pdf.md),
 [Data](api/data.md), [Modbus](api/modbus.md), [BACnet](api/bacnet.md).
 
 ## Sources of the device data

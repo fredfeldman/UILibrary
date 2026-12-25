@@ -8,7 +8,7 @@ using UILibrary.Wpf.Table;
 
 namespace UILibrary.Wpf.Reports;
 
-/// <summary>Writes tables to Excel, Word and CSV files, and diagrams, charts, gauges and barcodes to pictures.</summary>
+/// <summary>Writes tables to Excel, Word and CSV files, and diagrams, plans, charts, gauges and barcodes to pictures.</summary>
 public static class UiExport
 {
     /// <summary>Writes a file of the kind its extension names: .xlsx, .docx or .csv for a table, .png for anything else.</summary>
@@ -96,7 +96,7 @@ public static class UiExport
         string Quote(string text) => text.Contains(separator) || text.AsSpan().IndexOfAny("\"\r\n") >= 0 || text != text.Trim() ? $"\"{text.Replace("\"", "\"\"")}\"" : text;
     }
 
-    /// <summary>The whole diagram, a chart or gauge as large as on screen, or a barcode at its exact size, in the colors for paper.</summary>
+    /// <summary>The whole diagram, plan, flow chart or organization chart, a chart or gauge as large as on screen, or a barcode at its exact size, in the colors for paper.</summary>
     public static void WritePng(FrameworkElement source, Stream target) =>
         new PngBitmapEncoder { Frames = { BitmapFrame.Create(Printer.Picture(source)) } }.Save(target);
 }

@@ -1,0 +1,40 @@
+<UserControl x:Class="UILibrary.Gallery.Pages.PlanningPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="urn:uilibrary:wpf">
+  <TabControl x:Name="Views">
+    <TabItem Header="Gantt chart">
+      <DockPanel Margin="0,16,0,0">
+        <TextBlock DockPanel.Dock="Bottom" Margin="0,12,0,0" TextWrapping="Wrap" Foreground="{DynamicResource Ui.Brush.TextMuted}"
+                   Text="Drag a bar to move it, or its right end to change its length. Ctrl+wheel zooms. A red arrow means that a task starts before the one it needs is done." />
+        <ui:UiGantt x:Name="Plan" Title="Control panel for a pump station" ShowPrintButton="True" />
+      </DockPanel>
+    </TabItem>
+    <TabItem Header="Flow chart">
+      <DockPanel Margin="0,16,0,0">
+        <TextBlock x:Name="Opened" DockPanel.Dock="Bottom" Margin="0,12,0,0" Foreground="{DynamicResource Ui.Brush.TextMuted}" Text="Double-click a step to open it." />
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12" LastChildFill="False">
+          <Button Content="Whole chart" Click="OnFitFlow" />
+          <ui:UiPrintButton Margin="8,0,0,0" Target="{Binding ElementName=Flow}" Content="Print" />
+          <ui:UiExportButton Margin="8,0,0,0" Target="{Binding ElementName=Flow}" Content="Save picture" />
+        </DockPanel>
+        <Border BorderBrush="{DynamicResource Ui.Brush.Border}" BorderThickness="1">
+          <ui:UiFlowChart x:Name="Flow" Label="From order to delivery" BoxOpened="OnOpened" />
+        </Border>
+      </DockPanel>
+    </TabItem>
+    <TabItem Header="Organization chart">
+      <DockPanel Margin="0,16,0,0">
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12" LastChildFill="False">
+          <CheckBox x:Name="Stack" Content="Last boxes in a column" VerticalAlignment="Center" IsChecked="{Binding StacksLast, ElementName=People}" />
+          <Button Margin="16,0,0,0" Content="Open all" Click="OnOpenAll" />
+          <Button Margin="8,0,0,0" Content="Close all" Click="OnCloseAll" />
+          <ui:UiPrintButton Margin="8,0,0,0" Target="{Binding ElementName=People}" Content="Print" Orientation="Landscape" />
+        </DockPanel>
+        <Border BorderBrush="{DynamicResource Ui.Brush.Border}" BorderThickness="1">
+          <ui:UiOrganizationChart x:Name="People" Label="Panel shop" />
+        </Border>
+      </DockPanel>
+    </TabItem>
+  </TabControl>
+</UserControl>

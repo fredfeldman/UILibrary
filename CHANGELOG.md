@@ -2,6 +2,16 @@
 
 This repository starts with version 0.4.0. Earlier versions are not in it.
 
+## Unreleased
+
+Three charts for planning, with [a guide](docs/planning.md):
+
+- `UiGantt` shows tasks in a table with a bar for each on a scale of days. The user drags bars or types dates, and Ctrl+Z takes back both. Arrows show what waits for what, in red where the dates do not fit.
+- `UiFlowChart` shows steps and decisions. The app says what leads where, and the steps find their places by themselves.
+- `UiOrganizationChart` shows who or what belongs under whom, with branches that open and close.
+
+All three print, export as pictures and work with the keyboard and a screen reader.
+
 ## 0.7.0
 
 Four controls for numbers, with [a guide](docs/numbers.md):

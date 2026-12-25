@@ -8,6 +8,7 @@ using System.Windows.Media.Imaging;
 using UILibrary.Wpf.Barcodes;
 using UILibrary.Wpf.Diagrams;
 using UILibrary.Wpf.Instruments;
+using UILibrary.Wpf.Planning;
 using UILibrary.Wpf.Table;
 using UILibrary.Wpf.Theming;
 
@@ -79,15 +80,27 @@ internal static class Printer
             var (bars, size) = code.ToDrawing();
             return Paint(size, 6, context => context.DrawDrawing(bars));
         }
+        if (source is UiBoxChart chart)
+        {
+            var (boxes, size) = chart.ToDrawing();
+            return Paint(size, 2, context => context.DrawDrawing(boxes));
+        }
+        if (source is UiGantt gantt)
+        {
+            // All rows in one picture, as wide as a sheet on its side.
+            var (plan, size) = GanttPages.Make(gantt, new Size(1400, 1e6))[0];
+            return Paint(size, 2, context => context.DrawDrawing(plan));
+        }
         var drawing = Lines(source);
         return Paint(source.RenderSize, 3, context => context.DrawDrawing(drawing));
     }
 
-    /// <summary>What a chart, gauge or barcode draws, in the colors for paper. It stays sharp at any size.</summary>
+    /// <summary>What a chart, gauge, barcode, flow chart or organization chart draws, in the colors for paper. It stays sharp at any size.</summary>
     public static DrawingGroup Lines(FrameworkElement source)
     {
         if (source is UiBarcode code) return code.ToDrawing().Drawing;
-        if (source is not UiInstrument instrument) throw new ArgumentException($"There is no picture of a {source.GetType().Name}. Use a diagram, a chart, a gauge or a barcode.", nameof(source));
+        if (source is UiBoxChart boxes) return boxes.ToDrawing().Drawing;
+        if (source is not UiInstrument instrument) throw new ArgumentException($"There is no picture of a {source.GetType().Name}. Use a diagram, a plan, a chart, a gauge or a barcode.", nameof(source));
         if (instrument.ActualWidth < 1 || instrument.ActualHeight < 1) throw new InvalidOperationException("Show the chart first: it has no size yet.");
         (instrument as UiChart)?.HidePointer();
         // Nothing is drawn on screen until this returns, so the user never sees the other colors.
@@ -125,11 +138,12 @@ internal static class Printer
     /// <summary>Ends an edit in the table, so that the value just typed counts.</summary>
     public static void FinishEdit(FrameworkElement? source)
     {
-        if (source is UiTable table) table.CommitEdit(DataGridEditingUnit.Row, true);
+        if ((source as UiTable ?? (source as UiGantt)?.Table) is { } table) table.CommitEdit(DataGridEditingUnit.Row, true);
     }
 
     public static string? NameOf(FrameworkElement? source) => source switch
     {
-        UiTable table => table.Title, UiWiringDiagram diagram => diagram.Title ?? "Diagram", UiInstrument instrument => instrument.Label, UiBarcode code => code.Value, _ => null,
+        UiTable table => table.Title, UiWiringDiagram diagram => diagram.Title ?? "Diagram", UiInstrument instrument => instrument.Label, UiBarcode code => code.Value,
+        UiGantt gantt => gantt.Title, UiBoxChart chart => chart.Label, _ => null,
     };
 }

@@ -299,6 +299,7 @@ The user can also filter with rules that combine conditions:
 | Colors, details and dragging of rows | [Rows](table-rows.md) |
 | Rows below rows | [Tree list](tree-list.md) |
 | Sums by panel, by month and so on | [Pivot table](numbers.md#pivot-table) |
+| Tasks with their dates | [Gantt chart](planning.md#gantt-chart) |
 | What changed between two revisions | [Compare](compare-table.md) |
 | Tables with very many rows | [Speed](speed.md) |
 

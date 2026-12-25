@@ -18,6 +18,7 @@
     <ResourceDictionary Source="/UILibrary.Wpf;component/Themes/Controls/Printing.xaml" />
     <ResourceDictionary Source="/UILibrary.Wpf;component/Themes/Controls/Table.xaml" />
     <ResourceDictionary Source="/UILibrary.Wpf;component/Themes/Controls/Diagram.xaml" />
+    <ResourceDictionary Source="/UILibrary.Wpf;component/Themes/Controls/Planning.xaml" />
     <ResourceDictionary Source="/UILibrary.Wpf;component/Themes/Controls/DevicePicker.xaml" />
     <ResourceDictionary Source="/UILibrary.Wpf;component/Themes/Controls/Instruments.xaml" />
     <ResourceDictionary Source="/UILibrary.Wpf;component/Themes/Controls/Window.xaml" />

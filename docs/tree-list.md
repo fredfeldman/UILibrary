@@ -14,7 +14,7 @@ each one in `ChildrenPath`.
 </ui:UiTreeList>
 ```
 
-To sum up a flat list by its properties instead, take a [pivot table](numbers.md#pivot-table).
+To sum up a flat list by its properties instead, take a [pivot table](numbers.md#pivot-table). For tasks with dates, the [Gantt chart](planning.md#gantt-chart) has a tree list with bars next to it.
 
 The first column shows the tree. It keeps the chevrons when it is dragged elsewhere, and the user cannot hide it. Columns, editing, printing and export are those of
 the table.

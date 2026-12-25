@@ -97,6 +97,22 @@ internal static class Snapshots
         await Settle(window);
         Save((FrameworkElement)VisualTreeHelper.GetChild(window, 0), Path.Combine(folder, "numbers-pivot.png"));
 
+        window.Nav.SelectedIndex = 26;
+        await Settle(window);
+        var planning = Descendants(window).OfType<Pages.PlanningPage>().First();
+        planning.Plan.Fit();
+        planning.Plan.SelectedTask = planning.Plan.Tasks!.ElementAt(2).Items[1];
+        await Settle(window);
+        Save((FrameworkElement)VisualTreeHelper.GetChild(window, 0), Path.Combine(folder, "gantt.png"));
+        planning.Views.SelectedIndex = 1;
+        await Settle(window);
+        planning.Flow.SelectedBox = planning.Flow.Steps[0].Next[0].To.Next[0].To;
+        await Settle(window);
+        Save((FrameworkElement)VisualTreeHelper.GetChild(window, 0), Path.Combine(folder, "flow-chart.png"));
+        planning.Views.SelectedIndex = 2;
+        await Settle(window);
+        Save((FrameworkElement)VisualTreeHelper.GetChild(window, 0), Path.Combine(folder, "organization-chart.png"));
+
         window.Nav.SelectedIndex = 14;
         await Settle(window);
         Save((FrameworkElement)VisualTreeHelper.GetChild(window, 0), Path.Combine(folder, "barcodes.png"));

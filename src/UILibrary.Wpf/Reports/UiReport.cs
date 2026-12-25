@@ -61,8 +61,7 @@ public sealed class UiReport
         if (_isCreated) throw new InvalidOperationException("The document was already created. Keep it, or make another report.");
         CheckPaper();
         var size = PageSize;
-        var body = new Size(size.Width - (Margins.Left + Margins.Right) * DipPerMillimeter,
-            size.Height - (Margins.Top + Margins.Bottom) * DipPerMillimeter - FooterHeight);
+        var body = BodySize;
         if (body.Height < 100 || body.Width < 100) throw new InvalidOperationException("The margins leave too little room on the page.");
         _isCreated = true;
 
@@ -130,6 +129,9 @@ public sealed class UiReport
             return new Size(page.Width * scale, page.Height * scale);
         }
     }
+
+    /// <summary>The room between the margins, without the footer.</summary>
+    internal Size BodySize => new(PageSize.Width - (Margins.Left + Margins.Right) * DipPerMillimeter, PageSize.Height - (Margins.Top + Margins.Bottom) * DipPerMillimeter - FooterHeight);
 
     internal Thickness PageMargin => new(Margins.Left * DipPerMillimeter, Margins.Top * DipPerMillimeter, Margins.Right * DipPerMillimeter, Margins.Bottom * DipPerMillimeter);
 }

@@ -15,6 +15,8 @@ using System.Windows.Markup;
 [assembly: XmlnsDefinition("urn:uilibrary:wpf", "UILibrary.Wpf.Projects")]
 [assembly: XmlnsDefinition("urn:uilibrary:wpf", "UILibrary.Wpf.Barcodes")]
 [assembly: XmlnsDefinition("urn:uilibrary:wpf", "UILibrary.Wpf.Planning")]
+[assembly: XmlnsDefinition("urn:uilibrary:wpf", "UILibrary.Wpf.Formulas")]
+[assembly: XmlnsDefinition("urn:uilibrary:wpf", "UILibrary.Wpf.CodeEditing")]
 [assembly: XmlnsPrefix("urn:uilibrary:wpf", "ui")]
 [assembly: InternalsVisibleTo("UILibrary.Wpf.Tests")]
 [assembly: InternalsVisibleTo("UILibrary.Pdf")]

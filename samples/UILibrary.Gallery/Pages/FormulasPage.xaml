@@ -1,0 +1,32 @@
+<UserControl x:Class="UILibrary.Gallery.Pages.FormulasPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="urn:uilibrary:wpf">
+  <Grid>
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="2*" />
+      <ColumnDefinition Width="16" />
+      <ColumnDefinition />
+    </Grid.ColumnDefinitions>
+    <ui:UiCard Header="Formulas" VerticalAlignment="Top">
+      <StackPanel>
+        <ui:UiFormulaField x:Name="Sum" Label="Load with reserve" ResultKind="Number" ResultFormat="0.0" Unit="A"
+                           Text="MAX([Motor current], 6) * Count * 1.25" HelperText="Type a letter for names and functions, or press Ctrl+Space" Margin="0,0,0,16" />
+        <ui:UiFormulaField x:Name="Breaker" Label="Breaker" ResultKind="Text" Text="IF([Motor current] * Count > 16, &quot;C&quot; &amp; NEXTSIZE([Motor current] * Count), &quot;C16&quot;)"
+                           HelperText="NEXTSIZE is a function of this app" Margin="0,0,0,16" />
+        <ui:UiFormulaField x:Name="Check" Label="Fits in the enclosure" ResultKind="TrueOrFalse" Text="Depth + 40 &lt;= 210 AND" Margin="0,0,0,16" />
+        <ui:UiFormulaField x:Name="Loss" Label="Voltage drop" Unit="%" ResultFormat="0.00" Text="ROUND(2 * Length * [Motor current] / (56 * Area) / 400, 4) * 100"
+                           HelperText="No result while the length is not known" />
+      </StackPanel>
+    </ui:UiCard>
+    <ui:UiCard Grid.Column="2" Header="Values" VerticalAlignment="Top">
+      <ItemsControl x:Name="Values">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate>
+            <ui:UiNumericField Label="{Binding Name}" HelperText="{Binding Description}" Value="{Binding Value, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,12" />
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </ui:UiCard>
+  </Grid>
+</UserControl>

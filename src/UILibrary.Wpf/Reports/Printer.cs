@@ -6,6 +6,7 @@ using System.Windows.Documents;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using UILibrary.Wpf.Barcodes;
+using UILibrary.Wpf.CodeEditing;
 using UILibrary.Wpf.Diagrams;
 using UILibrary.Wpf.Instruments;
 using UILibrary.Wpf.Planning;
@@ -91,6 +92,11 @@ internal static class Printer
             var (plan, size) = GanttPages.Make(gantt, new Size(1400, 1e6))[0];
             return Paint(size, 2, context => context.DrawDrawing(plan));
         }
+        if (source is UiCodeEditor editor)
+        {
+            var (page, size) = CodePages.Make(editor, new Size(1000, 1e6))[0];
+            return Paint(size, 2, context => context.DrawDrawing(page));
+        }
         var drawing = Lines(source);
         return Paint(source.RenderSize, 3, context => context.DrawDrawing(drawing));
     }
@@ -143,7 +149,7 @@ internal static class Printer
 
     public static string? NameOf(FrameworkElement? source) => source switch
     {
-        UiTable table => table.Title, UiWiringDiagram diagram => diagram.Title ?? "Diagram", UiInstrument instrument => instrument.Label, UiBarcode code => code.Value,
-        UiGantt gantt => gantt.Title, UiBoxChart chart => chart.Label, _ => null,
+        UiTable table => table.Title, UiWiringDiagram diagram => diagram.Title ?? "Diagram", UiInstrument instrument => instrument.Label, UiBarcode bars => bars.Value,
+        UiGantt gantt => gantt.Title, UiBoxChart chart => chart.Label, UiCodeEditor code => code.Title, _ => null,
     };
 }

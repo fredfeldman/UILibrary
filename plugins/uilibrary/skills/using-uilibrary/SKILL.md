@@ -28,6 +28,8 @@ Read the guide of the area first, then search the reference for the exact member
 | Themes, icons, standard controls | `themes.md` | `theming.md`, `controls.md` | `ControlsPage.xaml` |
 | Fields and validation | `fields.md` | `controls.md` | `FieldsPage.xaml`, `EditorsPage.xaml` |
 | Pivot table, pie chart, bullet graph, treemap | `numbers.md` | `table.md`, `instruments.md` | `NumbersPage.xaml` |
+| Formulas that the user writes | `formulas.md` | `formulas.md` | `FormulasPage.xaml` |
+| Edit code or other long texts | `code-editor.md` | `codeediting.md` | `CodePage.xaml` |
 | Gantt chart, flow chart, organization chart | `planning.md` | `tree-list.md`, `reports.md` | `PlanningPage.xaml` |
 | Tiles, cards, navigation pane, date range | `overview.md` | `controls.md` | `OverviewPage.xaml` |
 | Wizard, step progress, breadcrumb, data form | `guided-work.md` | `controls.md` | `GuidedPage.xaml` |

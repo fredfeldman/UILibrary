@@ -12,7 +12,7 @@ names are this library's own, and nothing here is compatible with those products
 | Kind | Has | Missing |
 |---|---|---|
 | Data | `UiTable` with filters, groups, totals, block editing with undo, named views, colors by condition, row details, row dragging and column bands; `UiCompareTable`; `UiFilterBuilder`; `UiTreeList`; `UiPropertyGrid`; `UiPivotTable`; `UiDataForm`; `UiCardList` | Nothing of note |
-| Fields | Text, number, list, date, password, `UiTimeField`, `UiPathField`, `UiSuggestField`, `UiMaskedField`, `UiMultiSelectField`, `UiDateRangeField`, `UiColorField`, `UiRangeSlider`, `UiToggleSwitch` | Rating, formula and code editors, spreadsheet |
+| Fields | Text, number, list, date, password, `UiTimeField`, `UiPathField`, `UiSuggestField`, `UiMaskedField`, `UiMultiSelectField`, `UiDateRangeField`, `UiColorField`, `UiRangeSlider`, `UiToggleSwitch`, `UiFormulaField`, `UiCodeEditor` | Rating, spreadsheet |
 | Layout | `UiDockHost`, `UiDocumentTabs`, `UiCard`, `UiAccordion`, `UiWindow`, `UiWizard`, `UiTileBoard` | Nothing of note |
 | Navigation | `UiRibbon`, `UiMenuButton`, `UiBreadcrumb`, `UiNavigationPane`, themed menu, tabs and tree of WPF | Radial menu |
 | Charts | `UiBarChart`, `UiPieChart`, `UiTreemap`, `UiTrendChart`, `UiSparkline`, `UiChartRecorder`, `UiCompressorEnvelope`, `UiXYChart`, `UiHeatMap`, `UiStateTimeline`, `UiScope`, `UiPressureEnthalpyDiagram` | Financial, 3D, maps |
@@ -24,8 +24,6 @@ names are this library's own, and nothing here is compatible with those products
 
 ## Order
 
-The library is for a panel design app, so what that app needs goes first:
-
-1. Text and formulas: a formula field and a code editor
+The library is for a panel design app, so what that app needs went first. All that was planned is there.
 
 Not planned: spreadsheet, appointments, rating, radial menu, financial charts, 3D charts and maps.

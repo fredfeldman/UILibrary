@@ -16,6 +16,7 @@ internal static class FieldEdit
         {
             case UiNumericField number: number.Commit(); return;
             case UiSuggestField suggest: suggest.Commit(); break;
+            case Formulas.UiFormulaField formula: formula.Commit(); break;
         }
         switch (text.TemplatedParent)
         {

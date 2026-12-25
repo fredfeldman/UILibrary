@@ -108,6 +108,10 @@ public class InstrumentTests
                 }
                 if (instrument is UiBarChart bars)
                     foreach (var value in new[] { double.NaN, 0, -4, 1e9 }) { bars.Items.Add(new BarItem("Item", value)); Wpf.Settle(); }
+                if (instrument is UiPieChart pie)
+                    foreach (var value in new[] { double.NaN, 0, -4, 1e9, 1, double.PositiveInfinity }) { pie.Items.Add(new BarItem("Item", value)); pie.Hole = 0.6 - pie.Hole; Wpf.Settle(); }
+                if (instrument is UiTreemap map)
+                    foreach (var value in new[] { double.NaN, 0, -4, 1e9, 1e-9, 5, double.PositiveInfinity }) { map.Items.Add(new TreemapItem("Item", [new("Part", value), new("Other", 1)])); Wpf.Settle(); }
             }
         }
     });

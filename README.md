@@ -20,7 +20,7 @@ dotnet run --project UILibrary/samples/UILibrary.Gallery
 | | |
 |---|---|
 | ![A table with search, filters, status badges, bars and totals](docs/images/table.png) | ![Gauges, lamps, a tank and alarm tiles](docs/images/instruments.png) |
-| [Tables](docs/table.md) with filters, groups, totals and editing | [Instruments](docs/instruments.md), charts and alarms |
+| [Tables](docs/table.md) with filters, groups, totals and editing, and [pivot tables](docs/numbers.md) | [Instruments](docs/instruments.md), charts and alarms |
 | ![Panes around a drawing](docs/images/docking.png) | ![A refrigeration circuit](docs/images/piping-diagram.png) |
 | [Docking](docs/docking.md), [ribbon](docs/ribbon.md) and [document tabs](docs/document-tabs.md) | [Piping](docs/piping-diagram.md) and [wiring](docs/wiring-diagram.md) with devices of real makers |
 | ![Fields with labels, units and errors](docs/images/fields.png) | ![A refrigeration cycle on a pressure-enthalpy diagram](docs/images/refrigeration-cycle.png) |

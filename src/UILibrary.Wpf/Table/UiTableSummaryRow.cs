@@ -27,9 +27,12 @@ public class UiTableSummaryRow : UiTableStrip
         {
             var cell = new TextBlock { VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
             Typography.SetNumeralAlignment(cell, FontNumeralAlignment.Tabular);
-            var caption = new Run(summary.Caption + "  ");
-            caption.SetResourceReference(TextElement.ForegroundProperty, "Ui.Brush.TextMuted");
-            cell.Inlines.Add(caption);
+            if (summary.Caption.Length > 0)
+            {
+                var caption = new Run(summary.Caption + "  ");
+                caption.SetResourceReference(TextElement.ForegroundProperty, "Ui.Brush.TextMuted");
+                cell.Inlines.Add(caption);
+            }
             cell.Inlines.Add(new Run(summary.Text) { FontWeight = FontWeights.SemiBold });
             cell.TextAlignment = UiColumn.GetAlignment(summary.Column) == HorizontalAlignment.Right
                 ? TextAlignment.Right : TextAlignment.Left;

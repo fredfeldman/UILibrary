@@ -35,6 +35,7 @@ Made from the code by `tools/ApiDocs`; do not edit. [All documentation](../READM
 | [`SpectrumSweep`](#spectrumsweep) | The levels of one measurement over a range of frequencies. |
 | [`StateTrack`](#statetrack) | The states of one motor or valve over time, for a `UiStateTimeline`. |
 | [`TimelineState`](#timelinestate) | How a `UiStateTimeline` shows a state. |
+| [`TreemapItem`](#treemapitem) | A part of a `UiTreemap`. |
 | [`TrendPoint`](#trendpoint) | A reading. |
 | [`TrendSeries`](#trendseries) | A named line of a `UiTrendChart`. |
 | [`TriggerMode`](#triggermode) |  |
@@ -42,6 +43,7 @@ Made from the code by `tools/ApiDocs`; do not edit. [All documentation](../READM
 | [`UiAlarmHistory`](#uialarmhistory) | Table of alarm records: when each was raised, acknowledged and cleared. |
 | [`UiAlarmPanel`](#uialarmpanel) | Alarm tiles in fixed places. |
 | [`UiBarChart`](#uibarchart) | Compares one measure across items, as columns from zero. |
+| [`UiBulletGraph`](#uibulletgraph) | A bar for the value on shaded ranges, such as poor, fair and good, with a line across at the target. |
 | [`UiChart`](#uichart) | Base of the charts: one value axis, limits, and a tooltip that follows the mouse or the arrow keys. |
 | [`UiChartRecorder`](#uichartrecorder) | Paper chart recorder with up to four pens that share one scale. |
 | [`UiCompressorEnvelope`](#uicompressorenvelope) | Compressor operating envelope: condensing over evaporating temperature, with up to 15 zones that each have their own limitations, and the operating point. |
@@ -55,6 +57,7 @@ Made from the code by `tools/ApiDocs`; do not edit. [All documentation](../READM
 | [`UiLedBar`](#uiledbar) | Row of lamps that light up to the value. |
 | [`UiLinearGauge`](#uilineargauge) | Bar on a straight scale. |
 | [`UiOperatorControl`](#uioperatorcontrol) | Base of the switches and buttons that ask a machine for something, and check that it did it. |
+| [`UiPieChart`](#uipiechart) | Parts of a whole, as slices of a pie or a ring, with their names and shares beside it. |
 | [`UiPressureEnthalpyDiagram`](#uipressureenthalpydiagram) | The pressure-enthalpy diagram of a refrigerant, with a refrigeration cycle on it. |
 | [`UiPushButton`](#uipushbutton) | A round push button with a lamp. |
 | [`UiRadialGauge`](#uiradialgauge) | Dial over three quarters of a circle, with ranges, ticks and an optional setpoint. |
@@ -69,6 +72,7 @@ Made from the code by `tools/ApiDocs`; do not edit. [All documentation](../READM
 | [`UiStateTimeline`](#uistatetimeline) | When each motor or valve was in which state, as bars over time, one line for each. |
 | [`UiStraightGauge`](#uistraightgauge) | Base of the straight instruments: label, value and state around a horizontal or vertical scale. |
 | [`UiTankGauge`](#uitankgauge) | Vessel filled to the value, for levels. |
+| [`UiTreemap`](#uitreemap) | Parts of a whole as rectangles, for more of them than a pie can show, and for parts within parts, such as the cost of the devices in each panel. |
 | [`UiTrendChart`](#uitrendchart) | Lines over time, for live or recorded values that share one unit. |
 | [`UiWaterfall`](#uiwaterfall) | The sweeps of a receiver as lines of color, the newest at the top. |
 | [`UiXYChart`](#uixychart) | One value against another, such as the head of a pump over its flow, with the point where it works now. |
@@ -632,6 +636,28 @@ How a `UiStateTimeline` shows a state.
 | `Tone` | `Tone` | Default: `Accent`. |
 
 
+## TreemapItem
+
+`sealed class TreemapItem`
+
+A part of a `UiTreemap`. With parts of its own, its value is their sum.
+
+| Constructor | About |
+|---|---|
+| `TreemapItem(string name, double value = NaN)` |  |
+| `TreemapItem(string name, IEnumerable<TreemapItem> items)` |  |
+
+| Property | Type | About |
+|---|---|---|
+| `Items` | `ObservableCollection<TreemapItem>` |  |
+| `Name` | `string` |  |
+| `Value` | `double` | Counts only without parts. Zero, less, and no number take no room. |
+
+| Event | About |
+|---|---|
+| `Changed` | After a value or a list of parts changed, here or in a part below. |
+
+
 ## TrendPoint
 
 `record struct TrendPoint`
@@ -751,6 +777,17 @@ Compares one measure across items, as columns from zero.
 |---|---|---|
 | `Description` | `string` |  |
 | `Items` | `ObservableCollection<BarItem>` |  |
+
+
+## UiBulletGraph
+
+`class UiBulletGraph : UiStraightGauge`
+
+A bar for the value on shaded ranges, such as poor, fair and good, with a line across at the target. It says more in less room than a dial. The target is the `UiGauge.Setpoint`.
+
+| Property | Type | About |
+|---|---|---|
+| `Description` | `string` |  |
 
 
 ## UiChart
@@ -998,6 +1035,21 @@ Base of the switches and buttons that ask a machine for something, and check tha
 | `StateChanged` |  |
 
 
+## UiPieChart
+
+`class UiPieChart : UiChart`
+
+Parts of a whole, as slices of a pie or a ring, with their names and shares beside it. For more than about six parts, a `UiBarChart` is easier to read.
+
+| Property | Type | About |
+|---|---|---|
+| `Description` | `string` |  |
+| `Hole` | `double` | Part of the radius that is empty, from 0 for a pie to 0.9. A ring such as 0.6 has the total in its middle. Default: `0`. |
+| `Items` | `ObservableCollection<BarItem>` | The parts, clockwise from the top. Only values above zero have a slice. |
+| `MaximumSlices` | `int` | With more parts than this, the smallest ones become one slice with the name "Other". Default: `8`. |
+| `ShowLegend` | `bool` | Has the names and shares beside the pie. Default: `True`. |
+
+
 ## UiPressureEnthalpyDiagram
 
 `class UiPressureEnthalpyDiagram : UiChart`
@@ -1208,6 +1260,18 @@ Base of the straight instruments: label, value and state around a horizontal or 
 `class UiTankGauge : UiStraightGauge`
 
 Vessel filled to the value, for levels.
+
+
+## UiTreemap
+
+`class UiTreemap : UiChart`
+
+Parts of a whole as rectangles, for more of them than a pie can show, and for parts within parts, such as the cost of the devices in each panel. The area is the value.
+
+| Property | Type | About |
+|---|---|---|
+| `Description` | `string` |  |
+| `Items` | `ObservableCollection<TreemapItem>` | The parts of the first level. When they have parts of their own, each of them has a color. |
 
 
 ## UiTrendChart

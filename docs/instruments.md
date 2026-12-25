@@ -6,12 +6,15 @@
 |---|---|
 | `UiRadialGauge` | One value on a dial |
 | `UiLinearGauge` | One value on a straight scale, horizontal or vertical |
+| `UiBulletGraph` | One value against a target, on shaded ranges |
 | `UiTankGauge` | A level in a vessel |
 | `UiLedBar` | One value as a row of lamps, with an optional held peak |
 | `UiLed` | One on/off state as a lamp, round or square, optionally flashing |
 | `UiReadout` | One value as a large number |
 | `UiTrendChart` | Up to eight lines over time, live or recorded |
 | `UiBarChart` | One measure compared across items |
+| `UiPieChart` | Parts of a whole, as a pie or a ring |
+| `UiTreemap` | Many parts of a whole, also within each other, as rectangles |
 | `UiSparkline` | How a value moved, small and without axes, for a table row or beside a number |
 | `UiChartRecorder` | A paper chart recorder with up to four pens, on a strip or a round chart |
 | `UiCompressorEnvelope` | A compressor's operating envelope with up to 15 zones, their limits, and the operating point |
@@ -31,6 +34,8 @@
 | `UiPushButton` | A push button with a lamp, checked in the same way |
 | `UiAlarmPanel` | Alarm tiles that flash until acknowledged |
 | `UiAlarmHistory` | A table of when each alarm was raised, acknowledged and cleared |
+
+The pie chart, the treemap and the bullet graph have [their own guide](numbers.md#charts-of-parts-and-targets).
 
 Values can come from your own code, or from equipment over Modbus and BACnet: see [Live data](live-data.md).
 

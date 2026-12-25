@@ -87,6 +87,16 @@ internal static class Snapshots
         await Settle(window);
         Save((FrameworkElement)VisualTreeHelper.GetChild(window, 0), Path.Combine(folder, "overview-narrow.png"));
 
+        window.Nav.SelectedIndex = 25;
+        await Settle(window);
+        Save((FrameworkElement)VisualTreeHelper.GetChild(window, 0), Path.Combine(folder, "numbers.png"));
+        var numbers = Descendants(window).OfType<Pages.NumbersPage>().First();
+        numbers.Views.SelectedIndex = 1;
+        await Settle(window);
+        numbers.Costs.SelectedIndex = 2;
+        await Settle(window);
+        Save((FrameworkElement)VisualTreeHelper.GetChild(window, 0), Path.Combine(folder, "numbers-pivot.png"));
+
         window.Nav.SelectedIndex = 14;
         await Settle(window);
         Save((FrameworkElement)VisualTreeHelper.GetChild(window, 0), Path.Combine(folder, "barcodes.png"));

@@ -43,6 +43,7 @@
       <ListBoxItem Content="Refrigeration cycle" Padding="10,6" />
       <ListBoxItem Content="Guided work" Padding="10,6" />
       <ListBoxItem Content="Overview" Padding="10,6" />
+      <ListBoxItem Content="Numbers" Padding="10,6" />
     </ListBox>
     <Grid Margin="6,4,20,20">
       <pages:TablePage>
@@ -295,6 +296,16 @@
           </Style>
         </pages:OverviewPage.Style>
       </pages:OverviewPage>
+      <pages:NumbersPage>
+        <pages:NumbersPage.Style>
+          <Style TargetType="UserControl">
+            <Setter Property="Visibility" Value="Collapsed" />
+            <Style.Triggers>
+              <DataTrigger Binding="{Binding SelectedIndex, ElementName=Nav}" Value="25"><Setter Property="Visibility" Value="Visible" /></DataTrigger>
+            </Style.Triggers>
+          </Style>
+        </pages:NumbersPage.Style>
+      </pages:NumbersPage>
     </Grid>
   </DockPanel>
 </ui:UiWindow>

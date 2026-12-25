@@ -2,6 +2,17 @@
 
 This repository starts with version 0.4.0. Earlier versions are not in it.
 
+## Unreleased
+
+Four controls for numbers, with [a guide](docs/numbers.md):
+
+- `UiPivotTable` sums up a list by its properties, with rows that open and a column for each value. The user can choose the fields in `UiPivotFields`.
+- `UiPieChart` shows the parts of a whole as a pie or a ring.
+- `UiBulletGraph` shows one value against a target, on shaded ranges.
+- `UiTreemap` shows many parts of a whole as rectangles, also parts within parts.
+
+Also changed: a table no longer writes a binding warning to the debug output when a column goes away while a row is selected.
+
 ## 0.6.0
 
 Four controls for an overview, with [a guide](docs/overview.md):

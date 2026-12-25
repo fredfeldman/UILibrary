@@ -13,6 +13,9 @@ Made from the code by `tools/ApiDocs`; do not edit. [All documentation](../READM
 | [`FilterOperator`](#filteroperator) | How a `FilterCondition` compares. |
 | [`FilterRule`](#filterrule) | A `FilterCondition`, or a `FilterGroup` of them. |
 | [`FilterValue`](#filtervalue) | One distinct value in a column filter. |
+| [`PivotArea`](#pivotarea) | Where a `PivotField` is in a `UiPivotTable`. |
+| [`PivotField`](#pivotfield) | A property of the source rows, and what a `UiPivotTable` does with it. |
+| [`PivotRow`](#pivotrow) | A row of a `UiPivotTable`: the source rows with the same value in a field. |
 | [`RejectedCell`](#rejectedcell) | A cell that did not take its new value. |
 | [`RowChange`](#rowchange) | One row of a `UiCompareTable`. |
 | [`RowChangeKind`](#rowchangekind) |  |
@@ -35,6 +38,8 @@ Made from the code by `tools/ApiDocs`; do not edit. [All documentation](../READM
 | [`UiEditorColumn`](#uieditorcolumn) | What the editor columns share: text that shows the value, and a field that edits it. |
 | [`UiFilterBuilder`](#uifilterbuilder) | Lets the user make a filter of several rules for a `UiTable`, with "all of these" and "any of these" in each other. |
 | [`UiNumberColumn`](#uinumbercolumn) | Right-aligned number column. |
+| [`UiPivotFields`](#uipivotfields) | Lets the user choose which fields of a `UiPivotTable` are in its rows, columns and values, and in what order. |
+| [`UiPivotTable`](#uipivottable) | Sums up a list by some of its properties, such as the cost of parts by panel and kind, with a column for each month. |
 | [`UiProgressColumn`](#uiprogresscolumn) | Read-only column that shows a number as a data bar with its text beside it. |
 | [`UiRowDragEventArgs`](#uirowdrageventargs) | The user starts to drag rows by a `UiDragColumn`. |
 | [`UiRowEventArgs`](#uiroweventargs) | The row whose button in a `UiButtonColumn` was pressed. |
@@ -197,6 +202,58 @@ One distinct value in a column filter.
 | `PropertyChanged` |  |
 
 
+## PivotArea
+
+`enum PivotArea`
+
+Where a `PivotField` is in a `UiPivotTable`.
+
+| Value | About |
+|---|---|
+| `None` |  |
+| `Row` |  |
+| `Column` |  |
+| `Value` |  |
+
+
+## PivotField
+
+`class PivotField`
+
+A property of the source rows, and what a `UiPivotTable` does with it.
+
+| Property | Type | About |
+|---|---|---|
+| `Area` | `PivotArea` | None keeps the field out of the table, for the user to choose it later. |
+| `Format` | `string?` | For a value, how the result is shown. For a row or a column, it also groups: with "yyyy", all days of a year are one. |
+| `Header` | `string?` | Name on screen. The path if not set. |
+| `Path` | `string?` | Property of a source row. A value that counts can go without, and then counts all rows. |
+| `Summary` | `SummaryKind` | What is made of the values. Only for `PivotArea.Value`. |
+
+| Event | About |
+|---|---|
+| `PropertyChanged` |  |
+
+
+## PivotRow
+
+`sealed class PivotRow`
+
+A row of a `UiPivotTable`: the source rows with the same value in a field.
+
+| Property | Type | About |
+|---|---|---|
+| `Children` | `IReadOnlyList<PivotRow>` | The rows below this one, in their own order and without a filter. |
+| `Field` | `PivotField?` | The field that this row is about. |
+| `Key` | `object?` | The value itself. Where a format puts several together, the lowest one. |
+| `Name` | `string` | What the source rows have in common, as text. |
+| `Parent` | `PivotRow?` | The row above, or null at the first level. |
+
+| Event | About |
+|---|---|
+| `PropertyChanged` |  |
+
+
 ## RejectedCell
 
 `sealed record RejectedCell`
@@ -347,6 +404,7 @@ Colors cells or rows of a `UiTable` that meet a condition, such as a wire withou
 | Attached property | Type | About |
 |---|---|---|
 | `TableFormat.AppliedTone` | `Tone` | Set by the table on cells and rows, for the style. |
+| `TableFormat.IsRowSelected` | `bool` | Set by the style of the rows for the cells in them. Unlike a binding to the row, it also holds for a cell whose column is just being removed. |
 
 
 ## UiBarcodeColumn
@@ -540,6 +598,42 @@ Lets the user make a filter of several rules for a `UiTable`, with "all of these
 `class UiNumberColumn : DataGridTextColumn`
 
 Right-aligned number column. The display uses the binding's StringFormat; editing uses the plain number.
+
+
+## UiPivotFields
+
+`class UiPivotFields : Control`
+
+Lets the user choose which fields of a `UiPivotTable` are in its rows, columns and values, and in what order. Put it beside the table or in a drop-down.
+
+| Property | Type | About |
+|---|---|---|
+| `Table` | `UiPivotTable?` | The table that has the fields. |
+
+
+## UiPivotTable
+
+`class UiPivotTable : UiTreeList`
+
+Sums up a list by some of its properties, such as the cost of parts by panel and kind, with a column for each month. The rows open and close, and search, sorting, printing and export work as in a `UiTreeList`.
+
+Set `UiPivotTable.Source` and `UiPivotTable.Fields`. The table makes its rows and columns itself. A source with INotifyCollectionChanged is followed; after a change inside an object, call `UiPivotTable.Reload`.
+
+| Property | Type | About |
+|---|---|---|
+| `Fields` | `ObservableCollection<PivotField>` | What is in the rows, the columns and the cells. The order counts: the first row field is the outermost. Without a value field, the cells count the source rows. |
+| `MaximumColumns` | `int` | The most values of the column fields that get a column. A field such as a serial number would make so many that nobody could read them. The footer tells when some are left out, and totals include them. Default: `100`. |
+| `ShowTotalColumn` | `bool` | Has a column at the end with the total of each row. Only when there are column fields. Default: `True`. |
+| `ShowTotalRow` | `bool` | Has the total of each column below the rows. With a search or a filter, that of the rows it finds. Default: `True`. |
+| `Source` | `IEnumerable?` | The list to sum up. |
+
+| Method | About |
+|---|---|
+| `IReadOnlyList<object> ItemsOf(PivotRow row, DataGridColumn? column = null)` | The source rows behind a row, or behind one of its cells, for example to list them after a double-click. |
+
+| Event | About |
+|---|---|
+| `Summarized` | After the source was read, also when it came by a change in the list. |
 
 
 ## UiProgressColumn

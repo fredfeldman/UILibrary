@@ -21,6 +21,8 @@ public abstract class UiStraightGauge : UiGauge
     internal Rect Body { get; private set; }
 
     private protected virtual double ShownSetpoint => Setpoint;
+    /// <summary>Has the ranges as colored strips along the scale.</summary>
+    private protected virtual bool HasRangeStrips => true;
 
     private protected abstract void DrawBody(DrawingContext context, Rect body, bool vertical);
 
@@ -43,7 +45,7 @@ public abstract class UiStraightGauge : UiGauge
             var body = new Rect(0, top, size.Width, Thickness(size.Height - top - 8 - small.Height));
             Body = body;
             DrawBody(context, body, false);
-            foreach (var (from, to, tone) in RangeFractions())
+            foreach (var (from, to, tone) in HasRangeStrips ? RangeFractions() : [])
                 context.DrawRectangle(BrushFor(tone), null, new Rect(body.X + from * body.Width, body.Bottom + 3, (to - from) * body.Width, 3));
             foreach (var tick in ticks)
             {
@@ -71,7 +73,7 @@ public abstract class UiStraightGauge : UiGauge
             var body = new Rect((size.Width - total) / 2, top, thickness, Math.Max(bottom - top - 4, 4));
             Body = body;
             DrawBody(context, body, true);
-            foreach (var (from, to, tone) in RangeFractions())
+            foreach (var (from, to, tone) in HasRangeStrips ? RangeFractions() : [])
                 context.DrawRectangle(BrushFor(tone), null, new Rect(body.Right + 3, body.Bottom - to * body.Height, 3, (to - from) * body.Height));
             foreach (var tick in ticks)
             {

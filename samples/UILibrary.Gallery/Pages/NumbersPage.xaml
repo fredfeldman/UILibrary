@@ -1,0 +1,63 @@
+<UserControl x:Class="UILibrary.Gallery.Pages.NumbersPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="urn:uilibrary:wpf">
+  <TabControl x:Name="Views">
+    <TabItem Header="Charts">
+      <Grid Margin="0,16,0,0">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition />
+          <ColumnDefinition Width="16" />
+          <ColumnDefinition />
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+          <RowDefinition Height="220" />
+          <RowDefinition Height="16" />
+          <RowDefinition />
+        </Grid.RowDefinitions>
+        <ui:UiCard>
+          <ui:UiPieChart x:Name="Ring" Label="Cost of parts" Hole="0.6" Format="#,0" />
+        </ui:UiCard>
+        <ui:UiCard Grid.Column="2">
+          <UniformGrid Columns="1">
+            <ui:UiBulletGraph Label="Load of the supply" Unit="%" Value="68" Setpoint="80" Margin="0,0,0,8">
+              <ui:UiBulletGraph.Ranges>
+                <ui:InstrumentRange To="60" Name="Low" />
+                <ui:InstrumentRange From="60" To="90" Name="Good" />
+                <ui:InstrumentRange From="90" Name="High" Tone="Warning" />
+              </ui:UiBulletGraph.Ranges>
+            </ui:UiBulletGraph>
+            <ui:UiBulletGraph Label="Hours of wiring" Unit="h" Value="131" Setpoint="110" Maximum="160">
+              <ui:UiBulletGraph.Ranges>
+                <ui:InstrumentRange To="80" />
+                <ui:InstrumentRange From="80" To="120" />
+                <ui:InstrumentRange From="120" Name="Over plan" Tone="Danger" />
+              </ui:UiBulletGraph.Ranges>
+            </ui:UiBulletGraph>
+          </UniformGrid>
+        </ui:UiCard>
+        <ui:UiCard Grid.Row="2" Grid.ColumnSpan="3">
+          <ui:UiTreemap x:Name="Map" Label="Cost of parts by panel" Format="#,0" />
+        </ui:UiCard>
+      </Grid>
+    </TabItem>
+    <TabItem Header="Pivot table">
+      <DockPanel Margin="0,16,0,0">
+        <ui:UiCard DockPanel.Dock="Right" Width="344" Margin="16,0,0,0" VerticalAlignment="Top" Header="Fields">
+          <ui:UiPivotFields x:Name="Chooser" Table="{Binding ElementName=Costs}" />
+        </ui:UiCard>
+        <TextBlock x:Name="Behind" DockPanel.Dock="Bottom" Margin="0,12,0,0" Text="Double-click a number to see how many parts are behind it." Foreground="{DynamicResource Ui.Brush.TextMuted}" />
+        <ui:UiPivotTable x:Name="Costs" Title="Cost of parts" ShowPrintButton="True" ShowExportButton="True" AutoExpandLevels="1" MouseDoubleClick="OnBehind">
+          <ui:UiPivotTable.Fields>
+            <ui:PivotField Path="Panel" Area="Row" />
+            <ui:PivotField Path="Kind" Area="Row" />
+            <ui:PivotField Path="Ordered" Header="Month" Format="yyyy-MM" Area="Column" />
+            <ui:PivotField Path="Cost" Format="N2" Area="Value" />
+            <ui:PivotField Path="Maker" />
+            <ui:PivotField Path="Hours" Header="Hours of work" Format="0.0" />
+          </ui:UiPivotTable.Fields>
+        </ui:UiPivotTable>
+      </DockPanel>
+    </TabItem>
+  </TabControl>
+</UserControl>

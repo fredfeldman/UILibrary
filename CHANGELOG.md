@@ -2,10 +2,14 @@
 
 This repository starts with version 0.4.0. Earlier versions are not in it.
 
-## Unreleased
+## 0.9.0
+
+Two controls for text that a program reads:
 
 - `UiFormulaField` is a field for formulas that the user writes, with [a guide](docs/formulas.md). It suggests names and functions, shows the result, and marks mistakes. `Formula` works out the same formulas in code.
 - `UiCodeEditor` edits programs and other long texts, with [a guide](docs/code-editor.md): colors for Structured Text, C#, Json, XML and many other languages in all themes, line numbers, folding, search and replace, marks for errors, suggestions, blocks of columns, and print. It needs no other package, and an app can add languages with `CodeLanguage`.
+
+Apps that use 0.8.0 need no changes.
 
 ## 0.8.0
 

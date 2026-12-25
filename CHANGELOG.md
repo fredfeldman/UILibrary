@@ -2,7 +2,7 @@
 
 This repository starts with version 0.4.0. Earlier versions are not in it.
 
-## Unreleased
+## 0.8.0
 
 Three charts for planning, with [a guide](docs/planning.md):
 
@@ -11,6 +11,8 @@ Three charts for planning, with [a guide](docs/planning.md):
 - `UiOrganizationChart` shows who or what belongs under whom, with branches that open and close.
 
 All three print, export as pictures and work with the keyboard and a screen reader.
+
+Apps that use 0.7.0 need no changes.
 
 ## 0.7.0
 

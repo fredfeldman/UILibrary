@@ -2,7 +2,7 @@
 
 This repository starts with version 0.4.0. Earlier versions are not in it.
 
-## Unreleased
+## 0.7.0
 
 Four controls for numbers, with [a guide](docs/numbers.md):
 
@@ -12,6 +12,8 @@ Four controls for numbers, with [a guide](docs/numbers.md):
 - `UiTreemap` shows many parts of a whole as rectangles, also parts within parts.
 
 Also changed: a table no longer writes a binding warning to the debug output when a column goes away while a row is selected.
+
+Apps that use 0.6.0 need no changes.
 
 ## 0.6.0
 

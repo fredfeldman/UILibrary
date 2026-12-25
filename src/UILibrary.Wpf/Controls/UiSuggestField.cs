@@ -20,8 +20,7 @@ public class UiSuggestField : UiTextField
 {
     private ListBox? _list;
     private Popup? _popup;
-    private Window? _window;
-    private Point _place;
+    private PopupFollower? _follower;
     private UiSuggestion[]? _entries; // read again each time the list opens
     private string _accepted = "";    // what the text goes back to
     private bool _setting;            // the text changes, but nobody types
@@ -291,27 +290,8 @@ public class UiSuggestField : UiTextField
             _wanted = false;
             _entries = null;
         }
-        LayoutUpdated -= FollowField;
-        if (_window is not null) _window.LocationChanged -= FollowField;
-        _window = null;
-        if (!IsDropDownOpen) return;
-        _place = Place();
-        LayoutUpdated += FollowField;
-        _window = Window.GetWindow(this);
-        if (_window is not null) _window.LocationChanged += FollowField;
-    }
-
-    private Point Place() => PresentationSource.FromVisual(this) is null ? default : PointToScreen(new Point(0, ActualHeight));
-
-    /// <summary>A popup stays where it opened. A new offset makes it look for its place again.</summary>
-    private void FollowField(object? sender, EventArgs e)
-    {
-        var place = Place();
-        if (_popup is null || place == _place) return;
-        _place = place;
-        var offset = _popup.HorizontalOffset;
-        _popup.SetCurrentValue(Popup.HorizontalOffsetProperty, offset + 1);
-        _popup.SetCurrentValue(Popup.HorizontalOffsetProperty, offset);
+        _follower ??= new PopupFollower(this, () => _popup);
+        _follower.IsOn = IsDropDownOpen;
     }
 }
 

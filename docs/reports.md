@@ -25,6 +25,7 @@ There are three ways, from least to most work: a [button](#buttons) on a table o
 | [`UiGantt`](planning.md) | The tasks shown with all their days, on as many pages as they need | Picture (`.png`). For Excel, take its `Table` |
 | [`UiFlowChart`, `UiOrganizationChart`](planning.md) | The whole chart on one page | Picture (`.png`) |
 | [`UiBarcode`](barcodes.md) | At its exact size | Picture (`.png`) |
+| [`UiCodeEditor`](code-editor.md) | With line numbers, on as many pages as it needs | Picture (`.png`) of all of the text |
 
 - Printing opens a `UiPrintPreview` first; `ShowPreview="False"` goes straight to the printer dialog. The paper is Letter or A4, by the
   region set in Windows. The user can turn it in the preview.

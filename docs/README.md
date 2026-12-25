@@ -8,6 +8,8 @@
 | [Developer guide](DeveloperGuide.md) | Build an app with the library, from an empty project to one you can give to others, with pictures |
 | [Themes](themes.md) | Choose, switch and make themes; styles for the standard controls |
 | [Fields](fields.md) | Text, number, date, list and password fields, with validation |
+| [Formulas](formulas.md) | A field for formulas that the user writes, with names, functions and the result; work out formulas in code |
+| [Code editor](code-editor.md) | Programs and other long texts: colors, folding, search and replace, marks for errors, suggestions |
 | [Property grid, accordion and range slider](property-grid.md) | Edit the properties of any object; folding sections; a range |
 | [Tiles, cards, navigation pane and date range](overview.md) | A first page with numbers; rows as cards; the pages of an app in a list; choose a first and a last day |
 | [Wizard, step progress, breadcrumb and data form](guided-work.md) | Lead the user through pages; show how far work is and where the user is; edit an object with Save and Cancel |
@@ -40,7 +42,7 @@
 ## Reference
 
 Every public type, made from the code:
-[Theming](api/theming.md), [Controls](api/controls.md), [Docking](api/docking.md), [Ribbon](api/ribbon.md), [Table](api/table.md), [Reports](api/reports.md), [Barcodes](api/barcodes.md), [Diagrams](api/diagrams.md), [Projects](api/projects.md), [Planning](api/planning.md), [Instruments](api/instruments.md), [LiveData](api/livedata.md), [Pdf](api/pdf.md),
+[Theming](api/theming.md), [Controls](api/controls.md), [Docking](api/docking.md), [Ribbon](api/ribbon.md), [Table](api/table.md), [Reports](api/reports.md), [Barcodes](api/barcodes.md), [Diagrams](api/diagrams.md), [Projects](api/projects.md), [Planning](api/planning.md), [Formulas](api/formulas.md), [CodeEditing](api/codeediting.md), [Instruments](api/instruments.md), [LiveData](api/livedata.md), [Pdf](api/pdf.md),
 [Data](api/data.md), [Modbus](api/modbus.md), [BACnet](api/bacnet.md).
 
 ## Sources of the device data

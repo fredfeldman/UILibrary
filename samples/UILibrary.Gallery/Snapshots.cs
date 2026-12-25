@@ -113,6 +113,13 @@ internal static class Snapshots
         await Settle(window);
         Save((FrameworkElement)VisualTreeHelper.GetChild(window, 0), Path.Combine(folder, "organization-chart.png"));
 
+        window.Nav.SelectedIndex = 27;
+        await Settle(window);
+        Save((FrameworkElement)VisualTreeHelper.GetChild(window, 0), Path.Combine(folder, "formulas.png"));
+        window.Nav.SelectedIndex = 28;
+        await Settle(window);
+        Save((FrameworkElement)VisualTreeHelper.GetChild(window, 0), Path.Combine(folder, "code-editor.png"));
+
         window.Nav.SelectedIndex = 14;
         await Settle(window);
         Save((FrameworkElement)VisualTreeHelper.GetChild(window, 0), Path.Combine(folder, "barcodes.png"));

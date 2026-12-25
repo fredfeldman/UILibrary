@@ -24,7 +24,7 @@ dotnet run --project UILibrary/samples/UILibrary.Gallery
 | ![Panes around a drawing](docs/images/docking.png) | ![A refrigeration circuit](docs/images/piping-diagram.png) |
 | [Docking](docs/docking.md), [ribbon](docs/ribbon.md) and [document tabs](docs/document-tabs.md) | [Piping](docs/piping-diagram.md) and [wiring](docs/wiring-diagram.md) with devices of real makers |
 | ![Fields with labels, units and errors](docs/images/fields.png) | ![A refrigeration cycle on a pressure-enthalpy diagram](docs/images/refrigeration-cycle.png) |
-| [Fields](docs/fields.md) with validation, a [property grid](docs/property-grid.md), a [wizard and a data form](docs/guided-work.md), [tiles, cards and a navigation pane](docs/overview.md) | Pressure-enthalpy diagrams for [18 refrigerants](docs/instruments.md) |
+| [Fields](docs/fields.md) with validation, [formulas](docs/formulas.md), a [code editor](docs/code-editor.md), a [property grid](docs/property-grid.md), a [wizard and a data form](docs/guided-work.md), [tiles, cards and a navigation pane](docs/overview.md) | Pressure-enthalpy diagrams for [18 refrigerants](docs/instruments.md) |
 
 There are eleven [themes](docs/themes.md) for the screen, and one for paper. Six of them:
 

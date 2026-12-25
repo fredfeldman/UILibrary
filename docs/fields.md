@@ -21,6 +21,7 @@ binding validation errors appear under the field.
 | `UiTimeField` | `Value`, a `TimeOnly?` | `Minimum`, `Maximum`, `Step`, `Format` |
 | `UiSuggestField` | `Text` | `ItemsSource`, `DisplayMember`, `DetailMember`, `OnlyFromList`, `Hint`, and all of `UiTextField` |
 | `UiPathField` | `Text` | `Kind`, `Filter`, `MustExist`, `StartFolder`, `DialogTitle`, and all of `UiTextField` |
+| [`UiFormulaField`](formulas.md) | `Text`, with its `Result` | `Names`, `Functions`, `ResultKind`, `ResultFormat`, `Unit`, and all of `UiTextField` |
 | `UiPasswordField` | `Password` | `IsRevealed`, `MaxLength` |
 | `UiMaskedField` | `Value`, a `string` | `Mask`, `IncludeLiterals`, `PromptChar`, `IsComplete` |
 | `UiMultiSelectField` | `SelectedItems`, a list | `DisplayMember`, `ShowSearch` |

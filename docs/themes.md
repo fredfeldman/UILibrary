@@ -161,7 +161,7 @@ Without `Brush`: `Ui.FontFamily`, `Ui.FontSize`, `Ui.FontSize.Small`, `Ui.FontSi
 
 ## Colors for code
 
-The library has no code editor, but its themes have the colors for one. Use `Field` behind the code, `Text` for names and operators, `TextMuted` for line numbers,
+The [code editor](code-editor.md) uses these colors. For an editor or a view of your own, use `Field` behind the code, `Text` for names and operators, `TextMuted` for line numbers,
 `RowAlternate` for the current line and `Selected` for the selection. `Code.Address` is for addresses of a PLC, such as `%IX0.1`.
 
 ```xml

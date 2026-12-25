@@ -26,6 +26,9 @@ public class FieldChrome : ContentControl
     public static readonly DependencyProperty CounterProperty = DependencyProperty.Register(
         nameof(Counter), typeof(string), typeof(FieldChrome), new PropertyMetadata(null));
 
+    /// <summary>A mistake that the field itself found. An error from the app goes before it.</summary>
+    public static readonly DependencyProperty OwnErrorProperty = Source(nameof(OwnError), typeof(string));
+
     // Copies of the owner's Field metadata, kept in sync by bindings made in code. A template binding such as
     // "Owner.(ui:Field.Label)" would only resolve in apps that map the same XML prefix.
     public static readonly DependencyProperty LabelProperty = DependencyProperty.Register(
@@ -68,6 +71,7 @@ public class FieldChrome : ContentControl
     /// <summary>Buttons shown at the right edge of the box.</summary>
     public object? Actions { get => GetValue(ActionsProperty); set => SetValue(ActionsProperty, value); }
     public string? Counter { get => (string?)GetValue(CounterProperty); set => SetValue(CounterProperty, value); }
+    public string? OwnError { get => (string?)GetValue(OwnErrorProperty); set => SetValue(OwnErrorProperty, value); }
     /// <summary>The bordered box, for popups to align to.</summary>
     public FrameworkElement? Box => (FrameworkElement?)GetValue(BoxProperty);
     /// <summary>The error if there is one, otherwise the helper text.</summary>
@@ -113,6 +117,7 @@ public class FieldChrome : ContentControl
         var error = (string?)GetValue(ErrorSourceProperty);
         var invalid = (bool)GetValue(HasValidationSourceProperty);
         if (string.IsNullOrEmpty(error) && invalid) error = GetValue(ValidationSourceProperty)?.ToString();
+        if (string.IsNullOrEmpty(error)) error = OwnError;
         SetValue(HasErrorKey, invalid || !string.IsNullOrEmpty(error));
         SetValue(MessageKey, string.IsNullOrEmpty(error) ? (string?)GetValue(HelperSourceProperty) : error);
     }

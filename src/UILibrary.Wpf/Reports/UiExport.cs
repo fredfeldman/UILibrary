@@ -96,7 +96,7 @@ public static class UiExport
         string Quote(string text) => text.Contains(separator) || text.AsSpan().IndexOfAny("\"\r\n") >= 0 || text != text.Trim() ? $"\"{text.Replace("\"", "\"\"")}\"" : text;
     }
 
-    /// <summary>The whole diagram, plan, flow chart or organization chart, a chart or gauge as large as on screen, or a barcode at its exact size, in the colors for paper.</summary>
+    /// <summary>The whole diagram, plan, flow chart or organization chart, a program, a chart or gauge as large as on screen, or a barcode at its exact size, in the colors for paper.</summary>
     public static void WritePng(FrameworkElement source, Stream target) =>
         new PngBitmapEncoder { Frames = { BitmapFrame.Create(Printer.Picture(source)) } }.Save(target);
 }

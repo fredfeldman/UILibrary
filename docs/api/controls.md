@@ -165,6 +165,7 @@ The shared look of every field: label, box, icon, prefix/suffix, placeholder, he
 | `IsRequired` | `bool` |  |
 | `Label` | `string?` |  |
 | `Message` | `string?` | The error if there is one, otherwise the helper text. |
+| `OwnError` | `string?` | A mistake that the field itself found. An error from the app goes before it. |
 | `Owner` | `Control?` |  |
 | `Placeholder` | `string?` |  |
 | `Prefix` | `string?` |  |

@@ -300,7 +300,7 @@ public class EditorTests
         Editor<UiNumericField>("Poles").Value = 4;
         Editor<UiNumericField>("Current").Value = 25; // held to the range
         Editor<UiNumericField>("Limit").Value = null;
-        Editor<UiComboField>("Mode").SelectedItem = Mode.On;
+        Editor<UiComboField>("Mode").SelectedIndex = 1;
         Editor<UiToggleSwitch>("Live").IsChecked = true;
         Editor<UiColorField>("Color").Value = Colors.Lime;
         Editor<UiDateField>("Date").SelectedDate = new DateTime(2027, 2, 1);

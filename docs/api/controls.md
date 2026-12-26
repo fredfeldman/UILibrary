@@ -48,7 +48,9 @@ Made from the code by `tools/ApiDocs`; do not edit. [All documentation](../READM
 | [`UiPasswordField`](#uipasswordfield) | Password field with a reveal toggle. |
 | [`UiPathField`](#uipathfield) | Text field for the path of a file or folder. |
 | [`UiPathKind`](#uipathkind) | What a `UiPathField` asks for. |
+| [`UiPropertyChange`](#uipropertychange) | An object with another value of a property than before. |
 | [`UiPropertyChangedEventArgs`](#uipropertychangedeventargs) | What was edited in a `UiPropertyGrid`. |
+| [`UiPropertyChoice`](#uipropertychoice) | A choice of a `UiPropertyItem`. |
 | [`UiPropertyEditor`](#uipropertyeditor) | Editor for some properties of a `UiPropertyGrid` or `UiDataForm`. |
 | [`UiPropertyGrid`](#uipropertygrid) | Shows and edits the properties of an object, with an editor for each type. |
 | [`UiPropertyGroup`](#uipropertygroup) | Rows of one category of a `UiPropertyGrid`. |
@@ -71,6 +73,7 @@ Made from the code by `tools/ApiDocs`; do not edit. [All documentation](../READM
 | [`UiWizardLeavingEventArgs`](#uiwizardleavingeventargs) | The user is about to leave a page of a `UiWizard`. |
 | [`UiWizardPage`](#uiwizardpage) | Page of a `UiWizard`. |
 | [`UiZoomSurface`](#uizoomsurface) | A drawing that can be zoomed with Ctrl+wheel and panned by dragging, with any mouse button. |
+| [`UnitAttribute`](#unitattribute) | What the number of a property is in, such as "mm". |
 
 ## DocumentClosedEventArgs
 
@@ -198,6 +201,7 @@ Glyphs available in both Segoe Fluent Icons (Windows 11) and Segoe MDL2 Assets (
 | `Export` | Value: `U+EDE1`. |
 | `Filter` | Value: `U+E71C`. |
 | `Grip` | Value: `U+E784`. |
+| `Import` | Value: `U+E8B5`. |
 | `Info` | Value: `U+E946`. |
 | `List` | Value: `U+E8FD`. |
 | `Lock` | Value: `U+E72E`. |
@@ -860,6 +864,23 @@ What a `UiPathField` asks for.
 | `Folder` |  |
 
 
+## UiPropertyChange
+
+`sealed record UiPropertyChange`
+
+An object with another value of a property than before.
+
+| Constructor | About |
+|---|---|
+| `UiPropertyChange(object Target, object? OldValue, object? NewValue)` | An object with another value of a property than before. |
+
+| Property | Type | About |
+|---|---|---|
+| `NewValue` | `object?` |  |
+| `OldValue` | `object?` |  |
+| `Target` | `object` |  |
+
+
 ## UiPropertyChangedEventArgs
 
 `sealed class UiPropertyChangedEventArgs : EventArgs`
@@ -868,13 +889,30 @@ What was edited in a `UiPropertyGrid`.
 
 | Constructor | About |
 |---|---|
-| `UiPropertyChangedEventArgs(UiPropertyItem item, object? oldValue, object? newValue)` | What was edited in a `UiPropertyGrid`. |
+| `UiPropertyChangedEventArgs(UiPropertyItem item, object? oldValue, object? newValue, IReadOnlyList<UiPropertyChange>? changes = null)` | What was edited in a `UiPropertyGrid`. |
 
 | Property | Type | About |
 |---|---|---|
+| `Changes` | `IReadOnlyList<UiPropertyChange>` | The objects that changed, each with its old value, for undo. |
 | `Item` | `UiPropertyItem` |  |
 | `NewValue` | `object?` |  |
-| `OldValue` | `object?` |  |
+| `OldValue` | `object?` | Null when several objects had different values. |
+
+
+## UiPropertyChoice
+
+`sealed record UiPropertyChoice`
+
+A choice of a `UiPropertyItem`. The value is null for the one that chooses nothing.
+
+| Constructor | About |
+|---|---|
+| `UiPropertyChoice(object? Value, string Text)` | A choice of a `UiPropertyItem`. The value is null for the one that chooses nothing. |
+
+| Property | Type | About |
+|---|---|---|
+| `Text` | `string` |  |
+| `Value` | `object?` |  |
 
 
 ## UiPropertyEditor
@@ -904,6 +942,7 @@ Shows and edits the properties of an object, with an editor for each type. The a
 | `NameWidth` | `GridLength` | Width of the names. The editors have three stars. |
 | `SearchText` | `string` | Shows only the rows with this in their name or category. |
 | `SelectedObject` | `object?` |  |
+| `SelectedObjects` | `IEnumerable?` | Several objects to edit at once, such as the SelectedItems of a table, whose changes the grid follows. It shows the properties that all of them have with the same name and type, and an edit goes into all of them. Goes before `UiPropertyGrid.SelectedObject`, unless it is empty. |
 | `ShowCategories` | `bool` | Puts the rows under their category. Default: `True`. |
 | `ShowSearch` | `bool` | Default: `True`. |
 
@@ -938,18 +977,24 @@ A row of a `UiPropertyGrid` or a field of a `UiDataForm`, and what an editor tem
 | Property | Type | About |
 |---|---|---|
 | `Category` | `string` |  |
-| `Choices` | `IEnumerable?` | The values of an enum, otherwise null. |
+| `ChoiceItem` | `UiPropertyChoice?` | The one of the `UiPropertyItem.ChoiceItems` that is the value. |
+| `ChoiceItems` | `IReadOnlyList<UiPropertyChoice>?` | The `UiPropertyItem.Choices` with their texts, and one to choose nothing where the property can be null. Null without choices. |
+| `Choices` | `IEnumerable?` | The values of an enum, or yes and no for a bool that can be empty. Otherwise null. |
+| `Date` | `DateTime?` | The day of a DateTime or DateOnly. Setting it keeps the time of day. |
 | `Description` | `string?` | Null when the property has none. |
 | `DisplayName` | `string` |  |
 | `Error` | `string?` | Why the last edit was not taken, or what the object says about its value through IDataErrorInfo. In a `UiDataForm` also what its validation attributes and INotifyDataErrorInfo say. |
 | `IsEditable` | `bool` |  |
+| `IsMixed` | `bool` | True when the grid shows several objects, and they have different values. The value is null then, and an edit goes into all of them. |
 | `IsReadOnly` | `bool` |  |
 | `IsRequired` | `bool` | True for a property with the attribute Required. |
 | `Maximum` | `decimal?` |  |
 | `Minimum` | `decimal?` | Lowest number, from a Range attribute or the type. |
 | `Name` | `string` | Name of the property in the code. |
 | `Number` | `decimal?` | The value of a number property. Held between `UiPropertyItem.Minimum` and `UiPropertyItem.Maximum`. |
+| `Placeholder` | `string?` | What an editor says while it is empty. |
 | `Text` | `string` | The value as text of the current culture. |
+| `Unit` | `string?` | What the number is in, from the `UnitAttribute` of the property, such as "mm". Null without one. |
 | `Value` | `object?` | The value. A value that the object refuses leaves the old one, and sets `UiPropertyItem.Error`. |
 | `ValueType` | `Type` | Type of the value, without Nullable. |
 
@@ -1278,4 +1323,19 @@ A drawing that can be zoomed with Ctrl+wheel and panned by dragging, with any mo
 |---|---|
 | `void Fit()` |  |
 | `void ZoomBy(double factor)` |  |
+
+
+## UnitAttribute
+
+`sealed class UnitAttribute : Attribute`
+
+What the number of a property is in, such as "mm". The property grid and the data form show it in the field.
+
+| Constructor | About |
+|---|---|
+| `UnitAttribute(string unit)` | What the number of a property is in, such as "mm". The property grid and the data form show it in the field. |
+
+| Property | Type | About |
+|---|---|---|
+| `Unit` | `string` |  |
 

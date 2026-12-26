@@ -36,6 +36,8 @@ There are three ways, from least to most work: a [button](#buttons) on a table o
   `.xlsx` for tags.
 - From code: `UiExport.Save(table, "orders.xlsx")`, or `WriteExcel`, `WriteWord`, `WriteCsv` and `WritePng` for a stream.
 
+`UiImport` reads Excel and CSV files, and a table can [import](table-editing.md#import-from-excel-and-csv) their rows.
+
 To add something to what a button prints:
 
 ```csharp

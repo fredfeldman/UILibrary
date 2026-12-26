@@ -144,7 +144,7 @@ public class ReportTests
         Assert.All(Wpf.Descendants(page).OfType<UiBadge>(), b => Assert.Equal(Tone.Danger, b.Tone));
         Assert.Equal(2, Wpf.Descendants(page).OfType<UiBadge>().Count());
         Assert.All(Wpf.Descendants(page).OfType<ProgressBar>(), b => Assert.Equal(10, b.Maximum));
-        Assert.Equal(2, Wpf.Descendants(page).OfType<CheckBox>().Count());
+        Assert.Equal(2, Wpf.Descendants(page).OfType<DataGridCell>().SelectMany(Wpf.Descendants).OfType<CheckBox>().Count()); // the hidden find bar has some too
     });
 
     private sealed class Odd : IValueConverter

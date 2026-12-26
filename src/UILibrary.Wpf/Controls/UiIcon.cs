@@ -33,6 +33,7 @@ public static class Glyphs
     public const string Export = "\uEDE1";
     public const string Filter = "\uE71C";
     public const string Grip = "\uE784";
+    public const string Import = "\uE8B5";
     public const string Info = "\uE946";
     public const string List = "\uE8FD";
     public const string Lock = "\uE72E";

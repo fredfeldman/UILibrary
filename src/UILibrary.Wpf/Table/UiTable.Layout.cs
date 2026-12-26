@@ -120,17 +120,6 @@ public partial class UiTable
     // Before the table is shown, its columns have no place yet.
     private List<DataGridColumn> ColumnsInOrder() => [.. Columns.Select((c, i) => (Column: c, Place: c.DisplayIndex < 0 ? i : c.DisplayIndex)).OrderBy(c => c.Place).Select(c => c.Column)];
 
-    private protected virtual IReadOnlyList<TableLayout.Sort> CurrentSorts => [.. Items.SortDescriptions.Select(s => new TableLayout.Sort(s.PropertyName, s.Direction == ListSortDirection.Descending))];
-
-    private protected virtual void SetSorts(IReadOnlyList<TableLayout.Sort> sorts)
-    {
-        using (Items.DeferRefresh())
-        {
-            Items.SortDescriptions.Clear();
-            foreach (var sort in sorts) Items.SortDescriptions.Add(new SortDescription(sort.Path, DirectionOf(sort)));
-        }
-    }
-
     private protected static ListSortDirection DirectionOf(TableLayout.Sort sort) => sort.IsDescending ? ListSortDirection.Descending : ListSortDirection.Ascending;
 
     private TableLayout Capture() => new(

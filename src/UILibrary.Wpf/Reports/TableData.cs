@@ -29,7 +29,7 @@ internal sealed record TableData(string Name, IReadOnlyList<string> Headers, IRe
             .Select(c => (Column: c, Read: ReaderOf(c, culture))).Where(c => c.Read is not null).Select(c => (c.Column, c.Read!))];
 
     // Null for a column that holds no value, such as one with only a button.
-    private static Func<object, object?>? ReaderOf(DataGridColumn column, CultureInfo culture)
+    internal static Func<object, object?>? ReaderOf(DataGridColumn column, CultureInfo culture)
     {
         // The user sees the text of a choice or a color, not what the row holds.
         if (column is ITextColumn { HasOwnText: true } or IRowTextColumn && CellReader.For(column, culture) is { } own) return own.Text;

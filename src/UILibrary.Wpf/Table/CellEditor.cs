@@ -91,6 +91,25 @@ internal sealed class CellEditor
         return TryConvert(text, type, _binding.StringFormat, _culture, out var converted) ? Check(converted, text, declared) : (null, $"“{text}” does not fit here");
     }
 
+    /// <summary>As <see cref="Parse"/>, for a value of a spreadsheet, whose numbers and dates need no text in between.</summary>
+    public (object? Value, string? Error) Accept(object row, object value)
+    {
+        var text = value is DateTime { TimeOfDay.Ticks: 0 } day ? day.ToString("d", _culture) : Convert.ToString(value, _culture) ?? "";
+        if (value is string || _binding.Converter is not null || Column is ITextColumn || _choices is not null || TypeOf(row) is not { } declared) return Parse(row, text);
+        var type = Nullable.GetUnderlyingType(declared) ?? declared;
+        if (type.IsInstanceOfType(value)) return Check(value, text, declared);
+        object? fitting = value switch
+        {
+            double number when type == typeof(float) => (float)number,
+            double number when IsNumber(type) && Math.Abs(number) < 1e28 => TryFit((decimal)number, type, out var fit) ? fit : null,
+            DateTime time when type == typeof(DateOnly) && time.TimeOfDay == TimeSpan.Zero => DateOnly.FromDateTime(time),
+            DateTime time when type == typeof(DateTimeOffset) => new DateTimeOffset(time),
+            TimeOnly time when type == typeof(TimeSpan) => time.ToTimeSpan(),
+            _ => null,
+        };
+        return fitting is null ? Parse(row, text) : Check(fitting, text, declared);
+    }
+
     /// <summary>What an emptied cell has.</summary>
     public (object? Value, string? Error) Empty(object row)
     {

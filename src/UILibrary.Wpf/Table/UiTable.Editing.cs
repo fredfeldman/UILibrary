@@ -65,6 +65,9 @@ public partial class UiTable
         Add(ApplicationCommands.Cut, Cut, () => !IsReadOnly && ClearsCells);
         Add(FillDownCommand, () => FillDown(), () => !IsReadOnly);
         Add(FillSeriesCommand, () => FillSeries(), () => !IsReadOnly);
+        Add(InsertRowsCommand, () => InsertRows(Math.Max(1, SelectedRows().Count)), () => CanInsertRows);
+        Add(DuplicateRowsCommand, () => DuplicateRows(), () => CanInsertRows);
+        Add(DeleteRowsCommand, () => DeleteRows(), () => CanDeleteRows);
         Add(ApplicationCommands.Undo, () => Undo(), () => CanUndo && !IsReadOnly);
         Add(ApplicationCommands.Redo, () => Redo(), () => CanRedo && !IsReadOnly);
     }
@@ -249,6 +252,7 @@ public partial class UiTable
         public List<(object Row, CellEditor Cell, object? Old, object? New, string Text)> Written { get; } = [];
         public List<RejectedCell> Rejected { get; } = [];
         public List<object> Added { get; } = [];
+        public List<string> UnknownHeaders { get; } = [];
     }
 
     private CellEditor? EditorOf(DataGridColumn column) => CellEditor.For(column, Culture);
@@ -342,7 +346,7 @@ public partial class UiTable
         var result = new TableEditResult(edit.Kind)
         {
             Changes = [.. edit.Written.Where(w => !added.Contains(w.Row) && !Equals(w.Old, w.New)).Select(w => new CellChange(w.Row, w.Cell.Column, w.Old, w.New))],
-            Rejected = edit.Rejected, AddedRows = edit.Added,
+            Rejected = edit.Rejected, AddedRows = edit.Added, UnknownHeaders = edit.UnknownHeaders,
         };
         if (!result.HasChanges) return result;
         Remember(new EditStep(result.Changes, PlacesOf(edit.Added), true));
@@ -413,7 +417,15 @@ public partial class UiTable
     // A list that tells of changes takes a row back at its place. Others only add at the end, or cannot take the same object again.
     private IList? SourceList => Items.SourceCollection is IList { IsReadOnly: false, IsFixedSize: false } list and INotifyCollectionChanged and not ItemCollection ? list : null;
 
-    private List<(object Row, int Index)> PlacesOf(IEnumerable<object> rows) => [.. rows.Select(row => (row, SourceList is { } list ? IndexOf(list, row) : -1))];
+    private List<(object Row, int Index)> PlacesOf(IReadOnlyCollection<object> rows)
+    {
+        if (SourceList is not { } list) return [.. rows.Select(row => (row, -1))];
+        // One look at the list for all of them, because there can be thousands.
+        var places = new Dictionary<object, int>(ReferenceEqualityComparer.Instance);
+        for (var i = list.Count - 1; i >= 0; i--)
+            if (list[i] is { } row) places[row] = i;
+        return [.. rows.Select(row => (row, places.GetValueOrDefault(row, -1)))];
+    }
 
     private bool PutBack(IReadOnlyList<(object Row, int Index)> rows)
     {
@@ -431,18 +443,16 @@ public partial class UiTable
         return true;
     }
 
-    private bool TakeOut(IEnumerable<object> rows)
+    private bool TakeOut(IReadOnlyCollection<object> rows)
     {
-        foreach (var row in rows)
+        if (SourceList is { } list)
         {
-            // From the source, because a filter can hide the row from the view.
-            if (SourceList is { } list)
-            {
-                if (IndexOf(list, row) is >= 0 and var place) list.RemoveAt(place);
-            }
-            else if (Rows.CanRemove) Rows.Remove(row);
-            else return false;
+            // From the source, because a filter can hide the row from the view. From its end, so that the other places stay right.
+            foreach (var (_, place) in PlacesOf(rows).Where(r => r.Index >= 0).OrderByDescending(r => r.Index).ToList()) list.RemoveAt(place);
+            return true;
         }
+        if (!Rows.CanRemove) return false;
+        foreach (var row in rows) Rows.Remove(row);
         return true;
     }
 
@@ -576,12 +586,7 @@ public partial class UiTable
         }
         var before = PlacesOf(SelectedItems.Cast<object>().Where(r => r != CollectionView.NewItemPlaceholder).ToList());
         base.OnExecutedDelete(e);
-        var left = new HashSet<object>(Items.SourceCollection.Cast<object>(), ReferenceEqualityComparer.Instance);
-        before.RemoveAll(r => left.Contains(r.Row));
-        if (before.Count == 0) return;
-        if (SourceList is not null || Rows.CanAddNewItem) Remember(new EditStep([], before, false));
-        else ClearUndo(); // the older steps would come back without this one
-        Tell(new TableEditResult(TableEditKind.DeleteRows) { RemovedRows = [.. before.Select(r => r.Row)] });
+        TellDeleted(before);
     }
 
     private void Cut()
@@ -683,6 +688,7 @@ public partial class UiTable
         Add("Fill down", "Ctrl+D", canEdit, () => FillDown());
         Add("Fill series", "Ctrl+Shift+D", canEdit, () => FillSeries());
         if (SelectionUnit != DataGridSelectionUnit.FullRow) Add("Clear cells", ClearsCells ? "Del" : "", canEdit, () => ClearCells());
+        AddRowMenuItems(menu, Add);
         menu.IsOpen = true;
     }
 }

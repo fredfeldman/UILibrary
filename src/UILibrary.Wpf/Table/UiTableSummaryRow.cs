@@ -19,11 +19,19 @@ public class UiTableSummaryRow : UiTableStrip
 
     private protected override void OnDetached(UiTable table) => table.SummariesChanged -= Rebuild;
 
-    private void Rebuild()
+    private protected virtual IReadOnlyList<SummaryCell> Summaries() => Table!.Summaries;
+
+    /// <summary>How far the strip itself scrolls sideways, which its parts then must not do again.</summary>
+    private protected virtual double Offset => 0;
+
+    /// <summary>Where the text to the left of the cells ends, which they must not cover.</summary>
+    private protected virtual double CaptionEnd => double.NegativeInfinity;
+
+    private protected void Rebuild()
     {
         Children.Clear();
         _cells.Clear();
-        foreach (var summary in Table!.Summaries)
+        foreach (var summary in Summaries())
         {
             var cell = new TextBlock { VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
             Typography.SetNumeralAlignment(cell, FontNumeralAlignment.Tabular);
@@ -38,6 +46,8 @@ public class UiTableSummaryRow : UiTableStrip
                 ? TextAlignment.Right : TextAlignment.Left;
             _cells[summary.Column] = cell;
             Children.Add(cell);
+            // Read out as one text, and there for the user when the column is too narrow.
+            cell.ToolTip = $"{summary.Caption} {summary.Text}".Trim();
         }
         InvalidateMeasure();
     }
@@ -61,7 +71,21 @@ public class UiTableSummaryRow : UiTableStrip
         if (Table is null) return finalSize;
         var (places, frozenEdge) = FindPlaces();
         foreach (var place in places)
-            if (_cells.TryGetValue(place.Column, out var cell)) Arrange(cell, place.Left + CellPadding, place.Width - 2 * CellPadding, finalSize.Height, place.IsFrozen, frozenEdge);
+            if (_cells.TryGetValue(place.Column, out var cell))
+            {
+                var (left, right) = (place.Left + CellPadding, place.Left + place.Width - CellPadding);
+                if (CaptionEnd > left)
+                {
+                    // Not at all rather than cut off by the name of the group, which could be read as another number.
+                    if (right - CaptionEnd < cell.DesiredSize.Width)
+                    {
+                        cell.Arrange(new Rect(0, 0, 0, 0));
+                        continue;
+                    }
+                    left = CaptionEnd;
+                }
+                Arrange(cell, Offset + left, right - left, finalSize.Height, place.IsFrozen, Offset + frozenEdge);
+            }
         foreach (var (column, cell) in _cells)
             if (column.Visibility != Visibility.Visible) cell.Arrange(new Rect(0, 0, 0, 0));
         return finalSize;

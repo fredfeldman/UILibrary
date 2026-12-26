@@ -242,7 +242,7 @@ public class TableFilterTests
         Assert.Equal(["Price", "Added", "Stocked", "Part", "Made by"], table.Columns.OrderBy(c => c.DisplayIndex).Select(c => c.Header));
         Assert.Equal("Relay,Relay base", Names(table));
         Assert.Null(table.GroupBy);
-        Assert.Single(table.Items.SortDescriptions);
+        Assert.Single(table.Columns, c => c.SortDirection is not null);
         table.LoadLayout("""{"version":1,"layout":{"columns":[{"id":"Name","hidden":true},{"id":"Maker","hidden":true},{"id":"Price","hidden":true},{"id":"Added","hidden":true},{"id":"Stocked","hidden":true}]}}""");
         Assert.Single(table.Columns, c => c.Visibility == Visibility.Visible);
     });

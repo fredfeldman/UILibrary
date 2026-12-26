@@ -204,7 +204,7 @@ public class UiDataForm : Control, IPropertyHost
         else _before = [.. Writable(target).Select(p => (p, Read(p, target)))];
     }
 
-    void IPropertyHost.OnChanged(UiPropertyItem item, object? old, object? now)
+    void IPropertyHost.OnChanged(UiPropertyItem item, object? old, object? now, IReadOnlyList<UiPropertyChange> changes)
     {
         SetValue(HasChangesKey, true);
         foreach (var other in _items)
@@ -214,7 +214,7 @@ public class UiDataForm : Control, IPropertyHost
             if (other.Error is not null) other.Check();
             other.Refresh();
         }
-        PropertyValueChanged?.Invoke(this, new(item, old, now));
+        PropertyValueChanged?.Invoke(this, new(item, old, now, changes));
     }
 
     private void OnItemChanged()

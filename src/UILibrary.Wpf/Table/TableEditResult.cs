@@ -3,7 +3,7 @@ using System.Windows.Controls;
 namespace UILibrary.Wpf.Table;
 
 /// <summary>What changed the cells of a <see cref="UiTable"/>.</summary>
-public enum TableEditKind { Typing, Paste, Fill, Clear, AddRow, DeleteRows, MoveRows, Undo, Redo }
+public enum TableEditKind { Typing, Paste, Fill, Clear, AddRow, DeleteRows, MoveRows, Undo, Redo, InsertRows, DuplicateRows, Replace, Import }
 
 /// <summary>A cell that has another value now.</summary>
 public sealed record CellChange(object Row, DataGridColumn Column, object? OldValue, object? NewValue);
@@ -23,6 +23,8 @@ public sealed class TableEditResult : EventArgs
     public IReadOnlyList<object> AddedRows { get; internal set; } = [];
     public IReadOnlyList<object> RemovedRows { get; internal set; } = [];
     public IReadOnlyList<object> MovedRows { get; internal set; } = [];
+    /// <summary>Headings of an import for which the table has no column.</summary>
+    public IReadOnlyList<string> UnknownHeaders { get; internal set; } = [];
     /// <summary>False when nothing is different from before.</summary>
     public bool HasChanges => Changes.Count + AddedRows.Count + RemovedRows.Count + MovedRows.Count > 0;
 
@@ -37,6 +39,7 @@ public sealed class TableEditResult : EventArgs
         if (MovedRows.Count > 0) done.Add(Count(MovedRows.Count, "row moved", "rows moved"));
         if (done.Count == 0) done.Add("Nothing changed");
         if (Rejected.Count > 0) done.Add($"{Count(Rejected.Count, "cell", "cells")} not taken: {Rejected[0].Reason}");
+        if (UnknownHeaders.Count > 0) done.Add("no column to fill for " + string.Join(", ", UnknownHeaders.Take(3)) + (UnknownHeaders.Count > 3 ? " …" : ""));
         return string.Join(", ", done);
     }
 }

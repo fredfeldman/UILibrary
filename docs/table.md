@@ -62,7 +62,7 @@ gives them a value instead, and `SortMemberPath` with `CanUserSort` lets the use
 
 ## Search, filter and group
 
-Right-click a header to sort, group or hide its column. The search keeps rows in which every word is found in some visible column, as displayed. From code:
+Right-click a header to sort, group or hide its column. The search keeps rows in which every word is found in some visible column, as displayed. Numbers in a text count when sorting, so W2 comes before W10. From code:
 
 ```csharp
 ordersTable.SearchText = "north shipped";
@@ -72,6 +72,8 @@ ordersTable.GroupBy = "Region,Status";
 ordersTable.SortBy(ordersTable.Columns[0], ListSortDirection.Descending);
 ordersTable.ClearFilters();
 ```
+
+`ShowGroupSummaries="True"` shows the totals of `UiColumn.Summary` in the heading of each group too, on screen, on paper and in Word.
 
 ## Conditions and rules
 
@@ -134,6 +136,7 @@ away, `EmptyText` is shown without rows, and `ShowPrintButton` and `ShowExportBu
 ## Limits
 
 - Filters and groups apply to the source's collection view. If two tables share a collection, give each its own `ListCollectionView`.
+- The order is not in `Items.SortDescriptions`; read the `SortDirection` of the columns, or `SaveLayout`. A `DataTable` sorts by itself, and W10 comes before W2 there.
 - `DataTable`/`DataView` sources can be shown, sorted and edited, but not searched or filtered.
 - Changing a row's value in code does not update the summary row; call `RefreshSummaries()`. It looks at the [colors](table-rows.md#colors-by-condition) again too.
 - All rows are in memory. [Speed](speed.md) has measurements for 100,000 rows.

@@ -17,7 +17,7 @@ public static class LoopRecords
         var all = tests.ToArray();
         var report = new UiReport { Title = title ?? UiTexts.Get("Loop check") };
         int passed = all.Count(t => t.Result == TestResult.Passed), failed = all.Count(t => t.Result == TestResult.Failed);
-        report.AddText(UiTexts.Fill($"{all.Length} loops: {passed} passed, {failed} failed, {all.Length - passed - failed} open"));
+        report.AddText(all.Length == 1 ? $"{UiTexts.Get("1 loop")}: {all[0].ResultText}" : UiTexts.Fill($"{all.Length} loops: {passed} passed, {failed} failed, {all.Length - passed - failed} open"));
         foreach (var test in all)
         {
             var heading = new TextBlock { Text = string.IsNullOrEmpty(test.Detail) ? test.Name : $"{test.Name}, {test.Detail}", FontWeight = FontWeights.SemiBold, FontSize = 15, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 10, 0, 4) };

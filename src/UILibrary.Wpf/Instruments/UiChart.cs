@@ -62,6 +62,9 @@ public abstract class UiChart : UiInstrument
 
     internal Brush SeriesBrush(int slot) => TryFindResource("Ui.Brush.Series." + (slot + 1)) as Brush ?? AccentBrush ?? Brushes.SteelBlue;
 
+    /// <summary>The upper end of the axis when it is not a round number that fits the data.</summary>
+    private protected virtual double FixedMaximum => Maximum;
+
     /// <summary>The room to the left of the plot, for charts that line up with others.</summary>
     private protected virtual double AlignLeft(double needed) => needed;
 
@@ -77,7 +80,7 @@ public abstract class UiChart : UiInstrument
         if (height < 20) return false;
         var count = Math.Clamp((int)(height / 40), 2, 8);
         var factor = ShownFactor;
-        (min, max) = Ends(min * factor, max * factor, Minimum * factor, Maximum * factor, count, HasLogAxis);
+        (min, max) = Ends(min * factor, max * factor, Minimum * factor, FixedMaximum * factor, count, HasLogAxis);
         Axis = (min / factor, max / factor);
         var ticks = TicksOf(min, max, count, HasLogAxis).Select(t => (t.Value, Text: Text(t.Text, SmallSize, SecondaryBrush))).ToArray();
         var left = AlignLeft(Math.Ceiling(ticks.Select(t => t.Text.Width).DefaultIfEmpty().Max()) + 8);

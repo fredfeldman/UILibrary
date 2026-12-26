@@ -376,6 +376,8 @@ public class CommissioningTests
         LoopRecords.CreateReport(all, "Loops").WriteWord(word);
         Assert.True(word.Length > 1000);
         Assert.Single(LoopRecords.CreateReport([]).CreateDocument().Pages);
+        var single = LoopRecords.CreateReport([new LoopTest(IoKind.DigitalInput, "ZS-104")]).CreateDocument().Pages[0].Child;
+        Assert.Contains(Wpf.Descendants(single).OfType<System.Windows.Controls.TextBlock>(), t => t.Text == "1 loop: 0 of 2 tested");
     });
 
     // ---- Causes and effects ----

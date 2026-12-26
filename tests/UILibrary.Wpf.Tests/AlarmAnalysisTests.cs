@@ -82,6 +82,7 @@ public class AlarmAnalysisTests
         var chart = Show(window, new UiParetoChart { Label = "Stops", MaximumColumns = 3, Items = [new("Jam", 60), new("Film", 25), new("Door", 10), new("Other", 5)] });
         Assert.Equal("2 of 4 make 80 %. Jam 60, Film 25, 2 others 15", chart.Description);
         Assert.False(chart.Plot.IsEmpty);
+        Assert.Equal((0, 100), chart.Axis);
         Press(chart, Key.Right);
         Assert.Equal(0, chart.Pointed);
         Press(chart, Key.Enter);
@@ -95,6 +96,20 @@ public class AlarmAnalysisTests
         chart.Items = null;
         Wpf.Settle();
         Assert.Equal("No data", chart.Description);
+    });
+
+    [Theory]
+    [InlineData(150)]
+    [InlineData(400)]
+    public void A_hundred_percent_is_at_the_top(double height) => Wpf.Run(window =>
+    {
+        // Round numbers would go up to 100 here.
+        var chart = Show(window, new UiParetoChart { Items = [new("a", 51), new("b", 9)] }, 700, height);
+        Assert.Equal((0, 60), chart.Axis);
+        Assert.StartsWith("1 of 2 makes 80 %", chart.Description);
+        chart.Limits.Add(new ChartLimit { Name = "Last year", Value = 75 });
+        Wpf.Settle();
+        Assert.Equal(75, chart.Axis.Max);
     });
 
     [Theory]

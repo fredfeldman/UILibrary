@@ -5,13 +5,40 @@ using UILibrary.Wpf.Diagrams;
 
 namespace UILibrary.Wpf.Projects;
 
+/// <summary>Where a component is.</summary>
+public enum MountingPlace
+{
+    /// <summary>On the mounting plate.</summary>
+    Plate,
+    /// <summary>In the door or a wall of the enclosure.</summary>
+    Door,
+    /// <summary>Outside the enclosure, on the machine or in the pipes.</summary>
+    Field,
+}
+
+/// <summary>A part that is bought but not drawn, such as an end clamp, a marker or the enclosure.</summary>
+public sealed record Accessory(string? Manufacturer, string? PartNumber, string Description, int Quantity = 1);
+
 /// <summary>What the user entered about a component. Null follows the device library.</summary>
 public sealed record PartInfo(string? Manufacturer = null, string? PartNumber = null, string? Description = null)
 {
-    /// <summary>On the mounting plate or not. Null follows the kind of device.</summary>
-    public bool? OnPlate { get; init; }
+    /// <summary>Null follows the kind of device.</summary>
+    public MountingPlace? Place { get; init; }
+    /// <summary>The same as <see cref="Place"/>, without telling door and field apart. False leaves a component on the door there.</summary>
+    public bool? OnPlate
+    {
+        get => Place is { } place ? place == MountingPlace.Plate : null;
+        init => Place = value switch { null => null, true => MountingPlace.Plate, false => Place == MountingPlace.Door ? Place : MountingPlace.Field };
+    }
+    private readonly ImmutableList<Accessory> _accessories = [];
+    /// <summary>Parts that come with it, for the parts list.</summary>
+    public ImmutableList<Accessory> Accessories { get => _accessories; init => _accessories = value ?? []; }
     /// <summary>In amperes: the rating or setting of a fuse or breaker, or the full-load current of a motor or heater. Only for checks against a <see cref="WiringStandard"/>.</summary>
     public double? RatedCurrent { get; init; }
+
+    public bool Equals(PartInfo? other) => other is not null && (Manufacturer, PartNumber, Description, Place, RatedCurrent) == (other.Manufacturer, other.PartNumber, other.Description, other.Place, other.RatedCurrent)
+        && Accessories.SequenceEqual(other.Accessories);
+    public override int GetHashCode() => HashCode.Combine(Manufacturer, PartNumber, Description, Place, RatedCurrent, Accessories.Count);
 }
 
 /// <summary>One drawing of a project.</summary>
@@ -28,6 +55,9 @@ public sealed class ProjectSheet(string id, string title, WiringDocument documen
 /// </summary>
 public class WiringProject
 {
+    /// <summary>For <see cref="SetPart"/>: the panel as a whole. Its <see cref="PartInfo.Accessories"/> are parts that belong to no component, such as the enclosure.</summary>
+    public const string PanelKey = "";
+
     private readonly ObservableCollection<ProjectSheet> _sheets = [];
     private readonly Dictionary<string, PartInfo> _parts = [];
     private readonly Dictionary<string, string> _ioComments = [];
@@ -162,6 +192,9 @@ public class WiringProject
         Touch();
     }
 
+    /// <summary>Keeps what the user entered about a component.</summary>
+    /// <param name="componentKey">Its <see cref="Component.Key"/>, or <see cref="PanelKey"/>.</param>
+    /// <param name="part">Replaces what was there. An empty one removes it.</param>
     public void SetPart(string componentKey, PartInfo part)
     {
         if (_parts.GetValueOrDefault(componentKey) == part) return;
@@ -195,8 +228,11 @@ public class WiringProject
     }
 
     /// <summary>Gives every potential one number across all sheets. Protective earth becomes PE. One undo step per sheet.</summary>
-    public void RenumberWires()
+    /// <param name="keepChosen">Leaves numbers with <see cref="DiagramWire.KeepsNumber"/>. The other wires of such a potential take its number, and no other potential gets it.</param>
+    public void RenumberWires(bool keepChosen = true)
     {
+        bool IsKept(DiagramWire w) => keepChosen && w.KeepsNumber && w.Number != "";
+        var taken = _sheets.SelectMany(s => s.Document.Wires).Where(IsKept).Select(w => w.Number).ToHashSet();
         var numbers = new Dictionary<(string Sheet, string Wire), string>();
         var nets = Index.Nets.Where(n => n.Wires.Count > 0).ToList();
         var bySheet = nets.Where(n => !n.IsEarth).GroupBy(n => n.Wires[0].SheetNumber).ToDictionary(g => g.Key, g => g.Count());
@@ -207,16 +243,19 @@ public class WiringProject
         {
             var group = Numbering == WireNumbering.BySheet ? net.Wires[0].SheetNumber : 0;
             string number;
-            if (net.IsEarth) number = "PE";
+            if (net.Wires.FirstOrDefault(w => IsKept(w.Wire)) is { } chosen) number = chosen.Wire.Number;
+            else if (net.IsEarth) number = "PE";
             else
-            {
-                var n = next[group] = next.GetValueOrDefault(group) + 1;
-                number = group == 0 ? n.ToString(CultureInfo.InvariantCulture) : group.ToString(CultureInfo.InvariantCulture) + n.ToString("D" + width, CultureInfo.InvariantCulture);
-            }
+                do
+                {
+                    var n = next[group] = next.GetValueOrDefault(group) + 1;
+                    number = group == 0 ? n.ToString(CultureInfo.InvariantCulture) : group.ToString(CultureInfo.InvariantCulture) + n.ToString("D" + width, CultureInfo.InvariantCulture);
+                }
+                while (taken.Contains(number));
             foreach (var wire in net.Wires) numbers[(wire.Sheet.Id, wire.Wire.Id)] = number;
         }
         foreach (var sheet in _sheets)
-            sheet.Document.UpdateWires(w => numbers.TryGetValue((sheet.Id, w.Id), out var number) ? w with { Number = number } : w);
+            sheet.Document.UpdateWires(w => numbers.TryGetValue((sheet.Id, w.Id), out var number) && !IsKept(w) ? w with { Number = number, KeepsNumber = false } : w);
     }
 
     /// <summary>Gives every device a new tag in reading order. Symbols that shared a tag still do; off-page references keep their names.</summary>

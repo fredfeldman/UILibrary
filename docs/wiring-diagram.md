@@ -67,7 +67,7 @@ document.Replace("-K1", "-K7");                                     // tags, wir
 - Beyond a fuse or contact the potential is another one, so the wires there get the next free number. Beyond a terminal they keep theirs.
 - By mouse, a device goes into a wire when two of its terminals face each other along the wire. Turn it with R first if it lies across. One that is drawn as a box stays beside the wire.
 - `Replace` in the bar changes every symbol with the same tag together. When a new tag is in use by another device, the bar says so, because the two then count as one.
-- A moved wire end keeps the wire's number, also at another potential. `RenumberWires` of a [project](projects.md) sets the numbers right.
+- A moved wire end keeps the wire's number, also at another potential. `RenumberWires` of a [project](projects.md) sets the numbers right, except for those that the user chose.
 
 ## The document
 

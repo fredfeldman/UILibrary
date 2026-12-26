@@ -177,6 +177,7 @@
                     </Button.Style>
                   </Button>
                   <ui:UiTextField Margin="0,12,0,0" Label="Wire number" Placeholder="{Binding Hints.Number}" Text="{Binding WireNumber}" />
+                  <CheckBox Margin="0,8,0,0" Content="Keep when renumbering" IsChecked="{Binding KeepsWireNumber}" ToolTip="Renumbering the project leaves this number as it is" />
                   <ui:UiComboField Margin="0,12,0,0" Label="Circuit" Placeholder="{Binding Hints.Circuit}" ItemsSource="{x:Static diagrams:CircuitTypes.All}" DisplayMemberPath="Name"
                                    SelectedValuePath="Type" SelectedValue="{Binding Circuit}" />
                   <ui:UiNumericField Margin="0,12,0,0" Label="Voltage" Placeholder="{Binding Hints.Voltage}" Suffix="V" Minimum="0" Value="{Binding Voltage}" />

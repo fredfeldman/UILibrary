@@ -91,7 +91,14 @@ public sealed class DiagramSelection : INotifyPropertyChanged
     public string WireNumber
     {
         get => Shared(Wires, w => w.Number) ?? "";
-        set => Update(w => w with { Number = value.Trim() });
+        set => Update(w => value.Trim() is var number && number == w.Number ? w : w with { Number = number, KeepsNumber = number != "" && !w.IsPipe });
+    }
+
+    /// <summary>Whether renumbering a project leaves the number of the selected wires. Typing a number turns it on.</summary>
+    public bool KeepsWireNumber
+    {
+        get => Wires.Count > 0 && Wires.All(w => w.KeepsNumber);
+        set => Update(w => w with { KeepsNumber = value && w.Number != "" && !w.IsPipe });
     }
 
     public CircuitType? Circuit

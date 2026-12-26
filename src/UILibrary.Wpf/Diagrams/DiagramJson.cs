@@ -21,7 +21,7 @@ public static class DiagramJson
         [.. document.Devices.Select(d => new DeviceDto(d.Id, d.Definition.Id, d.Tag, d.Position.X, d.Position.Y, d.Rotation == 0 ? null : d.Rotation))],
         [.. document.Wires.Select(w => new WireDto(w.Id, new EndDto(w.From.DeviceId, w.From.TerminalId),
             new EndDto(w.To.DeviceId, w.To.TerminalId), w.Number,
-            w.Circuit, w.Voltage, w.Size?.ToString(), w.ColorOverride, w.Length, w.Path?.Points.Select(p => new[] { p.X, p.Y }).ToArray(), w.Service, w.PipeSize))],
+            w.Circuit, w.Voltage, w.Size?.ToString(), w.ColorOverride, w.Length, w.Path?.Points.Select(p => new[] { p.X, p.Y }).ToArray(), w.Service, w.PipeSize, w.KeepsNumber ? true : null))],
         document.SymbolStyle, new ProfileDto(document.ColorProfile.Name, document.ColorProfile.Fallback, document.ColorProfile.IsExample,
             document.ColorProfile.Colors.ToDictionary()),
         document.Sheet is { } s ? new SheetDto(new PaperDto(s.Size.Name, s.Size.Width, s.Size.Height, s.Size.Unit), s.Orientation, s.Margins) : null,
@@ -66,7 +66,7 @@ public static class DiagramJson
             [.. file.Devices.Select(d => new DiagramDevice(d.Id, find(d.Type)!, new Point(d.X, d.Y), d.Tag ?? "") { Rotation = d.Rotation ?? 0 })],
             [.. file.Wires.Select(w => new DiagramWire(w.Id, new(w.From.Device, w.From.Terminal), new(w.To.Device, w.To.Terminal))
             {
-                Number = w.Number ?? "", Circuit = w.Circuit, Voltage = w.Voltage, Size = ReadSize(w), ColorOverride = w.Color, Length = w.Length, Path = ReadPath(w), Service = w.Service, PipeSize = w.PipeSize,
+                Number = w.Number ?? "", KeepsNumber = w.KeepsNumber == true, Circuit = w.Circuit, Voltage = w.Voltage, Size = ReadSize(w), ColorOverride = w.Color, Length = w.Length, Path = ReadPath(w), Service = w.Service, PipeSize = w.PipeSize,
             })]) { ColorProfile = profile, SymbolStyle = file.SymbolStyle, Sheet = ReadSheet(file.Sheet),
             Watermark = ReadWatermark(file.Watermark), Legend = ReadLegend(file.Legend),
             Texts = [.. (file.Texts ?? []).Select(ReadText)] };
@@ -143,6 +143,6 @@ public static class DiagramJson
     private sealed record ProfileDto(string? Name, string? Fallback, bool IsExample, Dictionary<CircuitType, string>? Colors);
     private sealed record DeviceDto(string Id, string Type, string? Tag, double X, double Y, int? Rotation = null);
     private sealed record WireDto(string Id, EndDto From, EndDto To, string? Number,
-        CircuitType Circuit, double? Voltage, string? Size, string? Color, double? Length, double[][]? Path = null, PipeService? Service = null, string? PipeSize = null);
+        CircuitType Circuit, double? Voltage, string? Size, string? Color, double? Length, double[][]? Path = null, PipeService? Service = null, string? PipeSize = null, bool? KeepsNumber = null);
     private sealed record EndDto(string Device, string Terminal);
 }

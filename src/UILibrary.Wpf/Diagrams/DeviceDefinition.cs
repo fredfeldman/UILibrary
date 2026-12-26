@@ -84,10 +84,18 @@ public sealed record DeviceDefinition(string Id, string Name, string Category, I
 
     private readonly DeviceKind? _kind;
     private readonly bool? _isOnPlate;
+    private readonly MountingPlace? _place;
     /// <summary>What the device is. Worked out for the library's own devices; set it on yours.</summary>
     public DeviceKind Kind { get => _kind ?? DeviceKinds.Of(this); init => _kind = value; }
     /// <summary>False for what is normally out on the machine, in the pipes or in the door, and so not on the mounting plate.</summary>
-    public bool IsOnPlate { get => _isOnPlate ?? Kind is DeviceKind.Other or DeviceKind.Drive or DeviceKind.Controller or DeviceKind.TerminalBlock or DeviceKind.Contact; init => _isOnPlate = value; }
+    public bool IsOnPlate { get => Place == MountingPlace.Plate; init => (_isOnPlate, _place) = (value, null); }
+    /// <summary>Where it normally is. Buttons, selectors and pilot lamps are on the door.</summary>
+    public MountingPlace Place
+    {
+        get => _place ?? (_isOnPlate ?? Kind is DeviceKind.Other or DeviceKind.Drive or DeviceKind.Controller or DeviceKind.TerminalBlock or DeviceKind.Contact ? MountingPlace.Plate
+            : Kind == DeviceKind.Operator || Id == "lamp" ? MountingPlace.Door : MountingPlace.Field);
+        init => (_place, _isOnPlate) = (value, null);
+    }
 
     /// <summary>Letter for new tags, e.g. "K" gives -K1, -K2.</summary>
     public string TagPrefix { get; init; } = "A";

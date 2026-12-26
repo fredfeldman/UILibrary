@@ -46,12 +46,14 @@ internal static class Snapshots
         await Settle(window);
         Save((FrameworkElement)VisualTreeHelper.GetChild(window, 0), Path.Combine(folder, "receiver-zoomed.png"));
 
-        foreach (var (index, name) in new[] { (19, "operator"), (20, "scope"), (21, "process-charts"), (22, "cycle") })
+        foreach (var (index, name) in new[] { (19, "operator"), (20, "scope"), (21, "process-charts"), (22, "cycle"), (30, "plate") })
         {
             window.Nav.SelectedIndex = index;
             await Settle(window);
             Save((FrameworkElement)VisualTreeHelper.GetChild(window, 0), Path.Combine(folder, name + ".png"));
         }
+        window.Nav.SelectedIndex = 22;
+        await Settle(window);
         var cycle = Descendants(window).OfType<Pages.CyclePage>().First();
         cycle.Kind.SelectedItem = Refrigerant.Get("R744");
         await Settle(window);

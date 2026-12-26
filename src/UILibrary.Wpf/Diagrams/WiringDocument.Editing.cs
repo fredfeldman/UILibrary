@@ -90,7 +90,7 @@ public sealed partial class WiringDocument
             taken.Add(id);
             return id;
         }
-        var wires = part.Wires.ConvertAll(w => w with { Id = Take("w"), From = End(w.From), To = End(w.To), Number = numbers.GetValueOrDefault(w.Number, w.Number) });
+        var wires = part.Wires.ConvertAll(w => w with { Id = Take("w"), From = End(w.From), To = End(w.To), Number = numbers.GetValueOrDefault(w.Number, w.Number), KeepsNumber = w.KeepsNumber && !numbers.ContainsKey(w.Number) });
         taken.UnionWith(State.Devices.Select(d => d.Id).Concat(ids.Values).Concat(State.Texts.Select(t => t.Id)));
         var texts = part.Texts.ConvertAll(t => t with { Id = Take("t") });
         Commit(State with { Devices = State.Devices.AddRange(devices), Wires = State.Wires.AddRange(wires), Texts = State.Texts.AddRange(texts) });
@@ -140,7 +140,7 @@ public sealed partial class WiringDocument
         if (!wire.IsPipe && wire.Number != "" && next.FindPotentials().FirstOrDefault(p => p.Terminals.Contains(to)) is { } beyond && !beyond.Terminals.Contains(from))
         {
             var (number, changed) = (NextNumber(), beyond.Wires.Where(w => w.Number == wire.Number).Select(w => w.Id).ToHashSet());
-            next = next with { Wires = next.Wires.ConvertAll(w => changed.Contains(w.Id) ? w with { Number = number } : w) };
+            next = next with { Wires = next.Wires.ConvertAll(w => changed.Contains(w.Id) ? w with { Number = number, KeepsNumber = false } : w) };
         }
         Commit(next);
     }
@@ -228,7 +228,7 @@ public sealed partial class WiringDocument
         Commit(State with
         {
             Devices = State.Devices.ConvertAll(d => changes.TryGetValue(d.Id, out var to) ? d with { Tag = to } : d),
-            Wires = State.Wires.ConvertAll(w => changes.TryGetValue(w.Id, out var to) ? w with { Number = to } : w),
+            Wires = State.Wires.ConvertAll(w => changes.TryGetValue(w.Id, out var to) ? w with { Number = to, KeepsNumber = to != "" && !w.IsPipe } : w),
             Texts = State.Texts.ConvertAll(t => changes.TryGetValue(t.Id, out var to) ? Checked(t with { Text = to }) : t),
         });
         return changes.Count;

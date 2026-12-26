@@ -30,6 +30,12 @@ public static class PanelLayoutDrawing
                 context.DrawLine(pen, new Point(area.X, area.Y + area.Height * 0.2), new Point(area.Right, area.Y + area.Height * 0.2));
                 context.DrawLine(pen, new Point(area.X, area.Y + area.Height * 0.8), new Point(area.Right, area.Y + area.Height * 0.8));
             }
+            else if (fixture.IsVertical)
+                for (var y = area.Y + 8; y < area.Bottom; y += 8)
+                {
+                    context.DrawLine(new Pen(palette.Muted, 0.5), new Point(area.X, y), new Point(area.X + area.Width * 0.25, y));
+                    context.DrawLine(new Pen(palette.Muted, 0.5), new Point(area.Right - area.Width * 0.25, y), new Point(area.Right, y));
+                }
             else
                 for (var x = area.X + 8; x < area.Right; x += 8)
                 {

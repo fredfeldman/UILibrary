@@ -72,7 +72,7 @@ public class UiLogicAnalyzer : UiInstrument
     private bool HasPicture => double.IsFinite(_time);
 
     public override string Description => Recording is not { Channels.Count: > 0 } ? UiTexts.Get("No data")
-        : $"{StateWords}, {UiTexts.Fill($"{Recording.Channels.Count} channels, {UiScope.Quantity(Seconds, "s")}")}";
+        : $"{StateWords}, {(Recording.Channels.Count == 1 ? UiTexts.Get("1 channel") : UiTexts.Fill($"{Recording.Channels.Count} channels"))}, {UiScope.Quantity(Seconds, "s")}";
     private string StateWords => State switch { ScopeState.FreeRunning => UiTexts.Get("No trigger"), ScopeState.Waiting => UiTexts.Get("Waiting for the trigger"), ScopeState.Stopped => UiTexts.Get("Stopped"), _ => UiTexts.Get("Triggered") };
 
     protected override Size NaturalSize => new(720, Header + Axis + (Recording?.Channels.Count ?? 4) * 32 + (ShowCursors ? Footer : 0));

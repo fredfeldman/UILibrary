@@ -39,6 +39,9 @@ public class UiParetoChart : UiChart
     private protected override bool IsPointing => _pointer is not null;
     internal int? Pointed => _pointer;
 
+    // 100 % is at the top, whatever number that is. A limit above it still fits.
+    private protected override double FixedMaximum => (Limits ?? []).Select(l => l.Value).Where(double.IsFinite).Append(Analysis.Total).Max();
+
     private void Work()
     {
         Analysis = new(Items ?? [], MaximumColumns);
@@ -50,7 +53,7 @@ public class UiParetoChart : UiChart
 
     private static string Percent(double share) => $"{(share * 100).ToString("0.#", CultureInfo.CurrentCulture)} %";
 
-    private string Summary => UiTexts.Fill($"{Analysis.CountFor(MarkedShare)} of {Analysis.Count} make {Percent(MarkedShare)}");
+    private string Summary => Analysis.CountFor(MarkedShare) is var count && count == 1 ? UiTexts.Fill($"1 of {Analysis.Count} makes {Percent(MarkedShare)}") : UiTexts.Fill($"{count} of {Analysis.Count} make {Percent(MarkedShare)}");
 
     public override string Description => Analysis.Count == 0 ? UiTexts.Get("No data")
         : (MarkedShare > 0 ? Summary + ". " : "") + string.Join(", ", Analysis.Columns.Select(c => $"{c.Name} {ValueText(c.Value)}"));
@@ -88,7 +91,7 @@ public class UiParetoChart : UiChart
         var width = Math.Max(band - Math.Clamp(band * 0.2, 1, 14), 1);
         var marked = MarkedShare > 0 ? Analysis.CountFor(MarkedShare) : 0;
         var line = new List<Point> { };
-        context.PushClip(new RectangleGeometry(Rect.Inflate(Plot, 1, 1)));
+        context.PushClip(new RectangleGeometry(Rect.Inflate(Plot, 4, 4)));
         for (var i = 0; i < columns.Count; i++)
         {
             var column = columns[i];

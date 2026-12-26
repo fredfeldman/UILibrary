@@ -83,8 +83,18 @@ public class UiStatusColumn : DataGridBoundColumn
             badge.SetBinding(ContentControl.ContentProperty, binding);
             badge.SetBinding(UiBadge.ToneProperty,
                 new Binding { Path = binding.Path, Mode = BindingMode.OneWay, Converter = new ToneConverter(Rules) });
+            badge.SetBinding(UIElement.VisibilityProperty, new Binding { Path = binding.Path, Mode = BindingMode.OneWay, Converter = _whenFilled });
         }
         return badge;
+    }
+
+    private static readonly FilledConverter _whenFilled = new();
+
+    /// <summary>Without words there is no badge.</summary>
+    private sealed class FilledConverter : IValueConverter
+    {
+        public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) => string.IsNullOrEmpty(value?.ToString()) ? Visibility.Collapsed : Visibility.Visible;
+        public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) => throw new NotSupportedException();
     }
 
     protected override FrameworkElement GenerateEditingElement(DataGridCell cell, object dataItem) =>

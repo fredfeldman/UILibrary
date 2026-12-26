@@ -40,6 +40,7 @@ Trip curves, phasors, harmonics, the psychrometric chart, running hours, valve p
 Motor faceplates, interlocks, and inputs and outputs are in [their own guide](motors-and-interlocks.md).
 So are [capacity stages, heat exchangers and loop tuning](plant-instruments.md), and [control charts, histograms and the energy calendar](quality-and-energy.md).
 Signal conversion, loop checks, causes and effects, and a logic analyzer are in the [guide for commissioning](commissioning.md).
+Alarm statistics, the Pareto chart and the sequence of events are in the [guide for alarm analysis](alarm-analysis.md).
 
 Values can come from your own code, or from equipment over Modbus and BACnet: see [Live data](live-data.md).
 
@@ -327,6 +328,8 @@ log.RecordChanged += (_, e) => Store(e.Record);             // the log is in mem
 
 Each occurrence gets its own row. The columns for the value and the limit come with the first alarm that has them. When the log is full, the oldest closed record goes first. To show stored history, set `Records`
 to your own list of `AlarmRecord`. The history is not tamper-proof, so it is no audit trail by itself.
+
+What the history says about the alarms themselves is in the [guide for alarm analysis](alarm-analysis.md).
 
 ## Good to know
 

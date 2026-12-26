@@ -15,6 +15,15 @@ Added to the wiring diagram:
 - `IsReadOnly`, and the event `ItemActivated` for a double-click or Enter.
 - Export as SVG, and as DXF for CAD programs.
 
+Added to projects and the mounting plate:
+
+- `RenumberWires` leaves wire numbers that the user chose. A number that is typed in the inspector counts as chosen, and **Keep when renumbering** there turns it off.
+- The checks warn about a contact whose relay is not in the project.
+- `PartInfo.Place` tells whether a part is on the plate, on the door or in the field. Buttons, selectors and pilot lamps are on the door unless the user says otherwise, so the wire list has
+  `Door` for wires that had `Field`.
+- The parts list has accessories, which are new in `PartInfo`, and the rails and ducts of the mounting plate by length. It also has a column for the place.
+- Ducts can be vertical, and rails and ducts get longer or shorter by dragging an end.
+
 Fixed, where something wrong was stored or shown without a word:
 
 - A new device on a drawing could get the id of a deleted one, and with it its part number, rated current, comments and place on the mounting plate. Ids are no longer used again, for sheets too.

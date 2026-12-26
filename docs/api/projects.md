@@ -4,6 +4,7 @@ Made from the code by `tools/ApiDocs`; do not edit. [All documentation](../READM
 
 | Type | About |
 |---|---|
+| [`Accessory`](#accessory) | A part that is bought but not drawn, such as an end clamp, a marker or the enclosure. |
 | [`BomRow`](#bomrow) |  |
 | [`Component`](#component) | One physical device: every symbol with the same tag, on any sheet. |
 | [`ComponentDetail`](#componentdetail) | All terminals of one component, from every place where it is drawn, with what is wired to them. |
@@ -19,6 +20,7 @@ Made from the code by `tools/ApiDocs`; do not edit. [All documentation](../READM
 | [`LayoutItem`](#layoutitem) | A component on the mounting plate, in millimeters from the plate's top-left corner. |
 | [`LayoutLabel`](#layoutlabel) | What the plate says on an item. |
 | [`LayoutState`](#layoutstate) |  |
+| [`MountingPlace`](#mountingplace) | Where a component is. |
 | [`Net`](#net) | Everything that is one electrical potential, across sheets and through feed-through terminals. |
 | [`NetTerminal`](#netterminal) |  |
 | [`PanelLayout`](#panellayout) | The mounting plate, with its own undo. |
@@ -48,6 +50,24 @@ Made from the code by `tools/ApiDocs`; do not edit. [All documentation](../READM
 | [`WiringStandard`](#wiringstandard) | Requirements of a standard that a drawing can be compared with. |
 | [`WiringStandards`](#wiringstandards) | UL 508A, NFPA 79 and IEC 60204-1, as far as public documents quote them. |
 
+## Accessory
+
+`sealed record Accessory`
+
+A part that is bought but not drawn, such as an end clamp, a marker or the enclosure.
+
+| Constructor | About |
+|---|---|
+| `Accessory(string? Manufacturer, string? PartNumber, string Description, int Quantity = 1)` | A part that is bought but not drawn, such as an end clamp, a marker or the enclosure. |
+
+| Property | Type | About |
+|---|---|---|
+| `Description` | `string` |  |
+| `Manufacturer` | `string?` |  |
+| `PartNumber` | `string?` |  |
+| `Quantity` | `int` |  |
+
+
 ## BomRow
 
 `sealed record BomRow`
@@ -61,6 +81,7 @@ Made from the code by `tools/ApiDocs`; do not edit. [All documentation](../READM
 | `Description` | `string` |  |
 | `Manufacturer` | `string` |  |
 | `PartNumber` | `string` |  |
+| `Place` | `string` | Where the parts are: "Plate", "Door", "Field" or several of them. Empty when it is not known. |
 | `Quantity` | `int` |  |
 | `Tags` | `string` |  |
 
@@ -202,18 +223,25 @@ How drawings look. These follow common practice; neither was checked against a s
 
 `sealed record Fixture`
 
-A DIN rail or a wire duct.
+A DIN rail or a wire duct. It is vertical when it is higher than wide; a rail never is.
 
 | Constructor | About |
 |---|---|
-| `Fixture(string Id, FixtureKind Kind, double X, double Y, double Width, double Height)` | A DIN rail or a wire duct. |
+| `Fixture(string Id, FixtureKind Kind, double X, double Y, double Width, double Height)` | A DIN rail or a wire duct. It is vertical when it is higher than wide; a rail never is. |
 
 | Property | Type | About |
 |---|---|---|
 | `Bounds` | `Rect` |  |
+| `Breadth` | `double` | Across its length. |
+| `Description` | `string` | What the parts list says, such as "DIN rail, 35 mm wide, 660 mm long". |
 | `Height` | `double` |  |
 | `Id` | `string` |  |
+| `IsVertical` | `bool` |  |
 | `Kind` | `FixtureKind` |  |
+| `LeastLength` | `double` | The shortest it can be made by `PanelLayout.Resize`. |
+| `Length` | `double` |  |
+| `Manufacturer` | `string?` | For the parts list. |
+| `PartNumber` | `string?` |  |
 | `Width` | `double` |  |
 | `X` | `double` |  |
 | `Y` | `double` |  |
@@ -323,6 +351,19 @@ What the plate says on an item.
 | `LayoutItem? Find(string key)` |  |
 
 
+## MountingPlace
+
+`enum MountingPlace`
+
+Where a component is.
+
+| Value | About |
+|---|---|
+| `Plate` | On the mounting plate. |
+| `Door` | In the door or a wall of the enclosure. |
+| `Field` | Outside the enclosure, on the machine or in the pipes. |
+
+
 ## Net
 
 `sealed class Net`
@@ -367,8 +408,8 @@ The mounting plate, with its own undo. Every call is one step.
 
 | Method | About |
 |---|---|
-| `Fixture AddFixture(FixtureKind kind)` |  |
-| `LayoutState Arrange(LayoutState state, IEnumerable<LayoutItem> items)` (static) | A first arrangement: what is screwed to the plate at the top with its cooling space, then rails with a duct above each. The plate grows in height when it has to, never in width. |
+| `Fixture AddFixture(FixtureKind kind, bool isVertical = false)` | Adds a rail or duct below the others, or a vertical duct at the left edge, or beside those that are there. |
+| `LayoutState Arrange(LayoutState state, IEnumerable<LayoutItem> items)` (static) | A first arrangement: what is screwed to the plate at the top with its cooling space, then rails with a duct above each. The plate grows in height when it has to, never in width. Vertical ducts near the left and right edge stay, and the rest goes between them. |
 | `bool Collides(LayoutItem a, LayoutItem b)` (static) | True when one item is in the other or in its free space. |
 | `void Commit(LayoutState next)` |  |
 | `bool Inside(LayoutState state, LayoutItem item)` (static) |  |
@@ -376,8 +417,11 @@ The mounting plate, with its own undo. Every call is one step.
 | `LayoutState Place(LayoutState state, LayoutItem item)` (static) | Places an item at the first free spot, on a rail when it needs one. |
 | `void Redo()` |  |
 | `void Remove(string id)` |  |
+| `void Resize(string id, bool atStart, double to)` | Like `PanelLayout.Resized`, as a step to undo. |
+| `Fixture Resized(LayoutState state, Fixture fixture, bool atStart, double to)` (static) | Moves one end of a rail or duct to a place along its length: x, or y of a vertical one. It keeps to the grid, the plate and `Fixture.LeastLength`. |
 | `void Restore(LayoutState state)` | Takes the layout from a file. It is no step to undo. |
 | `Point Snap(LayoutState state, LayoutItem item, Point position)` (static) | Where an item lands: on the grid, inside the plate, and centered on a rail that is near. |
+| `void Turn(string id)` | Makes a horizontal duct vertical, or the other way round, about its middle. It is shortened to fit the plate. A rail stays as it is. |
 | `void Undo()` |  |
 | `void Update(string key, Func<LayoutItem, LayoutItem> change)` |  |
 
@@ -414,10 +458,12 @@ What the user entered about a component. Null follows the device library.
 
 | Property | Type | About |
 |---|---|---|
+| `Accessories` | `ImmutableList<Accessory>` | Parts that come with it, for the parts list. |
 | `Description` | `string?` |  |
 | `Manufacturer` | `string?` |  |
-| `OnPlate` | `bool?` | On the mounting plate or not. Null follows the kind of device. |
+| `OnPlate` | `bool?` | The same as `PartInfo.Place`, without telling door and field apart. False leaves a component on the door there. |
 | `PartNumber` | `string?` |  |
+| `Place` | `MountingPlace?` | Null follows the kind of device. |
 | `RatedCurrent` | `double?` | In amperes: the rating or setting of a fuse or breaker, or the full-load current of a motor or heater. Only for checks against a `WiringStandard`. |
 
 
@@ -572,6 +618,7 @@ What follows from all sheets together. It describes one moment; the project make
 | `string? NoteOf(ProjectSheet sheet, DiagramDevice device)` | What a drawing says at a device: its other places, and its detail drawing such as "D1". |
 | `string? OtherPlaces(ProjectSheet sheet, DiagramDevice device)` | Where else a device or a reference is drawn, such as "/2.4 /3.1", or null when nowhere. |
 | `PartInfo PartOf(Component component)` | What the user entered for a component, or an empty record. |
+| `MountingPlace PlaceOf(Component component)` |  |
 
 
 ## ProjectIssue
@@ -603,7 +650,7 @@ The lists for the workshop and for purchasing. All follow from the drawings.
 
 | Method | About |
 |---|---|
-| `IReadOnlyList<BomRow> Bom(ProjectIndex index, WiringDocument? piping = null, string pipingSheetId = "")` (static) |  |
+| `IReadOnlyList<BomRow> Bom(ProjectIndex index, WiringDocument? piping = null, string pipingSheetId = "")` (static) | The parts to buy: components, what the user added as `PartInfo.Accessories`, and the rails and ducts of the mounting plate, a row for each length. |
 | `string DescriptionOf(ProjectIndex index, Component component)` (static) |  |
 | `IReadOnlyList<IoRow> Io(ProjectIndex index)` (static) | Every input, output and bus terminal of the controllers, modules and drives of a make. General symbols are left out. |
 | `IReadOnlyList<ReferenceRow> References(ProjectIndex index)` (static) | Off-page references, and devices drawn in more than one place. |
@@ -725,7 +772,7 @@ Shows the detail drawing of a component. A click on the other end of a wire goes
 
 `sealed class UiPanelLayout : FrameworkElement`
 
-Shows the mounting plate, always as a whole. Drag to move; arrow keys, Delete, Ctrl+Z and Ctrl+Y work while it has focus.
+Shows the mounting plate, always as a whole. Drag to move, and drag an end of the selected rail or duct to resize it. While it has focus, the arrow keys move, Shift with an arrow key resizes a rail or duct, R turns a duct, and Delete, Ctrl+Z and Ctrl+Y work.
 
 | Property | Type | About |
 |---|---|---|
@@ -754,7 +801,7 @@ Shows the mounting plate, always as a whole. Drag to move; arrow keys, Delete, C
 
 | Constructor | About |
 |---|---|
-| `WireRow(string SheetId, string WireId, int Sheet, string Number, string From, string To, string Circuit, double? Voltage, string Size, string Color, double? Length, bool IsEstimate, string Place)` | `Length`: In meters: the length on the wire, or else an estimate from the layout. |
+| `WireRow(string SheetId, string WireId, int Sheet, string Number, string From, string To, string Circuit, double? Voltage, string Size, string Color, double? Length, bool IsEstimate, string Place)` | `Length`: In meters: the length on the wire, or else an estimate from the layout. `Place`: "Panel" with both ends on the mounting plate, "Door" with an end on the door, "Field" with an end outside. |
 
 | Property | Type | About |
 |---|---|---|
@@ -765,7 +812,7 @@ Shows the mounting plate, always as a whole. Drag to move; arrow keys, Delete, C
 | `Length` | `double?` | In meters: the length on the wire, or else an estimate from the layout. |
 | `LengthText` | `string` |  |
 | `Number` | `string` |  |
-| `Place` | `string` |  |
+| `Place` | `string` | "Panel" with both ends on the mounting plate, "Door" with an end on the door, "Field" with an end outside. |
 | `Sheet` | `int` |  |
 | `SheetId` | `string` |  |
 | `Size` | `string` |  |
@@ -816,20 +863,24 @@ A panel: its sheets, the layout of its mounting plate and what the user entered 
 | `void RemoveDetail(Component component)` |  |
 | `void RemoveSheet(ProjectSheet sheet)` | Removes a sheet with everything on it. This cannot be undone. A project keeps at least one sheet. |
 | `void RenameSheet(ProjectSheet sheet, string title)` |  |
-| `void RenumberWires()` | Gives every potential one number across all sheets. Protective earth becomes PE. One undo step per sheet. |
+| `void RenumberWires(bool keepChosen = true)` | Gives every potential one number across all sheets. Protective earth becomes PE. One undo step per sheet. |
 | `void Restore(DrawingConvention convention, WireNumbering numbering, WireColorProfile colors, IEnumerable<KeyValuePair<string, PartInfo>> parts, IEnumerable<KeyValuePair<string, string>> comments, IEnumerable<string> details)` | Takes what a file holds about the whole project. Attach the sheets after this. |
 | `void RetagDevices()` | Gives every device a new tag in reading order. Symbols that shared a tag still do; off-page references keep their names. |
 | `void SetColors(WireColorProfile colors)` | Gives the wires on all sheets their colors. The drawings get no undo step for it. |
 | `void SetConvention(DrawingConvention convention)` | Chooses the symbols on all sheets, and how new devices are tagged. The drawings get no undo step for it. |
 | `void SetIoComment(string key, string comment)` |  |
 | `void SetNumbering(WireNumbering numbering)` |  |
-| `void SetPart(string componentKey, PartInfo part)` |  |
+| `void SetPart(string componentKey, PartInfo part)` | Keeps what the user entered about a component. |
 | `void SetStandards(IEnumerable<WiringStandard> standards)` | Chooses the standards to check against. The wire colors stay: use `WiringProject.SetColors` with `WiringStandard.Colors` to take over those of a standard. |
 | `ImmutableList<LegendDetail> TitleBlock(string sheet)` | What the title block of a sheet says, on drawings and printed pages. |
 
 | Event | About |
 |---|---|
 | `Changed` | Raised after any edit, also one on a sheet or in the layout. |
+
+| Constant or field | About |
+|---|---|
+| `PanelKey` | For `WiringProject.SetPart`: the panel as a whole. Its `PartInfo.Accessories` are parts that belong to no component, such as the enclosure. Value: ``. |
 
 
 ## WiringStandard

@@ -10,8 +10,8 @@ public static class ProjectReports
     /// <param name="pipingSheetId">See <see cref="ProjectLists.Bom"/>.</param>
     public static IReadOnlyList<ReportTable> All(ProjectIndex index, WiringDocument? piping = null, string pipingSheetId = "") =>
     [
-        new("Bill of materials", ["Qty", "Manufacturer", "Part number", "Description", "Tags"],
-            [.. ProjectLists.Bom(index, piping, pipingSheetId).Select(r => new object?[] { r.Quantity, r.Manufacturer, r.PartNumber, r.Description, r.Tags })]),
+        new("Bill of materials", ["Qty", "Manufacturer", "Part number", "Description", "Tags", "Place"],
+            [.. ProjectLists.Bom(index, piping, pipingSheetId).Select(r => new object?[] { r.Quantity, r.Manufacturer, r.PartNumber, r.Description, r.Tags, r.Place })]),
         new("Wire list", ["Number", "From", "To", "Circuit", "Voltage", "Size", "Color", "Length (m)", "Length is", "Place", "Sheet"],
             [.. ProjectLists.Wires(index).Select(r => new object?[] { r.Number, r.From, r.To, r.Circuit, r.Voltage, r.Size, r.Color, r.Length,
                 r.Length is null ? "" : r.IsEstimate ? "Estimate" : "Entered", r.Place, r.Sheet })]),

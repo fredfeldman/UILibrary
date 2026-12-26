@@ -18,6 +18,8 @@ project.Changed += (_, _) => ShowLists(project.Index);   // after any edit on an
 - **Off-page references** continue a wire on another sheet. References with the same tag are one potential. They are in the device list as `OffPageReferences`.
 - `SetConvention` switches all sheets between IEC and North American symbols, tags and cross-references.
 - `RenumberWires` and `RetagDevices` number across all sheets. `MoveDevices` moves devices to another sheet and joins what it cuts with references.
+- **Chosen wire numbers stay.** A number that the user types, such as `24V`, has `KeepsNumber`, and the inspector shows it as **Keep when renumbering**. `RenumberWires` leaves it, gives it to
+  the other wires of that potential, and to no other. `RenumberWires(keepChosen: false)` numbers everything.
 
 `project.Index` has the components, potentials (`Nets`) and references. It describes one moment, so take it again after an edit.
 
@@ -31,13 +33,35 @@ Diagram.DeviceNote = device => project.Index.NoteOf(power, device);
 
 | Call | Gives |
 |---|---|
-| `ProjectLists.Bom(index)` | Parts, with what the user entered in `project.SetPart`. Give it a piping drawing too, and its components are in the list |
+| `ProjectLists.Bom(index)` | Parts, with what the user entered in `project.SetPart`. Give it a piping drawing too, and its components are in the list. Accessories, rails and ducts are in it, and `Place` tells where a part goes |
 | `ProjectLists.Wires(index)` | Every real wire. One drawn in two parts is one row. Where the parts differ in size, color or circuit it has both, such as "1.5 mm² / 2.5 mm²", and the checks warn |
 | `ProjectLists.Terminals(index)`, `Io(index)`, `References(index)` | Terminal strips, controller inputs and outputs, cross-references |
 | `ProjectReports.All(index)` | All of them as plain tables |
 | `ProjectChecks.Run(project)` | Slips in the drawings, and what `Check` of your project adds |
 
+A wire's place is `Panel` between two parts on the plate, `Door` with an end on the door, and `Field` with an end outside.
+
 Parts count as on a single drawing: real parts and terminals with one tag count one by one, and the symbols of one device once.
+
+The checks also warn about a contact whose relay is not in the project: nothing else has its tag. A contact with a part number of its own is left alone.
+
+## What the user enters about a part
+
+`project.SetPart(component.Key, …)` keeps it, and `project.Index.PartOf(component)` gives it back:
+
+```csharp
+project.SetPart(relay.Key, new PartInfo(PartNumber: "ABC-1")
+{
+    Place = MountingPlace.Door,                                     // Plate, Door or Field; null follows the device
+    Accessories = [new Accessory("Acme", "SOCKET-1", "Relay socket")],
+});
+project.SetPart(WiringProject.PanelKey, new PartInfo { Accessories = [new(null, "BOX-1", "Enclosure"), new(null, "EC-1", "End clamp", 12)] });
+```
+
+- `PanelKey` stands for the whole panel, for parts that belong to no component.
+- `SetPart` replaces all of it. To change one thing, use `project.Index.PartOf(component) with { … }`.
+- Accessories count once for a tag, however many symbols or terminals have it.
+- `PartInfo` can be saved as JSON as it is. `OnPlate` is the older form of `Place`, and old files still load.
 
 `project.SetStandards` adds a comparison with [a small part of UL 508A, NFPA 79 and IEC 60204-1](standards.md). No finding is not compliance with any standard, and nothing in the checks
 assesses a safety function.
@@ -67,6 +91,25 @@ project.Layout.Commit(PanelLayout.Arrange(project.Layout.State, onPlate.Select(c
 
 A size comes from the `Sizes` of the device, and `SizeSource` names the document. **All other sizes are guesses to start from**: `IsGuess` is true, the outline is
 dashed and the checks say so. Without a project, give the items keys of your own.
+
+By mouse and keyboard:
+
+| To do this | Do that |
+|---|---|
+| Move a part, rail or duct | Drag it, or use the arrow keys. A rail takes along what is on it |
+| Make a rail or duct longer or shorter | Select it and drag one of its ends, or press Shift with an arrow key. What is on the rail stays where it is |
+| Turn a duct | R |
+| Remove it, undo, redo | Del, Ctrl+Z, Ctrl+Y |
+
+```csharp
+Fixture side = project.Layout.AddFixture(FixtureKind.Duct, isVertical: true);
+project.Layout.Resize(side.Id, atStart: false, to: 600);           // its lower end
+```
+
+- A duct is vertical when it is higher than wide. A rail is always horizontal.
+- `Arrange` lays all rails and ducts anew, but keeps vertical ducts near the left and right edge and works between them.
+- The parts list has a row for each length of rail and duct. Set `Manufacturer` and `PartNumber` of a `Fixture`, and new ones of that width get the same.
+- A part on the plate whose place is the door or the field gets a note in the checks.
 
 ## Devices of your own maker
 

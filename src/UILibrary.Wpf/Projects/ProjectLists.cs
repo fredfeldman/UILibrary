@@ -3,9 +3,14 @@ using UILibrary.Wpf.Diagrams;
 
 namespace UILibrary.Wpf.Projects;
 
-public sealed record BomRow(int Quantity, string Manufacturer, string PartNumber, string Description, string Tags);
+public sealed record BomRow(int Quantity, string Manufacturer, string PartNumber, string Description, string Tags)
+{
+    /// <summary>Where the parts are: "Plate", "Door", "Field" or several of them. Empty when it is not known.</summary>
+    public string Place { get; init; } = "";
+}
 
 /// <param name="Length">In meters: the length on the wire, or else an estimate from the layout.</param>
+/// <param name="Place">"Panel" with both ends on the mounting plate, "Door" with an end on the door, "Field" with an end outside.</param>
 public sealed record WireRow(string SheetId, string WireId, int Sheet, string Number, string From, string To, string Circuit, double? Voltage,
     string Size, string Color, double? Length, bool IsEstimate, string Place)
 {
@@ -25,6 +30,9 @@ public sealed record ReferenceRow(string SheetId, string DeviceId, string Name, 
 /// <summary>The lists for the workshop and for purchasing. All follow from the drawings.</summary>
 public static class ProjectLists
 {
+    /// <summary>
+    /// The parts to buy: components, what the user added as <see cref="PartInfo.Accessories"/>, and the rails and ducts of the mounting plate, a row for each length.
+    /// </summary>
     /// <param name="piping">A piping drawing that belongs to the project. Its components are listed too, but for pipe fittings. One with the tag of a wired device is the same part.</param>
     /// <param name="pipingSheetId">Its components have what the user entered under this id, a slash and their own id, see <see cref="WiringProject.SetPart"/>.</param>
     public static IReadOnlyList<BomRow> Bom(ProjectIndex index, WiringDocument? piping = null, string pipingSheetId = "")
@@ -32,13 +40,29 @@ public static class ProjectLists
         var piped = piping?.Devices.Where(PipingLink.IsPart).ToList() ?? [];
         var joined = piped.ToDictionary(d => d.Id, d => PipingLink.WiredAs(index, d));
         var wired = joined.Values.SelectMany(c => c).ToHashSet();
-        var rows = index.Components.Where(c => !wired.Contains(c)).SelectMany(c => PartsOf(index, c)).ToList();
+        var rows = index.Components.Where(c => !wired.Contains(c)).SelectMany(c => PartsOf(index, c).Select(p => Row(p, index.PlaceOf(c)))).ToList();
         foreach (var device in piped)
-            rows.AddRange(PartsOf(index, device, index.Project.Parts.GetValueOrDefault($"{pipingSheetId}/{device.Id}") ?? new PartInfo(), joined[device.Id]));
-        rows.AddRange(index.Project.Sheets.SelectMany(s => PartsListEntry.ModulePlugs(s.Document.State)).Select(p => (p.Tag, p.Manufacturer ?? "", p.PartNumber ?? "", p.Name)));
+        {
+            var own = index.Project.Parts.GetValueOrDefault($"{pipingSheetId}/{device.Id}") ?? new PartInfo();
+            var place = joined[device.Id] is [var first, ..] ? index.PlaceOf(first) : own.Place ?? device.Definition.Place;
+            rows.AddRange(PartsOf(index, device, own, joined[device.Id]).Select(p => Row(p, place)));
+            AddAccessories(own, device.Tag, place);
+        }
+        foreach (var component in index.Components) AddAccessories(index.PartOf(component), component.Tag, index.PlaceOf(component));
+        AddAccessories(index.Project.Parts.GetValueOrDefault(WiringProject.PanelKey) ?? new PartInfo(), "", null);
+        rows.AddRange(index.Project.Sheets.SelectMany(s => PartsListEntry.ModulePlugs(s.Document.State)).Select(p => Row((p.Tag, p.Manufacturer ?? "", p.PartNumber ?? "", p.Name), MountingPlace.Plate)));
+        rows.AddRange(index.Project.Layout.State.Fixtures.Select(f => Row(("", f.Manufacturer ?? "", f.PartNumber ?? "", f.Description), MountingPlace.Plate)));
         return [.. rows.GroupBy(r => (r.Maker, r.Number, r.Description))
             .OrderByDescending(g => g.Key.Maker != "" && g.Key.Maker == index.Project.FirstManufacturer).ThenBy(g => g.Key.Maker == "").ThenBy(g => g.Key.Maker).ThenBy(g => g.Key.Description)
-            .Select(g => new BomRow(g.Count(), g.Key.Maker, g.Key.Number, g.Key.Description, string.Join(", ", g.Select(r => r.Tag).Where(t => t != "").Distinct())))];
+            .Select(g => new BomRow(g.Sum(r => r.Count), g.Key.Maker, g.Key.Number, g.Key.Description, string.Join(", ", g.Select(r => r.Tag).Where(t => t != "").Distinct()))
+            {
+                Place = string.Join(", ", g.Select(r => r.Place).OfType<MountingPlace>().Distinct().Order()),
+            })];
+
+        void AddAccessories(PartInfo part, string tag, MountingPlace? place) =>
+            rows.AddRange(part.Accessories.Where(a => a.Quantity > 0).Select(a => Row((tag, a.Manufacturer ?? "", a.PartNumber ?? "", a.Description), place, a.Quantity)));
+        static (string Tag, string Maker, string Number, string Description, MountingPlace? Place, int Count) Row((string Tag, string Maker, string Number, string Description) part, MountingPlace? place, int count = 1) =>
+            (part.Tag, part.Maker, part.Number, part.Description, place, count);
     }
 
     // As in the parts list of a single drawing: real parts and terminals with one tag count one by one, symbols of one device once.
@@ -133,10 +157,10 @@ public static class ProjectLists
         var bus = wire.From.TerminalId.StartsWith("BUS-") && state.FindTerminal(wire.From)?.Signal == SignalType.ExpansionBus;
         var ends = new[] { index.ComponentOf(fromSheet, from.DeviceId), index.ComponentOf(sheet, to.DeviceId) };
         var estimate = length is null && !bus && ends is [{ } a, { } b] ? EstimateLength(index, a, b) : null;
-        var known = ends.OfType<Component>().Select(index.IsOnPlate).ToList();
+        var known = ends.OfType<Component>().Select(index.PlaceOf).ToList();
         return new WireRow(sheet.Id, wire.Id, index.Project.NumberOf(sheet), wire.Number == "" ? first.Number : wire.Number, NameOf(index, fromSheet, from), NameOf(index, sheet, to),
             bus ? "Module connector" : Both(drawn.Circuits) is { Length: > 0 } circuit ? circuit : CircuitTypes.All.First(c => c.Type == wire.Circuit).Name, wire.Voltage ?? first.Voltage, Both(drawn.Sizes),
-            bus ? "" : Both(drawn.Colors) is { Length: > 0 } color ? color : state.ColorOf(wire), length ?? estimate, estimate is not null, known.Count == 0 ? "" : known.All(p => p) ? "Panel" : "Field");
+            bus ? "" : Both(drawn.Colors) is { Length: > 0 } color ? color : state.ColorOf(wire), length ?? estimate, estimate is not null, known.Count == 0 ? "" : known.Max() switch { MountingPlace.Plate => "Panel", var place => place.ToString() });
     }
 
     // A reference is not where a wire ends, so the list says where it goes on.

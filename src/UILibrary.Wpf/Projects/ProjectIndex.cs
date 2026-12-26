@@ -117,7 +117,8 @@ public sealed class ProjectIndex
     public PartInfo PartOf(Component component) => component.Places
         .Select(p => Project.Parts.GetValueOrDefault($"{p.Sheet.Id}/{p.Device.Id}")).FirstOrDefault(p => p is not null) ?? new PartInfo();
 
-    public bool IsOnPlate(Component component) => PartOf(component).OnPlate ?? component.Definition.IsOnPlate;
+    public MountingPlace PlaceOf(Component component) => PartOf(component).Place ?? component.Definition.Place;
+    public bool IsOnPlate(Component component) => PlaceOf(component) == MountingPlace.Plate;
 
     /// <summary>Where else a device or a reference is drawn, such as "/2.4  /3.1", or null when nowhere.</summary>
     public string? OtherPlaces(ProjectSheet sheet, DiagramDevice device)

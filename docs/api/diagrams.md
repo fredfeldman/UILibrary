@@ -213,6 +213,7 @@ Describes a kind of device. A new device needs only one of these: without a `Dev
 | `PartNumber` | `string?` |  |
 | `PipeRun` | `PipeRun` | What a pipe keeps when it goes through this component. |
 | `PipingComponents` | `IReadOnlyList<string>` | For a wiring device: ids of the piping components that it can be, such as "pipe-valve-solenoid" for a solenoid valve of a make. See `PipingLink`. |
+| `Place` | `MountingPlace` | Where it normally is. Buttons, selectors and pilot lamps are on the door. |
 | `PoweredParts` | `IReadOnlyList<PoweredPart>?` | For a piping component: what of it needs wiring. Null leaves it to `PipingLink`, which knows the general symbols. |
 | `SearchWords` | `string?` | Other words that `DeviceSearch` finds it by, with spaces between them. |
 | `Size` | `Size` |  |
@@ -594,6 +595,7 @@ What the inspector shows and edits. With several things of one kind selected, a 
 | `Ids` | `IReadOnlySet<string>` | Ids of the selected devices, wires and texts. |
 | `IsEmpty` | `bool` |  |
 | `IsTextBold` | `bool` |  |
+| `KeepsWireNumber` | `bool` | Whether renumbering a project leaves the number of the selected wires. Typing a number turns it on. |
 | `Notes` | `string?` |  |
 | `PartText` | `string?` |  |
 | `PipeSize` | `string` | Free text such as "1 1/8 in". Empty means not known. |
@@ -792,6 +794,7 @@ A connection between two terminals: a wire, or a pipe on a piping drawing.
 | `From` | `TerminalRef` |  |
 | `Id` | `string` |  |
 | `IsPipe` | `bool` |  |
+| `KeepsNumber` | `bool` | True for a number that someone chose, such as by typing it in the inspector. Renumbering a project leaves it. |
 | `Length` | `double?` | Length in meters, when known. |
 | `Number` | `string` |  |
 | `Path` | `WirePath?` | Where the wire was moved to by hand. Null routes all of it automatically. |

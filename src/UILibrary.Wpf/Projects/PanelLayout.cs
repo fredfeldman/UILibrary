@@ -27,11 +27,22 @@ public sealed record LayoutLabel(string Tag, string Name);
 
 public enum FixtureKind { Rail, Duct }
 
-/// <summary>A DIN rail or a wire duct.</summary>
+/// <summary>A DIN rail or a wire duct. It is vertical when it is higher than wide; a rail never is.</summary>
 public sealed record Fixture(string Id, FixtureKind Kind, double X, double Y, double Width, double Height)
 {
     public const double RailHeight = 35;
     public Rect Bounds => new(X, Y, Width, Height);
+    public bool IsVertical => Kind == FixtureKind.Duct && Height > Width;
+    public double Length => IsVertical ? Height : Width;
+    /// <summary>Across its length.</summary>
+    public double Breadth => IsVertical ? Width : Height;
+    /// <summary>The shortest it can be made by <see cref="PanelLayout.Resize"/>.</summary>
+    public double LeastLength => Math.Max(50, Breadth + PanelLayout.Grid);
+    /// <summary>For the parts list.</summary>
+    public string? Manufacturer { get; init; }
+    public string? PartNumber { get; init; }
+    /// <summary>What the parts list says, such as "DIN rail, 35 mm wide, 660 mm long".</summary>
+    public string Description => FormattableString.Invariant($"{(Kind == FixtureKind.Rail ? "DIN rail" : "Wire duct")}, {Breadth:0.#} mm wide, {Length:0.#} mm long");
 }
 
 public sealed record LayoutState(double PlateWidth, double PlateHeight, ImmutableList<LayoutItem> Items, ImmutableList<Fixture> Fixtures)
@@ -104,15 +115,64 @@ public sealed class PanelLayout
         Items = State.Items.RemoveAll(i => i.Key == id), Fixtures = State.Fixtures.RemoveAll(f => f.Id == id),
     });
 
-    public Fixture AddFixture(FixtureKind kind)
+    /// <summary>Adds a rail or duct below the others, or a vertical duct at the left edge, or beside those that are there.</summary>
+    public Fixture AddFixture(FixtureKind kind, bool isVertical = false)
     {
+        if (isVertical && kind != FixtureKind.Duct) throw new ArgumentException("Only a duct can be vertical.", nameof(isVertical));
         var n = State.Fixtures.Count + 1;
         while (State.Fixtures.Any(f => f.Id == "f" + n)) n++;
         var height = kind == FixtureKind.Rail ? Fixture.RailHeight : 40;
         var bottom = State.Fixtures.Select(f => f.Bounds.Bottom).DefaultIfEmpty(20).Max();
         var fixture = new Fixture("f" + n, kind, 20, Math.Clamp(bottom + 40, 0, Math.Max(0, State.PlateHeight - height)), Math.Max(50, State.PlateWidth - 40), height);
+        fixture = LikeOthers(State, fixture);
+        if (isVertical)
+        {
+            var x = 0.0;
+            while (x + height <= State.PlateWidth && State.Fixtures.Find(f => f.IsVertical && f.X < x + height && f.Bounds.Right > x) is { } other) x = other.Bounds.Right;
+            fixture = fixture with { X = Math.Clamp(x, 0, Math.Max(0, State.PlateWidth - height)), Y = 0, Width = height, Height = Math.Max(fixture.LeastLength, State.PlateHeight) };
+        }
         Commit(State with { Fixtures = State.Fixtures.Add(fixture) });
         return fixture;
+    }
+
+    // A panel mostly has one make of rail and one of duct.
+    private static Fixture LikeOthers(LayoutState state, Fixture fixture) => state.Fixtures.FindLast(f => f.Kind == fixture.Kind && f.Breadth == fixture.Breadth && (f.Manufacturer ?? f.PartNumber) is not null) is { } other
+        ? fixture with { Manufacturer = other.Manufacturer, PartNumber = other.PartNumber } : fixture;
+
+    /// <summary>Moves one end of a rail or duct to a place along its length: x, or y of a vertical one. It keeps to the grid, the plate and <see cref="Fixture.LeastLength"/>.</summary>
+    /// <param name="fixture">The rail or duct as it is.</param>
+    /// <param name="atStart">The left or top end.</param>
+    /// <param name="to">In millimeters from the edge of the plate.</param>
+    public static Fixture Resized(LayoutState state, Fixture fixture, bool atStart, double to)
+    {
+        var (start, end, size) = fixture.IsVertical ? (fixture.Y, fixture.Bounds.Bottom, state.PlateHeight) : (fixture.X, fixture.Bounds.Right, state.PlateWidth);
+        to = Math.Clamp(Math.Round(to / Grid) * Grid, 0, size);
+        if (atStart) start = Math.Min(to, end - fixture.LeastLength);
+        else end = Math.Max(to, start + fixture.LeastLength);
+        return fixture.IsVertical ? fixture with { Y = start, Height = end - start } : fixture with { X = start, Width = end - start };
+    }
+
+    /// <summary>Like <see cref="Resized"/>, as a step to undo.</summary>
+    public void Resize(string id, bool atStart, double to)
+    {
+        if (State.Fixtures.Find(f => f.Id == id) is { } fixture) Commit(State with { Fixtures = State.Fixtures.Replace(fixture, Resized(State, fixture, atStart, to)) });
+    }
+
+    /// <summary>Makes a horizontal duct vertical, or the other way round, about its middle. It is shortened to fit the plate. A rail stays as it is.</summary>
+    public void Turn(string id)
+    {
+        if (State.Fixtures.Find(f => f.Id == id) is not { Kind: FixtureKind.Duct } duct) return;
+        var (width, height) = (duct.Height, duct.Width);
+        if (duct.IsVertical) width = Math.Max(duct.LeastLength, Math.Min(width, State.PlateWidth));
+        else height = Math.Max(duct.LeastLength, Math.Min(height, State.PlateHeight));
+        double At(double middle, double size, double plate) => Math.Clamp(Math.Round((middle - size / 2) / Grid) * Grid, 0, Math.Max(0, plate - size));
+        Commit(State with
+        {
+            Fixtures = State.Fixtures.Replace(duct, duct with
+            {
+                X = At(duct.X + duct.Width / 2, width, State.PlateWidth), Y = At(duct.Y + duct.Height / 2, height, State.PlateHeight), Width = width, Height = height,
+            }),
+        });
     }
 
     /// <summary>Where an item lands: on the grid, inside the plate, and centered on a rail that is near.</summary>
@@ -147,15 +207,17 @@ public sealed class PanelLayout
 
     /// <summary>
     /// A first arrangement: what is screwed to the plate at the top with its cooling space, then rails with a duct above
-    /// each. The plate grows in height when it has to, never in width.
+    /// each. The plate grows in height when it has to, never in width. Vertical ducts near the left and right edge stay, and the rest goes between them.
     /// </summary>
     public static LayoutState Arrange(LayoutState state, IEnumerable<LayoutItem> items)
     {
-        const double edge = 20, duct = 40, gap = 25;
+        const double duct = 40, gap = 25;
+        var sides = state.Fixtures.FindAll(f => f.IsVertical && (f.Bounds.Right <= state.PlateWidth / 4 || f.X >= state.PlateWidth * 3 / 4));
+        var edge = sides.Where(f => f.X < state.PlateWidth / 2).Select(f => f.Bounds.Right).DefaultIfEmpty(20).Max();
         var all = items.ToList();
         var placed = ImmutableList.CreateBuilder<LayoutItem>();
         var fixtures = ImmutableList.CreateBuilder<Fixture>();
-        double right = state.PlateWidth - edge, y = edge;
+        double right = sides.Where(f => f.X > state.PlateWidth / 2).Select(f => f.X).DefaultIfEmpty(state.PlateWidth - 20).Min(), y = 20;
 
         foreach (var row in Rows(all.Where(i => !i.OnRail), right - edge, 10))
         {
@@ -183,7 +245,15 @@ public sealed class PanelLayout
             y = middle + height / 2 + gap;
         }
         if (fixtures.Count > 0) fixtures.Add(new Fixture("f" + (fixtures.Count + 1), FixtureKind.Duct, edge, y, right - edge, duct));
-        var bottom = Math.Ceiling((y + duct + edge) / 50) * 50;
+        var bottom = Math.Ceiling((y + duct + 20) / 50) * 50;
+        for (var i = 0; i < fixtures.Count; i++) fixtures[i] = LikeOthers(state, fixtures[i]);
+        var ids = fixtures.Select(f => f.Id).ToHashSet();
+        foreach (var side in sides)
+        {
+            var n = fixtures.Count + 1;
+            while (!ids.Add("f" + n)) n++;
+            fixtures.Add(side with { Id = "f" + n });
+        }
         return state with { Items = placed.ToImmutable(), Fixtures = fixtures.ToImmutable(), PlateHeight = Math.Max(state.PlateHeight, bottom) };
     }
 

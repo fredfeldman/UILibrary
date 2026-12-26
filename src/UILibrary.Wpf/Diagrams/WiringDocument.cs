@@ -48,6 +48,8 @@ public readonly record struct TerminalRef(string DeviceId, string TerminalId);
 public sealed record DiagramWire(string Id, TerminalRef From, TerminalRef To)
 {
     public string Number { get; init; } = "";
+    /// <summary>True for a number that someone chose, such as by typing it in the inspector. Renumbering a project leaves it.</summary>
+    public bool KeepsNumber { get; init; }
     public CircuitType Circuit { get; init; }
     /// <summary>Nominal voltage in volts, when known.</summary>
     public double? Voltage { get; init; }

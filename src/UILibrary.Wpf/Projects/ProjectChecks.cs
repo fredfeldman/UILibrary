@@ -39,6 +39,9 @@ public static class ProjectChecks
         foreach (var c in index.Components)
         {
             if (c.Tag == "") yield return At(c, IssueSeverity.Warning, "Drawing", $"{Label(c)} has no tag.");
+            // With a part number it is a part of its own, such as a contact block.
+            else if (c.Definition.Kind == DeviceKind.Contact && (index.PartOf(c).PartNumber ?? c.Definition.PartNumber) is null)
+                yield return At(c, IssueSeverity.Warning, "Drawing", $"{c.Tag} is only a contact: no relay or other device in the project has this tag.");
             var devices = c.Places.Where(p => p.Device.Definition.Kind != DeviceKind.Contact).ToList();
             if (devices.Count > 1)
                 yield return new(IssueSeverity.Error, "Drawing", $"The tag {c.Tag} is on {devices.Count} devices: {string.Join(", ", devices.Select(d => d.Position))}.",
@@ -122,6 +125,8 @@ public static class ProjectChecks
     {
         var state = index.Project.Layout.State;
         var items = state.Items.Select(i => (Item: i, Component: index.FindComponent(i.Key))).Where(i => i.Component is not null).ToList();
+        foreach (var (_, c) in items.Where(i => !index.IsOnPlate(i.Component!)))
+            yield return Finding(c!, IssueSeverity.Info, $"{c!.Tag} is drawn on the mounting plate, but its place is {(index.PlaceOf(c) == MountingPlace.Door ? "the door" : "the field")}.");
         for (var a = 0; a < items.Count; a++)
         {
             var (item, component) = (items[a].Item, items[a].Component!);

@@ -140,6 +140,18 @@ internal static class Snapshots
             Save((FrameworkElement)VisualTreeHelper.GetChild(window, 0), Path.Combine(folder, name + ".png"));
         }
 
+        window.Nav.SelectedIndex = 32;
+        await Settle(window);
+        var motors = Descendants(window).OfType<Pages.MotorPage>().First();
+        motors.HighPressure.IsChecked = motors.BrokenWire.IsChecked = true;
+        motors.Fan.Mode = UILibrary.Wpf.Instruments.MotorMode.Hand;
+        motors.Fan.IsRequested = true;
+        motors.Module.Channels[7].Value = 0;
+        motors.Module.Channels[7].IsForced = true;
+        await Task.Delay(5000); // until the compressor stands still
+        await Settle(window);
+        Save((FrameworkElement)VisualTreeHelper.GetChild(window, 0), Path.Combine(folder, "motors.png"));
+
         window.Nav.SelectedIndex = 14;
         await Settle(window);
         Save((FrameworkElement)VisualTreeHelper.GetChild(window, 0), Path.Combine(folder, "barcodes.png"));

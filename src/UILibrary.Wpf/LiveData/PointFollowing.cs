@@ -57,6 +57,24 @@ public static class PointFollowing
         return On(source, [from], _ => alarm.Value = from.Value);
     }
 
+    /// <summary>Sets a condition by a value, such as <c>v => v > 0.5</c>. Without a function, a value other than 0 means that it is met. Without a signal the condition is not known.</summary>
+    public static IDisposable Follow(this InterlockItem item, PointSource source, string point, Func<double, bool>? isMet = null)
+    {
+        var from = source[point];
+        Set();
+        return On(source, [from], _ => Set());
+
+        void Set() => item.IsMet = !from.HasSignal ? null : isMet is null ? from.IsOn : isMet(from.Value);
+    }
+
+    /// <summary>Shows a point at an input or output, with its unit and format.</summary>
+    public static IDisposable Follow(this IoChannel channel, PointSource source, string point)
+    {
+        var from = source[point];
+        (channel.Unit, channel.Format, channel.Value) = (from.Unit, from.Definition.Format, from.Value);
+        return On(source, [from], _ => channel.Value = from.Value);
+    }
+
     // An alarm with a unit of its own has its own format too.
     private static void TakeUnit(AlarmItem alarm, DataPoint point)
     {

@@ -46,6 +46,7 @@ Read the guide of the area first, then search the reference for the exact member
 | Show a PDF file | `pdf-viewer.md` | `pdf.md` | `PdfPage.xaml` |
 | Gauges, charts, sparklines, alarms, envelopes | `instruments.md` | `instruments.md` | `InstrumentsPage.xaml` |
 | Trip curves, phasors, harmonics, moist air, running hours, valve positions, week schedule | `panel-instruments.md` | `instruments.md` | `PanelPage.xaml` |
+| Motor faceplate, interlocks with first-out, inputs and outputs of a controller | `motors-and-interlocks.md` | `instruments.md` | `MotorPage.xaml` |
 | Modbus, BACnet, live values | `live-data.md` | `data.md`, `livedata.md`, `modbus.md`, `bacnet.md` | `LivePage.xaml` |
 | Wiring drawings and devices | `wiring-diagram.md`, `devices.md` | `diagrams.md` | `DiagramPage.xaml` |
 | Piping drawings | `piping-diagram.md` | `diagrams.md` | `PipingPage.xaml` |

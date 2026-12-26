@@ -2,6 +2,17 @@
 
 This repository starts with version 0.4.0. Earlier versions are not in it.
 
+## Unreleased
+
+[Motors, interlocks, inputs and outputs](docs/motors-and-interlocks.md):
+
+- `UiInterlockList` shows what a machine needs before it starts, what is missing, and which condition stopped it first.
+- `UiIoModule` shows the inputs and outputs of a controller, with their values and faults, and which are forced.
+- `UiMotorFaceplate` shows one motor: whether it runs, Off, Hand or Auto, its speed, its current against the rated one, and why it tripped.
+- `Follow` for conditions and channels, so that they take their values from live data.
+
+Nothing to change in apps.
+
 ## 0.11.0
 
 More in the controls that are there: the wiring diagram, projects, tables, charts, alarms and the code editor, and translations for the whole app.

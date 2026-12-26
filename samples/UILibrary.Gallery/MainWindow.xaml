@@ -51,6 +51,7 @@
       <ListBoxItem Content="Panel instruments" Padding="10,6" />
       <ListBoxItem Content="Mounting plate" Padding="10,6" />
       <ListBoxItem Content="Translations" Padding="10,6" />
+      <ListBoxItem Content="Motors" Padding="10,6" />
     </ListBox>
     <Grid Margin="6,4,20,20">
       <pages:TablePage>
@@ -373,6 +374,16 @@
           </Style>
         </pages:TranslationsPage.Style>
       </pages:TranslationsPage>
+      <pages:MotorPage>
+        <pages:MotorPage.Style>
+          <Style TargetType="UserControl">
+            <Setter Property="Visibility" Value="Collapsed" />
+            <Style.Triggers>
+              <DataTrigger Binding="{Binding SelectedIndex, ElementName=Nav}" Value="32"><Setter Property="Visibility" Value="Visible" /></DataTrigger>
+            </Style.Triggers>
+          </Style>
+        </pages:MotorPage.Style>
+      </pages:MotorPage>
     </Grid>
   </DockPanel>
 </ui:UiWindow>

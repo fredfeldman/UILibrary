@@ -27,10 +27,20 @@ Made from the code by `tools/ApiDocs`; do not edit. [All documentation](../READM
 | [`HarmonicLimit`](#harmoniclimit) | The highest share of one harmonic, in percent of the reference. |
 | [`Harmonics`](#harmonics) | Works out harmonics. |
 | [`InstrumentRange`](#instrumentrange) | A named part of a gauge's scale, such as "High" from 80 to 100. |
+| [`InterlockEventArgs`](#interlockeventargs) |  |
+| [`InterlockItem`](#interlockitem) | One condition that a machine needs, such as "High pressure switch". |
+| [`Interlocks`](#interlocks) | The conditions that a machine needs before it starts, and while it runs. |
+| [`IoChannel`](#iochannel) | One input or output of a controller or module, for a `UiIoModule`. |
+| [`IoChannelEventArgs`](#iochanneleventargs) |  |
+| [`IoChannelGroup`](#iochannelgroup) | The channels of one kind. |
+| [`IoForceEventArgs`](#ioforceeventargs) |  |
+| [`IoKind`](#iokind) |  |
 | [`LedShape`](#ledshape) |  |
 | [`LoadCurve`](#loadcurve) | The current of a load from the moment it is switched on, such as a motor that starts. |
 | [`LoadStep`](#loadstep) | A current that lasts until a time after the start, in seconds. |
 | [`MoistAir`](#moistair) | Air with water vapor in it, from -60 to 90 °C. |
+| [`MotorMode`](#motormode) |  |
+| [`MotorState`](#motorstate) |  |
 | [`PhaseOrder`](#phaseorder) | Which phase comes after the first one. |
 | [`Phasor`](#phasor) | A voltage or a current as an arrow: its size, and its angle in degrees, counterclockwise from the right. |
 | [`PositionState`](#positionstate) | How far the position is from the command. |
@@ -70,10 +80,13 @@ Made from the code by `tools/ApiDocs`; do not edit. [All documentation](../READM
 | [`UiHarmonicsChart`](#uiharmonicschart) | The harmonics of a current or voltage in percent, against limits that the app sets. |
 | [`UiHeatMap`](#uiheatmap) | A grid of values as colors, with the numbers in the fields when there is room, such as the temperatures at the shelves of a cold room. |
 | [`UiInstrument`](#uiinstrument) | Base of the gauges, indicators and charts. |
+| [`UiInterlockList`](#uiinterlocklist) | Shows why a machine does not start: every condition it needs, with those that are missing, and the one that stopped it. |
+| [`UiIoModule`](#uiiomodule) | The inputs and outputs of a controller or module, with a lamp or a value for each, its fault, and whether it is forced. |
 | [`UiKnob`](#uiknob) | A round knob that is turned by dragging, with the wheel or with the arrow keys, in steps of `RangeBase.SmallChange`. |
 | [`UiLed`](#uiled) | Single status lamp with a label. |
 | [`UiLedBar`](#uiledbar) | Row of lamps that light up to the value. |
 | [`UiLinearGauge`](#uilineargauge) | Bar on a straight scale. |
+| [`UiMotorFaceplate`](#uimotorfaceplate) | Front of one motor, pump or fan: whether it runs, Off, Hand or Auto, its speed, its current against the rated one, and why it tripped. |
 | [`UiOperatorControl`](#uioperatorcontrol) | Base of the switches and buttons that ask a machine for something, and check that it did it. |
 | [`UiPhasorDiagram`](#uiphasordiagram) | Voltages and currents as arrows, such as those of three phases. |
 | [`UiPieChart`](#uipiechart) | Parts of a whole, as slices of a pie or a ring, with their names and shares beside it. |
@@ -508,6 +521,166 @@ A named part of a gauge's scale, such as "High" from 80 to 100. A value on the b
 | `Tone` | `Tone` | Default: `Neutral`. |
 
 
+## InterlockEventArgs
+
+`sealed class InterlockEventArgs : EventArgs`
+
+| Constructor | About |
+|---|---|
+| `InterlockEventArgs(InterlockItem item)` |  |
+
+| Property | Type | About |
+|---|---|---|
+| `Item` | `InterlockItem` |  |
+
+
+## InterlockItem
+
+`sealed class InterlockItem`
+
+One condition that a machine needs, such as "High pressure switch". The app sets `InterlockItem.IsMet` from its data. Use it on the UI thread.
+
+| Constructor | About |
+|---|---|
+| `InterlockItem(string name, string? detail = null)` | `name`: Said as it is when all is well, such as "Oil pressure present". `detail`: Where to look, such as the tag of the switch. |
+
+| Property | Type | About |
+|---|---|---|
+| `Description` | `string` |  |
+| `Detail` | `string?` |  |
+| `IsBypassed` | `bool` | The controller does without this condition now. It is only shown here; the bypass itself is made in the controller. |
+| `IsFirst` | `bool` |  |
+| `IsMet` | `bool?` | Null, the default, when nobody knows, such as without a connection. |
+| `IsOpen` | `bool` | Whether it needs a look: not met, not known, or the one that stopped the machine. |
+| `Name` | `string` |  |
+| `StateText` | `string` |  |
+| `StopText` | `string` |  |
+| `StoppedAt` | `DateTime?` | When this condition stopped the machine, if it was the first one that went away. |
+
+| Event | About |
+|---|---|
+| `PropertyChanged` |  |
+
+
+## Interlocks
+
+`sealed class Interlocks : ObservableCollection<InterlockItem>`
+
+The conditions that a machine needs before it starts, and while it runs. It remembers which one went away first, because others often follow when the machine stops.
+
+| Constructor | About |
+|---|---|
+| `Interlocks(TimeProvider? clock)` |  |
+
+| Property | Type | About |
+|---|---|---|
+| `First` | `IReadOnlyList<InterlockItem>` | What stopped the machine the last time: one condition, or more when they went away together. It stays when they come back, until `Interlocks.ClearFirst` or the next stop. |
+| `HasFirst` | `bool` |  |
+| `IsReady` | `bool?` | True when every condition is met or bypassed, false when one is missing, null when one is not known, or there are none. |
+| `Missing` | `int` | How many conditions are missing. Those that are not known do not count. |
+| `SameTime` | `TimeSpan` | Conditions that go away within this time of the first one count as first too, because nobody can tell their order. Values that are read in one round come right after each other. 0.1 seconds by default. |
+| `Summary` | `string` | One line for the user, such as "2 conditions missing". |
+
+| Method | About |
+|---|---|
+| `void ClearFirst()` | Forgets what stopped the machine. |
+| `void SetFirst(InterlockItem item, DateTime time)` | Says which condition was the first, for a controller that finds it out itself. That is surer than here, because it looks many times a second. |
+
+| Event | About |
+|---|---|
+| `Stopped` | When all conditions were met and one went away. |
+
+
+## IoChannel
+
+`sealed class IoChannel`
+
+One input or output of a controller or module, for a `UiIoModule`. The app sets it from its data, on the UI thread.
+
+| Constructor | About |
+|---|---|
+| `IoChannel(IoKind kind, string terminal, string? name = null)` | `terminal`: As it is written on the module, such as "DI1". `name`: What is wired to it, such as "-S1, door switch". Null for a spare one. |
+
+| Property | Type | About |
+|---|---|---|
+| `Description` | `string` |  |
+| `Detail` | `string` | The name. A fault stands before it, so that it is read first and never cut off. |
+| `Fault` | `string?` | What is wrong with the channel, such as "Broken wire". Null or empty when all is well. |
+| `Format` | `string` | .NET number format of an analog value. |
+| `HasFault` | `bool` |  |
+| `HasSignal` | `bool` |  |
+| `IsDigital` | `bool` |  |
+| `IsForced` | `bool` | The controller holds the channel at a value, whatever the program or the sensor says. Set it from what the controller reports. |
+| `IsOn` | `bool` |  |
+| `Kind` | `IoKind` |  |
+| `Name` | `string?` |  |
+| `Terminal` | `string` |  |
+| `Tone` | `Tone` |  |
+| `Unit` | `string?` |  |
+| `Value` | `double` | For a digital channel 0 is off, and anything else is on. NaN, the default, is no signal. |
+| `ValueText` | `string` |  |
+
+| Event | About |
+|---|---|
+| `PropertyChanged` |  |
+
+
+## IoChannelEventArgs
+
+`sealed class IoChannelEventArgs : EventArgs`
+
+| Constructor | About |
+|---|---|
+| `IoChannelEventArgs(IoChannel channel)` |  |
+
+| Property | Type | About |
+|---|---|---|
+| `Channel` | `IoChannel` |  |
+
+
+## IoChannelGroup
+
+`sealed record IoChannelGroup`
+
+The channels of one kind.
+
+| Constructor | About |
+|---|---|
+| `IoChannelGroup(IoKind Kind, IReadOnlyList<IoChannel> Channels)` | The channels of one kind. |
+
+| Property | Type | About |
+|---|---|---|
+| `Channels` | `IReadOnlyList<IoChannel>` |  |
+| `Kind` | `IoKind` |  |
+| `Title` | `string` |  |
+
+
+## IoForceEventArgs
+
+`sealed class IoForceEventArgs : EventArgs`
+
+| Constructor | About |
+|---|---|
+| `IoForceEventArgs(IoChannel channel, double? value)` | `value`: What the operator wants the channel to be held at. Null gives it back to the program. |
+
+| Property | Type | About |
+|---|---|---|
+| `Channel` | `IoChannel` |  |
+| `Value` | `double?` |  |
+
+
+## IoKind
+
+`enum IoKind`
+
+| Value | About |
+|---|---|
+| `DigitalInput` |  |
+| `DigitalOutput` |  |
+| `AnalogInput` |  |
+| `AnalogOutput` |  |
+
+
 ## LedShape
 
 `enum LedShape`
@@ -585,6 +758,34 @@ Air with water vapor in it, from -60 to 90 °C. It treats both as ideal gases, w
 | Constant or field | About |
 |---|---|
 | `SeaLevel` | The usual pressure at sea level, in bar. Value: `1.01325`. |
+
+
+## MotorMode
+
+`enum MotorMode`
+
+| Value | About |
+|---|---|
+| `Off` |  |
+| `Hand` | The operator starts and stops it. |
+| `Auto` | The controller starts and stops it. |
+
+
+## MotorState
+
+`enum MotorState`
+
+| Value | About |
+|---|---|
+| `NotKnown` | The machine does not say whether it runs. |
+| `Stopped` |  |
+| `NotReady` | Stopped, and it cannot start because a condition is missing or not known. |
+| `Starting` |  |
+| `Running` |  |
+| `Stopping` |  |
+| `DoesNotStart` | Asked to run, but it did not within the `UiMotorFaceplate.ResponseTime`. |
+| `DoesNotStop` | Asked to stop, but it still runs. |
+| `Tripped` |  |
 
 
 ## PhaseOrder
@@ -1328,6 +1529,51 @@ Base of the gauges, indicators and charts. They draw themselves, with brushes th
 | `WarningBrush` | `Brush?` | Default: `#FFFFA500`. |
 
 
+## UiInterlockList
+
+`class UiInterlockList : Control`
+
+Shows why a machine does not start: every condition it needs, with those that are missing, and the one that stopped it. For display only: the interlocks themselves belong in the controller.
+
+| Property | Type | About |
+|---|---|---|
+| `Interlocks` | `Interlocks` |  |
+| `Label` | `string?` | Default: `"Conditions"`. |
+| `OnlyOpen` | `bool` | Leaves out the conditions that are met or bypassed. |
+
+| Event | About |
+|---|---|
+| `ItemActivated` | After a click on a condition, or Enter. The app can show the device on its drawing. |
+
+| Constant or field | About |
+|---|---|
+| `ClearFirstCommand` | Forgets what stopped the machine. |
+
+
+## UiIoModule
+
+`class UiIoModule : Control`
+
+The inputs and outputs of a controller or module, with a lamp or a value for each, its fault, and whether it is forced. For commissioning and for finding faults.
+
+| Property | Type | About |
+|---|---|---|
+| `AllowForce` | `bool` | Lets the user ask for a channel to be forced, in its right-click menu. Off by default. It acts on real equipment, past the program and its interlocks: ask the user first in `UiIoModule.ForceRequested`. |
+| `Channels` | `ObservableCollection<IoChannel>` |  |
+| `Detail` | `string?` | More about it, such as its type or address. |
+| `GroupWidth` | `double` | Of the list for each kind of channel. As many stand side by side as there is room for. Default: `280`. |
+| `Groups` | `IReadOnlyList<IoChannelGroup>` | The channels by their kind. |
+| `IsOnline` | `bool?` | Whether the module answers. Null, the default, shows nothing about it. |
+| `Label` | `string?` | The tag of the module, such as "-A1". |
+| `Summary` | `string` | One line, such as "Online, 1 fault, 2 forced". |
+| `SummaryTone` | `Tone` | Default: `Neutral`. |
+
+| Event | About |
+|---|---|
+| `ChannelActivated` | After a click on a channel, or Enter. The app can show its wire on the drawing. |
+| `ForceRequested` | The user wants to force a channel or give it back. The module changes nothing itself: write it to the controller, and set `IoChannel.IsForced` from what it reports. |
+
+
 ## UiKnob
 
 `class UiKnob : RangeBase`
@@ -1383,6 +1629,50 @@ Row of lamps that light up to the value. Each lamp has the color of its own rang
 `class UiLinearGauge : UiStraightGauge`
 
 Bar on a straight scale.
+
+
+## UiMotorFaceplate
+
+`class UiMotorFaceplate : Control`
+
+Front of one motor, pump or fan: whether it runs, Off, Hand or Auto, its speed, its current against the rated one, and why it tripped. It shows and asks; starting, stopping and protecting is done by the controller.
+
+Never use it for an emergency stop.
+
+| Property | Type | About |
+|---|---|---|
+| `CanSetSpeed` | `bool` |  |
+| `Current` | `double` | In amperes. NaN for no signal. Default: `NaN`. |
+| `HasRating` | `bool` |  |
+| `HasSpeed` | `bool` | False for a motor without a drive. Default: `True`. |
+| `Interlocks` | `Interlocks?` | What the motor needs before it starts. Start is not possible while one is missing or not known. The controller has to check them too. |
+| `IsReadOnly` | `bool` |  |
+| `IsRequested` | `bool` | In Hand, whether the operator wants it to run. Bind it to the command of the machine. It goes back to false when the motor trips or a condition goes missing, so that nothing starts by itself when that is over. |
+| `IsRunning` | `bool?` | What the machine reports. Null, the default, when it does not say. |
+| `Label` | `string?` | The name of the motor, such as "Condenser fan 1". |
+| `LoadText` | `string` | The current in words, with its share of the rated one. |
+| `MaximumSpeed` | `double` | Default: `60`. |
+| `MinimumSpeed` | `double` | The lowest speed the operator can ask for. The scale starts at 0 all the same, because a motor that stands still is there. Default: `0`. |
+| `Mode` | `MotorMode` | When the operator changes it to Hand, a motor that runs is asked to go on. Default: `Auto`. |
+| `RatedCurrent` | `double` | In amperes, from the nameplate. NaN, the default, shows the current without a scale. Default: `NaN`. |
+| `ResponseTime` | `TimeSpan` | How long the machine may take to start or stop. Default: `00:00:05`. |
+| `Speed` | `double` | NaN for no signal. Default: `NaN`. |
+| `SpeedSetpoint` | `double` | NaN for none. In Hand the operator can drag it. Default: `NaN`. |
+| `SpeedUnit` | `string?` | Default: `"Hz"`. |
+| `State` | `MotorState` | Default: `NotKnown`. |
+| `StateText` | `string` | Default: `"No signal"`. |
+| `StateTone` | `Tone` | Default: `Neutral`. |
+| `Trip` | `string?` | Why the motor tripped, such as "Overload". Null or empty when it did not. |
+
+| Event | About |
+|---|---|
+| `ResetRequested` | The operator wants to reset the trip. Clear `UiMotorFaceplate.Trip` when the controller says that it is gone. |
+
+| Constant or field | About |
+|---|---|
+| `StartCommand` | Asks the motor to run. Only in Hand. |
+| `StopCommand` | Asks the motor to stop. Only in Hand; `MotorMode.Off` stops it always. |
+| `ResetCommand` | Asks the controller to reset the trip. |
 
 
 ## UiOperatorControl

@@ -1,0 +1,294 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:t="clr-namespace:UILibrary.Wpf"
+                    xmlns:instruments="clr-namespace:UILibrary.Wpf.Instruments"
+                    xmlns:controls="clr-namespace:UILibrary.Wpf.Controls">
+  <!-- Conditions, inputs and outputs, and the front of a motor -->
+
+  <!-- A mark whose shape and color follow the tone in its Tag. The words next to it say the same. -->
+  <Style x:Key="Ui.ToneMark" TargetType="Control">
+    <Setter Property="Focusable" Value="False" />
+    <Setter Property="Width" Value="13" />
+    <Setter Property="Height" Value="13" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Control">
+          <Path x:Name="Mark" Stretch="Uniform" Data="M6,0 A6,6 0 1 1 5.99,0 Z" Stroke="{DynamicResource Ui.Brush.TextMuted}" StrokeThickness="1.5" StrokeLineJoin="Round" />
+          <ControlTemplate.Triggers>
+            <Trigger Property="Tag" Value="{x:Static controls:Tone.Success}">
+              <Setter TargetName="Mark" Property="Fill" Value="{DynamicResource Ui.Brush.Signal.Success}" />
+              <Setter TargetName="Mark" Property="Stroke" Value="{DynamicResource Ui.Brush.Signal.Success}" />
+            </Trigger>
+            <Trigger Property="Tag" Value="{x:Static controls:Tone.Warning}">
+              <Setter TargetName="Mark" Property="Data" Value="M6,0 L12,11 L0,11 Z" />
+              <Setter TargetName="Mark" Property="Fill" Value="{DynamicResource Ui.Brush.Signal.Warning}" />
+              <Setter TargetName="Mark" Property="Stroke" Value="{DynamicResource Ui.Brush.Signal.Warning}" />
+            </Trigger>
+            <Trigger Property="Tag" Value="{x:Static controls:Tone.Danger}">
+              <Setter TargetName="Mark" Property="Data" Value="M6,0 L12,6 L6,12 L0,6 Z" />
+              <Setter TargetName="Mark" Property="Fill" Value="{DynamicResource Ui.Brush.Signal.Danger}" />
+              <Setter TargetName="Mark" Property="Stroke" Value="{DynamicResource Ui.Brush.Signal.Danger}" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- A line of a list that can be clicked -->
+  <Style x:Key="Ui.InstrumentRow" TargetType="Button">
+    <Setter Property="Foreground" Value="{DynamicResource Ui.Brush.Text}" />
+    <Setter Property="FocusVisualStyle" Value="{DynamicResource Ui.FocusVisual}" />
+    <Setter Property="AutomationProperties.Name" Value="{Binding Description}" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="Padding" Value="8,5" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Button">
+          <Border x:Name="Row" Background="Transparent" CornerRadius="{DynamicResource Ui.CornerRadius}" Padding="{TemplateBinding Padding}">
+            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" />
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Row" Property="Background" Value="{DynamicResource Ui.Brush.Hover}" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <DataTemplate x:Key="Ui.InterlockRow">
+    <DockPanel>
+      <Path x:Name="Mark" Width="13" Height="13" Margin="0,2,10,0" VerticalAlignment="Top" Stretch="Uniform" Data="M0,6 L4,10 L12,1" Stroke="{DynamicResource Ui.Brush.Signal.Success}"
+            StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
+      <TextBlock x:Name="State" DockPanel.Dock="Right" Text="{Binding StateText}" Margin="10,0,0,0" VerticalAlignment="Top" Foreground="{DynamicResource Ui.Brush.TextSecondary}" />
+      <StackPanel>
+        <TextBlock x:Name="Condition" Text="{Binding Name}" TextWrapping="Wrap" />
+        <TextBlock x:Name="Detail" Text="{Binding Detail}" TextWrapping="Wrap" FontSize="{DynamicResource Ui.FontSize.Small}" Foreground="{DynamicResource Ui.Brush.TextSecondary}" />
+        <TextBlock x:Name="Stop" Text="{Binding StopText}" Visibility="Collapsed" FontWeight="SemiBold" FontSize="{DynamicResource Ui.FontSize.Small}" Foreground="{DynamicResource Ui.Brush.Danger}" />
+      </StackPanel>
+    </DockPanel>
+    <DataTemplate.Triggers>
+      <DataTrigger Binding="{Binding Detail}" Value="{x:Null}">
+        <Setter TargetName="Detail" Property="Visibility" Value="Collapsed" />
+      </DataTrigger>
+      <DataTrigger Binding="{Binding IsMet}" Value="False">
+        <Setter TargetName="Mark" Property="Data" Value="M0,0 L10,10 M10,0 L0,10" />
+        <Setter TargetName="Mark" Property="Stroke" Value="{DynamicResource Ui.Brush.Signal.Danger}" />
+        <Setter TargetName="Condition" Property="FontWeight" Value="SemiBold" />
+        <Setter TargetName="State" Property="FontWeight" Value="SemiBold" />
+        <Setter TargetName="State" Property="Foreground" Value="{DynamicResource Ui.Brush.Danger}" />
+      </DataTrigger>
+      <DataTrigger Binding="{Binding IsMet}" Value="{x:Null}">
+        <Setter TargetName="Mark" Property="Data" Value="M6,0 A6,6 0 1 1 5.99,0 Z" />
+        <Setter TargetName="Mark" Property="Stroke" Value="{DynamicResource Ui.Brush.TextMuted}" />
+      </DataTrigger>
+      <DataTrigger Binding="{Binding IsBypassed}" Value="True">
+        <Setter TargetName="Mark" Property="Data" Value="M0,0 L8,5 L0,10 M8,0 L8,10" />
+        <Setter TargetName="Mark" Property="Stroke" Value="{DynamicResource Ui.Brush.Signal.Warning}" />
+        <Setter TargetName="Condition" Property="FontWeight" Value="Normal" />
+        <Setter TargetName="State" Property="FontWeight" Value="SemiBold" />
+        <Setter TargetName="State" Property="Foreground" Value="{DynamicResource Ui.Brush.Warning}" />
+      </DataTrigger>
+      <DataTrigger Binding="{Binding IsFirst}" Value="True">
+        <Setter TargetName="Stop" Property="Visibility" Value="Visible" />
+      </DataTrigger>
+    </DataTemplate.Triggers>
+  </DataTemplate>
+
+  <Style TargetType="instruments:UiInterlockList">
+    <Setter Property="Foreground" Value="{DynamicResource Ui.Brush.Text}" />
+    <Setter Property="FontFamily" Value="{DynamicResource Ui.FontFamily}" />
+    <Setter Property="FontSize" Value="{DynamicResource Ui.FontSize}" />
+    <Setter Property="AutomationProperties.Name" Value="{Binding Label, RelativeSource={RelativeSource Self}, TargetNullValue=''}" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="instruments:UiInterlockList">
+          <DockPanel Background="{TemplateBinding Background}">
+            <DockPanel DockPanel.Dock="Top" Margin="8,0,8,8">
+              <Button x:Name="Clear" DockPanel.Dock="Right" Content="{t:Text 'Clear'}" ToolTip="{t:Text 'Forget what stopped it'}" Command="{x:Static instruments:UiInterlockList.ClearFirstCommand}" Style="{DynamicResource Ui.Button.Ghost}" Visibility="Collapsed" />
+              <StackPanel>
+                <TextBlock Text="{TemplateBinding Label}" FontSize="{DynamicResource Ui.FontSize.Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
+                  <Control x:Name="Ready" Style="{StaticResource Ui.ToneMark}" Margin="0,0,6,0" />
+                  <TextBlock Text="{Binding Interlocks.Summary, RelativeSource={RelativeSource TemplatedParent}, Mode=OneWay}" AutomationProperties.LiveSetting="Polite" />
+                </StackPanel>
+              </StackPanel>
+            </DockPanel>
+            <instruments:AlarmScroller Style="{DynamicResource {x:Type ScrollViewer}}" VerticalScrollBarVisibility="Auto" Focusable="False">
+              <ItemsControl ItemsSource="{TemplateBinding Interlocks}" Focusable="False">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <Button x:Name="Line" Content="{Binding}" ContentTemplate="{StaticResource Ui.InterlockRow}" Style="{StaticResource Ui.InstrumentRow}" />
+                    <DataTemplate.Triggers>
+                      <MultiDataTrigger>
+                        <MultiDataTrigger.Conditions>
+                          <Condition Binding="{Binding OnlyOpen, RelativeSource={RelativeSource AncestorType={x:Type instruments:UiInterlockList}}}" Value="True" />
+                          <Condition Binding="{Binding IsOpen}" Value="False" />
+                        </MultiDataTrigger.Conditions>
+                        <Setter TargetName="Line" Property="Visibility" Value="Collapsed" />
+                      </MultiDataTrigger>
+                    </DataTemplate.Triggers>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </instruments:AlarmScroller>
+          </DockPanel>
+          <ControlTemplate.Triggers>
+            <DataTrigger Binding="{Binding Interlocks.IsReady, RelativeSource={RelativeSource Self}}" Value="True">
+              <Setter TargetName="Ready" Property="Tag" Value="{x:Static controls:Tone.Success}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Interlocks.IsReady, RelativeSource={RelativeSource Self}}" Value="False">
+              <Setter TargetName="Ready" Property="Tag" Value="{x:Static controls:Tone.Danger}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Interlocks.HasFirst, RelativeSource={RelativeSource Self}}" Value="True">
+              <Setter TargetName="Clear" Property="Visibility" Value="Visible" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Interlocks.Count, RelativeSource={RelativeSource Self}, FallbackValue=0}" Value="0">
+              <Setter TargetName="Ready" Property="Visibility" Value="Collapsed" />
+            </DataTrigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <DataTemplate x:Key="Ui.IoChannelRow">
+    <DockPanel>
+      <TextBlock Text="{Binding Terminal}" Width="44" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+      <instruments:UiLed x:Name="Lamp" IsOn="{Binding IsOn}" HasSignal="{Binding HasSignal}" Tone="{Binding Tone}" LampSize="12" OnText="" OffText="" Background="Transparent" Margin="0,0,8,0" VerticalAlignment="Center" />
+      <Border x:Name="Forced" DockPanel.Dock="Right" Visibility="Collapsed" Margin="8,0,0,0" Padding="5,0" VerticalAlignment="Center" CornerRadius="3" Background="{DynamicResource Ui.Brush.WarningSubtle}">
+        <TextBlock Text="{t:Text 'Forced'}" FontSize="{DynamicResource Ui.FontSize.Small}" Foreground="{DynamicResource Ui.Brush.Warning}" />
+      </Border>
+      <TextBlock x:Name="Value" DockPanel.Dock="Right" Text="{Binding ValueText}" Margin="8,0,0,0" VerticalAlignment="Center" />
+      <TextBlock x:Name="Detail" Text="{Binding Detail}" ToolTip="{Binding Detail}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+    </DockPanel>
+    <DataTemplate.Triggers>
+      <DataTrigger Binding="{Binding IsDigital}" Value="False">
+        <Setter TargetName="Lamp" Property="Visibility" Value="Collapsed" />
+        <Setter TargetName="Value" Property="FontWeight" Value="SemiBold" />
+      </DataTrigger>
+      <DataTrigger Binding="{Binding HasSignal}" Value="False">
+        <Setter TargetName="Value" Property="Foreground" Value="{DynamicResource Ui.Brush.TextMuted}" />
+        <Setter TargetName="Value" Property="FontWeight" Value="Normal" />
+      </DataTrigger>
+      <DataTrigger Binding="{Binding Name}" Value="{x:Null}">
+        <Setter TargetName="Detail" Property="Foreground" Value="{DynamicResource Ui.Brush.TextMuted}" />
+      </DataTrigger>
+      <DataTrigger Binding="{Binding HasFault}" Value="True">
+        <Setter TargetName="Detail" Property="Foreground" Value="{DynamicResource Ui.Brush.Danger}" />
+        <Setter TargetName="Detail" Property="FontWeight" Value="SemiBold" />
+      </DataTrigger>
+      <DataTrigger Binding="{Binding IsForced}" Value="True">
+        <Setter TargetName="Forced" Property="Visibility" Value="Visible" />
+      </DataTrigger>
+    </DataTemplate.Triggers>
+  </DataTemplate>
+
+  <Style TargetType="instruments:UiIoModule">
+    <Setter Property="Foreground" Value="{DynamicResource Ui.Brush.Text}" />
+    <Setter Property="FontFamily" Value="{DynamicResource Ui.FontFamily}" />
+    <Setter Property="FontSize" Value="{DynamicResource Ui.FontSize}" />
+    <Setter Property="AutomationProperties.Name" Value="{Binding Label, RelativeSource={RelativeSource Self}, TargetNullValue=''}" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="instruments:UiIoModule">
+          <DockPanel Background="{TemplateBinding Background}">
+            <WrapPanel DockPanel.Dock="Top" Margin="8,0,8,8">
+              <TextBlock x:Name="Label" Text="{TemplateBinding Label}" FontSize="{DynamicResource Ui.FontSize.Title}" FontWeight="SemiBold" Margin="0,0,12,0" VerticalAlignment="Center" />
+              <TextBlock x:Name="Detail" Text="{TemplateBinding Detail}" Foreground="{DynamicResource Ui.Brush.TextSecondary}" Margin="0,0,16,0" VerticalAlignment="Center" />
+              <Control x:Name="Mark" Tag="{TemplateBinding SummaryTone}" Style="{StaticResource Ui.ToneMark}" Margin="0,0,6,0" />
+              <TextBlock Text="{TemplateBinding Summary}" VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite" />
+            </WrapPanel>
+            <instruments:AlarmScroller Style="{DynamicResource {x:Type ScrollViewer}}" VerticalScrollBarVisibility="Auto" Focusable="False">
+              <ItemsControl ItemsSource="{TemplateBinding Groups}" Focusable="False">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <StackPanel Width="{Binding GroupWidth, RelativeSource={RelativeSource AncestorType={x:Type instruments:UiIoModule}}}" Margin="0,0,12,12">
+                      <TextBlock Text="{Binding Title}" Margin="8,0,8,4" FontSize="{DynamicResource Ui.FontSize.Small}" FontWeight="SemiBold" Foreground="{DynamicResource Ui.Brush.TextSecondary}" />
+                      <ItemsControl ItemsSource="{Binding Channels}" Focusable="False" AutomationProperties.Name="{Binding Title}">
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate>
+                            <Button Content="{Binding}" ContentTemplate="{StaticResource Ui.IoChannelRow}" Style="{StaticResource Ui.InstrumentRow}" />
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                    </StackPanel>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </instruments:AlarmScroller>
+          </DockPanel>
+          <ControlTemplate.Triggers>
+            <Trigger Property="Label" Value="{x:Null}"><Setter TargetName="Label" Property="Visibility" Value="Collapsed" /></Trigger>
+            <Trigger Property="Detail" Value="{x:Null}"><Setter TargetName="Detail" Property="Visibility" Value="Collapsed" /></Trigger>
+            <Trigger Property="Summary" Value=""><Setter TargetName="Mark" Property="Visibility" Value="Collapsed" /></Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <Style TargetType="instruments:UiMotorFaceplate">
+    <Setter Property="Foreground" Value="{DynamicResource Ui.Brush.Text}" />
+    <Setter Property="Background" Value="{DynamicResource Ui.Brush.Surface}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Ui.Brush.Border}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Padding" Value="14,12" />
+    <Setter Property="FontFamily" Value="{DynamicResource Ui.FontFamily}" />
+    <Setter Property="FontSize" Value="{DynamicResource Ui.FontSize}" />
+    <Setter Property="AutomationProperties.Name" Value="{Binding Label, RelativeSource={RelativeSource Self}, TargetNullValue=''}" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="instruments:UiMotorFaceplate">
+          <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
+                  Padding="{TemplateBinding Padding}" CornerRadius="{DynamicResource Ui.CornerRadius}">
+            <StackPanel>
+              <TextBlock Text="{TemplateBinding Label}" FontSize="{DynamicResource Ui.FontSize.Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+              <DockPanel Margin="0,6,0,0">
+                <Control Tag="{TemplateBinding StateTone}" Style="{StaticResource Ui.ToneMark}" Margin="0,3,8,0" VerticalAlignment="Top" />
+                <TextBlock Text="{TemplateBinding StateText}" FontWeight="SemiBold" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" />
+              </DockPanel>
+              <Button x:Name="Reset" Content="{t:Text 'Reset the trip'}" Margin="0,8,0,0" HorizontalAlignment="Left" Command="{x:Static instruments:UiMotorFaceplate.ResetCommand}" Visibility="Collapsed" />
+              <instruments:UiSetpointScale x:Name="PART_Speed" Margin="0,14,0,0" Height="72" Label="{t:Text 'Speed'}" Background="Transparent" Value="{TemplateBinding Speed}"
+                                           Setpoint="{Binding SpeedSetpoint, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
+                                           Maximum="{TemplateBinding MaximumSpeed}" Unit="{TemplateBinding SpeedUnit}" Format="0.0" IsReadOnly="True" />
+              <instruments:UiLinearGauge x:Name="PART_Load" Margin="0,14,0,0" Label="{t:Text 'Current'}" Background="Transparent" Value="{TemplateBinding Current}" Unit="A" Format="0.0" Visibility="Collapsed" />
+              <TextBlock x:Name="LoadLabel" Margin="0,14,0,0" Text="{t:Text 'Current'}" Foreground="{DynamicResource Ui.Brush.TextSecondary}" />
+              <TextBlock Margin="0,2,0,0" Text="{TemplateBinding LoadText}" TextWrapping="Wrap" />
+              <UniformGrid Columns="3" Margin="-3,16,-3,0">
+                <ToggleButton x:Name="PART_Off" Content="{t:Text 'Off'}" Margin="3,0" />
+                <ToggleButton x:Name="PART_Hand" Content="{t:Text 'Hand'}" Margin="3,0" />
+                <ToggleButton x:Name="PART_Auto" Content="{t:Text 'Auto'}" Margin="3,0" />
+              </UniformGrid>
+              <UniformGrid Columns="2" Margin="-3,8,-3,0">
+                <Button Content="{t:Text 'Start'}" Margin="3,0" Command="{x:Static instruments:UiMotorFaceplate.StartCommand}" />
+                <Button Content="{t:Text 'Stop'}" Margin="3,0" Command="{x:Static instruments:UiMotorFaceplate.StopCommand}" />
+              </UniformGrid>
+            </StackPanel>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="State" Value="Tripped"><Setter TargetName="Reset" Property="Visibility" Value="Visible" /></Trigger>
+            <Trigger Property="HasSpeed" Value="False"><Setter TargetName="PART_Speed" Property="Visibility" Value="Collapsed" /></Trigger>
+            <Trigger Property="CanSetSpeed" Value="True"><Setter TargetName="PART_Speed" Property="IsReadOnly" Value="False" /></Trigger>
+            <Trigger Property="HasRating" Value="True">
+              <Setter TargetName="PART_Load" Property="Visibility" Value="Visible" />
+              <Setter TargetName="LoadLabel" Property="Visibility" Value="Collapsed" />
+            </Trigger>
+            <Trigger Property="IsReadOnly" Value="True">
+              <Setter TargetName="PART_Off" Property="IsEnabled" Value="False" />
+              <Setter TargetName="PART_Hand" Property="IsEnabled" Value="False" />
+              <Setter TargetName="PART_Auto" Property="IsEnabled" Value="False" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.45" /></Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+</ResourceDictionary>

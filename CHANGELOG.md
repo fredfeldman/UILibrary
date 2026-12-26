@@ -2,7 +2,9 @@
 
 This repository starts with version 0.4.0. Earlier versions are not in it.
 
-## Unreleased
+## 0.11.0
+
+More in the controls that are there: the wiring diagram, projects, tables, charts, alarms and the code editor, and translations for the whole app.
 
 Added to the wiring diagram:
 
@@ -83,6 +85,14 @@ Fixed, where something wrong was stored or shown without a word:
 - A column of choices was sorted by the hidden key instead of the text on show.
 - A Modbus value of 0 that was read just before its device fell silent was shown as no signal.
 - A `UiScope` could stop the app for many seconds when an input had nothing but a little noise around the trigger level.
+
+Apps that use 0.10.0 build without changes, but have to be built again. Look at these places above when your app uses them:
+
+- The parts list of a project has more rows and a column for the place, and `BomRow` tells the place too.
+- The wire list says `Door` where it said `Field` for buttons, selectors and pilot lamps.
+- `RenumberWires` leaves the numbers that the user chose. `RenumberWires(keepChosen: false)` numbers all, as before.
+- `AlarmState`, `AlarmEventKind` and `TableEditKind` have new members.
+- `Items.SortDescriptions` of a table is empty, except with a `DataTable`.
 
 ## 0.10.0
 

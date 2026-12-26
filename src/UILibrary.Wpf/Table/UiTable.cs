@@ -225,6 +225,15 @@ public partial class UiTable : DataGrid
             .ToList();
     }
 
+    /// <summary>The values that another filter hides, and whether the filter of this column lets them through. The user cannot see them there, so they stay as they are.</summary>
+    private Dictionary<string, bool> GetHiddenValues(DataGridColumn column)
+    {
+        if (_filters.GetValueOrDefault(column) is not { } active || BuildFilter(except: column) is not { } others || CellReader.For(column, Culture) is not { } reader) return [];
+        var hidden = AllRows.Where(row => row != CollectionView.NewItemPlaceholder && !others(row)).Select(reader.Text).ToHashSet();
+        hidden.ExceptWith(AllRows.Where(row => row != CollectionView.NewItemPlaceholder && others(row)).Select(reader.Text));
+        return hidden.ToDictionary(text => text, active.Contains);
+    }
+
     private protected static int CompareValues(object? a, object? b)
     {
         if (a is null || b is null) return (a is null ? 0 : 1) - (b is null ? 0 : 1);
@@ -287,7 +296,7 @@ public partial class UiTable : DataGrid
     {
         if (header?.Column is not { } column || _filterPopup is null || _filterPanel is null) return;
         _filterColumn = column;
-        _filterPanel.Load(GetFilterValues(column), KindOf(column), _conditions.GetValueOrDefault(column), Culture);
+        _filterPanel.Load(GetFilterValues(column), KindOf(column), _conditions.GetValueOrDefault(column), Culture, GetHiddenValues(column));
         _filterPopup.PlacementTarget = header;
         _filterPopup.IsOpen = true;
         Dispatcher.BeginInvoke(DispatcherPriority.Input, _filterPanel.FocusSearch);

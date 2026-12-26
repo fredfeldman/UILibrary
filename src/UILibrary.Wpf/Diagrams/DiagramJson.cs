@@ -29,10 +29,12 @@ public static class DiagramJson
             m.Text is { } t ? new MarkTextDto(t.Text, t.IsOn, t.Opacity, t.Angle, t.Size, t.Color) : null,
             m.Logo is { } o ? new MarkLogoDto(o.Image.Data.ToArray(), o.IsOn, o.Opacity, o.Angle, o.Size) : null, m.Layout) : null,
         document.Legend is { } l ? new LegendDto([.. l.Details], l.ShowDetails, l.ShowSymbols, l.ShowWireColors, l.Corner) : null,
-        document.Texts.Count == 0 ? null : [.. document.Texts.Select(t => new TextDto(t.Id, t.Text, t.Position.X, t.Position.Y, t.FontSize, t.Width, t.IsBold, t.HasFrame))]), Options);
+        document.Texts.Count == 0 ? null : [.. document.Texts.Select(t => new TextDto(t.Id, t.Text, t.Position.X, t.Position.Y, t.FontSize, t.Width, t.IsBold, t.HasFrame))], document.LastDevice), Options);
 
     /// <exception cref="InvalidDataException">The text is not a diagram, or refers to a device or terminal the library does not have.</exception>
-    public static WiringDocument Load(string json, DeviceLibrary library)
+    public static WiringDocument Load(string json, DeviceLibrary library) => Load(json, library.Find);
+
+    internal static WiringDocument Load(string json, Func<string, DeviceDefinition?> find)
     {
         FileDto? file;
         try { file = JsonSerializer.Deserialize<FileDto>(json, Options); }
@@ -47,7 +49,7 @@ public static class DiagramJson
         if (file.Texts?.Any(t => t?.Id is null || t.Text is null) == true) throw new InvalidDataException("A text in the file is incomplete.");
         if (file.Devices.FirstOrDefault(d => !DiagramDevice.IsRotation(d.Rotation ?? 0)) is { } turned)
             throw new InvalidDataException($"Device '{turned.Id}' is turned by {turned.Rotation} degrees; only 0, 90, 180 and 270 are possible.");
-        var missing = file.Devices.Select(d => d.Type).Where(t => library.Find(t) is null).Distinct().ToList();
+        var missing = file.Devices.Select(d => d.Type).Where(t => find(t) is null).Distinct().ToList();
         if (missing.Count > 0) throw new InvalidDataException("The library has no device: " + string.Join(", ", missing) + ".");
         if (file.Devices.Select(d => d.Id).Concat(file.Wires.Select(w => w.Id)).Concat(file.Texts?.Select(t => t.Id) ?? []).GroupBy(id => id).FirstOrDefault(g => g.Count() > 1) is { } twice)
             throw new InvalidDataException($"The id '{twice.Key}' is used twice.");
@@ -61,7 +63,7 @@ public static class DiagramJson
         catch (ArgumentException e) { throw new InvalidDataException("Color profile: " + e.Message, e); }
 
         var state = new DiagramState(
-            [.. file.Devices.Select(d => new DiagramDevice(d.Id, library.Find(d.Type)!, new Point(d.X, d.Y), d.Tag ?? "") { Rotation = d.Rotation ?? 0 })],
+            [.. file.Devices.Select(d => new DiagramDevice(d.Id, find(d.Type)!, new Point(d.X, d.Y), d.Tag ?? "") { Rotation = d.Rotation ?? 0 })],
             [.. file.Wires.Select(w => new DiagramWire(w.Id, new(w.From.Device, w.From.Terminal), new(w.To.Device, w.To.Terminal))
             {
                 Number = w.Number ?? "", Circuit = w.Circuit, Voltage = w.Voltage, Size = ReadSize(w), ColorOverride = w.Color, Length = w.Length, Path = ReadPath(w), Service = w.Service, PipeSize = w.PipeSize,
@@ -77,7 +79,7 @@ public static class DiagramJson
                 throw new InvalidDataException($"Wire '{wire.Id}': pipes join pipe ports, and wires join terminals.");
             if (WiringDocument.WhyInvalid(wire) is { } reason) throw new InvalidDataException($"Wire '{wire.Id}': {reason}");
         }
-        return new WiringDocument(state) { GridSize = file.GridSize };
+        return new WiringDocument(state, file.LastDevice is > 0 and <= WiringDocument.MaxDevice and var last ? last : 0) { GridSize = file.GridSize };
     }
 
     private static DiagramText ReadText(TextDto dto)
@@ -130,7 +132,7 @@ public static class DiagramJson
     }
 
     private sealed record FileDto(int Version, double GridSize, DeviceDto[] Devices, WireDto[] Wires,
-        SymbolStyle SymbolStyle, ProfileDto? ColorProfile, SheetDto? Sheet, WatermarkDto? Watermark, LegendDto? Legend, TextDto[]? Texts = null);
+        SymbolStyle SymbolStyle, ProfileDto? ColorProfile, SheetDto? Sheet, WatermarkDto? Watermark, LegendDto? Legend, TextDto[]? Texts = null, int? LastDevice = null);
     private sealed record TextDto(string Id, string Text, double X, double Y, double FontSize = 12, double? Width = null, bool IsBold = false, bool HasFrame = false);
     private sealed record WatermarkDto(MarkTextDto? Text, MarkLogoDto? Logo, WatermarkLayout Layout);
     private sealed record MarkTextDto(string? Text, bool IsOn, double Opacity, double? Angle, double? Size, string? Color);

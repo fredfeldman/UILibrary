@@ -115,7 +115,7 @@ internal sealed class FilterConditionEditor : Grid
 
     private object? ReadNumber(UiTextField field)
     {
-        var isNumber = decimal.TryParse(field.Text, NumberStyles.Any, _culture, out var number);
+        var isNumber = NumberText.TryParse(field.Text, NumberStyles.Any, _culture, out decimal number);
         field.ErrorText = isNumber ? null : "Not a number";
         return isNumber ? number : null;
     }

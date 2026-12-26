@@ -79,6 +79,14 @@ public static class ProjectChecks
                 yield return new(IssueSeverity.Warning, "Voltages", $"Wires of one potential state different voltages: {string.Join(", ", volts.Select(v => v + " V"))}.",
                     net.Wires[^1].Sheet.Id, [net.Wires[^1].Wire.Id]);
         }
+        foreach (var wire in ProjectLists.Drawn(index).Where(w => w.Reference is not null))
+        {
+            var (one, two) = (index.Project.NumberOf(wire.FromSheet), index.Project.NumberOf(wire.ToSheet));
+            var differ = new[] { ("size", wire.Sizes), ("color", wire.Colors), ("circuit", wire.Circuits) }.Where(p => ProjectLists.Differ(p.Item2))
+                .Select(p => $"{p.Item1} {p.Item2.First} on sheet {one} and {p.Item2.Second} on sheet {two}").ToList();
+            if (differ.Count > 0)
+                yield return new(IssueSeverity.Warning, "Drawing", $"The wire at reference {wire.Reference} is one wire, but its halves differ: {string.Join(", ", differ)}.", wire.ToSheet.Id, [wire.Second.Id]);
+        }
         var unsized = index.Nets.SelectMany(n => n.Wires).Where(w => w.Wire.Size is null).ToList();
         if (unsized.Count > 0)
             yield return new(IssueSeverity.Info, "Drawing", $"{unsized.Count} {(unsized.Count == 1 ? "wire has" : "wires have")} no size yet.", unsized[0].Sheet.Id,

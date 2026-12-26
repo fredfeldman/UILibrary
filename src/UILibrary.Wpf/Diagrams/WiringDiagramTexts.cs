@@ -19,7 +19,7 @@ public partial class WiringDiagramSurface
     private DiagramText? SelectedText => _owner?.Selection.Text is { } text ? State.Texts.Find(t => t.Id == text.Id) : null;
 
     // The handle at the right edge of the selected text.
-    private bool IsOnWidthHandle(Point point) => _editor is null && SelectedText is { } text && (HandleOf(text) - point).Length <= Math.Max(6, 7 / Zoom);
+    private bool IsOnWidthHandle(Point point) => _editor is null && !IsReadOnly && SelectedText is { } text && (HandleOf(text) - point).Length <= Math.Max(6, 7 / Zoom);
 
     private static Point HandleOf(DiagramText text) => new(text.Bounds.Right + 4, text.Bounds.Top + text.Bounds.Height / 2);
 
@@ -46,7 +46,7 @@ public partial class WiringDiagramSurface
         context.DrawText(text.Format(TextBrush), bounds.TopLeft + new Vector(DiagramText.PaddingX, DiagramText.PaddingY));
         if (!selected) return;
         context.DrawRoundedRectangle(SelectionFill, new Pen(SelectionBrush, 1.5), Rect.Inflate(bounds, 4, 4), 5, 5);
-        if (_owner!.Selection.Count == 1) context.DrawEllipse(Background, new Pen(SelectionBrush, 1.5), HandleOf(text), 4, 4);
+        if (_owner!.Selection.Count == 1 && !IsReadOnly) context.DrawEllipse(Background, new Pen(SelectionBrush, 1.5), HandleOf(text), 4, 4);
     }
 
     // ---- Typing ----

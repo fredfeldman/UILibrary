@@ -3,7 +3,13 @@ using System.Globalization;
 
 namespace UILibrary.Wpf.Diagrams;
 
-/// <summary>What the inspector shows and edits. Each change made through it is one undo step.</summary>
+/// <summary>Shown in the empty fields of the inspector: what to type, or that the selected things differ.</summary>
+public sealed record DiagramHints(string? Tag, string? Rotation, string? Number, string? Circuit, string? Voltage, string? Size, string? Color, string? Length, string? Service, string? PipeSize, string? FontSize, string? Width);
+
+/// <summary>
+/// What the inspector shows and edits. With several things of one kind selected, a property has the value that they share, and setting it changes all of them.
+/// Each change made through it is one undo step.
+/// </summary>
 public sealed class DiagramSelection : INotifyPropertyChanged
 {
     private WiringDocument _document = new();
@@ -27,7 +33,32 @@ public sealed class DiagramSelection : INotifyPropertyChanged
 
     public bool HasText => Text is not null;
 
-    public string Title => Device?.Definition.Name ?? (Wire is { } line ? line.IsPipe ? "Pipe" : "Wire" : HasText ? "Text" : Count > 1 ? $"{Count} selected" : "Nothing selected");
+    /// <summary>All selected devices.</summary>
+    public IReadOnlyList<DiagramDevice> Devices { get; private set; } = [];
+    /// <summary>All selected wires and pipes.</summary>
+    public IReadOnlyList<DiagramWire> Wires { get; private set; } = [];
+    /// <summary>All selected texts.</summary>
+    public IReadOnlyList<DiagramText> Texts { get; private set; } = [];
+    public bool HasDevices => Devices.Count > 0;
+    /// <summary>Whether wires are selected, and no pipe.</summary>
+    public bool HasWires => Wires.Count > 0 && Wires.All(w => !w.IsPipe);
+    /// <summary>Whether pipes are selected, and no wire.</summary>
+    public bool HasPipes => Wires.Count > 0 && Wires.All(w => w.IsPipe);
+    public bool HasTexts => Texts.Count > 0;
+
+    public DiagramHints Hints => new(Hint(Devices, d => d.Tag), Hint(Devices, d => d.Rotation), Hint(Wires, w => w.Number), Hint(Wires, w => w.Circuit), Hint(Wires, w => w.Voltage),
+        Hint(Wires, w => w.Size, "1.5 mm² or 14 AWG"), Hint(Wires, w => w.ColorOverride), Hint(Wires, w => w.Length), Hint(Wires, w => w.Service), Hint(Wires, w => w.PipeSize, "1 1/8 in or DN 25"),
+        Hint(Texts, t => t.FontSize), Hint(Texts, t => t.Width, "As wide as the text"));
+
+    private static string? Hint<TItem, T>(IReadOnlyList<TItem> items, Func<TItem, T> value, string? usual = null) => IsSame(items, value) ? usual : "Several values";
+    private static bool IsSame<TItem, T>(IReadOnlyList<TItem> items, Func<TItem, T> value) => items.Skip(1).All(i => EqualityComparer<T>.Default.Equals(value(i), value(items[0])));
+    // The default when nothing is selected or the values differ.
+    private static T? Shared<TItem, T>(IReadOnlyList<TItem> items, Func<TItem, T> value) => items.Count > 0 && IsSame(items, value) ? value(items[0]) : default;
+
+    public string Title => Count == 1 ? Device?.Definition.Name ?? (HasPipe ? "Pipe" : HasWire ? "Wire" : "Text") : Count == 0 ? "Nothing selected"
+        : string.Join(", ", new[] { Many(Devices.Count, "device"), Many(Wires.Count(w => !w.IsPipe), "wire"), Many(Wires.Count(w => w.IsPipe), "pipe"), Many(Texts.Count, "text") }.Where(t => t != ""));
+
+    private static string Many(int count, string name) => count == 0 ? "" : count == 1 ? $"1 {name}" : $"{count} {name}s";
     public string? PartText => Device is { Definition: var d } && $"{d.Manufacturer} {d.PartNumber}".Trim() is { Length: > 0 } part ? part : null;
     public string? Notes => Device?.Definition.Notes;
     public string? Source => Device?.Definition.Source is { } source ? (Device.Definition.Terminals.Any(t => t.Signal == SignalType.Pipe) ? "Data from " : "Terminals from ") + source : null;
@@ -35,51 +66,56 @@ public sealed class DiagramSelection : INotifyPropertyChanged
 
     public string Tag
     {
-        get => Device?.Tag ?? "";
-        set { if (Device is { } device) _document.SetTag(device.Id, value.Trim()); }
+        get => Shared(Devices, d => d.Tag) ?? "";
+        set => _document.SetTags(Devices.ToDictionary(d => d.Id, _ => value.Trim()));
     }
 
     /// <summary>The choices for <see cref="Rotation"/>.</summary>
     public static IReadOnlyList<int> Rotations { get; } = [0, 90, 180, 270];
 
-    /// <summary>Of the selected device, in degrees clockwise.</summary>
+    /// <summary>In degrees clockwise.</summary>
     public int? Rotation
     {
-        get => Device?.Rotation;
-        set { if (value is { } to && Device is { } device) _document.Rotate([device.Id], to - device.Rotation); }
+        get => Shared(Devices, d => (int?)d.Rotation);
+        set
+        {
+            if (value is not { } to) return;
+            var turns = Devices.GroupBy(d => to - d.Rotation, d => d.Id).ToList();
+            _document.AsOneStep(() => { foreach (var turn in turns) _document.Rotate(turn, turn.Key); });
+        }
     }
 
-    /// <summary>Whether part of the selected wire was moved by hand.</summary>
-    public bool HasPath => Wire?.Path is not null;
+    /// <summary>Whether part of a selected wire was moved by hand.</summary>
+    public bool HasPath => Wires.Any(w => w.Path is not null);
 
     public string WireNumber
     {
-        get => Wire?.Number ?? "";
+        get => Shared(Wires, w => w.Number) ?? "";
         set => Update(w => w with { Number = value.Trim() });
     }
 
     public CircuitType? Circuit
     {
-        get => Wire?.Circuit;
+        get => Shared(Wires, w => (CircuitType?)w.Circuit);
         set { if (value is { } circuit) Update(w => w with { Circuit = circuit }); }
     }
 
     public PipeService? Service
     {
-        get => Wire?.Service;
+        get => Shared(Wires, w => w.Service);
         set { if (value is { } service) Update(w => w with { Service = service }); }
     }
 
     /// <summary>Free text such as "1 1/8 in". Empty means not known.</summary>
     public string PipeSize
     {
-        get => Wire?.PipeSize ?? "";
+        get => Shared(Wires, w => w.PipeSize) ?? "";
         set => Update(w => w with { PipeSize = string.IsNullOrWhiteSpace(value) ? null : value.Trim() });
     }
 
     public decimal? Voltage
     {
-        get => (decimal?)Wire?.Voltage;
+        get => (decimal?)Shared(Wires, w => w.Voltage);
         set => Update(w => w with { Voltage = (double?)value });
     }
 
@@ -87,7 +123,7 @@ public sealed class DiagramSelection : INotifyPropertyChanged
     /// <exception cref="FormatException">The text is not a wire size.</exception>
     public string Size
     {
-        get => Wire?.Size?.ToString(CultureInfo.CurrentCulture) ?? "";
+        get => Shared(Wires, w => w.Size)?.ToString(CultureInfo.CurrentCulture) ?? "";
         set
         {
             WireSize? size = string.IsNullOrWhiteSpace(value) ? null : WireSize.Parse(value, CultureInfo.CurrentCulture);
@@ -98,18 +134,20 @@ public sealed class DiagramSelection : INotifyPropertyChanged
     /// <summary>The wire's own color code, or "" when it follows the profile.</summary>
     public string? ColorOverride
     {
-        get => Wire is { } wire ? wire.ColorOverride ?? "" : null;
+        get => Shared(Wires, w => w.ColorOverride ?? "");
         set { if (value is not null) Update(w => w with { ColorOverride = value == "" ? null : value }); }
     }
 
     /// <summary>The resulting color, and the profile when that decides it.</summary>
-    public string? ColorText => Wire is not { } wire ? null : wire.ColorOverride is not null ? wire.IsPipe ? "Color set for this pipe" : "Color set for this wire"
+    public string? ColorText => Shared(Wires, TextOfColor);
+
+    private string TextOfColor(DiagramWire wire) => wire.ColorOverride is not null ? wire.IsPipe ? "Color set for this pipe" : "Color set for this wire"
         : wire.Service is { } service ? $"{PipeServices.Of(service).Color} for its service (not from a standard)"
         : $"{_document.State.ColorOf(wire)} from profile: {_document.ColorProfile.Name}{(_document.ColorProfile.IsExample ? " (example, not from a standard)" : "")}";
 
     public decimal? WireLength
     {
-        get => (decimal?)Wire?.Length;
+        get => (decimal?)Shared(Wires, w => w.Length);
         set => Update(w => w with { Length = (double?)value });
     }
 
@@ -117,31 +155,31 @@ public sealed class DiagramSelection : INotifyPropertyChanged
     public string TextContent
     {
         get => Text?.Text ?? "";
-        set => Update(t => t with { Text = value });
+        set { if (Text is { } text) _document.UpdateText(text.Id, t => t with { Text = value }); }
     }
 
     public decimal? TextFontSize
     {
-        get => (decimal?)Text?.FontSize;
+        get => (decimal?)Shared(Texts, t => (double?)t.FontSize);
         set { if (value is { } size) Update(t => t with { FontSize = (double)size }); }
     }
 
     /// <summary>Null when the text is as wide as its longest line.</summary>
     public decimal? TextWidth
     {
-        get => (decimal?)Text?.Width;
+        get => (decimal?)Shared(Texts, t => t.Width);
         set => Update(t => t with { Width = (double?)value });
     }
 
     public bool IsTextBold
     {
-        get => Text is { IsBold: true };
+        get => HasTexts && Texts.All(t => t.IsBold);
         set => Update(t => t with { IsBold = value });
     }
 
     public bool HasTextFrame
     {
-        get => Text is { HasFrame: true };
+        get => HasTexts && Texts.All(t => t.HasFrame);
         set => Update(t => t with { HasFrame = value });
     }
 
@@ -150,16 +188,23 @@ public sealed class DiagramSelection : INotifyPropertyChanged
         _document = document;
         var known = document.Devices.Select(d => d.Id).Concat(document.Wires.Select(w => w.Id)).Concat(document.Texts.Select(t => t.Id)).ToHashSet();
         _ids = ids.Where(known.Contains).ToHashSet();
+        Devices = document.State.Devices.FindAll(d => _ids.Contains(d.Id));
+        Wires = document.State.Wires.FindAll(w => _ids.Contains(w.Id));
+        Texts = document.State.Texts.FindAll(t => _ids.Contains(t.Id));
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(null));
     }
 
     private void Update(Func<DiagramText, DiagramText> change)
     {
-        if (Text is { } text) _document.UpdateText(text.Id, change);
+        var texts = Texts;
+        _document.AsOneStep(() => { foreach (var text in texts) _document.UpdateText(text.Id, change); });
     }
 
     private void Update(Func<DiagramWire, DiagramWire> change)
     {
-        if (Wire is { } wire) _document.UpdateWire(wire.Id, change);
+        // Wires and pipes have different properties, so nothing is changed when both are selected.
+        if (!HasWires && !HasPipes) return;
+        var chosen = Wires.Select(w => w.Id).ToHashSet();
+        _document.UpdateWires(w => chosen.Contains(w.Id) ? change(w) : w);
     }
 }

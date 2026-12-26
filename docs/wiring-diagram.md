@@ -22,6 +22,13 @@ numbers, circuits, voltages, sizes and colors.
 | Resize with the window | By itself. A drawing shown whole stays whole; a zoomed one scales around the middle of the view |
 | Rotate, delete, zoom from a menu | Right-click a device, a wire or an empty place |
 | Undo, redo, delete | Ctrl+Z, Ctrl+Y, Del |
+| Copy, cut, paste, duplicate | Ctrl+C, Ctrl+X, Ctrl+V, Ctrl+D, or the right-click menu. **Paste here** puts it at the mouse |
+| Move the end of a wire | Select the wire and drag the small circle near its end to another terminal |
+| Put a device into a wire | Place it on the wire. The wire lights up when it goes in |
+| Change several things at once | Select them. The inspector shows what they share, and **Several values** where they differ |
+| Line up, space evenly | Select two or more, then right-click, **Arrange** |
+| Find and replace | Ctrl+H finds in tags, wire numbers and texts. F3 and Shift+F3 step through |
+| See what a check is about | Click it in the inspector |
 
 More keys: R and Shift+R rotate the selection, F2 or Enter edits the selected text, Ctrl+A selects everything, Enter in the device list adds the device, and Escape stops a drag or **Pan**.
 
@@ -30,6 +37,37 @@ Devices on any diagram can be turned by 90, 180 or 270 degrees: **Rotate** in th
 
 Drag any straight part of a wire to move it: `WiringDocument.MoveWirePart`. It stays there, is saved and can be undone, and
 the other wires make way. **Route automatically** in the inspector takes it back.
+
+## Copy and paste
+
+What you copy is the selected devices and texts, with the wires between those devices. It can go to another drawing, project or program that uses this control, when the library there has the devices.
+
+- A tag that is in use becomes the next free one. The coil and contacts of a relay that are copied together stay one relay. A wire number that is in use gets a new one too.
+- An [off-page reference](projects.md) keeps its name, so that the copy joins the same potential.
+- What a user entered for a component in a project, such as another part number, is not copied.
+
+```csharp
+string? part = document.Copy(Diagram.Selection.Ids);                         // null without a device or text
+IReadOnlyList<string> added = other.Paste(part!, library, new Vector(0, 200)); // one undo step
+document.Duplicate(added, new Vector(400, 0));
+```
+
+`Diagram.CopySelection()`, `Paste()` and `DuplicateSelection()` do what the keys do.
+
+## Change what is there
+
+```csharp
+document.Reconnect(wire.Id, wire.From, new(other.Id, "X1"));        // keeps number, size and color
+document.InsertInWire(wire.Id, new(fuse.Id, "1"), new(fuse.Id, "2")); // both halves keep size and color
+document.Align(ids, DiagramAlignment.Center);
+document.Distribute(ids, Orientation.Vertical);
+document.Replace("-K1", "-K7");                                     // tags, wire numbers and texts
+```
+
+- Beyond a fuse or contact the potential is another one, so the wires there get the next free number. Beyond a terminal they keep theirs.
+- By mouse, a device goes into a wire when two of its terminals face each other along the wire. Turn it with R first if it lies across. One that is drawn as a box stays beside the wire.
+- `Replace` in the bar changes every symbol with the same tag together. When a new tag is in use by another device, the bar says so, because the two then count as one.
+- A moved wire end keeps the wire's number, also at another potential. `RenumberWires` of a [project](projects.md) sets the numbers right.
 
 ## The document
 
@@ -91,13 +129,19 @@ loading needs a library that has the same devices: add your own before you load,
 ```
 
 For an app with several sheets, the diagram has `Zones` (column or line numbers at the frame), `DeviceNote` (text under a tag,
-such as a cross-reference), `DiagramPrinter.CreatePage`, and on `WiringDocument` the hooks `TagFormat`, `OtherTags` and
-`OtherWireNumbers`, plus `SetTags` and `UpdateWires` for many changes in one undo step.
+such as a cross-reference), `DiagramPrinter.CreatePage`, and on `WiringDocument` the hooks `TagFormat`, `OtherTags`,
+`OtherWireNumbers` and `KeepsDataOf` (an id for which the app still has data), plus `SetTags` and `UpdateWires` for many changes in one undo step.
 
-To show a diagram without editing tools, take the panels away. The drawing itself can still be edited.
+To only show a diagram, make it read-only. The user can look, select, find, copy, print and export, and your code can still change it. Entries of your own in `DeviceMenu` stay, so leave out those that edit.
 
 ```xml
-<ui:UiWiringDiagram ShowDevices="False" ShowInspector="False" />
+<ui:UiWiringDiagram IsReadOnly="True" ShowInspector="False" />
+```
+
+`Diagram.GoTo(ids)` selects things and moves the view there, such as for a row in a list of findings. `ItemActivated` says that the user double-clicked a device or wire, or pressed Enter with one selected:
+
+```csharp
+Diagram.ItemActivated += (_, e) => { if (e.Device is { } device) ShowDataSheet(device.Definition); };
 ```
 
 `UiDiagramInspector` is the panel with the settings, checks and sheet by itself, to put it elsewhere, such as in a pane of a [dock host](docking.md):
@@ -217,12 +261,18 @@ the page, devices under the legend, and a legend that does not fit.
 
 ## Print and export
 
-`ShowPrintButton` prints at true size on the sheet, and `ShowExportButton` saves a picture. From code:
+`ShowPrintButton` prints at true size on the sheet, and `ShowExportButton` saves a picture or a file for a CAD program. From code:
 
 ```csharp
 UiExport.Save(Diagram, "panel.png");
+UiExport.Save(Diagram, "panel.svg");                           // sharp at any scale, with texts as texts
+UiExport.Save(Diagram, "panel.dxf");                           // for CAD programs, 1 unit is 1 mm
+DiagramPrinter.WriteSvg(document, stream);                     // also without the control
 FrameworkElement page = DiagramPrinter.CreatePage(document);   // for a document of your own
 ```
+
+Both files keep the wires, devices, numbers, texts and so on in layers of their own. DXF is an old and simple format that nearly every CAD program reads. It gets lines and texts, not
+parts of a CAD library: line widths, fills and a logo are left out, colors are the nearest numbered ones, and a striped wire has its first color. The color code beside the wire is complete.
 
 More in [Reports, printing and export](reports.md).
 

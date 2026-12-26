@@ -120,11 +120,12 @@ public sealed record DiagramState(ImmutableList<DiagramDevice> Devices, Immutabl
 /// The devices, wires and texts of a diagram, with undo. Every edit goes through a method here and is one undo step;
 /// an edit that changes nothing adds no step. Its lists and undo state can be bound to.
 /// </summary>
-public sealed class WiringDocument : INotifyPropertyChanged
+public sealed partial class WiringDocument : INotifyPropertyChanged
 {
     private readonly Stack<DiagramState> _undo = new();
     private readonly Stack<DiagramState> _redo = new();
     private double _gridSize = 10;
+    private int _lastDevice;
     private IReadOnlyList<DeviceListEntry>? _deviceList;
     private IReadOnlyList<WireListEntry>? _wireList;
     private IReadOnlyList<TerminalListEntry>? _terminalList;
@@ -132,7 +133,18 @@ public sealed class WiringDocument : INotifyPropertyChanged
     private IReadOnlyList<PipeListEntry>? _pipeList;
 
     public WiringDocument() { }
-    internal WiringDocument(DiagramState state) => State = state;
+    /// <param name="lastDevice">See <see cref="LastDevice"/>.</param>
+    internal WiringDocument(DiagramState state, int lastDevice = 0) => (State, _lastDevice) = (state, Math.Max(lastDevice, HighestDevice(state)));
+
+    /// <summary>
+    /// The highest number that the id of a device ever had here, also one that is deleted. Data that an app keeps by id must not go to another device,
+    /// so ids are never used again. Null when the devices of the drawing say it themselves.
+    /// </summary>
+    internal int? LastDevice => _lastDevice > HighestDevice(State) ? _lastDevice : null;
+    internal const int MaxDevice = 1_000_000_000;
+
+    private static int HighestDevice(DiagramState state) => state.Devices
+        .Select(d => d.Id.StartsWith('d') && int.TryParse(d.Id.AsSpan(1), NumberStyles.None, CultureInfo.InvariantCulture, out var n) && n <= MaxDevice ? n : 0).DefaultIfEmpty().Max();
 
     public DiagramState State { get; private set; } = DiagramState.Empty;
     public IReadOnlyList<DiagramDevice> Devices => State.Devices;
@@ -170,6 +182,8 @@ public sealed class WiringDocument : INotifyPropertyChanged
     public Func<IEnumerable<string>>? OtherTags { get; set; }
     /// <summary>Wire numbers used outside this diagram. New wires do not take them.</summary>
     public Func<IEnumerable<string>>? OtherWireNumbers { get; set; }
+    /// <summary>Whether the app still keeps data for a deleted device with this id. A new device does not take it then.</summary>
+    public Func<string, bool>? KeepsDataOf { get; set; }
     /// <summary>Makes the n-th tag of a device kind. Null gives -K1, -K2. The result must differ for each n.</summary>
     public Func<DeviceDefinition, int, string>? TagFormat { get; set; }
 
@@ -289,7 +303,7 @@ public sealed class WiringDocument : INotifyPropertyChanged
     /// <summary>Places a device. Without a tag it gets the next free one, such as -K2.</summary>
     public DiagramDevice AddDevice(DeviceDefinition definition, Point position, string? tag = null)
     {
-        var device = new DiagramDevice(NewId("d", State.Devices.Select(d => d.Id)), definition, Snap(position),
+        var device = new DiagramDevice(NewDeviceId(), definition, Snap(position),
             tag ?? NextTag(definition));
         Commit(State with { Devices = State.Devices.Add(device) });
         return device;
@@ -384,18 +398,20 @@ public sealed class WiringDocument : INotifyPropertyChanged
     });
 
     /// <summary>Null when a wire can join these terminals, otherwise the reason it cannot.</summary>
-    public string? WhyNotConnect(TerminalRef from, TerminalRef to)
+    public string? WhyNotConnect(TerminalRef from, TerminalRef to) => WhyNotJoin(State, from, to);
+
+    private static string? WhyNotJoin(DiagramState state, TerminalRef from, TerminalRef to)
     {
-        if (State.FindTerminal(from) is not { } a || State.FindTerminal(to) is not { } b) return "There is no such terminal.";
+        if (state.FindTerminal(from) is not { } a || state.FindTerminal(to) is not { } b) return "There is no such terminal.";
         if (from == to) return "A wire needs two different terminals.";
         if (a.Signal != b.Signal && (a.Signal == SignalType.Pipe || b.Signal == SignalType.Pipe)) return "A pipe port only joins another pipe port.";
-        if (State.Wires.Any(w => w.Touches(from) && w.Touches(to))) return "These terminals are already connected.";
+        if (state.Wires.Any(w => w.Touches(from) && w.Touches(to))) return "These terminals are already connected.";
         if (a.Signal == SignalType.Pipe)
-            return State.Wires.Any(w => w.Touches(from) || w.Touches(to)) ? "A port takes one pipe. Put a tee in the pipe to branch off." : null;
+            return state.Wires.Any(w => w.Touches(from) || w.Touches(to)) ? "A port takes one pipe. Put a tee in the pipe to branch off." : null;
         if (a.Signal != SignalType.ExpansionBus && b.Signal != SignalType.ExpansionBus) return null;
         if (a.Signal != b.Signal) return "The expansion connector only joins another expansion connector.";
         if (from.DeviceId == to.DeviceId) return "A module cannot be joined to itself.";
-        return State.Wires.Any(w => w.Touches(from) || w.Touches(to))
+        return state.Wires.Any(w => w.Touches(from) || w.Touches(to))
             ? "An expansion connector joins one module only." : null;
     }
 
@@ -581,6 +597,15 @@ public sealed class WiringDocument : INotifyPropertyChanged
         RaiseChanged();
     }
 
+    private string NewDeviceId()
+    {
+        var taken = State.Devices.Select(d => d.Id).ToHashSet();
+        string id;
+        do id = "d" + ++_lastDevice;
+        while (taken.Contains(id) || KeepsDataOf?.Invoke(id) == true);
+        return id;
+    }
+
     private static string NewId(string prefix, IEnumerable<string> used)
     {
         var taken = used.ToHashSet();
@@ -589,11 +614,12 @@ public sealed class WiringDocument : INotifyPropertyChanged
         return prefix + n;
     }
 
-    private string NextTag(DeviceDefinition definition)
+    private string NextTag(DeviceDefinition definition) => FreeTag(definition, State.Devices.Select(d => d.Tag).Concat(OtherTags?.Invoke() ?? []).ToHashSet());
+
+    private string FreeTag(DeviceDefinition definition, HashSet<string> used)
     {
         // Fittings such as a tee have no tag.
         if (definition.TagPrefix == "") return "";
-        var used = State.Devices.Select(d => d.Tag).Concat(OtherTags?.Invoke() ?? []).ToHashSet();
         // Piping drawings write SV-1 where wiring diagrams write -Y1.
         var format = TagFormat ?? ((d, n) => d.Terminals.Any(t => t.Signal == SignalType.Pipe) ? $"{d.TagPrefix}-{n}" : $"-{d.TagPrefix}{n}");
         var n = 1;
@@ -601,7 +627,8 @@ public sealed class WiringDocument : INotifyPropertyChanged
         return format(definition, n);
     }
 
-    private string NextNumber() => (State.Wires.Select(w => w.Number).Concat(OtherWireNumbers?.Invoke() ?? [])
-        .Select(number => int.TryParse(number, NumberStyles.None, CultureInfo.InvariantCulture, out var n) ? n : 0)
-        .DefaultIfEmpty().Max() + 1).ToString(CultureInfo.InvariantCulture);
+    private string NextNumber() => (HighestNumber(State.Wires.Select(w => w.Number).Concat(OtherWireNumbers?.Invoke() ?? [])) + 1).ToString(CultureInfo.InvariantCulture);
+
+    private static int HighestNumber(IEnumerable<string> numbers) =>
+        numbers.Select(number => int.TryParse(number, NumberStyles.None, CultureInfo.InvariantCulture, out var n) ? n : 0).DefaultIfEmpty().Max();
 }

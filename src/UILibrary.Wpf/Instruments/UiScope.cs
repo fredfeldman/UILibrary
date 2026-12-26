@@ -161,7 +161,9 @@ public class UiScope : UiInstrument
             var back = i - 1;
             while (back > channel.First && channel[back] * sign is var value && value >= level - noise && value <= level + noise) back--;
             var time = (i - 1 + (level - below) / (above - below)) / channel.SamplesPerSecond;
-            if (channel[back] * sign < level - noise && time > _searched) return time;
+            if (channel[back] * sign < level - noise) return time > _searched ? time : null;
+            // The crossings between lead back to the same place. Looking at each would take minutes when a quiet input has nothing but noise.
+            i = back + 1;
         }
         return null;
     }

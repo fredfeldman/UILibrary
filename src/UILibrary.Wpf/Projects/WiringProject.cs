@@ -33,6 +33,7 @@ public class WiringProject
     private readonly Dictionary<string, string> _ioComments = [];
     private readonly List<string> _details = [];
     private ProjectIndex? _index;
+    private int _lastSheet;
 
     public WiringProject(DeviceLibrary library)
     {
@@ -92,9 +93,12 @@ public class WiringProject
         var document = sheet.Document;
         document.OtherTags = () => _sheets.Where(s => s != sheet).SelectMany(s => s.Document.Devices).Select(d => d.Tag);
         document.OtherWireNumbers = () => _sheets.Where(s => s != sheet).SelectMany(s => s.Document.Wires).Select(w => w.Number);
+        // What was entered for a deleted device stays, so that undo brings it back.
+        document.KeepsDataOf = id => KeepsData($"{sheet.Id}/{id}");
         document.TagFormat = (definition, number) => Conventions.TagOf(Convention, definition, number);
         document.Changed += OnSheetEdited;
         _sheets.Add(sheet);
+        if (sheet.Id.StartsWith('s') && int.TryParse(sheet.Id.AsSpan(1), NumberStyles.None, CultureInfo.InvariantCulture, out var n) && n <= WiringDocument.MaxDevice) _lastSheet = Math.Max(_lastSheet, n);
         return sheet;
     }
 
@@ -501,9 +505,18 @@ public class WiringProject
 
     private string NewSheetId()
     {
-        var n = _sheets.Count + 1;
-        while (_sheets.Any(s => s.Id == "s" + n)) n++;
-        return "s" + n;
+        // Never one that a removed sheet had, because what was entered for its components may still be there.
+        string id;
+        do id = "s" + ++_lastSheet;
+        while (_sheets.Any(s => s.Id == id) || KeepsData(id));
+        return id;
+    }
+
+    /// <summary>Whether there is anything for a component, by its key, or for one on a sheet, by the sheet's id.</summary>
+    private bool KeepsData(string id)
+    {
+        bool IsOf(string key) => key.StartsWith(id, StringComparison.Ordinal) && (key.Length == id.Length || key[id.Length] is '/' or ':');
+        return _parts.Keys.Any(IsOf) || _ioComments.Keys.Any(IsOf) || _details.Exists(IsOf) || Layout.State.Items.Exists(i => IsOf(i.Key));
     }
 
     /// <summary>What the title block of a sheet says, on drawings and printed pages.</summary>

@@ -30,7 +30,7 @@ public class UiTrendChart : UiTimeChart
         get
         {
             var latest = Series.Where(s => s.Count > 0).Select(s => $"{s.Name} {ValueText(s[^1].Value)}").ToArray();
-            return latest.Length == 0 ? "No data" : string.Join(", ", latest) + LookingBack;
+            return latest.Length == 0 ? UiTexts.Get("No data") : string.Join(", ", latest) + LookingBack;
         }
     }
 
@@ -41,7 +41,7 @@ public class UiTrendChart : UiTimeChart
         var filled = Series.Where(s => s.Count > 0).ToArray();
         if (!FindTime() || filled.Length == 0)
         {
-            var empty = Text("No data", FontSize, SecondaryBrush);
+            var empty = Text(UiTexts.Get("No data"), FontSize, SecondaryBrush);
             context.DrawText(empty, new Point((size.Width - empty.Width) / 2, (size.Height + top - empty.Height) / 2));
             return;
         }

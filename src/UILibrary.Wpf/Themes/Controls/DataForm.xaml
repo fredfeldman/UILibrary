@@ -1,5 +1,6 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:t="clr-namespace:UILibrary.Wpf"
                     xmlns:ui="clr-namespace:UILibrary.Wpf.Controls">
   <ResourceDictionary.MergedDictionaries>
     <ResourceDictionary Source="/UILibrary.Wpf;component/Themes/Controls/PropertyGrid.xaml" />
@@ -56,10 +57,10 @@
           <DockPanel Background="{TemplateBinding Background}">
             <DockPanel x:Name="Bar" DockPanel.Dock="Bottom" Margin="0,8,0,0" LastChildFill="False">
               <StackPanel x:Name="Browse" Orientation="Horizontal">
-                <Button x:Name="PART_Previous" Width="36" Padding="0" ui:UiIcon.Glyph="{x:Static ui:Glyphs.ChevronLeft}" ToolTip="Previous" AutomationProperties.Name="Previous" />
+                <Button x:Name="PART_Previous" Width="36" Padding="0" ui:UiIcon.Glyph="{x:Static ui:Glyphs.ChevronLeft}" ToolTip="{t:Text 'Previous'}" AutomationProperties.Name="{t:Text 'Previous'}" />
                 <TextBlock Margin="10,0" VerticalAlignment="Center" Foreground="{DynamicResource Ui.Brush.TextSecondary}"
                            Text="{TemplateBinding PositionText}" AutomationProperties.LiveSetting="Polite" />
-                <Button x:Name="PART_Next" Width="36" Padding="0" ui:UiIcon.Glyph="{x:Static ui:Glyphs.ChevronRight}" ToolTip="Next" AutomationProperties.Name="Next" />
+                <Button x:Name="PART_Next" Width="36" Padding="0" ui:UiIcon.Glyph="{x:Static ui:Glyphs.ChevronRight}" ToolTip="{t:Text 'Next'}" AutomationProperties.Name="{t:Text 'Next'}" />
               </StackPanel>
               <StackPanel x:Name="Buttons" DockPanel.Dock="Right" Orientation="Horizontal">
                 <Button x:Name="PART_Save" MinWidth="90" Style="{DynamicResource Ui.Button.Primary}" Content="{TemplateBinding SaveText}" IsEnabled="{TemplateBinding HasChanges}" />

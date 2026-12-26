@@ -18,6 +18,8 @@ public sealed record DevicePickerMemory(IReadOnlyList<string> Favorites, IReadOn
 public sealed class DevicePickerGroup(string name) : INotifyPropertyChanged
 {
     public string Name { get; } = name;
+    /// <summary>The name that the user sees. The groups of the control itself can have it in another language.</summary>
+    public string Title { get; } = name switch { UiDevicePicker.FavoritesGroup => UiTexts.Get("Favorites"), UiDevicePicker.RecentGroup => UiTexts.Get("Recently used"), _ => name };
     public int Count { get; internal set => Set(ref field, value, nameof(Count)); }
     public bool IsOpen { get; internal set => Set(ref field, value, nameof(IsOpen)); }
     public event PropertyChangedEventHandler? PropertyChanged;
@@ -28,7 +30,7 @@ public sealed class DevicePickerGroup(string name) : INotifyPropertyChanged
         field = value;
         PropertyChanged?.Invoke(this, new(property));
     }
-    public override string ToString() => $"{Name}, {Count}";
+    public override string ToString() => $"{Title}, {Count}";
 }
 
 /// <summary>A device in a <see cref="UiDevicePicker"/>.</summary>
@@ -39,11 +41,25 @@ public sealed record DevicePickerItem(string Group, DeviceDefinition Device, str
     {
         get
         {
-            var name = Device.Terminals.Count > 0 && Device.Terminals.All(t => t.Signal == SignalType.Pipe) ? "port" : "terminal";
-            return $"{Device.Terminals.Count} {name}{(Device.Terminals.Count == 1 ? "" : "s")}";
+            var count = Device.Terminals.Count;
+            return count > 0 && Device.Terminals.All(t => t.Signal == SignalType.Pipe) ? count == 1 ? UiTexts.Get("1 port") : UiTexts.Fill($"{count} ports")
+                : count == 1 ? UiTexts.Get("1 terminal") : UiTexts.Fill($"{count} terminals");
         }
     }
     public override string ToString() => Device.Name;
+}
+
+/// <summary>Writes the two makes that are none in the language of the user.</summary>
+internal sealed class MakeName : System.Windows.Data.IValueConverter
+{
+    public static MakeName Instance { get; } = new();
+    public object? Convert(object? value, Type targetType, object? parameter, System.Globalization.CultureInfo culture) => value switch
+    {
+        UiDevicePicker.AllMakes => UiTexts.Get("All makes"),
+        UiDevicePicker.GeneralSymbols => UiTexts.Get("General symbols"),
+        _ => value,
+    };
+    public object ConvertBack(object? value, Type targetType, object? parameter, System.Globalization.CultureInfo culture) => throw new NotSupportedException();
 }
 
 /// <summary>

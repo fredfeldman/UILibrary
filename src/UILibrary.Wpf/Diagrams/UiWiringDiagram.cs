@@ -260,7 +260,7 @@ public partial class UiWiringDiagram : Control
         _surface?.EndTextEdit();
         IsPlacingText = true;
         _surface?.Focus(); // for Escape
-        SetStatus("Click where the text goes, or drag to set its width  ·  Esc stops");
+        SetStatus(UiTexts.Get("Click where the text goes, or drag to set its width  ·  Esc stops"));
         PlacingChanged?.Invoke(this, EventArgs.Empty);
     }
 
@@ -289,11 +289,11 @@ public partial class UiWiringDiagram : Control
         PlacingChanged?.Invoke(this, EventArgs.Empty);
     }
 
-    internal void ShowPlacingHelp() => SetStatus($"Click on the drawing to place {Placing?.Name}  ·  Shift+click for several  ·  R turns it  ·  Esc stops");
+    internal void ShowPlacingHelp() => SetStatus(UiTexts.Fill($"Click on the drawing to place {Placing?.Name}  ·  Shift+click for several  ·  R turns it  ·  Esc stops"));
 
     private void ChooseLogo()
     {
-        var dialog = new Microsoft.Win32.OpenFileDialog { Title = "Choose a logo", Filter = "Images (*.png;*.jpg;*.jpeg)|*.png;*.jpg;*.jpeg" };
+        var dialog = new Microsoft.Win32.OpenFileDialog { Title = UiTexts.Get("Choose a logo"), Filter = "Images (*.png;*.jpg;*.jpeg)|*.png;*.jpg;*.jpeg" };
         if (dialog.ShowDialog(Window.GetWindow(this)) == true) SheetEditor.LoadLogo(dialog.FileName);
     }
 
@@ -309,12 +309,12 @@ public partial class UiWiringDiagram : Control
             return _partsWindow;
         }
         var project = Document.Legend?.Details.Find(d => d.Name == "Project")?.Value;
-        var list = new UiPartsList { BorderThickness = new Thickness(0), Title = "Parts list: " + (string.IsNullOrWhiteSpace(project) ? Title ?? "drawing" : project) };
+        var list = new UiPartsList { BorderThickness = new Thickness(0), Title = UiTexts.Get("Parts list: ") + (string.IsNullOrWhiteSpace(project) ? Title ?? "drawing" : project) };
         list.SetBinding(UiPartsList.DocumentProperty, new Binding(nameof(Document)) { Source = this });
         list.SelectionChanged += (_, _) => { if (list.SelectedItems.Count > 0) Select(list.SelectedItems.OfType<PartsListEntry>().SelectMany(p => p.DeviceIds)); };
         _partsWindow = new Controls.UiWindow
         {
-            Title = "Parts list", Width = 1000, Height = 560, MinWidth = 560, MinHeight = 260, Content = list,
+            Title = UiTexts.Get("Parts list"), Width = 1000, Height = 560, MinWidth = 560, MinHeight = 260, Content = list,
             Owner = Window.GetWindow(this), WindowStartupLocation = WindowStartupLocation.CenterOwner,
         };
         Theming.ThemeManager.Share(this, _partsWindow);
@@ -331,14 +331,14 @@ public partial class UiWiringDiagram : Control
 
     /// <summary>Shows a message in the footer. Null shows the totals.</summary>
     internal void SetStatus(string? text) => SetValue(StatusTextKey, text ?? Totals()
-        + (Selection.Count > 0 ? $"  ·  {Selection.Count} selected" : ""));
+        + (Selection.Count > 0 ? UiTexts.Fill($"  ·  {Selection.Count} selected") : ""));
 
     private string Totals()
     {
         var pipes = Document.Wires.Count(w => w.IsPipe);
         var wires = Document.Wires.Count - pipes;
-        return $"{Document.Devices.Count} devices" + (wires > 0 || pipes == 0 ? $"  ·  {wires} wires" : "") + (pipes > 0 ? $"  ·  {pipes} pipes" : "")
-            + (Document.Texts.Count > 0 ? $"  ·  {Document.Texts.Count} text{(Document.Texts.Count == 1 ? "" : "s")}" : "");
+        return UiTexts.Fill($"{Document.Devices.Count} devices") + (wires > 0 || pipes == 0 ? UiTexts.Fill($"  ·  {wires} wires") : "") + (pipes > 0 ? UiTexts.Fill($"  ·  {pipes} pipes") : "")
+            + (Document.Texts.Count > 0 ? "  ·  " + (Document.Texts.Count == 1 ? UiTexts.Get("1 text") : UiTexts.Fill($"{Document.Texts.Count} texts")) : "");
     }
 
     private static void OnDocumentChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)

@@ -164,6 +164,6 @@ public class UiFrequencyReadout : RangeBase
     {
         protected override string GetClassNameCore() => nameof(UiFrequencyReadout);
         protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Spinner;
-        protected override string GetNameCore() => base.GetNameCore() is { Length: > 0 } name ? name : "Frequency in Hz";
+        protected override string GetNameCore() => base.GetNameCore() is { Length: > 0 } name ? name : UiTexts.Get("Frequency in Hz");
     }
 }

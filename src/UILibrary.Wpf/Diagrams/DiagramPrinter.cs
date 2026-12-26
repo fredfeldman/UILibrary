@@ -53,7 +53,7 @@ public static class DiagramPrinter
     }
 
     private static string TitleOf(WiringDocument document) =>
-        string.Join(", ", document.Legend?.Details.Select(d => d.Value).Where(v => !string.IsNullOrWhiteSpace(v)) ?? []) is { Length: > 0 } title ? title : "Diagram";
+        string.Join(", ", document.Legend?.Details.Select(d => d.Value).Where(v => !string.IsNullOrWhiteSpace(v)) ?? []) is { Length: > 0 } title ? title : UiTexts.Get("Diagram");
 
     private static WiringDiagramSurface CreateSurface(WiringDocument document, SheetZones? zones, Func<DiagramDevice, string?>? deviceNote)
     {

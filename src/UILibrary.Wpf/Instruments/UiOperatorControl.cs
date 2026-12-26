@@ -129,7 +129,7 @@ public class UiSelectorSwitch : UiOperatorControl
 
     private string NameOf(int position) => position >= 0 && position < Positions.Count ? Positions[position] : (position + 1).ToString();
     private protected override bool? Answer => ConfirmedPosition is { } confirmed ? confirmed == Position : null;
-    private protected override string StateWords => State switch { RequestState.Waiting => "Waiting", RequestState.Failed => $"Machine in {NameOf(ConfirmedPosition ?? 0)}", RequestState.Confirmed => "Confirmed", _ => "" };
+    private protected override string StateWords => State switch { RequestState.Waiting => UiTexts.Get("Waiting"), RequestState.Failed => UiTexts.Fill($"Machine in {NameOf(ConfirmedPosition ?? 0)}"), RequestState.Confirmed => UiTexts.Get("Confirmed"), _ => "" };
     public override string Description => NameOf(Position) + (StateWords.Length > 0 ? ", " + StateWords : "");
     protected override Size NaturalSize => new(170, 150);
 
@@ -219,7 +219,7 @@ public class UiSelectorSwitch : UiOperatorControl
         public override object? GetPattern(PatternInterface pattern) => pattern == PatternInterface.Value ? this : base.GetPattern(pattern);
         protected override string GetClassNameCore() => nameof(UiSelectorSwitch);
         protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Custom;
-        protected override string GetLocalizedControlTypeCore() => "selector switch";
+        protected override string GetLocalizedControlTypeCore() => UiTexts.Get("selector switch");
         protected override string GetNameCore() => base.GetNameCore() is { Length: > 0 } name ? name : Switch.Label ?? "";
     }
 }
@@ -282,10 +282,10 @@ public class UiPushButton : UiOperatorControl
     }
     private protected override string StateWords => State switch
     {
-        RequestState.Waiting => "Waiting", RequestState.Confirmed => IsLit ? "On" : "Off",
-        RequestState.Failed => Action == PushButtonAction.Momentary ? "No answer" : IsLit ? "Still on" : "Still off", _ => IsConfirmed == false ? "Off" : "",
+        RequestState.Waiting => UiTexts.Get("Waiting"), RequestState.Confirmed => IsLit ? UiTexts.Get("On") : UiTexts.Get("Off"),
+        RequestState.Failed => Action == PushButtonAction.Momentary ? UiTexts.Get("No answer") : IsLit ? UiTexts.Get("Still on") : UiTexts.Get("Still off"), _ => IsConfirmed == false ? UiTexts.Get("Off") : "",
     };
-    public override string Description => StateWords.Length > 0 ? StateWords : IsOn ? "On" : "Off";
+    public override string Description => StateWords.Length > 0 ? StateWords : IsOn ? UiTexts.Get("On") : UiTexts.Get("Off");
     protected override Size NaturalSize => new(110, 130);
 
     protected override void Draw(DrawingContext context, Size size)

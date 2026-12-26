@@ -87,10 +87,10 @@ public class UiTreemap : UiChart
         get
         {
             var total = Total;
-            if (!(total > 0) || !double.IsFinite(total)) return "No data";
+            if (!(total > 0) || !double.IsFinite(total)) return UiTexts.Get("No data");
             string Say(TreemapItem item) => $"{item.Name} {ValueText(item.Size)}, {Percent(item.Size / total)}";
             var parts = Items.Where(i => i.Size > 0).OrderByDescending(i => i.Size).ToList();
-            return $"Total {ValueText(total)}: " + string.Join(", ", parts.Take(10).Select(Say)) + (parts.Count > 10 ? $", and {parts.Count - 10} more" : "");
+            return UiTexts.Fill($"Total {ValueText(total)}: ") + string.Join(", ", parts.Take(10).Select(Say)) + (parts.Count > 10 ? UiTexts.Fill($", and {parts.Count - 10} more") : "");
         }
     }
 
@@ -119,7 +119,7 @@ public class UiTreemap : UiChart
         if (!(total > 0) || !double.IsFinite(total))
         {
             _pointer = null;
-            var empty = Text("No data", FontSize, SecondaryBrush);
+            var empty = Text(UiTexts.Get("No data"), FontSize, SecondaryBrush);
             context.DrawText(empty, new Point((size.Width - empty.Width) / 2, (size.Height + top - empty.Height) / 2));
             return;
         }
@@ -154,7 +154,7 @@ public class UiTreemap : UiChart
         var chosen = Leaves.First(t => t.Item == _pointer);
         context.DrawRectangle(null, new Pen(Background ?? TipBrush, 4), Rect.Inflate(chosen.Place, -2, -2));
         context.DrawRectangle(null, new Pen(Foreground, 2), Rect.Inflate(chosen.Place, -1, -1));
-        DrawTip(context, new Point(chosen.Place.X + chosen.Place.Width / 2, 0), chosen.Path, [(null, "Value", ValueText(chosen.Item.Size)), (null, "Share", Percent(chosen.Item.Size / total))]);
+        DrawTip(context, new Point(chosen.Place.X + chosen.Place.Width / 2, 0), chosen.Path, [(null, UiTexts.Get("Value"), ValueText(chosen.Item.Size)), (null, UiTexts.Get("Share"), Percent(chosen.Item.Size / total))]);
 
         void Place(IEnumerable<TreemapItem> items, Rect room, string above, int? color)
         {

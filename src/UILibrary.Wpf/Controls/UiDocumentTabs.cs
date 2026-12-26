@@ -40,11 +40,11 @@ public class UiDocumentTabs : TabControl
     private ScrollViewer? _row;
 
     /// <summary>Closes the tab that it comes from, or else the selected one.</summary>
-    public static readonly RoutedUICommand CloseCommand = new("Close", nameof(CloseCommand), typeof(UiDocumentTabs), [new KeyGesture(Key.F4, ModifierKeys.Control)]);
+    public static readonly RoutedUICommand CloseCommand = new(UiTexts.Get("Close"), nameof(CloseCommand), typeof(UiDocumentTabs), [new KeyGesture(Key.F4, ModifierKeys.Control)]);
     /// <summary>Closes all tabs but the one that it comes from, or the selected one.</summary>
-    public static readonly RoutedUICommand CloseOthersCommand = new("Close others", nameof(CloseOthersCommand), typeof(UiDocumentTabs));
+    public static readonly RoutedUICommand CloseOthersCommand = new(UiTexts.Get("Close others"), nameof(CloseOthersCommand), typeof(UiDocumentTabs));
     /// <summary>Closes all tabs.</summary>
-    public static readonly RoutedUICommand CloseAllCommand = new("Close all", nameof(CloseAllCommand), typeof(UiDocumentTabs));
+    public static readonly RoutedUICommand CloseAllCommand = new(UiTexts.Get("Close all"), nameof(CloseAllCommand), typeof(UiDocumentTabs));
 
     static UiDocumentTabs()
     {
@@ -275,7 +275,7 @@ public class UiDocumentTab : TabItem
     {
         var menu = new ContextMenu();
         ThemeManager.Follow(this, menu);
-        foreach (var (command, keys) in new[] { (UiDocumentTabs.CloseCommand, "Ctrl+F4"), (UiDocumentTabs.CloseOthersCommand, ""), (UiDocumentTabs.CloseAllCommand, "") })
+        foreach (var (command, keys) in new[] { (UiDocumentTabs.CloseCommand, UiTexts.Get("Ctrl+F4")), (UiDocumentTabs.CloseOthersCommand, ""), (UiDocumentTabs.CloseAllCommand, "") })
             menu.Items.Add(new MenuItem { Command = command, CommandTarget = this, Header = command.Text, InputGestureText = keys });
         return menu;
     }

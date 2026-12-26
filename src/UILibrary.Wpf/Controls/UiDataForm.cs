@@ -67,9 +67,9 @@ public class UiDataForm : Control, IPropertyHost
     public static readonly DependencyProperty ColumnWidthProperty = DependencyProperty.Register(
         nameof(ColumnWidth), typeof(double), typeof(UiDataForm), new PropertyMetadata(260.0), value => (double)value is > 0 and < double.PositiveInfinity);
     public static readonly DependencyProperty SaveTextProperty = DependencyProperty.Register(
-        nameof(SaveText), typeof(string), typeof(UiDataForm), new PropertyMetadata("Save"));
+        nameof(SaveText), typeof(string), typeof(UiDataForm), new PropertyMetadata(UiTexts.Get("Save")));
     public static readonly DependencyProperty CancelTextProperty = DependencyProperty.Register(
-        nameof(CancelText), typeof(string), typeof(UiDataForm), new PropertyMetadata("Cancel"));
+        nameof(CancelText), typeof(string), typeof(UiDataForm), new PropertyMetadata(UiTexts.Get("Cancel")));
     public static readonly DependencyProperty SaveCommandProperty = DependencyProperty.Register(
         nameof(SaveCommand), typeof(ICommand), typeof(UiDataForm), new PropertyMetadata(null));
     private static readonly DependencyPropertyKey HasChangesKey = DependencyProperty.RegisterReadOnly(
@@ -336,7 +336,7 @@ public class UiDataForm : Control, IPropertyHost
     {
         var objects = Objects();
         var at = objects.IndexOf(Item);
-        SetValue(PositionTextKey, at < 0 ? $"{objects.Count} in all" : $"{at + 1} of {objects.Count}");
+        SetValue(PositionTextKey, at < 0 ? UiTexts.Fill($"{objects.Count} in all") : UiTexts.Fill($"{at + 1} of {objects.Count}"));
         if (_previous is not null) _previous.IsEnabled = at > 0;
         if (_next is not null) _next.IsEnabled = at < objects.Count - 1;
     }

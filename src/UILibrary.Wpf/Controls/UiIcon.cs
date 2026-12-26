@@ -50,6 +50,9 @@ public static class Glyphs
     public const string Reveal = "\uE7B3";
     public const string Save = "\uE74E";
     public const string Search = "\uE721";
+    public const string Back = "\uE72B";
+    public const string Forward = "\uE72A";
+    public const string Rotate = "\uE7AD";
     public const string Settings = "\uE713";
     public const string Step = "\uE893";
     public const string Stop = "\uE71A";

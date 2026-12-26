@@ -185,8 +185,8 @@ public class UiDateRangeField : UiDropDownField
         SetValue(TextKey, (Start, End) switch
         {
             (null, null) => "",
-            (null, _) => $"Until {Show(End)}",
-            (_, null) => $"From {Show(Start)}",
+            (null, _) => UiTexts.Fill($"Until {Show(End)}"),
+            (_, null) => UiTexts.Fill($"From {Show(Start)}"),
             var (start, end) when start == end => Show(start),
             _ => $"{Show(Start)} – {Show(End)}",
         });
@@ -299,13 +299,13 @@ public sealed class UiDatePreset(string name, Func<DateTime, (DateTime Start, Da
 
     internal static UiDatePreset[] Usual { get; } =
     [
-        new("Today", today => (today, today)),
-        new("Yesterday", today => (today.AddDays(-1), today.AddDays(-1))),
-        new("Last 7 days", today => (today.AddDays(-6), today)),
-        new("Last 30 days", today => (today.AddDays(-29), today)),
-        new("This month", today => (Month(today), Month(today).AddMonths(1).AddDays(-1))),
-        new("Last month", today => (Month(today).AddMonths(-1), Month(today).AddDays(-1))),
-        new("This year", today => (new(today.Year, 1, 1), new(today.Year, 12, 31))),
+        new(UiTexts.Get("Today"), today => (today, today)),
+        new(UiTexts.Get("Yesterday"), today => (today.AddDays(-1), today.AddDays(-1))),
+        new(UiTexts.Get("Last 7 days"), today => (today.AddDays(-6), today)),
+        new(UiTexts.Get("Last 30 days"), today => (today.AddDays(-29), today)),
+        new(UiTexts.Get("This month"), today => (Month(today), Month(today).AddMonths(1).AddDays(-1))),
+        new(UiTexts.Get("Last month"), today => (Month(today).AddMonths(-1), Month(today).AddDays(-1))),
+        new(UiTexts.Get("This year"), today => (new(today.Year, 1, 1), new(today.Year, 12, 31))),
     ];
 
     private static DateTime Month(DateTime day) => new(day.Year, day.Month, 1);

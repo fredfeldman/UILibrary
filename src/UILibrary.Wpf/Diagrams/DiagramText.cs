@@ -43,10 +43,10 @@ public sealed record DiagramText(string Id, string Text, Point Position)
     internal string Summary => Text.Trim().Split('\n')[0].Trim() is var line && line.Length > 24 ? $"\"{line[..24].TrimEnd()}…\"" : $"\"{line}\"";
 
     internal string? WhyInvalid() =>
-        string.IsNullOrWhiteSpace(Text) ? "The text is empty."
-        : Text.Length > MaxLength ? $"A text has at most {MaxLength} characters."
-        : !double.IsFinite(Position.X) || !double.IsFinite(Position.Y) ? "The position of the text is not valid."
-        : !(FontSize is >= MinFontSize and <= MaxFontSize) ? $"The size of a text is {MinFontSize} to {MaxFontSize}."
-        : Width is { } width && !(width is >= MinWidth and <= MaxWidth) ? $"The width of a text is {MinWidth} to {MaxWidth}."
+        string.IsNullOrWhiteSpace(Text) ? UiTexts.Get("The text is empty.")
+        : Text.Length > MaxLength ? UiTexts.Fill($"A text has at most {MaxLength} characters.")
+        : !double.IsFinite(Position.X) || !double.IsFinite(Position.Y) ? UiTexts.Get("The position of the text is not valid.")
+        : !(FontSize is >= MinFontSize and <= MaxFontSize) ? UiTexts.Fill($"The size of a text is {MinFontSize} to {MaxFontSize}.")
+        : Width is { } width && !(width is >= MinWidth and <= MaxWidth) ? UiTexts.Fill($"The width of a text is {MinWidth} to {MaxWidth}.")
         : null;
 }

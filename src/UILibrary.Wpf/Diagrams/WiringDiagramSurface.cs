@@ -380,7 +380,7 @@ public partial class WiringDiagramSurface : FrameworkElement
         var state = _owner!.Document.State;
         if (_owner.Document.WithPartMoved(wire, part, Sideways(wire, part, delta)) is not { } next)
         {
-            _owner.SetStatus("This part of the wire is too short to move. Drag a longer one.");
+            _owner.SetStatus(UiTexts.Get("This part of the wire is too short to move. Drag a longer one."));
             return;
         }
         if (next.Wires.SequenceEqual(State.Wires)) return;

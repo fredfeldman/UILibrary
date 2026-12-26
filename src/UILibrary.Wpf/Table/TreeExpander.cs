@@ -64,6 +64,6 @@ internal sealed class TreeExpander : ToggleButton
         Width = paper ? 0 : 20;
         Margin = new Thickness(Math.Max(0, node.Level) * Indent - (paper ? 0 : 4), 0, paper ? 0 : 4, 0);
         SetCurrentValue(IsCheckedProperty, node.IsExpanded);
-        AutomationProperties.SetName(this, node.IsExpanded ? "Collapse" : "Expand");
+        AutomationProperties.SetName(this, node.IsExpanded ? UiTexts.Get("Collapse") : UiTexts.Get("Expand"));
     }
 }

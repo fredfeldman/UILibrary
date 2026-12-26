@@ -39,8 +39,8 @@ public class UiPressureEnthalpyDiagram : UiChart
     protected override Size NaturalSize => new(640, 420);
     private protected override bool IsPointing => _pointer is not null;
 
-    public override string Description => Shown is not { } refrigerant ? "No refrigerant" : ShownCycle is not { } cycle ? $"{refrigerant.Name}, no cycle"
-        : $"{refrigerant.Name}, {Texts.PressureText(cycle.Points[0].Pressure)} to {Texts.PressureText(cycle.Points[1].Pressure)}, superheat {Texts.DifferenceText(cycle.Superheat)}, " + (double.IsFinite(cycle.Subcooling) ? $"subcooling {Texts.DifferenceText(cycle.Subcooling)}, " : "") + $"COP {Number(cycle.Cop)}";
+    public override string Description => Shown is not { } refrigerant ? UiTexts.Get("No refrigerant") : ShownCycle is not { } cycle ? UiTexts.Fill($"{refrigerant.Name}, no cycle")
+        : UiTexts.Fill($"{refrigerant.Name}, {Texts.PressureText(cycle.Points[0].Pressure)} to {Texts.PressureText(cycle.Points[1].Pressure)}, superheat {Texts.DifferenceText(cycle.Superheat)}, ") + (double.IsFinite(cycle.Subcooling) ? UiTexts.Fill($"subcooling {Texts.DifferenceText(cycle.Subcooling)}, ") : "") + UiTexts.Fill($"COP {Number(cycle.Cop)}");
 
     private static string Number(double value) => value.ToString("0.0", CultureInfo.CurrentCulture);
 
@@ -56,7 +56,7 @@ public class UiPressureEnthalpyDiagram : UiChart
         context.DrawText(title, default);
         if (Shown is not { } refrigerant)
         {
-            var empty = Text("No refrigerant", FontSize, SecondaryBrush);
+            var empty = Text(UiTexts.Get("No refrigerant"), FontSize, SecondaryBrush);
             context.DrawText(empty, new Point((size.Width - empty.Width) / 2, (size.Height - empty.Height) / 2));
             return;
         }
@@ -66,15 +66,15 @@ public class UiPressureEnthalpyDiagram : UiChart
         if (size.Width - left - 8 < 40 || size.Height - top - 2 * line - 12 < 30) return;
         Plot = new Rect(left, top, size.Width - left - 8, size.Height - top - 2 * line - 12);
         SetAxes(refrigerant);
-        var unit = Text(Units == ChartUnits.Metric ? "Pressure, bar absolute" : "Pressure, psia", SmallSize, SecondaryBrush, maxWidth: size.Width);
+        var unit = Text(Units == ChartUnits.Metric ? UiTexts.Get("Pressure, bar absolute") : UiTexts.Get("Pressure, psia"), SmallSize, SecondaryBrush, maxWidth: size.Width);
         context.DrawText(unit, new Point(0, title.Height));
         if (size.Width > unit.Width + 220)
         {
             context.PushTransform(new TranslateTransform(unit.Width + 24, title.Height));
-            DrawLegend(context, size, 0, ShowEntropy ? [("Temperature", SeriesBrush(1)), ("Entropy", SeriesBrush(2))] : [("Temperature", SeriesBrush(1))]);
+            DrawLegend(context, size, 0, ShowEntropy ? [(UiTexts.Get("Temperature"), SeriesBrush(1)), (UiTexts.Get("Entropy"), SeriesBrush(2))] : [(UiTexts.Get("Temperature"), SeriesBrush(1))]);
             context.Pop();
         }
-        var below = Text($"Enthalpy, {Texts.Enthalpy}", SmallSize, SecondaryBrush, maxWidth: size.Width);
+        var below = Text(UiTexts.Fill($"Enthalpy, {Texts.Enthalpy}"), SmallSize, SecondaryBrush, maxWidth: size.Width);
         context.DrawText(below, new Point(Plot.Left + Math.Max((Plot.Width - below.Width) / 2, 0), size.Height - below.Height));
         DrawGrid(context, size);
 
@@ -216,16 +216,16 @@ public class UiPressureEnthalpyDiagram : UiChart
         var at = Place(enthalpy, pressure);
         context.DrawLine(new Pen(LineBrush, 1), new Point(at.X, Plot.Top), new Point(at.X, Plot.Bottom));
         context.DrawLine(new Pen(LineBrush, 1), new Point(Plot.Left, at.Y), new Point(Plot.Right, at.Y));
-        var rows = new List<(Brush?, string, string)> { (null, "Pressure", Texts.PressureText(pressure)), (null, "Enthalpy", Texts.EnthalpyText(enthalpy)) };
+        var rows = new List<(Brush?, string, string)> { (null, UiTexts.Get("Pressure"), Texts.PressureText(pressure)), (null, UiTexts.Get("Enthalpy"), Texts.EnthalpyText(enthalpy)) };
         var temperature = refrigerant.Temperature(pressure, enthalpy);
-        rows.Add((null, "Temperature", double.IsFinite(temperature) ? Texts.DegreeText(temperature) : "Not in the table"));
+        rows.Add((null, UiTexts.Get("Temperature"), double.IsFinite(temperature) ? Texts.DegreeText(temperature) : UiTexts.Get("Not in the table")));
         if (double.IsFinite(temperature))
         {
-            rows.Add((null, "Entropy", Texts.EntropyText(refrigerant.Entropy(pressure, enthalpy))));
-            if (refrigerant.Quality(pressure, enthalpy) is var quality && double.IsFinite(quality)) rows.Add((null, "Vapor", quality.ToString("P0", CultureInfo.CurrentCulture)));
-            else if (pressure > refrigerant.CriticalPressure) name ??= "Above the critical pressure";
-            else if (refrigerant.At(pressure) is { } level && enthalpy > level.Vapor) rows.Add((null, "Superheat", Texts.DifferenceText(temperature - level.VaporT[0])));
-            else if (refrigerant.At(pressure) is { } cold) rows.Add((null, "Subcooling", Texts.DifferenceText(cold.LiquidT[0] - temperature)));
+            rows.Add((null, UiTexts.Get("Entropy"), Texts.EntropyText(refrigerant.Entropy(pressure, enthalpy))));
+            if (refrigerant.Quality(pressure, enthalpy) is var quality && double.IsFinite(quality)) rows.Add((null, UiTexts.Get("Vapor"), quality.ToString("P0", CultureInfo.CurrentCulture)));
+            else if (pressure > refrigerant.CriticalPressure) name ??= UiTexts.Get("Above the critical pressure");
+            else if (refrigerant.At(pressure) is { } level && enthalpy > level.Vapor) rows.Add((null, UiTexts.Get("Superheat"), Texts.DifferenceText(temperature - level.VaporT[0])));
+            else if (refrigerant.At(pressure) is { } cold) rows.Add((null, UiTexts.Get("Subcooling"), Texts.DifferenceText(cold.LiquidT[0] - temperature)));
         }
         DrawTip(context, at, name ?? refrigerant.Name, rows);
     }

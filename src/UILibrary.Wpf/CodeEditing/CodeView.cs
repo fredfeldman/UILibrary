@@ -74,6 +74,7 @@ internal sealed partial class CodeView : FrameworkElement, IScrollInfo
     {
         Scanner.OnChanged(change);
         (Anchor, Caret, Block) = (change.Move(Anchor, true), change.Move(Caret, true), null);
+        ForgetPair();
         _owner.OnChanged(change);
         if (change.From.Line != change.To.Line || change.From.Line != change.End.Line) _foldsChanged = true;
         _rowsChanged = true;
@@ -91,6 +92,7 @@ internal sealed partial class CodeView : FrameworkElement, IScrollInfo
         Scanner.Reset(Scanner.Language);
         (Anchor, Caret, Block, _offset, _widest, _goal) = (default, default, null, default, 0, null);
         (_foldsChanged, _rowsChanged) = (true, true);
+        ForgetPair();
         Forget();
         Refresh();
     }
@@ -99,6 +101,7 @@ internal sealed partial class CodeView : FrameworkElement, IScrollInfo
     {
         Scanner.Reset(language);
         _foldsChanged = true;
+        ForgetPair();
         Forget();
         Refresh();
     }
@@ -481,6 +484,7 @@ internal sealed partial class CodeView : FrameworkElement, IScrollInfo
 
         context.PushClip(new RectangleGeometry(new Rect(_gutter - 1, 0, Math.Max(_size.Width - _gutter + 1, 0), _size.Height)));
         DrawAreas(context, _owner.Matches, _owner.Brush("WarningSubtle"), Line(_owner.Brush("Signal.Warning")), 2);
+        if (Pair is var (here, other)) DrawAreas(context, [here, other], _owner.Brush("AccentSubtle"), Line(_owner.Brush("Accent")), 2);
         if (Block is { } block)
         {
             foreach (var shown in _shown)

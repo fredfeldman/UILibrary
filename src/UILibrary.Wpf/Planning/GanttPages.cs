@@ -42,7 +42,7 @@ internal static class GanttPages
                     Rows = rows, Place = Place, First = first, Last = first + part.Length - 1, Today = null, IsDayOff = gantt.IsDayOff,
                 }.Draw(context);
                 context.DrawRectangle(ink["TableHeader"], null, new Rect(0, 0, left, HeaderHeight));
-                Row(context, 0, HeaderHeight, true, "Task", "Start", "End", 0);
+                Row(context, 0, HeaderHeight, true, UiTexts.Get("Task"), UiTexts.Get("Start"), UiTexts.Get("End"), 0);
                 for (var i = 0; i < part.Length; i++)
                 {
                     var (y, height) = Place(first + i);

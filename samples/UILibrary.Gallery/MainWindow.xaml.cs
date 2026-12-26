@@ -44,9 +44,16 @@ public partial class MainWindow : UiWindow
 
     private void OnThemeChanged(object sender, SelectionChangedEventArgs e) => ApplyTheme(_accent);
 
+    private void OnAsWindowsClick(object sender, RoutedEventArgs e)
+    {
+        if (AsWindows.IsChecked == true) ThemeManager.FollowWindows(Application.Current, accent: _accent);
+        else ApplyTheme(_accent);
+    }
+
     internal void ApplyTheme(Color? accent)
     {
         _accent = accent;
+        AsWindows.IsChecked = false;
         var theme = (ThemeDefinition)Themes.SelectedItem;
         ThemeManager.Apply(Application.Current, theme.Name, accent);
         var own = (Ellipse)Accents.Children.OfType<Button>().First().Content;

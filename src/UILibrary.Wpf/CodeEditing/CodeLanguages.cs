@@ -29,6 +29,7 @@ internal static class CodeLanguages
                 new(@"(2|8|16)\#[0-9A-F_]+", CodeKind.Number, "128"),
                 new(@"[0-9][0-9_]*(?=\.\.)", CodeKind.Number, "0123456789"),
             ],
+            MiddleWords = "ELSE ELSIF UNTIL", FlatBlocks = "PROGRAM FUNCTION FUNCTION_BLOCK METHOD PROPERTY ACTION TRANSITION",
             Blocks =
             [
                 .. "PROGRAM FUNCTION FUNCTION_BLOCK METHOD PROPERTY ACTION INTERFACE TYPE STRUCT UNION IF CASE FOR WHILE REPEAT NAMESPACE CONFIGURATION RESOURCE STEP TRANSITION".Split(' ').Select(w => (w, "END_" + w)),
@@ -48,7 +49,12 @@ internal static class CodeLanguages
                 Line("//"), Block("/*", "*/"), Text("\""), Text("'"), Text("$\"", '\\') with { End = "\"" }, Long("\"\"\"", "\"\"\""), Long("$\"\"\"", "\"\"\""), Long("$$\"\"\"", "\"\"\""),
                 Long("@\"", "\"") with { DoublesEnd = true }, Long("$@\"", "\"") with { DoublesEnd = true }, Long("@$\"", "\"") with { DoublesEnd = true },
             ],
-            Patterns = [new(@"(?<=^\s*)\#\s*\w+", CodeKind.Address, "#")],
+            Patterns =
+            [
+                new(@"(?<=^\s*)\#\s*\w+", CodeKind.Address, "#"),
+                // The values in a text can have texts of their own.
+                new("""\$"(?!"")(?>[^"{\\]|\\.|\{\{|\{(?>[^{}"]|"(?>[^"\\]|\\.)*"|\{[^{}]*\})*\})*["]""", CodeKind.String, "$"),
+            ],
         },
         new("C++", ".cpp", ".cc", ".cxx", ".c", ".h", ".hpp", ".ino")
         {
@@ -75,6 +81,8 @@ internal static class CodeLanguages
                 "null of private protected public readonly return set static super switch this throw true try type typeof undefined var void while with yield",
             Types = "any bigint boolean never number object string symbol unknown",
             Spans = [Line("//"), Block("/*", "*/"), Text("\""), Text("'"), Long("`", "`", '\\')],
+            // A slash where a value can stand starts a pattern.
+            Patterns = [new(@"(?<=(^|[=(,:;!&|?{}\[]|\breturn)\s*)/(?![*/])(\\.|\[(\\.|[^\]\\])*\]|[^/\\\[])+/[a-z]*", CodeKind.String, "/")],
         },
         new("Json", ".json", ".jsonc")
         {
@@ -153,6 +161,8 @@ internal static class CodeLanguages
         private const int Comment = 1, Data = 2, Declaration = 3, Tag = 4, Double = 5, Single = 6;
 
         internal override bool HasOwnFolds => true;
+        internal override bool HasLooseText => Name == "HTML";
+        internal override bool IsInText(CodeState state) => state.Span is Data or Double or Single;
 
         internal override CodeState Read(string text, CodeState state, List<CodeToken> tokens, List<FoldSign> signs)
         {

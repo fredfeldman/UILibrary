@@ -39,7 +39,7 @@ public sealed class UiPropertyItem : INotifyPropertyChanged
         else if (type == typeof(bool)) Choices = new[] { true, false };
         if (Choices is not null)
             ChoiceItems = [.. type is null || IsRequired ? [] : (UiPropertyChoice[])[new(null, "(None)")],
-                .. Choices.Cast<object>().Select(c => new UiPropertyChoice(c, c is bool yes ? yes ? "Yes" : "No" : c.ToString() ?? ""))];
+                .. Choices.Cast<object>().Select(c => new UiPropertyChoice(c, c is bool yes ? yes ? UiTexts.Get("Yes") : UiTexts.Get("No") : c.ToString() ?? ""))];
         if (Numbers.TryGetValue(ValueType, out var limits))
         {
             (Minimum, Maximum) = limits;
@@ -86,7 +86,7 @@ public sealed class UiPropertyItem : INotifyPropertyChanged
         }
     }
     /// <summary>What an editor says while it is empty.</summary>
-    public string? Placeholder => IsMixed ? "Several values" : null;
+    public string? Placeholder => IsMixed ? UiTexts.Get("Several values") : null;
     /// <summary>True for a property with the attribute Required.</summary>
     public bool IsRequired => _property.Attributes.OfType<RequiredAttribute>().Any();
     /// <summary>Lowest number, from a Range attribute or the type.</summary>
@@ -191,7 +191,7 @@ public sealed class UiPropertyItem : INotifyPropertyChanged
         var only = _targets[0].Object;
         var context = new ValidationContext(only) { MemberName = Name, DisplayName = DisplayName };
         foreach (var rule in _property.Attributes.OfType<ValidationAttribute>())
-            if (rule.GetValidationResult(Value, context) is { } result) return result.ErrorMessage ?? "This value is not valid.";
+            if (rule.GetValidationResult(Value, context) is { } result) return result.ErrorMessage ?? UiTexts.Get("This value is not valid.");
         return only is INotifyDataErrorInfo notify ? notify.GetErrors(Name)?.Cast<object>().FirstOrDefault()?.ToString() : null;
     }
 

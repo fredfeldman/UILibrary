@@ -74,6 +74,7 @@ Made from the code by `tools/ApiDocs`; do not edit. [All documentation](../READM
 | [`UiWizardPage`](#uiwizardpage) | Page of a `UiWizard`. |
 | [`UiZoomSurface`](#uizoomsurface) | A drawing that can be zoomed with Ctrl+wheel and panned by dragging, with any mouse button. |
 | [`UnitAttribute`](#unitattribute) | What the number of a property is in, such as "mm". |
+| [`WindowMemory`](#windowmemory) | Opens a window where the user left it: `<Window ui:WindowMemory.Name="Main">`. |
 
 ## DocumentClosedEventArgs
 
@@ -218,6 +219,9 @@ Glyphs available in both Segoe Fluent Icons (Windows 11) and Segoe MDL2 Assets (
 | `Reveal` | Value: `U+E7B3`. |
 | `Save` | Value: `U+E74E`. |
 | `Search` | Value: `U+E721`. |
+| `Back` | Value: `U+E72B`. |
+| `Forward` | Value: `U+E72A`. |
+| `Rotate` | Value: `U+E7AD`. |
 | `Settings` | Value: `U+E713`. |
 | `Step` | Value: `U+E893`. |
 | `Stop` | Value: `U+E71A`. |
@@ -1338,4 +1342,24 @@ What the number of a property is in, such as "mm". The property grid and the dat
 | Property | Type | About |
 |---|---|---|
 | `Unit` | `string` |  |
+
+
+## WindowMemory
+
+`static class WindowMemory`
+
+Opens a window where the user left it: `<Window ui:WindowMemory.Name="Main">`. It remembers the place, the size and whether the window filled the screen. A place on a screen that is not there any more is moved to one that is.
+
+| Property | Type | About |
+|---|---|---|
+| `Folder` (static) | `string` | Where the places are stored, one small file for each name. By default in the local data of the user, in a folder with the name of the app. |
+
+| Attached property | Type | About |
+|---|---|---|
+| `WindowMemory.Name` | `string` |  |
+
+| Method | About |
+|---|---|
+| `string? GetPlace(Window window)` (static) | The place of a window as a short text, for an app that stores it with its own settings. Null while the window is not open. |
+| `bool SetPlace(Window window, string? place)` (static) | Puts a window where `WindowMemory.GetPlace` said. Do it in `OnSourceInitialized` or later. False when the text says nothing. |
 

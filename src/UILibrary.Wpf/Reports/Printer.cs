@@ -149,7 +149,7 @@ internal static class Printer
 
     public static string? NameOf(FrameworkElement? source) => source switch
     {
-        UiTable table => table.Title, UiWiringDiagram diagram => diagram.Title ?? "Diagram", UiInstrument instrument => instrument.Label, UiBarcode bars => bars.Value,
+        UiTable table => table.Title, UiWiringDiagram diagram => diagram.Title ?? UiTexts.Get("Diagram"), UiInstrument instrument => instrument.Label, UiBarcode bars => bars.Value,
         UiGantt gantt => gantt.Title, UiBoxChart chart => chart.Label, UiCodeEditor code => code.Title, _ => null,
     };
 }

@@ -100,7 +100,7 @@ public class UiFaceplate : Control
             (_setpoint.Minimum, _setpoint.Maximum) = (Number(low), Number(high));
         }
         var off = Measured - Setpoint;
-        SetValue(DeviationTextKey, double.IsFinite(off) ? $"{off.ToString($"+{Format};−{Format};{Format}", CultureInfo.CurrentCulture)} {Unit}".Trim() : "No signal");
+        SetValue(DeviationTextKey, double.IsFinite(off) ? $"{off.ToString($"+{Format};−{Format};{Format}", CultureInfo.CurrentCulture)} {Unit}".Trim() : UiTexts.Get("No signal"));
 
         static decimal? Number(double value) => (decimal?)DoubleToDecimal.Instance.Convert(value, typeof(decimal?), null, CultureInfo.InvariantCulture);
     }

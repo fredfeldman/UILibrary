@@ -66,7 +66,7 @@ public sealed class DiagramFinder : INotifyPropertyChanged
     /// <summary>The match that is selected on the drawing.</summary>
     public DiagramMatch? Current => _at >= 0 && _at < Matches.Count ? Matches[_at] : null;
     /// <summary>What the last search or replacement did, such as "2 of 5".</summary>
-    public string Message => _message ?? (_text == "" ? "" : Matches.Count == 0 ? "Not found" : Current is null ? $"{Matches.Count} found" : $"{_at + 1} of {Matches.Count}");
+    public string Message => _message ?? (_text == "" ? "" : Matches.Count == 0 ? UiTexts.Get("Not found") : Current is null ? UiTexts.Fill($"{Matches.Count} found") : UiTexts.Fill($"{_at + 1} of {Matches.Count}"));
 
     public void FindNext() => Step(1);
     public void FindPrevious() => Step(-1);
@@ -108,7 +108,7 @@ public sealed class DiagramFinder : INotifyPropertyChanged
         var ids2 = changed.Select(c => c.First.Id).ToHashSet();
         var twice = before.Where(d => !ids2.Contains(d.Id) && d.Tag != "").Select(d => d.Tag).Intersect(changed.Select(c => c.First.Tag)).Order().ToList();
         Refresh();
-        _message = $"{count} replaced" + (twice.Count == 0 ? "" : $". Already in use: {string.Join(", ", twice.Take(3))}{(twice.Count > 3 ? " …" : "")}");
+        _message = UiTexts.Fill($"{count} replaced") + (twice.Count == 0 ? "" : UiTexts.Fill($". Already in use: {string.Join(", ", twice.Take(3))}{(twice.Count > 3 ? " …" : "")}"));
     }
 
     private void Step(int by)

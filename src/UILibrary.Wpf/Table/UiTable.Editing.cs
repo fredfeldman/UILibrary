@@ -93,7 +93,7 @@ public partial class UiTable
         catch (ExternalException)
         {
             var result = new TableEditResult(TableEditKind.Paste);
-            ShowNote("Another app is using the clipboard. Try again");
+            ShowNote(UiTexts.Get("Another app is using the clipboard. Try again"));
             return result;
         }
     }
@@ -124,7 +124,7 @@ public partial class UiTable
             var isNew = row is null;
             if (row is null && !CanAddRow)
             {
-                edit.Rejected.AddRange(line.Where(t => t != "").Select(t => new RejectedCell(null, null, t, "There are no more rows")));
+                edit.Rejected.AddRange(line.Where(t => t != "").Select(t => new RejectedCell(null, null, t, UiTexts.Get("There are no more rows"))));
                 continue;
             }
             if (row is null) row = AddRow();
@@ -134,7 +134,7 @@ public partial class UiTable
                 if (line.ElementAtOrDefault(c % width) is not { } value) continue; // a short line leaves the rest alone
                 if (c >= editors.Length)
                 {
-                    if (value != "") edit.Rejected.Add(new RejectedCell(null, null, value, "There are no more columns"));
+                    if (value != "") edit.Rejected.Add(new RejectedCell(null, null, value, UiTexts.Get("There are no more columns")));
                     continue;
                 }
                 if (editors[c] is not { } cell || !MayWrite(row, cell) || repeats && !isNew && !selection.Has(row, cell.Column)) continue;
@@ -185,7 +185,7 @@ public partial class UiTable
                 var seeds = empty < 0 ? 1 : empty;
                 if (seeds == 0) return [];
                 var next = CellSeries.From(values.GetRange(0, seeds), step);
-                return cells.Skip(seeds).Select((row, n) => (row, next(n + 1), next(n + 1) is null ? "The series has no more values" : null));
+                return cells.Skip(seeds).Select((row, n) => (row, next(n + 1), next(n + 1) is null ? UiTexts.Get("The series has no more values") : null));
             });
         return FinishWithNote(edit);
     }
@@ -507,7 +507,7 @@ public partial class UiTable
             SelectCells([.. changes.Select(c => (c.Row, c.Column))]);
             Tell(result);
         }
-        ShowNote((back ? "Undone: " : "Done again: ") + result);
+        ShowNote((back ? UiTexts.Get("Undone: ") : UiTexts.Get("Done again: ")) + result);
         return result;
     }
 
@@ -678,16 +678,16 @@ public partial class UiTable
             menu.Items.Add(item);
         }
         var canEdit = !IsReadOnly;
-        Add("Undo", "Ctrl+Z", CanUndo && canEdit, () => Undo());
-        Add("Redo", "Ctrl+Y", CanRedo && canEdit, () => Redo());
+        Add(UiTexts.Get("Undo"), UiTexts.Get("Ctrl+Z"), CanUndo && canEdit, () => Undo());
+        Add(UiTexts.Get("Redo"), UiTexts.Get("Ctrl+Y"), CanRedo && canEdit, () => Redo());
         menu.Items.Add(new Separator());
-        Add("Cut", "Ctrl+X", canEdit && ClearsCells, Cut);
-        Add("Copy", "Ctrl+C", true, () => ApplicationCommands.Copy.Execute(null, this));
-        Add("Paste", "Ctrl+V", canEdit, () => Paste());
+        Add(UiTexts.Get("Cut"), UiTexts.Get("Ctrl+X"), canEdit && ClearsCells, Cut);
+        Add(UiTexts.Get("Copy"), UiTexts.Get("Ctrl+C"), true, () => ApplicationCommands.Copy.Execute(null, this));
+        Add(UiTexts.Get("Paste"), UiTexts.Get("Ctrl+V"), canEdit, () => Paste());
         menu.Items.Add(new Separator());
-        Add("Fill down", "Ctrl+D", canEdit, () => FillDown());
-        Add("Fill series", "Ctrl+Shift+D", canEdit, () => FillSeries());
-        if (SelectionUnit != DataGridSelectionUnit.FullRow) Add("Clear cells", ClearsCells ? "Del" : "", canEdit, () => ClearCells());
+        Add(UiTexts.Get("Fill down"), UiTexts.Get("Ctrl+D"), canEdit, () => FillDown());
+        Add(UiTexts.Get("Fill series"), UiTexts.Get("Ctrl+Shift+D"), canEdit, () => FillSeries());
+        if (SelectionUnit != DataGridSelectionUnit.FullRow) Add(UiTexts.Get("Clear cells"), ClearsCells ? UiTexts.Get("Del") : "", canEdit, () => ClearCells());
         AddRowMenuItems(menu, Add);
         menu.IsOpen = true;
     }

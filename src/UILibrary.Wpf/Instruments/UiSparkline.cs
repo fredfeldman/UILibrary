@@ -65,13 +65,13 @@ public class UiSparkline : UiInstrument
         get
         {
             var real = Points.Where(p => double.IsFinite(p.Value)).Select(p => p.Value).ToList();
-            if (real.Count == 0) return "No data";
+            if (real.Count == 0) return UiTexts.Get("No data");
             var last = Points[^1].Value;
-            return $"Latest {Words(last)}{(IsNormal(last) ? "" : ", outside the normal range")}, lowest {Words(real.Min())}, highest {Words(real.Max())}";
+            return UiTexts.Fill($"Latest {Words(last)}{(IsNormal(last) ? "" : UiTexts.Get(", outside the normal range"))}, lowest {Words(real.Min())}, highest {Words(real.Max())}");
         }
     }
 
-    private string Words(double value) => double.IsFinite(value) ? $"{value.ToString(Format, CultureInfo.CurrentCulture)} {Unit}".Trim() : "no signal";
+    private string Words(double value) => double.IsFinite(value) ? $"{value.ToString(Format, CultureInfo.CurrentCulture)} {Unit}".Trim() : UiTexts.Get("no signal");
     private bool IsNormal(double value) => !(value < NormalFrom) && !(value > NormalTo);
 
     private List<TrendPoint> Points => _points ??= Read(Values);

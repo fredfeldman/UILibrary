@@ -136,8 +136,8 @@ public class UiRangeSlider : Control
         if (_range is not null) (_range.Margin, _range.Width) = (new Thickness(left + _lower.ActualWidth / 2, 0, 0, 0), right - left);
         // With both at the far end only the lower one can still move, so it has to be on top.
         Panel.SetZIndex(_lower, left > Travel / 2 ? 1 : 0);
-        AutomationProperties.SetName(_lower, "From " + LowerValue.ToString(CultureInfo.CurrentCulture));
-        AutomationProperties.SetName(_upper, "To " + UpperValue.ToString(CultureInfo.CurrentCulture));
+        AutomationProperties.SetName(_lower, UiTexts.Get("From ") + LowerValue.ToString(CultureInfo.CurrentCulture));
+        AutomationProperties.SetName(_upper, UiTexts.Get("To ") + UpperValue.ToString(CultureInfo.CurrentCulture));
     }
 
     private static bool IsNumber(object value) => double.IsFinite((double)value);

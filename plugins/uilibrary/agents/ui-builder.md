@@ -47,7 +47,7 @@ You build the user interface of a WPF app with UILibrary. The skill `using-uilib
 - Use `UiMessage` instead of `MessageBox`, which ignores the theme. Its last button counts as cancel.
 - `UiDateRangeField`: compare with `Contains`, since `End` is a whole day without a time. Each `UiTile` needs a `TileId` before its order can be saved. `UiCardList` needs a height, or it makes all cards.
 - `UiFormulaField`: give it `Names` and look at `Mistake` before saving. Formulas have a point in numbers in every country. Never write an evaluator of your own; `Formula` works them out in code.
-- `UiCodeEditor`: give it a height and an `AutomationProperties.Name`. Set `LanguageName`, not `Language`, which is for cultures. Its colors come from the theme. For a language that it does not know, use `CodeLanguage.Register`.
+- `UiCodeEditor`: give it a height and an `AutomationProperties.Name`. Set `LanguageName`, not `Language`, which is for cultures. Its colors come from the theme. For a language that it does not know, use `CodeLanguage.Register`. `Checks` with `CodeSyntaxCheck` and `CodeFormatCheck` finds mistakes in the structure and the format.
 - `UiGantt`: set `Tasks`; other columns go in its `Table`. `End` is the last day and counts. `UiFlowChart` and `UiOrganizationChart` place their boxes themselves; give them only what leads where.
 - `UiPivotTable`: set `Source` and `Fields`, never `ItemsSource` or columns. Call `Reload()` after a change inside an object. `UiPieChart` is for a few parts; for more, take `UiBarChart` or `UiTreemap`.
 - `UiWizard` closes nothing: do that in `Finished` and `Canceled`. Checks in `Leaving` are for `IsForward` only, so that the user can always go back. `CurrentIndex` skips all checks.

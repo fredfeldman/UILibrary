@@ -58,7 +58,7 @@ public class UiPsychrometricChart : UiChart
     private string Degrees(double value) => Texts.DegreeText(value);
     private static string Percent(double value) => $"{value.ToString("0", CultureInfo.CurrentCulture)} %";
 
-    public override string Description => Points.Count == 0 ? "No points" : string.Join(", ", Points.Select(p => $"{p.Name} {Degrees(p.Air.Temperature)} {Percent(p.Air.Humidity)}"));
+    public override string Description => Points.Count == 0 ? UiTexts.Get("No points") : string.Join(", ", Points.Select(p => $"{p.Name} {Degrees(p.Air.Temperature)} {Percent(p.Air.Humidity)}"));
 
     protected override void Draw(DrawingContext context, Size size)
     {
@@ -70,18 +70,18 @@ public class UiPsychrometricChart : UiChart
             context.DrawText(title, default);
             top = title.Height + 4;
         }
-        var unit = Text($"Water, {ShownUnit}", SmallSize, SecondaryBrush);
+        var unit = Text(UiTexts.Fill($"Water, {ShownUnit}"), SmallSize, SecondaryBrush);
         context.DrawText(unit, new Point(0, top));
         if (size.Width > unit.Width + 240)
         {
             context.PushTransform(new TranslateTransform(unit.Width + 24, top));
-            DrawLegend(context, size, 0, ShowEnthalpy ? [("Relative humidity", SeriesBrush(0)), ($"Enthalpy, {Texts.Enthalpy}", SeriesBrush(1))] : [("Relative humidity", SeriesBrush(0))]);
+            DrawLegend(context, size, 0, ShowEnthalpy ? [(UiTexts.Get("Relative humidity"), SeriesBrush(0)), (UiTexts.Fill($"Enthalpy, {Texts.Enthalpy}"), SeriesBrush(1))] : [(UiTexts.Get("Relative humidity"), SeriesBrush(0))]);
             context.Pop();
         }
         top += unit.Height + 2;
         var highest = Points.Select(p => p.Air.Water).Append(25).Max();
         if (!DrawAxes(context, new Size(size.Width, Math.Max(size.Height - unit.Height - 4, 0)), top, 0, highest)) { Plot = Rect.Empty; return; }
-        var below = Text($"Temperature, {Texts.Degree}", SmallSize, SecondaryBrush);
+        var below = Text(UiTexts.Fill($"Temperature, {Texts.Degree}"), SmallSize, SecondaryBrush);
         context.DrawText(below, new Point(Plot.Left + (Plot.Width - below.Width) / 2, size.Height - below.Height));
         _t = DrawXAxis(context, size, Points.Select(p => p.Air.Temperature).Append(-10).Min(), Points.Select(p => p.Air.Temperature).Append(45).Max(), TemperatureMinimum, TemperatureMaximum, false, Texts.DegreeFactor, Texts.DegreeOffset);
         DrawLimitLines(context);
@@ -113,10 +113,10 @@ public class UiPsychrometricChart : UiChart
         context.DrawLine(new Pen(LineBrush, 1), new Point(cross.X, Plot.Top), new Point(cross.X, Plot.Bottom));
         context.DrawLine(new Pen(LineBrush, 1), new Point(Plot.Left, cross.Y), new Point(Plot.Right, cross.Y));
         var air = _point >= 0 ? Points[_point].Air : AirAt(pointer.Temperature, pointer.Water);
-        DrawTip(context, cross, _point >= 0 ? Points[_point].Name : air is null ? "More water than the air can hold" : "Air", air is null ? [(null, "Temperature", Degrees(pointer.Temperature))] :
+        DrawTip(context, cross, _point >= 0 ? Points[_point].Name : air is null ? UiTexts.Get("More water than the air can hold") : UiTexts.Get("Air"), air is null ? [(null, UiTexts.Get("Temperature"), Degrees(pointer.Temperature))] :
         [
-            (null, "Temperature", Degrees(air.Temperature)), (null, "Relative humidity", Percent(air.Humidity)), (null, "Water", $"{(air.Water * ShownFactor).ToString("0.0", CultureInfo.CurrentCulture)} {ShownUnit}"),
-            (null, "Dew point", double.IsNaN(air.DewPoint) ? "Below " + Degrees(-100) : Degrees(air.DewPoint)), (null, "Wet bulb", Degrees(air.WetBulb)), (null, "Enthalpy", Texts.AirEnthalpyText(air.Enthalpy)),
+            (null, UiTexts.Get("Temperature"), Degrees(air.Temperature)), (null, UiTexts.Get("Relative humidity"), Percent(air.Humidity)), (null, UiTexts.Get("Water"), $"{(air.Water * ShownFactor).ToString("0.0", CultureInfo.CurrentCulture)} {ShownUnit}"),
+            (null, UiTexts.Get("Dew point"), double.IsNaN(air.DewPoint) ? UiTexts.Get("Below ") + Degrees(-100) : Degrees(air.DewPoint)), (null, UiTexts.Get("Wet bulb"), Degrees(air.WetBulb)), (null, UiTexts.Get("Enthalpy"), Texts.AirEnthalpyText(air.Enthalpy)),
         ]);
     }
 

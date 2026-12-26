@@ -78,7 +78,7 @@ public sealed class Formula
     public static string Write(string name)
     {
         ArgumentException.ThrowIfNullOrEmpty(name);
-        if (name.Contains(']')) throw new ArgumentException("A name in a formula cannot have a closing square bracket.", nameof(name));
+        if (name.Contains(']')) throw new ArgumentException(UiTexts.Get("A name in a formula cannot have a closing square bracket."), nameof(name));
         return FormulaParser.IsPlainName(name) ? name : $"[{name}]";
     }
 
@@ -99,5 +99,5 @@ public sealed class FormulaException : Exception
     /// <summary>The formula only stops too early, as it does while somebody types it.</summary>
     public bool IsUnfinished { get; }
 
-    internal static FormulaException UnknownName(FormulaNameUse use) => new($"There is no name “{use.Name}”.", use.Start, use.Length);
+    internal static FormulaException UnknownName(FormulaNameUse use) => new(UiTexts.Fill($"There is no name “{use.Name}”."), use.Start, use.Length);
 }

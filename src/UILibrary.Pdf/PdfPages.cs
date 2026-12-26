@@ -8,6 +8,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
+using UILibrary.Wpf;
 
 namespace UILibrary.Pdf;
 
@@ -56,6 +57,8 @@ internal sealed class PdfPages : FrameworkElement, IScrollInfo
     public Brush? LineBrush { get => (Brush?)GetValue(LineBrushProperty); set => SetValue(LineBrushProperty, value); }
 
     public double Zoom { get; private set; } = 1;
+    /// <summary>How the user turned the pages, in quarters to the right.</summary>
+    public int Turn { get; private set; }
     /// <summary>Index of the page that one reads, or that was asked for.</summary>
     public int Current { get; private set; }
     /// <summary>The two ends of the selected text, in the order of the mouse.</summary>
@@ -78,15 +81,74 @@ internal sealed class PdfPages : FrameworkElement, IScrollInfo
         _file = file;
         _drawn.Clear();
         (Selection, _matches, Match, _offset, Current) = (null, null, null, default, 0);
-        _above = new double[(file?.PageCount ?? 0) + 1];
+        Stack();
+        Moved();
+    }
+
+    private void Stack()
+    {
+        _above = new double[(_file?.PageCount ?? 0) + 1];
         _largest = default;
-        for (var i = 0; i < file?.PageCount; i++)
+        for (var i = 0; i < _file?.PageCount; i++)
         {
-            var size = file.GetPageSize(i + 1);
+            var size = SizeOf(i);
             _above[i + 1] = _above[i] + size.Height;
             _largest = new Size(Math.Max(_largest.Width, size.Width), Math.Max(_largest.Height, size.Height));
         }
-        Moved();
+    }
+
+    /// <summary>Turns all pages, and stays at the page that one reads.</summary>
+    public void SetTurn(int turn)
+    {
+        if (turn == Turn) return;
+        Turn = turn;
+        foreach (var drawn in _drawn.Values) (drawn.Whole, drawn.Part, drawn.WholeScale, drawn.PartScale) = (null, null, 0, 0);
+        Stack();
+        if (_file is { PageCount: > 0 }) GoTo(Current);
+    }
+
+    /// <summary>The size of a page the way it is on the screen, at 100 %.</summary>
+    private Size SizeOf(int index)
+    {
+        var size = _file!.GetPageSize(index + 1);
+        return Turn % 2 == 0 ? size : new Size(size.Height, size.Width);
+    }
+
+    /// <summary>From a place on the page in the file to the page on the screen.</summary>
+    private Rect ToScreen(int index, Rect box)
+    {
+        var size = _file!.GetPageSize(index + 1);
+        return Turn switch
+        {
+            1 => new Rect(size.Height - box.Bottom, box.X, box.Height, box.Width),
+            2 => new Rect(size.Width - box.Right, size.Height - box.Bottom, box.Width, box.Height),
+            3 => new Rect(box.Y, size.Width - box.Right, box.Height, box.Width),
+            _ => box,
+        };
+    }
+
+    private Point ToFile(int index, Point point)
+    {
+        var size = _file!.GetPageSize(index + 1);
+        return Turn switch
+        {
+            1 => new Point(point.Y, size.Height - point.X),
+            2 => new Point(size.Width - point.X, size.Height - point.Y),
+            3 => new Point(size.Width - point.Y, point.X),
+            _ => point,
+        };
+    }
+
+    /// <summary>What is at the top of the view, to come back to it. Counted at 100 %.</summary>
+    public (int Index, Point Point) Spot
+    {
+        get => _file is { PageCount: > 0 } ? Find(new Point(_view.Width / 2, 0)) : default;
+        set
+        {
+            if (_file is null || value.Index >= _file.PageCount) return;
+            var corner = Corner(value.Index) + _offset;
+            MoveTo(new Vector(corner.X + value.Point.X * Zoom - _view.Width / 2, corner.Y + value.Point.Y * Zoom), null);
+        }
     }
 
     /// <summary>Changes the size, while what is at the given place of the view stays there.</summary>
@@ -107,6 +169,8 @@ internal sealed class PdfPages : FrameworkElement, IScrollInfo
     public void GoTo(int index, double top = 0)
     {
         if (_file is null || index < 0 || index >= _file.PageCount) return;
+        // On a page that lies on its side, the place is as far down as the line begins.
+        if (Turn != 0 && top > 0) top = ToScreen(index, new Rect(0, top, 1, 1)).Y;
         MoveTo(new Vector(_offset.X, Top(index) + top * Zoom - (top > 0 ? 24 : Gap / 2)), index);
     }
 
@@ -118,9 +182,8 @@ internal sealed class PdfPages : FrameworkElement, IScrollInfo
         var box = current.Boxes[0];
         var place = Place(current.Index, box);
         if (new Rect(_view).Contains(place)) { SetCurrent(current.Index); return; }
-        var corner = Corner(current.Index) + _offset;
-        var x = place.Left >= 0 && place.Right <= _view.Width ? _offset.X : corner.X + box.Left * Zoom - _view.Width / 3;
-        MoveTo(new Vector(x, corner.Y + box.Top * Zoom - _view.Height / 3), current.Index);
+        var x = place.Left >= 0 && place.Right <= _view.Width ? _offset.X : _offset.X + place.Left - _view.Width / 3;
+        MoveTo(new Vector(x, _offset.Y + place.Top - _view.Height / 3), current.Index);
     }
 
     public void SelectAll()
@@ -162,12 +225,12 @@ internal sealed class PdfPages : FrameworkElement, IScrollInfo
 
     /// <summary>Upper left corner of a page in the view.</summary>
     private Point Corner(int index) => new(
-        Math.Max(Edge, (ExtentWidth - _file!.GetPageSize(index + 1).Width * Zoom) / 2) - _offset.X, Top(index) - _offset.Y);
+        Math.Max(Edge, (ExtentWidth - SizeOf(index).Width * Zoom) / 2) - _offset.X, Top(index) - _offset.Y);
 
     /// <summary>A page in the view, on whole pixels so that its picture stays sharp.</summary>
     internal Rect PageBox(int index)
     {
-        var (corner, size, dots) = (Corner(index), _file!.GetPageSize(index + 1), Dots);
+        var (corner, size, dots) = (Corner(index), SizeOf(index), Dots);
         return new Rect(Math.Round(corner.X * dots) / dots, Math.Round(corner.Y * dots) / dots, PdfFile.Pixels(size.Width, Zoom * dots) / dots, PdfFile.Pixels(size.Height, Zoom * dots) / dots);
     }
 
@@ -175,6 +238,7 @@ internal sealed class PdfPages : FrameworkElement, IScrollInfo
     internal Rect Place(int index, Rect box)
     {
         var page = PageBox(index);
+        box = ToScreen(index, box);
         return new Rect(page.X + box.X * Zoom, page.Y + box.Y * Zoom, box.Width * Zoom, box.Height * Zoom);
     }
 
@@ -266,6 +330,7 @@ internal sealed class PdfPages : FrameworkElement, IScrollInfo
     {
         if (_busy || _file is not { } file || !IsVisible || Next() is not { } job) return;
         _busy = true;
+        var turn = Turn;
         Task.Run(() =>
         {
             Action<Drawn>? result = null;
@@ -275,7 +340,7 @@ internal sealed class PdfPages : FrameworkElement, IScrollInfo
             Dispatcher.BeginInvoke(DispatcherPriority.Background, () =>
             {
                 _busy = false;
-                if (file == _file)
+                if (file == _file && turn == Turn)
                 {
                     if (!_drawn.TryGetValue(job.Index, out var drawn)) _drawn[job.Index] = drawn = new Drawn();
                     (result ?? job.Failed)(drawn);
@@ -299,23 +364,23 @@ internal sealed class PdfPages : FrameworkElement, IScrollInfo
 
         Job? Whole(int index)
         {
-            var size = _file!.GetPageSize(index + 1);
+            var (size, turn) = (SizeOf(index), Turn);
             var wanted = Math.Min(scale, Math.Sqrt(MostPixels / (size.Width * size.Height)));
             if (_drawn.TryGetValue(index, out var drawn) && drawn.WholeScale == wanted) return null;
-            return new Job(index, file => { var picture = file.Render(index + 1, wanted); return d => (d.Whole, d.WholeScale) = (picture, wanted); }, d => (d.Whole, d.WholeScale) = (null, wanted));
+            return new Job(index, file => { var picture = file.Render(index + 1, wanted, null, turn); return d => (d.Whole, d.WholeScale) = (picture, wanted); }, d => (d.Whole, d.WholeScale) = (null, wanted));
         }
 
         Job? Sharp(int index)
         {
             if (_drawn.TryGetValue(index, out var drawn) && drawn.WholeScale == scale) return null;
-            var (box, dots) = (PageBox(index), Dots);
+            var (box, dots, turn) = (PageBox(index), Dots, Turn);
             var seen = Pixels(new Rect(_view), box, dots);
             if (seen.Width <= 0 || seen.Height <= 0 || drawn is not null && drawn.PartScale == scale && Holds(drawn.PartArea, seen)) return null;
             // A little more than one sees, so that a small move needs no new picture.
             var around = new Rect(_view);
             around.Inflate(_view.Width / 4, _view.Height / 4);
             var area = Pixels(around, box, dots);
-            return new Job(index, file => { var picture = file.Render(index + 1, scale, area); return d => (d.Part, d.PartScale, d.PartArea) = (picture, scale, area); },
+            return new Job(index, file => { var picture = file.Render(index + 1, scale, area, turn); return d => (d.Part, d.PartScale, d.PartArea) = (picture, scale, area); },
                 d => (d.Part, d.PartScale, d.PartArea) = (null, scale, area));
         }
 
@@ -341,6 +406,7 @@ internal sealed class PdfPages : FrameworkElement, IScrollInfo
     {
         if (_file is not { PageCount: > 0 }) return null;
         var (index, point) = Find(view);
+        point = ToFile(index, point);
         return _drawn.TryGetValue(index, out var drawn) && drawn.Text is { } text ? (new Spot(index, text.PlaceAt(point)), text, point) : null;
     }
 
@@ -468,7 +534,7 @@ internal sealed class PdfPages : FrameworkElement, IScrollInfo
         private PdfPages Pages => (PdfPages)Owner;
         protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Document;
         protected override string GetClassNameCore() => nameof(PdfPages);
-        protected override string GetNameCore() => Pages._file is { } file ? $"Page {Pages.Current + 1} of {file.PageCount}" : "No document";
+        protected override string GetNameCore() => Pages._file is { } file ? UiTexts.Format("Page {0} of {1}", Pages.Current + 1, file.PageCount) : UiTexts.Get("No document");
         protected override bool IsControlElementCore() => true;
         protected override bool IsContentElementCore() => true;
         public override object? GetPattern(PatternInterface pattern) => pattern == PatternInterface.Value ? this : base.GetPattern(pattern);

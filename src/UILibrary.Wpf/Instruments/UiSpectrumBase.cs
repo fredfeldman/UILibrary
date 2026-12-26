@@ -40,8 +40,8 @@ public abstract class UiSpectrumBase : UiInstrument
     public Brush? DisplayBrush { get => (Brush?)GetValue(DisplayBrushProperty); set => SetValue(DisplayBrushProperty, value); }
 
     public override string Description => Band is { } band
-        ? $"Tuned to {SpectrumBand.Text(band.Frequency)} Hz" + (band.Newest?.LevelAt(band.Frequency) is { } level && double.IsFinite(level) ? $", {level:0} dB" : "")
-        : "No signal";
+        ? UiTexts.Fill($"Tuned to {SpectrumBand.Text(band.Frequency)} Hz") + (band.Newest?.LevelAt(band.Frequency) is { } level && double.IsFinite(level) ? $", {level:0} dB" : "")
+        : UiTexts.Get("No signal");
 
     /// <summary>Where the signal is drawn.</summary>
     private protected abstract Rect Plot { get; }

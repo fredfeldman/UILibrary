@@ -4,6 +4,7 @@ using System.Text;
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using UILibrary.Wpf;
 
 namespace UILibrary.Pdf;
 
@@ -23,9 +24,9 @@ public sealed class PdfException : IOException
 {
     internal PdfException(PdfProblem problem) : base(problem switch
     {
-        PdfProblem.Password => "This file needs its password.",
-        PdfProblem.Protection => "This file is protected in a way that cannot be opened here.",
-        _ => "This is no PDF file, or it is damaged.",
+        PdfProblem.Password => UiTexts.Get("This file needs its password."),
+        PdfProblem.Protection => UiTexts.Get("This file is protected in a way that cannot be opened here."),
+        _ => UiTexts.Get("This is no PDF file, or it is damaged."),
     }) => Problem = problem;
 
     public PdfProblem Problem { get; }
@@ -39,8 +40,12 @@ public sealed record PdfBookmark(string Title, PdfTarget? Target, IReadOnlyList<
 
 /// <summary>A place in the file.</summary>
 /// <param name="Page">Number of the page, from 1.</param>
-/// <param name="Top">Distance from the top of the page, in units of 1/96 inch.</param>
-public sealed record PdfTarget(int Page, double Top);
+/// <param name="Top">Distance from the top of the page, in units of 1/96 inch. For a page that the file turns or cuts it is only a guess; the viewer goes to the right place.</param>
+public sealed record PdfTarget(int Page, double Top)
+{
+    /// <summary>The place in points, as the file gives it. Null for the top of the page.</summary>
+    internal Point? InFile { get; init; }
+}
 
 /// <summary>
 /// An open PDF file, read into memory: the file on disk is not kept open. Every member can be used from any thread. Drawing a page can take a second,
@@ -124,13 +129,27 @@ public sealed class PdfFile : IDisposable
         lock (Native.Gate) _document.Dispose();
     }
 
+    /// <summary>Where a target is on its page. This loads the page, because only then it is known how it is turned and cut.</summary>
+    internal double TopOf(PdfTarget target)
+    {
+        if (target.InFile is not { } at || target.Page < 1 || target.Page > PageCount) return target.Top;
+        lock (Native.Gate)
+        {
+            if (_document.IsClosed) return target.Top;
+            var (handle, size) = (Page(target.Page), GetPageSize(target.Page));
+            return handle == 0 ? target.Top : Math.Clamp(Placer(handle, size)(new Native.RectF { Left = (float)at.X, Right = (float)at.X, Top = (float)at.Y, Bottom = (float)at.Y }).Top, 0, size.Height);
+        }
+    }
+
     internal static int Pixels(double length, double scale) => Math.Max(1, (int)Math.Round(length * scale));
 
     /// <param name="area">The pixels to draw, of the whole page at this scale. Null draws it all.</param>
-    internal unsafe BitmapSource Render(int page, double scale, Int32Rect? area)
+    /// <param name="turn">Quarters to the right.</param>
+    internal unsafe BitmapSource Render(int page, double scale, Int32Rect? area, int turn = 0)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(scale);
         var size = GetPageSize(page);
+        if (turn % 2 != 0) size = new Size(size.Height, size.Width);
         var part = area ?? new Int32Rect(0, 0, Pixels(size.Width, scale), Pixels(size.Height, scale));
         var stride = checked(part.Width * 4);
         var pixels = GC.AllocateUninitializedArray<byte>(checked(stride * part.Height));
@@ -145,7 +164,7 @@ public sealed class PdfFile : IDisposable
                 {
                     Native.FPDFBitmap_FillRect(bitmap, 0, 0, part.Width, part.Height, 0xFFFFFFFF);
                     // 1: with notes and form fields.
-                    if (handle != 0) Native.FPDF_RenderPageBitmap(bitmap, handle, -part.X, -part.Y, Pixels(size.Width, scale), Pixels(size.Height, scale), 0, 1);
+                    if (handle != 0) Native.FPDF_RenderPageBitmap(bitmap, handle, -part.X, -part.Y, Pixels(size.Width, scale), Pixels(size.Height, scale), turn, 1);
                 }
                 finally { Native.FPDFBitmap_Destroy(bitmap); }
             }
@@ -250,8 +269,8 @@ public sealed class PdfFile : IDisposable
         if (destination == 0) return null;
         var index = Native.FPDFDest_GetDestPageIndex(_document.Value, destination);
         if (index < 0 || index >= PageCount) return null;
-        var top = Native.FPDFDest_GetLocationInPage(destination, out _, out var hasY, out _, out _, out var y, out _) != 0 && hasY != 0 ? _sizes[index].Height - y * Unit : 0;
-        return new PdfTarget(index + 1, Math.Clamp(top, 0, _sizes[index].Height));
+        if (Native.FPDFDest_GetLocationInPage(destination, out var hasX, out var hasY, out _, out var x, out var y, out _) == 0 || hasY == 0) return new PdfTarget(index + 1, 0);
+        return new PdfTarget(index + 1, Math.Clamp(_sizes[index].Height - y * Unit, 0, _sizes[index].Height)) { InFile = new Point(hasX != 0 ? x : 0, y) };
     }
 
     private unsafe Uri? ReadAddress(nint action)

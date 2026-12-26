@@ -12,25 +12,37 @@
       <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
         <ui:UiComboField x:Name="Kind" Width="190" AutomationProperties.Name="Language" SelectionChanged="OnKindChanged" />
         <Button Margin="8,0,0,0" Content="Search" Command="Find" CommandTarget="{Binding ElementName=Editor}" />
+        <Button Margin="8,0,0,0" Content="Format" ToolTip="Puts indents, blanks and empty lines right (Alt+Shift+F)" Command="{x:Static ui:UiCodeEditor.FormatCodeCommand}" CommandTarget="{Binding ElementName=Editor}" />
         <ui:UiPrintButton Margin="8,0,0,0" Target="{Binding ElementName=Editor}" Content="Print" />
         <ui:UiToggleSwitch Margin="16,0,0,0" VerticalAlignment="Center" Content="Wrap lines" IsChecked="{Binding WrapLines, ElementName=Editor}" />
         <TextBlock HorizontalAlignment="Right" VerticalAlignment="Center" Foreground="{DynamicResource Ui.Brush.TextSecondary}">
           <Run Text="Line" /> <Run Text="{Binding Line, ElementName=Editor, Mode=OneWay}" /><Run Text=", column" /> <Run Text="{Binding Column, ElementName=Editor, Mode=OneWay}" />
         </TextBlock>
       </DockPanel>
-      <ui:UiCodeEditor x:Name="Editor" AutomationProperties.Name="Program" Suggesting="OnSuggesting" />
+      <ui:UiCodeEditor x:Name="Editor" AutomationProperties.Name="Program" Suggesting="OnSuggesting" InfoRequested="OnInfoRequested" DefinitionRequested="OnDefinitionRequested">
+        <ui:UiCodeEditor.Checks>
+          <ui:CodeCheckList>
+            <ui:CodeSyntaxCheck />
+            <ui:CodeFormatCheck KeywordCase="Upper" />
+          </ui:CodeCheckList>
+        </ui:UiCodeEditor.Checks>
+      </ui:UiCodeEditor>
     </DockPanel>
     <ui:UiCard Grid.Column="2" Header="Found" VerticalAlignment="Top">
       <StackPanel>
-        <ListBox x:Name="Found" MaxHeight="300" BorderThickness="0" Background="Transparent" AutomationProperties.Name="Found" SelectionChanged="OnFoundChanged">
-          <ListBox.ItemTemplate>
-            <DataTemplate>
-              <TextBlock TextWrapping="Wrap"><Run Text="Line" /> <Run Text="{Binding Line, Mode=OneWay}" /><Run Text=":" /> <Run Text="{Binding Message, Mode=OneWay}" /></TextBlock>
-            </DataTemplate>
-          </ListBox.ItemTemplate>
-        </ListBox>
+        <StackPanel.Resources>
+          <DataTemplate x:Key="Mark">
+            <TextBlock TextWrapping="Wrap"><Run Text="Line" /> <Run Text="{Binding Line, Mode=OneWay}" /><Run Text=":" /> <Run Text="{Binding Message, Mode=OneWay}" /></TextBlock>
+          </DataTemplate>
+        </StackPanel.Resources>
+        <TextBlock FontWeight="SemiBold" Text="By the app" />
+        <ListBox x:Name="Found" MaxHeight="200" BorderThickness="0" Background="Transparent" AutomationProperties.Name="Found by the app"
+                 ItemTemplate="{StaticResource Mark}" SelectionChanged="OnFoundChanged" />
+        <TextBlock Margin="0,12,0,0" FontWeight="SemiBold" Text="By the checks of the editor" />
+        <ListBox MaxHeight="200" BorderThickness="0" Background="Transparent" AutomationProperties.Name="Found by the checks"
+                 ItemsSource="{Binding Problems, ElementName=Editor}" ItemTemplate="{StaticResource Mark}" SelectionChanged="OnFoundChanged" />
         <TextBlock Margin="0,12,0,0" TextWrapping="Wrap" Foreground="{DynamicResource Ui.Brush.TextSecondary}"
-                   Text="F8 goes to the next one. Type a letter, or a point after Delay, for suggestions. Ctrl+F searches, Ctrl+H replaces." />
+                   Text="F8 goes to the next one. Type a letter, or a point after Delay, for suggestions. Rest the mouse on a name to see its type, and Ctrl+click it to see where it comes from. Ctrl+F searches, Ctrl+H replaces." />
       </StackPanel>
     </ui:UiCard>
   </Grid>

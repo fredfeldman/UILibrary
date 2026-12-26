@@ -307,7 +307,7 @@ Give two tables on the same collection a `ListCollectionView` each. Otherwise th
 
 ## Windows
 
-`UiWindow` replaces `Window`, in the XAML and as the base class in the code. Around the content of the app go:
+`UiWindow` replaces `Window`, in the XAML and as the base class in the code. With `ui:WindowMemory.Name="Main"` it [opens where the user left it](languages-and-windows.md#remember-where-a-window-was). Around the content of the app go:
 
 ![Docking: a drawing in the center, with devices, properties, notes and findings around it](images/docking.png)
 

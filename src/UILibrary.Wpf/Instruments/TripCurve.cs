@@ -73,12 +73,12 @@ public sealed class TripCurve
     public string TextAt(double current)
     {
         var (earliest, latest) = TimesAt(current);
-        if (double.IsPositiveInfinity(earliest) && !double.IsFinite(latest)) return $"Not within {TimeText(Earliest[0].Y)}";
-        if (double.IsNaN(earliest)) return double.IsFinite(latest) ? $"Within {TimeText(latest)}" : "Not in the curve";
-        if (!double.IsFinite(latest)) return $"Not before {TimeText(earliest)}";
-        if (double.IsPositiveInfinity(earliest)) return $"Within {TimeText(latest)}";
+        if (double.IsPositiveInfinity(earliest) && !double.IsFinite(latest)) return UiTexts.Fill($"Not within {TimeText(Earliest[0].Y)}");
+        if (double.IsNaN(earliest)) return double.IsFinite(latest) ? UiTexts.Fill($"Within {TimeText(latest)}") : UiTexts.Get("Not in the curve");
+        if (!double.IsFinite(latest)) return UiTexts.Fill($"Not before {TimeText(earliest)}");
+        if (double.IsPositiveInfinity(earliest)) return UiTexts.Fill($"Within {TimeText(latest)}");
         var (from, to) = (TimeText(earliest), TimeText(latest));
-        return from == to ? from : $"{from} to {to}";
+        return from == to ? from : UiTexts.Fill($"{from} to {to}");
     }
 
     internal static string TimeText(double seconds)

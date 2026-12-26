@@ -28,6 +28,6 @@ public sealed record ProjectLegend
         && Details.SequenceEqual(other.Details);
     public override int GetHashCode() => HashCode.Combine(ShowDetails, ShowSymbols, ShowWireColors, Corner, Details.Count);
 
-    internal string? WhyInvalid() => Details is null || Details.Any(d => d?.Name is null || d.Value is null) ? "A project detail is incomplete."
-        : !Enum.IsDefined(Corner) ? "The legend has no such corner." : null;
+    internal string? WhyInvalid() => Details is null || Details.Any(d => d?.Name is null || d.Value is null) ? UiTexts.Get("A project detail is incomplete.")
+        : !Enum.IsDefined(Corner) ? UiTexts.Get("The legend has no such corner.") : null;
 }

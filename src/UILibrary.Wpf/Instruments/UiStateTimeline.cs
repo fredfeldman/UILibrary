@@ -60,7 +60,7 @@ public class UiStateTimeline : UiTimeChart
     internal List<(int Track, Rect Place, string State)> Bars { get; } = [];
     private protected override bool IsPointing => _pointer is not null || TimeView?.Pointer is not null;
     protected override Size NaturalSize => new(420, 60 + 28 * Math.Max(Tracks.Count, 1));
-    public override string Description => Tracks.Count == 0 ? "No data" : string.Join(", ", Tracks.Select(t => $"{t.Name} {t.State ?? "unknown"}")) + LookingBack;
+    public override string Description => Tracks.Count == 0 ? UiTexts.Get("No data") : string.Join(", ", Tracks.Select(t => $"{t.Name} {t.State ?? UiTexts.Get("unknown")}")) + LookingBack;
 
     private TimelineState StateOf(string name) => (States ?? []).LastOrDefault(s => s.Name == name) ?? new() { Name = name };
     private double RowHeight => Plot.Height / Math.Max(Tracks.Count, 1);
@@ -72,7 +72,7 @@ public class UiStateTimeline : UiTimeChart
         var top = DrawTitle(context, size);
         if (!FindTime() || OwnData is null)
         {
-            var empty = Text("No data", FontSize, SecondaryBrush);
+            var empty = Text(UiTexts.Get("No data"), FontSize, SecondaryBrush);
             context.DrawText(empty, new Point((size.Width - empty.Width) / 2, (size.Height + top - empty.Height) / 2));
             return;
         }
@@ -129,15 +129,15 @@ public class UiStateTimeline : UiTimeChart
         {
             var look = StateOf(state);
             rows.Add((look.IsIdle ? LineBrush : BrushFor(look.Tone), track.Name, state));
-            rows.Add((null, "Lasted", Length(piece.To - piece.From)));
-            rows.Add((null, $"{state}, all shown", $"{Length(track.TimeIn(state, Time.From, Time.To))} ({track.TimeIn(state, Time.From, Time.To) / (Time.To - Time.From):P0})"));
+            rows.Add((null, UiTexts.Get("Lasted"), Length(piece.To - piece.From)));
+            rows.Add((null, UiTexts.Fill($"{state}, all shown"), $"{Length(track.TimeIn(state, Time.From, Time.To))} ({track.TimeIn(state, Time.From, Time.To) / (Time.To - Time.From):P0})"));
         }
-        else rows.Add((null, track.Name, "Not known"));
+        else rows.Add((null, track.Name, UiTexts.Get("Not known")));
         DrawTip(context, new Point(x, Plot.Top), time.ToString("G", CultureInfo.CurrentCulture), rows);
     }
 
-    internal static string Length(TimeSpan time) => time.TotalDays >= 1 ? $"{(int)time.TotalDays} d {time.Hours} h" : time.TotalHours >= 1 ? $"{time.Hours} h {time.Minutes} min"
-        : time.TotalMinutes >= 1 ? $"{time.Minutes} min {time.Seconds} s" : $"{time.TotalSeconds:0.#} s";
+    internal static string Length(TimeSpan time) => time.TotalDays >= 1 ? $"{(int)time.TotalDays} d {time.Hours} h" : time.TotalHours >= 1 ? UiTexts.Fill($"{time.Hours} h {time.Minutes} min")
+        : time.TotalMinutes >= 1 ? UiTexts.Fill($"{time.Minutes} min {time.Seconds} s") : $"{time.TotalSeconds:0.#} s";
 
     private protected override void PointAt(Point at)
     {

@@ -121,20 +121,20 @@ public class UiFilterBuilder : Control
     {
         private readonly UiTable _table;
         private readonly GroupEditor? _parent;
-        private readonly ComboBox _match = new() { ItemsSource = new[] { "All of these are true", "Any of these is true" }, Width = 200 };
+        private readonly ComboBox _match = new() { ItemsSource = new[] { UiTexts.Get("All of these are true"), UiTexts.Get("Any of these is true") }, Width = 200 };
         private readonly StackPanel _rules = new();
 
         public GroupEditor(UiTable table, FilterGroup group, GroupEditor? parent)
         {
             (_table, _parent) = (table, parent);
-            AutomationProperties.SetName(_match, "How the rules count");
+            AutomationProperties.SetName(_match, UiTexts.Get("How the rules count"));
             _match.SelectedIndex = (int)group.Match;
             var head = new StackPanel { Orientation = Orientation.Horizontal, Children = { _match } };
-            if (parent is not null) head.Children.Add(IconButton(Glyphs.Clear, "Remove group", () => parent._rules.Children.Remove(this)));
+            if (parent is not null) head.Children.Add(IconButton(Glyphs.Clear, UiTexts.Get("Remove group"), () => parent._rules.Children.Remove(this)));
             var foot = new StackPanel
             {
                 Orientation = Orientation.Horizontal, Margin = new Thickness(0, 6, 0, 0),
-                Children = { TextButton("Add rule", AddRule), TextButton("Add group", () => _rules.Children.Add(new GroupEditor(_table, FilterGroup.Any(), this).WithRule())) },
+                Children = { TextButton(UiTexts.Get("Add rule"), AddRule), TextButton(UiTexts.Get("Add group"), () => _rules.Children.Add(new GroupEditor(_table, FilterGroup.Any(), this).WithRule())) },
             };
             Child = new StackPanel { Children = { head, _rules, foot } };
             if (parent is not null)
@@ -182,7 +182,7 @@ public class UiFilterBuilder : Control
         {
             (Orientation, Margin) = (Orientation.Horizontal, new Thickness(0, 8, 0, 0));
             _condition = new FilterConditionEditor(isOptional: false, isStacked: false, table.FilterCulture);
-            AutomationProperties.SetName(_column, "Column");
+            AutomationProperties.SetName(_column, UiTexts.Get("Column"));
             List<Choice> choices = [.. table.FilterableColumns.Select(c => new Choice(table.IdOf(c), table.HeaderOf(c)))];
             // A rule of code can name a column that the user cannot filter by.
             if (!choices.Exists(c => c.Id == condition.Column) && table.FindColumn(condition.Column) is { } other) choices.Add(new(condition.Column, table.HeaderOf(other)));
@@ -197,7 +197,7 @@ public class UiFilterBuilder : Control
             };
             Children.Add(_column);
             Children.Add(_condition);
-            Children.Add(IconButton(Glyphs.Clear, "Remove rule", () => owner.Children.Remove(this)));
+            Children.Add(IconButton(Glyphs.Clear, UiTexts.Get("Remove rule"), () => owner.Children.Remove(this)));
         }
 
         private string Id => (_column.SelectedItem as Choice)?.Id ?? "";

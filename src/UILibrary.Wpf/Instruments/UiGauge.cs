@@ -39,7 +39,7 @@ public abstract class UiGauge : UiInstrument
     public static readonly DependencyProperty RangesProperty = DependencyProperty.Register(nameof(Ranges), typeof(FreezableCollection<InstrumentRange>), typeof(UiGauge), Meta(null));
 
     private static readonly DependencyPropertyKey ToneKey = DependencyProperty.RegisterReadOnly(nameof(Tone), typeof(Tone), typeof(UiGauge), new PropertyMetadata(Tone.Neutral));
-    private static readonly DependencyPropertyKey StateTextKey = DependencyProperty.RegisterReadOnly(nameof(StateText), typeof(string), typeof(UiGauge), new PropertyMetadata("No signal"));
+    private static readonly DependencyPropertyKey StateTextKey = DependencyProperty.RegisterReadOnly(nameof(StateText), typeof(string), typeof(UiGauge), new PropertyMetadata(UiTexts.Get("No signal")));
     public static readonly DependencyProperty ToneProperty = ToneKey.DependencyProperty;
     public static readonly DependencyProperty StateTextProperty = StateTextKey.DependencyProperty;
 
@@ -81,7 +81,7 @@ public abstract class UiGauge : UiInstrument
     {
         var range = HasSignal ? RangeAt(Value) : null;
         SetValue(ToneKey, range?.Tone ?? Tone.Neutral);
-        SetValue(StateTextKey, !HasSignal ? "No signal" : Value > Maximum ? Join("Over range") : Value < Minimum ? Join("Under range") : range?.Name ?? "");
+        SetValue(StateTextKey, !HasSignal ? UiTexts.Get("No signal") : Value > Maximum ? Join(UiTexts.Get("Over range")) : Value < Minimum ? Join(UiTexts.Get("Under range")) : range?.Name ?? "");
         var old = _description;
         _description = Description;
         RaiseDescriptionChanged(old);

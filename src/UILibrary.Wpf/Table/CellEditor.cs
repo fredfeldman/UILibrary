@@ -73,22 +73,22 @@ internal sealed class CellEditor
     /// <summary>The value that a text stands for, as when the user types it. The error is null when it is a value of the property.</summary>
     public (object? Value, string? Error) Parse(object row, string text)
     {
-        if (TypeOf(row) is not { } declared) return (null, "There is nothing to write to");
+        if (TypeOf(row) is not { } declared) return (null, UiTexts.Get("There is nothing to write to"));
         if (_binding.Converter is { } converter)
         {
             try
             {
                 var back = converter.ConvertBack(text, declared, _binding.ConverterParameter, _culture);
-                if (back == DependencyProperty.UnsetValue || back == Binding.DoNothing) return (null, $"“{text}” does not fit here");
+                if (back == DependencyProperty.UnsetValue || back == Binding.DoNothing) return (null, UiTexts.Fill($"“{text}” does not fit here"));
                 return Check(back, text, declared);
             }
             catch (Exception e) when (e is not OutOfMemoryException) { return (null, e.GetBaseException().Message); }
         }
         var type = Nullable.GetUnderlyingType(declared) ?? declared;
         if (text.Trim().Length == 0 && type != typeof(string)) return Empty(row);
-        if (Column is ITextColumn own) return own.TryParse(text, declared, _culture, out var value) ? Check(value, text, declared) : (null, $"“{text}” is no choice of this column");
-        if (_choices is not null) return _choices.TryFind(text, out var chosen) ? Check(chosen, text, declared) : (null, $"“{text}” is no choice of this column");
-        return TryConvert(text, type, _binding.StringFormat, _culture, out var converted) ? Check(converted, text, declared) : (null, $"“{text}” does not fit here");
+        if (Column is ITextColumn own) return own.TryParse(text, declared, _culture, out var value) ? Check(value, text, declared) : (null, UiTexts.Fill($"“{text}” is no choice of this column"));
+        if (_choices is not null) return _choices.TryFind(text, out var chosen) ? Check(chosen, text, declared) : (null, UiTexts.Fill($"“{text}” is no choice of this column"));
+        return TryConvert(text, type, _binding.StringFormat, _culture, out var converted) ? Check(converted, text, declared) : (null, UiTexts.Fill($"“{text}” does not fit here"));
     }
 
     /// <summary>As <see cref="Parse"/>, for a value of a spreadsheet, whose numbers and dates need no text in between.</summary>
@@ -113,23 +113,23 @@ internal sealed class CellEditor
     /// <summary>What an emptied cell has.</summary>
     public (object? Value, string? Error) Empty(object row)
     {
-        if (TypeOf(row) is not { } type) return (null, "There is nothing to write to");
+        if (TypeOf(row) is not { } type) return (null, UiTexts.Get("There is nothing to write to"));
         if (type == typeof(string)) return Check("", "", type);
         if (type == typeof(bool)) return Check(false, "", type);
         return type.IsValueType && Nullable.GetUnderlyingType(type) is null && row is not System.Data.DataRowView
-            ? (null, "This cannot be empty") : Check(null, "", type);
+            ? (null, UiTexts.Get("This cannot be empty")) : Check(null, "", type);
     }
 
     /// <summary>Runs the rules of the binding that look at a value before it is written.</summary>
     public (object? Value, string? Error) Check(object? value, string text, Type? type = null)
     {
         // Only a converter of the app can have made this.
-        if (_binding.Converter is not null && value is null && type is { IsValueType: true } && Nullable.GetUnderlyingType(type) is null) return (null, "This cannot be empty");
+        if (_binding.Converter is not null && value is null && type is { IsValueType: true } && Nullable.GetUnderlyingType(type) is null) return (null, UiTexts.Get("This cannot be empty"));
         foreach (var rule in _binding.ValidationRules)
         {
             if (rule.ValidationStep is not (ValidationStep.RawProposedValue or ValidationStep.ConvertedProposedValue)) continue;
             var result = rule.Validate(rule.ValidationStep == ValidationStep.RawProposedValue ? text : value, _culture);
-            if (!result.IsValid) return (null, result.ErrorContent?.ToString() is { Length: > 0 } error ? error : $"“{text}” does not fit here");
+            if (!result.IsValid) return (null, result.ErrorContent?.ToString() is { Length: > 0 } error ? error : UiTexts.Fill($"“{text}” does not fit here"));
         }
         return (value, null);
     }

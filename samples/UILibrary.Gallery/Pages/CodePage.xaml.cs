@@ -28,7 +28,7 @@ public partial class CodePage : UserControl
 
         IF Suction < LowLimit THEN
             Run := FALSE;
-            Fault := TRUE;
+              Fault := TRUE;
         ELSIF Delay.Q THEN
             IF NOT Run THEN
                 Starts := Starts + 1;
@@ -105,9 +105,24 @@ public partial class CodePage : UserControl
 
     private void OnFoundChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (Found.SelectedItem is not CodeMark mark) return;
+        if (((ListBox)sender).SelectedItem is not CodeMark mark) return;
         Editor.GoTo(mark.Line, mark.Column);
         Editor.Focus();
-        Found.SelectedItem = null;
+        ((ListBox)sender).SelectedItem = null;
+    }
+
+    // An app gets both from its compiler. Here the declarations of the sample do.
+    private (int Line, string Text)? DeclarationOf(string word)
+    {
+        var lines = Editor.Text.Split('\n');
+        var at = Array.FindIndex(lines, l => l.TrimStart().StartsWith(word + " ", StringComparison.OrdinalIgnoreCase) && l.Contains(" : "));
+        return at < 0 ? null : (at + 1, lines[at].Trim());
+    }
+
+    private void OnInfoRequested(object? sender, CodeInfoEventArgs e) => e.Info = Editor.LanguageName == "Structured Text" ? DeclarationOf(e.Word)?.Text : null;
+
+    private void OnDefinitionRequested(object? sender, CodeDefinitionEventArgs e)
+    {
+        if (Editor.LanguageName == "Structured Text" && DeclarationOf(e.Word) is { } found) e.Line = found.Line;
     }
 }

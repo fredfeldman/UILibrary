@@ -32,7 +32,7 @@ public partial class WiringDiagramSurface
             // Only when it changes, so that a message about something else can stay.
             if (into?.WireId != _ghostInto)
             {
-                if (into is { } i && State.Wires.Find(w => w.Id == i.WireId) is { } wire) _owner?.SetStatus($"Goes into {(wire.IsPipe ? "pipe" : "wire")} {wire.Number}".TrimEnd());
+                if (into is { } i && State.Wires.Find(w => w.Id == i.WireId) is { } wire) _owner?.SetStatus(UiTexts.Fill($"Goes into {(wire.IsPipe ? UiTexts.Get("pipe") : UiTexts.Get("wire"))} {wire.Number}").TrimEnd());
                 else if (_owner?.Placing is not null) _owner.ShowPlacingHelp();
                 else _owner?.SetStatus(null);
             }

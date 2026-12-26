@@ -10,6 +10,7 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
+using UILibrary.Wpf;
 using UILibrary.Wpf.Controls;
 
 namespace UILibrary.Pdf;
@@ -53,6 +54,7 @@ public class UiPdfViewer : Control
 
     private readonly DispatcherTimer _typed;
     private readonly List<PdfMatch> _matches = [];
+    private readonly Stack<(int, Point)> _back = [], _forward = []; // where one read before a link or bookmark
     private ConcurrentDictionary<int, PageText> _texts = []; // letters only, for the next search
     private PdfPages? _pages;
     private UiNumericField? _page;
@@ -78,6 +80,10 @@ public class UiPdfViewer : Control
         Command(NavigationCommands.PreviousPage, v => v.GoTo(v.Page - 1), v => v.Page > 1);
         Command(FindNextCommand, v => v.FindNext(), v => v._matches.Count > 0);
         Command(FindPreviousCommand, v => v.FindPrevious(), v => v._matches.Count > 0);
+        Command(TurnLeftCommand, v => v.SetCurrentValue(RotationProperty, v.Rotation - 90));
+        Command(TurnRightCommand, v => v.SetCurrentValue(RotationProperty, v.Rotation + 90));
+        Command(GoBackCommand, v => v.GoBack(), v => v._back.Count > 0);
+        Command(GoForwardCommand, v => v.GoForward(), v => v._forward.Count > 0);
         Command(FitCommand, v => v.SetCurrentValue(FitProperty, PdfFit.PageWidth), parameter: PdfFit.PageWidth);
         Command(FitCommand, v => v.SetCurrentValue(FitProperty, PdfFit.WholePage), parameter: PdfFit.WholePage);
         void Input(ICommand command, Key key, ModifierKeys modifiers = ModifierKeys.None) => CommandManager.RegisterClassInputBinding(typeof(UiPdfViewer), new KeyBinding(command, key, modifiers));
@@ -87,6 +93,12 @@ public class UiPdfViewer : Control
         Input(NavigationCommands.IncreaseZoom, Key.Add, ModifierKeys.Control);
         Input(NavigationCommands.DecreaseZoom, Key.OemMinus, ModifierKeys.Control);
         Input(NavigationCommands.DecreaseZoom, Key.Subtract, ModifierKeys.Control);
+        Input(TurnRightCommand, Key.OemPlus, ModifierKeys.Control | ModifierKeys.Shift);
+        Input(TurnRightCommand, Key.Add, ModifierKeys.Control | ModifierKeys.Shift);
+        Input(TurnLeftCommand, Key.OemMinus, ModifierKeys.Control | ModifierKeys.Shift);
+        Input(TurnLeftCommand, Key.Subtract, ModifierKeys.Control | ModifierKeys.Shift);
+        Input(GoBackCommand, Key.Left, ModifierKeys.Alt);
+        Input(GoForwardCommand, Key.Right, ModifierKeys.Alt);
     }
 
     public UiPdfViewer()
@@ -98,6 +110,10 @@ public class UiPdfViewer : Control
 
     public static RoutedCommand FindNextCommand { get; } = new(nameof(FindNext), typeof(UiPdfViewer));
     public static RoutedCommand FindPreviousCommand { get; } = new(nameof(FindPrevious), typeof(UiPdfViewer));
+    public static RoutedCommand TurnLeftCommand { get; } = new("TurnLeft", typeof(UiPdfViewer));
+    public static RoutedCommand TurnRightCommand { get; } = new("TurnRight", typeof(UiPdfViewer));
+    public static RoutedCommand GoBackCommand { get; } = new(nameof(GoBack), typeof(UiPdfViewer));
+    public static RoutedCommand GoForwardCommand { get; } = new(nameof(GoForward), typeof(UiPdfViewer));
     /// <summary>Sets <see cref="Fit"/> to the value in the command parameter.</summary>
     public static RoutedCommand FitCommand { get; } = new(nameof(Fit), typeof(UiPdfViewer));
 
@@ -112,6 +128,11 @@ public class UiPdfViewer : Control
             (_, value) => (double)value is var zoom && double.IsFinite(zoom) ? Math.Clamp(zoom, MinZoom, MaxZoom) : 1));
     public static readonly DependencyProperty FitProperty = DependencyProperty.Register(
         nameof(Fit), typeof(PdfFit), typeof(UiPdfViewer), new FrameworkPropertyMetadata(PdfFit.PageWidth, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault, (d, _) => ((UiPdfViewer)d).FitPages()));
+    public static readonly DependencyProperty RotationProperty = DependencyProperty.Register(
+        nameof(Rotation), typeof(int), typeof(UiPdfViewer), new FrameworkPropertyMetadata(0, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault, (d, _) => ((UiPdfViewer)d).OnRotationChanged(),
+            (_, value) => ((int)Math.Round((int)value / 90d) % 4 + 4) % 4 * 90));
+    public static readonly DependencyProperty WholeWordProperty = DependencyProperty.Register(
+        nameof(WholeWord), typeof(bool), typeof(UiPdfViewer), new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault, (d, _) => ((UiPdfViewer)d).OnSearchTextChanged()));
     public static readonly DependencyProperty SearchTextProperty = DependencyProperty.Register(
         nameof(SearchText), typeof(string), typeof(UiPdfViewer), new FrameworkPropertyMetadata("", FrameworkPropertyMetadataOptions.BindsTwoWayByDefault, (d, _) => ((UiPdfViewer)d).OnSearchTextChanged()));
     public static readonly DependencyProperty ShowToolBarProperty = DependencyProperty.Register(
@@ -141,6 +162,10 @@ public class UiPdfViewer : Control
     /// <summary>1 is the true size on a screen with 96 dots per inch. Setting it turns <see cref="Fit"/> off.</summary>
     public double Zoom { get => (double)GetValue(ZoomProperty); set => SetValue(ZoomProperty, value); }
     public PdfFit Fit { get => (PdfFit)GetValue(FitProperty); set => SetValue(FitProperty, value); }
+    /// <summary>How far all pages are turned to the right: 0, 90, 180 or 270. The file and the print stay as they are. Another file starts at 0 again.</summary>
+    public int Rotation { get => (int)GetValue(RotationProperty); set => SetValue(RotationProperty, value); }
+    /// <summary>The search does not find "arm" in "alarm".</summary>
+    public bool WholeWord { get => (bool)GetValue(WholeWordProperty); set => SetValue(WholeWordProperty, value); }
     /// <summary>Marks this text in the pages, and goes to the first place from the current page on.</summary>
     public string SearchText { get => (string)GetValue(SearchTextProperty); set => SetValue(SearchTextProperty, value); }
     public bool ShowToolBar { get => (bool)GetValue(ShowToolBarProperty); set => SetValue(ShowToolBarProperty, value); }
@@ -171,6 +196,7 @@ public class UiPdfViewer : Control
             _pages.ViewChanged += FitPages;
             _pages.LinkClicked += Follow;
             _pages.Show(Document);
+            _pages.SetTurn(Rotation / 90);
             FitPages();
             _pages.SetZoom(Zoom);
             _pages.GoTo(Page - 1);
@@ -183,9 +209,9 @@ public class UiPdfViewer : Control
         if (_search is not null) _search.PreviewKeyDown += OnSearchKey;
         if (GetTemplateChild("PART_Bookmarks") is TreeView marks)
         {
-            marks.SelectedItemChanged += (_, e) => GoTo((e.NewValue as PdfBookmark)?.Target);
+            marks.SelectedItemChanged += (_, e) => Jump((e.NewValue as PdfBookmark)?.Target);
             // A second click on the same entry goes there again.
-            marks.PreviewMouseLeftButtonUp += (_, e) => { if ((e.OriginalSource as FrameworkElement)?.DataContext is PdfBookmark mark && ReferenceEquals(mark, marks.SelectedItem)) GoTo(mark.Target); };
+            marks.PreviewMouseLeftButtonUp += (_, e) => { if ((e.OriginalSource as FrameworkElement)?.DataContext is PdfBookmark mark && ReferenceEquals(mark, marks.SelectedItem)) Jump(mark.Target); };
         }
         if (GetTemplateChild("PART_Unlock") is ButtonBase unlock) unlock.Click += (_, _) => Open(_password?.Password);
         if (_password is not null) _password.PreviewKeyDown += (_, e) => { if (e.Key == Key.Enter) { Open(_password.Password); e.Handled = true; } };
@@ -205,7 +231,29 @@ public class UiPdfViewer : Control
     {
         if (target is null || PageCount == 0) return;
         Place(Math.Clamp(target.Page, 1, PageCount));
-        _pages?.GoTo(target.Page - 1, target.Top);
+        _pages?.GoTo(target.Page - 1, Document?.TopOf(target) ?? target.Top);
+    }
+
+    /// <summary>Goes to a target and remembers the way back.</summary>
+    private void Jump(PdfTarget? target)
+    {
+        if (target is null || PageCount == 0) return;
+        if (_pages is { } pages && (_back.Count == 0 || _back.Peek() != pages.Spot)) _back.Push(pages.Spot);
+        _forward.Clear();
+        GoTo(target);
+        CommandManager.InvalidateRequerySuggested();
+    }
+
+    /// <summary>Goes back to where one read before a click on a link or on the table of contents.</summary>
+    public void GoBack() => Travel(_back, _forward);
+    public void GoForward() => Travel(_forward, _back);
+
+    private void Travel(Stack<(int, Point)> from, Stack<(int, Point)> to)
+    {
+        if (_pages is not { } pages || !from.TryPop(out var spot)) return;
+        to.Push(pages.Spot);
+        pages.Spot = spot;
+        CommandManager.InvalidateRequerySuggested();
     }
 
     public void ZoomIn() => SetZoom(Steps.FirstOrDefault(s => s > Zoom * 1.01, MaxZoom), null);
@@ -277,6 +325,10 @@ public class UiPdfViewer : Control
     {
         base.OnPreviewMouseDown(e);
         if (e.OriginalSource is PdfPages) Focus();
+        if (e.ChangedButton is not (MouseButton.XButton1 or MouseButton.XButton2)) return;
+        if (e.ChangedButton == MouseButton.XButton1) GoBack();
+        else GoForward();
+        e.Handled = true;
     }
 
     protected override void OnKeyDown(KeyEventArgs e)
@@ -324,13 +376,13 @@ public class UiPdfViewer : Control
             return;
         }
         if (_own is not null || Document is not null) SetCurrentValue(DocumentProperty, null);
-        Say(PdfStatus.Opening, "Opening…");
+        Say(PdfStatus.Opening, UiTexts.Get("Opening…"));
         Task.Run(() =>
         {
             PdfFile? file = null;
             var (status, message) = (PdfStatus.Failed, "");
             try { file = PdfFile.Open(path, password); }
-            catch (PdfException e) when (e.Problem == PdfProblem.Password) { (status, message) = (PdfStatus.Password, password is null ? e.Message : "This is not the password."); }
+            catch (PdfException e) when (e.Problem == PdfProblem.Password) { (status, message) = (PdfStatus.Password, password is null ? e.Message : UiTexts.Get("This is not the password.")); }
             // The path comes from the app and can be anything. What went wrong is for the user to read.
             catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException or OverflowException or OutOfMemoryException) { message = e.Message; }
             Dispatcher.BeginInvoke(() =>
@@ -375,6 +427,9 @@ public class UiPdfViewer : Control
             if (file is not null) _opening++; // one that is still opening comes too late
         }
         _texts = [];
+        _back.Clear();
+        _forward.Clear();
+        if (old is not null) SetCurrentValue(RotationProperty, 0);
         StopSearch();
         SetValue(PageCountKey, file?.PageCount ?? 0);
         // A page that was asked for before the first file came is still wanted.
@@ -406,6 +461,15 @@ public class UiPdfViewer : Control
             if (_page is not null) _page.Value = page;
         }
         finally { _placing = false; }
+    }
+
+    private void OnRotationChanged()
+    {
+        _pages?.SetTurn(Rotation / 90);
+        // The places were for pages that lay another way.
+        _back.Clear();
+        _forward.Clear();
+        FitPages();
     }
 
     private void OnZoomChanged(Point? around)
@@ -483,8 +547,8 @@ public class UiPdfViewer : Control
     {
         StopSearch();
         if (Document is not { } file || string.IsNullOrWhiteSpace(SearchText)) return;
-        var (number, words, texts) = (_searching, SearchText, _texts);
-        SetValue(SearchStatusKey, "Searching…");
+        var (number, words, whole, texts) = (_searching, SearchText, WholeWord, _texts);
+        SetValue(SearchStatusKey, UiTexts.Get("Searching…"));
         Task.Run(() =>
         {
             var found = new List<PdfMatch>();
@@ -496,10 +560,10 @@ public class UiPdfViewer : Control
                     if (number != _searching) return;
                     PageText? page = null;
                     var letters = texts.GetOrAdd(index, i => new PageText((page = file.Read(i + 1)).Text, [], []));
-                    if (letters.Find(words).Any())
+                    if (letters.Find(words, whole).Any())
                     {
                         page ??= file.Read(index + 1);
-                        foreach (var (start, end) in page.Find(words))
+                        foreach (var (start, end) in page.Find(words, whole))
                             if (page.Boxes(start, end) is { Count: > 0 } boxes) found.Add(new PdfMatch(index, boxes));
                     }
                     if (found.Count == 0 || index % 20 != 0) continue;
@@ -525,7 +589,7 @@ public class UiPdfViewer : Control
                 if (_match < 0 && done) _match = 0;
             }
             _pages?.ShowMatches(_matches, _match < 0 ? null : _matches[_match], move);
-            SetValue(SearchStatusKey, _match >= 0 ? $"{_match + 1} of {_matches.Count}" : done ? "Not found" : "Searching…");
+            SetValue(SearchStatusKey, _match >= 0 ? UiTexts.Format("{0} of {1}", _match + 1, _matches.Count) : done ? UiTexts.Get("Not found") : UiTexts.Get("Searching…"));
             CommandManager.InvalidateRequerySuggested();
         });
     }
@@ -534,13 +598,13 @@ public class UiPdfViewer : Control
     {
         if (_matches.Count == 0) return;
         _match = (match + _matches.Count) % _matches.Count;
-        SetValue(SearchStatusKey, $"{_match + 1} of {_matches.Count}");
+        SetValue(SearchStatusKey, UiTexts.Format("{0} of {1}", _match + 1, _matches.Count));
         _pages?.ShowMatches(_matches, _matches[_match], true);
     }
 
     internal void Follow(PageLink link)
     {
-        if (link.Target is not null) GoTo(link.Target);
+        Jump(link.Target);
         if (link.Address is null) return;
         var e = new PdfLinkEventArgs(link.Address);
         LinkClicked?.Invoke(this, e);

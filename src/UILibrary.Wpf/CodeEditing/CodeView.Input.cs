@@ -281,6 +281,7 @@ internal sealed partial class CodeView
             AfterEdit();
         }
         else Insert(text, Typing);
+        PlaceEnd(Typing);
     }
 
     private void Erase(Func<Place, Place> to, bool isBack)
@@ -315,14 +316,6 @@ internal sealed partial class CodeView
         var text = Document[place.Line].AsSpan(0, place.Column);
         if (place.Column == 0 || _owner.UsesTabs || text.ContainsAnyExcept(' ')) return Left(place);
         return place with { Column = (place.Column - 1) / _owner.IndentSize * _owner.IndentSize };
-    }
-
-    private void NewLine()
-    {
-        var text = Document[SelectionStart.Line];
-        var indent = text[..Math.Min(text.Length - text.AsSpan().TrimStart().Length, SelectionStart.Column)];
-        if (Block is not null) Select(Caret, false);
-        Insert(Document.NewLine + indent);
     }
 
     /// <summary>The Tab key: writes blanks, or moves the selected lines.</summary>
@@ -576,6 +569,12 @@ internal sealed partial class CodeView
             Select(new CodeBlock(place.Line, column, place.Line, column));
             return true;
         }
+        if (modifiers == ModifierKeys.Control && count == 1 && LetterAt(point) is { } letter && _owner.CanGoToDefinition(letter))
+        {
+            Select(letter, false);
+            _owner.GoToDefinition();
+            return false;
+        }
         _unit = point.X < _gutter ? 3 : Math.Min(count, 3);
         if (modifiers.HasFlag(ModifierKeys.Shift))
         {
@@ -616,7 +615,8 @@ internal sealed partial class CodeView
             return;
         }
         var fold = FoldAt(point);
-        Cursor = fold is not null ? Cursors.Hand : point.X < _gutter ? Cursors.Arrow : Cursors.IBeam;
+        var leads = Keyboard.Modifiers == ModifierKeys.Control && LetterAt(point) is { } letter && _owner.CanGoToDefinition(letter);
+        Cursor = fold is not null || leads ? Cursors.Hand : point.X < _gutter ? Cursors.Arrow : Cursors.IBeam;
         Highlight(fold ?? -1);
         _owner.OnPointed(point.X < _gutter ? null : LetterAt(point));
     }

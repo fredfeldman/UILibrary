@@ -120,6 +120,11 @@ internal static class Snapshots
         Save((FrameworkElement)VisualTreeHelper.GetChild(window, 0), Path.Combine(folder, "formulas.png"));
         window.Nav.SelectedIndex = 28;
         await Settle(window);
+        // A block with its marked words, and what the checks find without waiting for them.
+        var code = Descendants(window).OfType<Wpf.CodeEditing.UiCodeEditor>().First();
+        code.GoTo(24, 7);
+        code.Check();
+        await Settle(window);
         Save((FrameworkElement)VisualTreeHelper.GetChild(window, 0), Path.Combine(folder, "code-editor.png"));
 
         window.Nav.SelectedIndex = 29;

@@ -142,7 +142,7 @@ public class UiFormulaField : UiTextField
             try
             {
                 if (mistake is null) result = formula.Evaluate(name => values[name]);
-                if (result is not null && !IsWanted(result)) mistake = new($"The result has to be {(ResultKind switch { FormulaResultKind.Number => "a number", FormulaResultKind.Text => "a text", _ => "true or false" })}.", 0, Text.Length);
+                if (result is not null && !IsWanted(result)) mistake = new(UiTexts.Fill($"The result has to be {(ResultKind switch { FormulaResultKind.Number => UiTexts.Get("a number"), FormulaResultKind.Text => UiTexts.Get("a text"), _ => UiTexts.Get("true or false") })}."), 0, Text.Length);
             }
             catch (FormulaException e) { mistake = e; }
             if (mistake is not null) result = null;

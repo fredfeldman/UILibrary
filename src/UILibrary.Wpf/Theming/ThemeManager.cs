@@ -72,13 +72,36 @@ public static class ThemeManager
         SetTextDefaults(element);
     }
 
+    /// <summary>Whether Windows shows apps dark now.</summary>
+    public static bool IsWindowsDark => WindowsTheme.Read().IsDark;
+
+    /// <summary>Gives the application one theme while Windows shows apps light and another while it shows them dark, also when the user changes that. <see cref="Apply(Application,string,Color?)"/> ends it.</summary>
+    /// <param name="highContrast">While a contrast theme of Windows is on. Null keeps to the other two.</param>
+    public static void FollowWindows(Application application, string light = ModernLight, string dark = ModernDark, string? highContrast = null, Color? accent = null) =>
+        FollowWindows(application.Resources, light, dark, highContrast, accent);
+
+    /// <summary>The same for one window or element.</summary>
+    public static void FollowWindows(FrameworkElement element, string light = ModernLight, string dark = ModernDark, string? highContrast = null, Color? accent = null)
+    {
+        FollowWindows(element.Resources, light, dark, highContrast, accent);
+        SetTextDefaults(element);
+    }
+
+    private static void FollowWindows(ResourceDictionary target, string light, string dark, string? highContrast, Color? accent)
+    {
+        var existing = target as ThemeResources ?? target.MergedDictionaries.OfType<ThemeResources>().FirstOrDefault();
+        var theme = existing ?? new ThemeResources();
+        (theme.Accent, theme.HighContrastTheme, theme.LightTheme, theme.DarkTheme) = (accent, highContrast, light, dark);
+        if (existing is null) target.MergedDictionaries.Insert(0, theme);
+    }
+
     /// <summary>Gives a new window the theme around an element, when that theme is not the application's.</summary>
     internal static void Share(FrameworkElement source, Window window)
     {
         for (DependencyObject? node = source; node is not null; node = (node is Visual ? VisualTreeHelper.GetParent(node) : null) ?? LogicalTreeHelper.GetParent(node))
             if (node is FrameworkElement element && element.Resources.MergedDictionaries.OfType<ThemeResources>().FirstOrDefault() is { } theme)
             {
-                Apply(window, theme.Theme, theme.Accent);
+                Apply(window, theme.Copy());
                 return;
             }
     }

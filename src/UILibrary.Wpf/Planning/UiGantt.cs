@@ -57,13 +57,13 @@ public class UiGantt : Control
 
     public UiGantt()
     {
-        Table = new UiTreeList { ChildrenPath = nameof(GanttTask.Items), AutoExpandLevels = 100, ShowToolbar = false, ShowFooter = false, EmptyText = "No tasks", SelectionMode = DataGridSelectionMode.Single, BorderThickness = new Thickness(0) };
-        _start = new UiDateColumn { Header = "Start", Binding = new Binding(nameof(GanttTask.Start)), Width = 92 };
-        _end = new UiDateColumn { Header = "End", Binding = new Binding(nameof(GanttTask.End)), Width = 92 };
-        Table.Columns.Add(new DataGridTextColumn { Header = "Task", Binding = new Binding(nameof(GanttTask.Name)), Width = new DataGridLength(1, DataGridLengthUnitType.Star), MinWidth = 120 });
+        Table = new UiTreeList { ChildrenPath = nameof(GanttTask.Items), AutoExpandLevels = 100, ShowToolbar = false, ShowFooter = false, EmptyText = UiTexts.Get("No tasks"), SelectionMode = DataGridSelectionMode.Single, BorderThickness = new Thickness(0) };
+        _start = new UiDateColumn { Header = UiTexts.Get("Start"), Binding = new Binding(nameof(GanttTask.Start)), Width = 92 };
+        _end = new UiDateColumn { Header = UiTexts.Get("End"), Binding = new Binding(nameof(GanttTask.End)), Width = 92 };
+        Table.Columns.Add(new DataGridTextColumn { Header = UiTexts.Get("Task"), Binding = new Binding(nameof(GanttTask.Name)), Width = new DataGridLength(1, DataGridLengthUnitType.Star), MinWidth = 120 });
         Table.Columns.Add(_start);
         Table.Columns.Add(_end);
-        Table.Columns.Add(new UiNumberColumn { Header = "Done", Binding = new Binding(nameof(GanttTask.Progress)) { StringFormat = "P0" }, Width = 84 });
+        Table.Columns.Add(new UiNumberColumn { Header = UiTexts.Get("Done"), Binding = new Binding(nameof(GanttTask.Progress)) { StringFormat = "P0" }, Width = 84 });
         Table.CanEditCell = (row, column) => row is not GanttTask task || PathOf(column) switch
         {
             nameof(GanttTask.End) or nameof(GanttTask.Days) => !task.IsGroup && !task.IsMilestone,
@@ -233,11 +233,11 @@ public class UiGantt : Control
         var words = new List<string> { task.Name };
         var culture = CultureInfo.CurrentCulture;
         words.Add(task.IsMilestone && !task.IsGroup ? task.Start.ToString("d", culture)
-            : $"{task.Start.ToString("d", culture)} – {task.End.ToString("d", culture)}, {task.Days} {(task.Days == 1 ? "day" : "days")}");
-        if (!task.IsMilestone || task.IsGroup) words.Add($"{task.Progress.ToString("P0", culture)} done");
+            : $"{task.Start.ToString("d", culture)} – {task.End.ToString("d", culture)}, {task.Days} {(task.Days == 1 ? UiTexts.Get("day") : UiTexts.Get("days"))}");
+        if (!task.IsMilestone || task.IsGroup) words.Add(UiTexts.Fill($"{task.Progress.ToString("P0", culture)} done"));
         if (!string.IsNullOrEmpty(task.Note)) words.Add(task.Note);
-        if (task.After.Count > 0) words.Add("After " + string.Join(", ", task.After.Select(t => t.Name)));
-        words.AddRange(task.After.Where(task.StartsBeforeEndOf).Select(t => $"Starts before the end of {t.Name}"));
+        if (task.After.Count > 0) words.Add(UiTexts.Get("After ") + string.Join(", ", task.After.Select(t => t.Name)));
+        words.AddRange(task.After.Where(task.StartsBeforeEndOf).Select(t => UiTexts.Fill($"Starts before the end of {t.Name}")));
         return string.Join(between, words);
     }
 
@@ -247,9 +247,9 @@ public class UiGantt : Control
         get
         {
             if (SelectedTask is { } task) return Describe(task, ". ");
-            if (Span is not var (from, to)) return "No tasks";
+            if (Span is not var (from, to)) return UiTexts.Get("No tasks");
             var all = (Tasks ?? []).SelectMany(t => t.Leaves()).Count();
-            return $"{all} {(all == 1 ? "task" : "tasks")}, {DateTime.MinValue.AddDays(from):d} – {DateTime.MinValue.AddDays(to - 1):d}";
+            return $"{all} {(all == 1 ? UiTexts.Get("task") : UiTexts.Get("tasks"))}, {DateTime.MinValue.AddDays(from):d} – {DateTime.MinValue.AddDays(to - 1):d}";
         }
     }
 

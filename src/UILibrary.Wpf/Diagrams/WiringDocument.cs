@@ -404,17 +404,17 @@ public sealed partial class WiringDocument : INotifyPropertyChanged
 
     private static string? WhyNotJoin(DiagramState state, TerminalRef from, TerminalRef to)
     {
-        if (state.FindTerminal(from) is not { } a || state.FindTerminal(to) is not { } b) return "There is no such terminal.";
-        if (from == to) return "A wire needs two different terminals.";
-        if (a.Signal != b.Signal && (a.Signal == SignalType.Pipe || b.Signal == SignalType.Pipe)) return "A pipe port only joins another pipe port.";
-        if (state.Wires.Any(w => w.Touches(from) && w.Touches(to))) return "These terminals are already connected.";
+        if (state.FindTerminal(from) is not { } a || state.FindTerminal(to) is not { } b) return UiTexts.Get("There is no such terminal.");
+        if (from == to) return UiTexts.Get("A wire needs two different terminals.");
+        if (a.Signal != b.Signal && (a.Signal == SignalType.Pipe || b.Signal == SignalType.Pipe)) return UiTexts.Get("A pipe port only joins another pipe port.");
+        if (state.Wires.Any(w => w.Touches(from) && w.Touches(to))) return UiTexts.Get("These terminals are already connected.");
         if (a.Signal == SignalType.Pipe)
-            return state.Wires.Any(w => w.Touches(from) || w.Touches(to)) ? "A port takes one pipe. Put a tee in the pipe to branch off." : null;
+            return state.Wires.Any(w => w.Touches(from) || w.Touches(to)) ? UiTexts.Get("A port takes one pipe. Put a tee in the pipe to branch off.") : null;
         if (a.Signal != SignalType.ExpansionBus && b.Signal != SignalType.ExpansionBus) return null;
-        if (a.Signal != b.Signal) return "The expansion connector only joins another expansion connector.";
-        if (from.DeviceId == to.DeviceId) return "A module cannot be joined to itself.";
+        if (a.Signal != b.Signal) return UiTexts.Get("The expansion connector only joins another expansion connector.");
+        if (from.DeviceId == to.DeviceId) return UiTexts.Get("A module cannot be joined to itself.");
         return state.Wires.Any(w => w.Touches(from) || w.Touches(to))
-            ? "An expansion connector joins one module only." : null;
+            ? UiTexts.Get("An expansion connector joins one module only.") : null;
     }
 
     /// <summary>
@@ -530,15 +530,15 @@ public sealed partial class WiringDocument : INotifyPropertyChanged
     }
 
     internal static string? WhyInvalid(DiagramWire wire) =>
-        wire.Path is { IsValid: false } ? "The path of the wire is not valid." :
-        wire.ColorOverride is { } color && WireColors.All.All(c => c.Code != color) ? $"Unknown wire color '{color}'."
-        : wire.Size is { IsValid: false } ? "The wire size is not valid."
-        : wire.Service is { } service && !Enum.IsDefined(service) ? "There is no such pipe service."
-        : !wire.IsPipe && wire.PipeSize is not null ? "Only a pipe has a pipe size."
-        : wire.IsPipe && (wire.Circuit != CircuitType.Unspecified || wire.Voltage is not null || wire.Size is not null) ? "A pipe has no circuit, voltage or wire size."
-        : wire.PipeSize is { } text && (string.IsNullOrWhiteSpace(text) || text.Length > 40) ? "A pipe size is a text of at most 40 characters."
-        : wire.Length is { } length && !(length >= 0) ? "The length cannot be negative."
-        : wire.Voltage is { } voltage && !(voltage >= 0) ? "The voltage cannot be negative."
+        wire.Path is { IsValid: false } ? UiTexts.Get("The path of the wire is not valid.") :
+        wire.ColorOverride is { } color && WireColors.All.All(c => c.Code != color) ? UiTexts.Fill($"Unknown wire color '{color}'.")
+        : wire.Size is { IsValid: false } ? UiTexts.Get("The wire size is not valid.")
+        : wire.Service is { } service && !Enum.IsDefined(service) ? UiTexts.Get("There is no such pipe service.")
+        : !wire.IsPipe && wire.PipeSize is not null ? UiTexts.Get("Only a pipe has a pipe size.")
+        : wire.IsPipe && (wire.Circuit != CircuitType.Unspecified || wire.Voltage is not null || wire.Size is not null) ? UiTexts.Get("A pipe has no circuit, voltage or wire size.")
+        : wire.PipeSize is { } text && (string.IsNullOrWhiteSpace(text) || text.Length > 40) ? UiTexts.Get("A pipe size is a text of at most 40 characters.")
+        : wire.Length is { } length && !(length >= 0) ? UiTexts.Get("The length cannot be negative.")
+        : wire.Voltage is { } voltage && !(voltage >= 0) ? UiTexts.Get("The voltage cannot be negative.")
         : null;
 
     /// <summary>Removes devices, wires and texts. Wires on a removed device go with it.</summary>

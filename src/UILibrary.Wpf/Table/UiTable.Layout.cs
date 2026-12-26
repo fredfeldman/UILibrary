@@ -209,13 +209,13 @@ public partial class UiTable
             menu.Items.Add(item);
         }
         if (_views.Count > 0) menu.Items.Add(new Separator());
-        menu.Items.Add(Item("Back to the start layout", ResetLayout));
+        menu.Items.Add(Item(UiTexts.Get("Back to the start layout"), ResetLayout));
         menu.Items.Add(new Separator());
-        if (CurrentView is { } current) menu.Items.Add(Item($"Save changes to “{current}”", () => SaveView(current)));
-        menu.Items.Add(Item("Save as a new view…", () => AskViewName(target)));
+        if (CurrentView is { } current) menu.Items.Add(Item(UiTexts.Fill($"Save changes to “{current}”"), () => SaveView(current)));
+        menu.Items.Add(Item(UiTexts.Get("Save as a new view…"), () => AskViewName(target)));
         if (_views.Count > 0)
         {
-            var delete = new MenuItem { Header = "Delete view" };
+            var delete = new MenuItem { Header = UiTexts.Get("Delete view") };
             foreach (var name in ViewNames) delete.Items.Add(Item(name, () => DeleteView(name)));
             menu.Items.Add(delete);
         }

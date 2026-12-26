@@ -50,6 +50,24 @@ Added to charts, alarms and live data:
 - Modbus values whose bytes are swapped, with `byteswapped` or the letters `abcd`, `cdab`, `badc` and `dcba`.
 - `BacnetConnection.ListObjectsAsync` lists what a BACnet device has, with names and units, and makes points of it.
 
+Added to the [code editor](docs/code-editor.md):
+
+- `Checks` run add-ons over the text. `CodeSyntaxCheck` finds brackets, blocks, comments and texts without an end, and mistakes in Json and XML. `CodeFormatCheck` finds wrong indents, blanks at the ends of lines and more,
+  and Alt+Shift+F puts them right. Write your own with `ICodeCheck`.
+- Enter indents by the block the line is in, and words such as `END_IF` move back by themselves. `AutoIndent="False"` keeps the indent of the line before, as it was until now.
+- The bracket or the words of a block that belong together are marked, and Ctrl+] goes to the other end.
+- `InfoRequested` shows what a name is under the mouse, and `DefinitionRequested` goes to where it comes from, with F12 or Ctrl and a click. Alt+Left goes back.
+
+Added to the PDF viewer:
+
+- Turn the pages, search for whole words, and go back after a link.
+
+Added for the whole app:
+
+- The built-in texts can be [translated](docs/languages-and-windows.md), with `UiTexts`. The names of toolbar buttons and so on stay English until the app gives others.
+- `LightTheme` and `DarkTheme` on `ThemeResources`, or `ThemeManager.FollowWindows`, [follow the setting of Windows](docs/themes.md#follow-windows).
+- `ui:WindowMemory.Name` opens a window where the user left it.
+
 Fixed, where something wrong was stored or shown without a word:
 
 - A new device on a drawing could get the id of a deleted one, and with it its part number, rated current, comments and place on the mounting plate. Ids are no longer used again, for sheets too.

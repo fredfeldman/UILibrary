@@ -47,21 +47,22 @@ public sealed class DiagramSelection : INotifyPropertyChanged
     public bool HasTexts => Texts.Count > 0;
 
     public DiagramHints Hints => new(Hint(Devices, d => d.Tag), Hint(Devices, d => d.Rotation), Hint(Wires, w => w.Number), Hint(Wires, w => w.Circuit), Hint(Wires, w => w.Voltage),
-        Hint(Wires, w => w.Size, "1.5 mm² or 14 AWG"), Hint(Wires, w => w.ColorOverride), Hint(Wires, w => w.Length), Hint(Wires, w => w.Service), Hint(Wires, w => w.PipeSize, "1 1/8 in or DN 25"),
-        Hint(Texts, t => t.FontSize), Hint(Texts, t => t.Width, "As wide as the text"));
+        Hint(Wires, w => w.Size, "1.5 mm² or 14 AWG"), Hint(Wires, w => w.ColorOverride), Hint(Wires, w => w.Length), Hint(Wires, w => w.Service), Hint(Wires, w => w.PipeSize, UiTexts.Get("1 1/8 in or DN 25")),
+        Hint(Texts, t => t.FontSize), Hint(Texts, t => t.Width, UiTexts.Get("As wide as the text")));
 
-    private static string? Hint<TItem, T>(IReadOnlyList<TItem> items, Func<TItem, T> value, string? usual = null) => IsSame(items, value) ? usual : "Several values";
+    private static string? Hint<TItem, T>(IReadOnlyList<TItem> items, Func<TItem, T> value, string? usual = null) => IsSame(items, value) ? usual : UiTexts.Get("Several values");
     private static bool IsSame<TItem, T>(IReadOnlyList<TItem> items, Func<TItem, T> value) => items.Skip(1).All(i => EqualityComparer<T>.Default.Equals(value(i), value(items[0])));
     // The default when nothing is selected or the values differ.
     private static T? Shared<TItem, T>(IReadOnlyList<TItem> items, Func<TItem, T> value) => items.Count > 0 && IsSame(items, value) ? value(items[0]) : default;
 
-    public string Title => Count == 1 ? Device?.Definition.Name ?? (HasPipe ? "Pipe" : HasWire ? "Wire" : "Text") : Count == 0 ? "Nothing selected"
-        : string.Join(", ", new[] { Many(Devices.Count, "device"), Many(Wires.Count(w => !w.IsPipe), "wire"), Many(Wires.Count(w => w.IsPipe), "pipe"), Many(Texts.Count, "text") }.Where(t => t != ""));
+    public string Title => Count == 1 ? Device?.Definition.Name ?? (HasPipe ? UiTexts.Get("Pipe") : HasWire ? UiTexts.Get("Wire") : UiTexts.Get("Text")) : Count == 0 ? UiTexts.Get("Nothing selected")
+        : string.Join(", ", new[] { Many(Devices.Count, UiTexts.Get("1 device"), UiTexts.Get("{0} devices")), Many(Wires.Count(w => !w.IsPipe), UiTexts.Get("1 wire"), UiTexts.Get("{0} wires")),
+            Many(Wires.Count(w => w.IsPipe), UiTexts.Get("1 pipe"), UiTexts.Get("{0} pipes")), Many(Texts.Count, UiTexts.Get("1 text"), UiTexts.Get("{0} texts")) }.Where(t => t != ""));
 
-    private static string Many(int count, string name) => count == 0 ? "" : count == 1 ? $"1 {name}" : $"{count} {name}s";
+    private static string Many(int count, string one, string many) => count == 0 ? "" : count == 1 ? one : many.Replace("{0}", count.ToString(CultureInfo.CurrentCulture), StringComparison.Ordinal);
     public string? PartText => Device is { Definition: var d } && $"{d.Manufacturer} {d.PartNumber}".Trim() is { Length: > 0 } part ? part : null;
     public string? Notes => Device?.Definition.Notes;
-    public string? Source => Device?.Definition.Source is { } source ? (Device.Definition.Terminals.Any(t => t.Signal == SignalType.Pipe) ? "Data from " : "Terminals from ") + source : null;
+    public string? Source => Device?.Definition.Source is { } source ? (Device.Definition.Terminals.Any(t => t.Signal == SignalType.Pipe) ? UiTexts.Get("Data from ") : UiTexts.Get("Terminals from ")) + source : null;
     public string? EndsText => Wire is { } wire ? $"{_document.State.NameOf(wire.From)}  →  {_document.State.NameOf(wire.To)}" : null;
 
     public string Tag
@@ -148,9 +149,9 @@ public sealed class DiagramSelection : INotifyPropertyChanged
     /// <summary>The resulting color, and the profile when that decides it.</summary>
     public string? ColorText => Shared(Wires, TextOfColor);
 
-    private string TextOfColor(DiagramWire wire) => wire.ColorOverride is not null ? wire.IsPipe ? "Color set for this pipe" : "Color set for this wire"
-        : wire.Service is { } service ? $"{PipeServices.Of(service).Color} for its service (not from a standard)"
-        : $"{_document.State.ColorOf(wire)} from profile: {_document.ColorProfile.Name}{(_document.ColorProfile.IsExample ? " (example, not from a standard)" : "")}";
+    private string TextOfColor(DiagramWire wire) => wire.ColorOverride is not null ? wire.IsPipe ? UiTexts.Get("Color set for this pipe") : UiTexts.Get("Color set for this wire")
+        : wire.Service is { } service ? UiTexts.Fill($"{PipeServices.Of(service).Color} for its service (not from a standard)")
+        : UiTexts.Fill($"{_document.State.ColorOf(wire)} from profile: {_document.ColorProfile.Name}{(_document.ColorProfile.IsExample ? UiTexts.Get(" (example, not from a standard)") : "")}");
 
     public decimal? WireLength
     {

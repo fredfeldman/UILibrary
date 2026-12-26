@@ -55,6 +55,8 @@ In `App.xaml`:
 </Application>
 ```
 
+To follow the light and dark setting of Windows, write `<ui:ThemeResources LightTheme="ModernLight" DarkTheme="ModernDark" />` instead.
+
 All controls of the library are in the one XAML namespace `urn:uilibrary:wpf`. Only the [PDF viewer](pdf-viewer.md) is a project and a namespace of its own.
 
 ## A first window

@@ -33,9 +33,9 @@ public class UiHeatMap : UiChart
     {
         get
         {
-            if (Values is not { } values || Places().ToList() is not { Count: > 0 } places) return "No data";
+            if (Values is not { } values || Places().ToList() is not { Count: > 0 } places) return UiTexts.Get("No data");
             var (low, high) = (places.MinBy(p => values[p.Row, p.Column]), places.MaxBy(p => values[p.Row, p.Column]));
-            return $"Lowest {ValueText(values[low.Row, low.Column])} at {NameOf(low)}, highest {ValueText(values[high.Row, high.Column])} at {NameOf(high)}";
+            return UiTexts.Fill($"Lowest {ValueText(values[low.Row, low.Column])} at {NameOf(low)}, highest {ValueText(values[high.Row, high.Column])} at {NameOf(high)}");
         }
     }
 
@@ -56,7 +56,7 @@ public class UiHeatMap : UiChart
         var top = DrawTitle(context, size);
         if (Values is not { } values || Rows == 0 || Columns == 0 || !Places().Any())
         {
-            var empty = Text("No data", FontSize, SecondaryBrush);
+            var empty = Text(UiTexts.Get("No data"), FontSize, SecondaryBrush);
             context.DrawText(empty, new Point((size.Width - empty.Width) / 2, (size.Height + top - empty.Height) / 2));
             return;
         }

@@ -33,7 +33,7 @@ internal sealed class CodeFinder
         }
         catch (ArgumentException)
         {
-            Problem = "Not a pattern";
+            Problem = UiTexts.Get("Not a pattern");
             return;
         }
         var found = new List<CodeArea>();
@@ -45,14 +45,14 @@ internal sealed class CodeFinder
                 if (match.Length == 0) continue;
                 if (found.Count == Most)
                 {
-                    Problem = $"More than {Most:N0}";
+                    Problem = UiTexts.Format("More than {0:N0}", Most);
                     break;
                 }
                 found.Add(new CodeArea(document.PlaceAt(match.Index), document.PlaceAt(match.Index + match.Length)));
                 if (clock.Elapsed > 2 * Patience) throw new RegexMatchTimeoutException();
             }
         }
-        catch (RegexMatchTimeoutException) { Problem = "Takes too long"; }
+        catch (RegexMatchTimeoutException) { Problem = UiTexts.Get("Takes too long"); }
         Matches = found;
     }
 
@@ -83,10 +83,15 @@ internal sealed class CodeFinder
         {
             try
             {
-                for (var match = _regex.Match(Prepare(document.GetText())); match.Success && changes.Count < matches.Count; match = match.NextMatch())
+                for (var match = _regex.Match(Prepare(document.GetText())); match.Success; match = match.NextMatch())
                     if (match.Length > 0) changes.Add((document.PlaceAt(match.Index), document.PlaceAt(match.Index + match.Length), Result(match, by)));
             }
             catch (RegexMatchTimeoutException) { return 0; }
+        }
+        // The list has only so many of them.
+        else if (matches.Count == Most)
+        {
+            foreach (var match in _regex.EnumerateMatches(document.GetText())) changes.Add((document.PlaceAt(match.Index), document.PlaceAt(match.Index + match.Length), by));
         }
         else changes.AddRange(matches.Select(m => (m.From, m.To, by)));
         // They would only move along with every change.

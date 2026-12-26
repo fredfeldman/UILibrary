@@ -74,6 +74,10 @@ public class CodeLanguage
     public CodeFolding Folding { get; init; }
     /// <summary>For <see cref="CodeFolding.Words"/>: the word that starts a block, and the one that ends it. They are keywords too.</summary>
     public IReadOnlyList<(string Start, string End)> Blocks { get; init; } = [];
+    /// <summary>Words between the start and the end of a block that stand as far out as these, such as <c>ELSE</c>, with blanks between them. For <see cref="CodeFolding.Words"/>.</summary>
+    public string MiddleWords { get; init; } = "";
+    /// <summary>Words of <see cref="Blocks"/> whose content does not stand further in, with blanks between them.</summary>
+    public string FlatBlocks { get; init; } = "";
 
     /// <summary>All languages, by name.</summary>
     public static IReadOnlyList<CodeLanguage> All
@@ -124,6 +128,45 @@ public class CodeLanguage
 
     /// <summary>It finds blocks in a way of its own.</summary>
     internal virtual bool HasOwnFolds => false;
+    /// <summary>Most of it is plain text, where a bracket or a tag can stand alone.</summary>
+    internal virtual bool HasLooseText => Name is "Markdown" or "INI";
+
+    private StringComparison Comparison => IgnoreCase ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
+    internal bool IsMiddle(ReadOnlySpan<char> word) => Has(MiddleWords, word);
+    internal bool IsFlat(ReadOnlySpan<char> word) => Has(FlatBlocks, word);
+
+    private bool Has(string words, ReadOnlySpan<char> word)
+    {
+        if (word.Length == 0) return false;
+        foreach (var part in words.AsSpan().Split(' ')) if (words.AsSpan(part).Equals(word, Comparison)) return true;
+        return false;
+    }
+
+    /// <summary>Whether the first thing in a text ends a block.</summary>
+    internal bool StartsWithEnd(ReadOnlySpan<char> text)
+    {
+        text = text.TrimStart();
+        if (text.Length == 0) return false;
+        if (HasOwnFolds) return text.StartsWith("</");
+        if (text[0] is ')' or ']' or '}') return !HasLooseText;
+        var length = 0;
+        while (length < text.Length && IsWord(text[length])) length++;
+        foreach (var (_, end) in Blocks) if (text[..length].Equals(end, Comparison)) return true;
+        return false;
+    }
+
+    /// <summary>Whether a line that leaves off this way goes on in the next one within a text, where each blank counts.</summary>
+    internal virtual bool IsInText(CodeState state) => state.Span > 0 && _spans[state.Span - 1].Kind == CodeKind.String;
+
+    /// <summary>Whether a comment or text goes to the end of the line although its end is missing, and may not go over lines.</summary>
+    internal bool IsLeftOpen(string text, CodeToken token)
+    {
+        if (token.End != text.Length || _words is null) return false;
+        var span = Array.Find(_spans, s => string.Compare(text, token.Start, s.Start, 0, s.Start.Length, Comparison) == 0);
+        if (span is null || span.End is null || span.IsMultiline || span.Kind != token.Kind) return false;
+        EndOf(span, text, token.Start + span.Start.Length, Comparison, out var isClosed);
+        return !isClosed;
+    }
 
     internal bool IsWord(char c) => char.IsLetterOrDigit(c) || c == '_' || WordSigns.Contains(c);
 
@@ -339,33 +382,60 @@ internal sealed class CodeScanner(CodeDocument document)
 
     private static void FoldSigns(List<CodeLine> lines)
     {
-        var open = new Stack<(string Name, int Line)>();
+        foreach (var (start, end) in Pairs(lines))
+        {
+            // The last line stays when there is more in it, as in: } else {
+            var last = HasMore(lines[end.Line], end.Sign.Column) ? end.Line - 1 : end.Line;
+            if (last > start.Line) lines[start.Line].FoldLength = last - start.Line;
+        }
+    }
+
+    /// <summary>The start and the end of each block, in the order of the ends. The lines have to be read before.</summary>
+    /// <param name="alone">Gets the signs that have no other one.</param>
+    /// <param name="stop">Ends before this line. What is open there is in <paramref name="left"/>, the last one first.</param>
+    public static IEnumerable<((int Line, FoldSign Sign) Start, (int Line, FoldSign Sign) End)> Pairs(List<CodeLine> lines, Action<int, FoldSign>? alone = null, int stop = int.MaxValue, Action<IEnumerable<(int Line, FoldSign Sign)>>? left = null)
+    {
+        var open = new Stack<(int Line, FoldSign Sign)>();
         var count = new Dictionary<string, int>();
-        for (var i = 0; i < lines.Count; i++)
+        for (var i = 0; i < lines.Count && i < stop; i++)
             foreach (var sign in lines[i].Signs)
             {
                 if (sign.Direction > 0)
                 {
-                    open.Push((sign.Name, i));
+                    open.Push((i, sign));
                     count[sign.Name] = count.GetValueOrDefault(sign.Name) + 1;
                     continue;
                 }
-                if (open.Count == 0) continue;
                 // An empty name ends the last block, whatever it is.
-                var name = sign.Name.Length == 0 ? open.Peek().Name : sign.Name;
-                if (count.GetValueOrDefault(name) == 0) continue;
-                (string Name, int Line) start;
-                do
+                var name = sign.Name.Length == 0 && open.Count > 0 ? open.Peek().Sign.Name : sign.Name;
+                if (count.GetValueOrDefault(name) == 0)
+                {
+                    alone?.Invoke(i, sign);
+                    continue;
+                }
+                while (true)
                 {
                     // One that was never closed ends with the block around it.
-                    start = open.Pop();
-                    count[start.Name]--;
+                    var start = open.Pop();
+                    count[start.Sign.Name]--;
+                    if (start.Sign.Name == name)
+                    {
+                        yield return (start, (i, sign));
+                        break;
+                    }
+                    alone?.Invoke(start.Line, start.Sign);
                 }
-                while (start.Name != name);
-                // The last line stays when there is more in it, as in: } else {
-                var last = HasMore(lines[i], sign.Column) ? i - 1 : i;
-                if (last > start.Line) lines[start.Line].FoldLength = last - start.Line;
             }
+        left?.Invoke(open);
+        if (alone is not null) foreach (var (line, sign) in open) alone(line, sign);
+    }
+
+    /// <summary>The line where the innermost block starts that is open at the start of a line.</summary>
+    public static int? OpenAt(List<CodeLine> lines, int line)
+    {
+        int? found = null;
+        foreach (var _ in Pairs(lines, stop: line, left: open => found = open.Select(o => (int?)o.Line).FirstOrDefault())) { }
+        return found;
     }
 
     private static bool HasMore(CodeLine line, int column)

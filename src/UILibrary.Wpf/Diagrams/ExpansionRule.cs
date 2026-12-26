@@ -13,7 +13,7 @@ public sealed class ExpansionRule : IDiagramRule
         var links = state.Wires.Where(w => state.FindTerminal(w.From)?.Signal == SignalType.ExpansionBus).ToList();
         foreach (var wire in links)
             if (new[] { wire.From, wire.To }.Min(e => state.FindDevice(e.DeviceId)!.Definition.Expansion?.MaxCableLength) is { } most && wire.Length > most) issues.Add(new(IssueSeverity.Error,
-                $"The expansion cable from {state.FindDevice(wire.From.DeviceId)!.Tag} to {state.FindDevice(wire.To.DeviceId)!.Tag} is longer than {most} m.",
+                UiTexts.Fill($"The expansion cable from {state.FindDevice(wire.From.DeviceId)!.Tag} to {state.FindDevice(wire.To.DeviceId)!.Tag} is longer than {most} m."),
                 [wire.From.DeviceId, wire.To.DeviceId]));
 
         var visited = new HashSet<string>();
@@ -21,7 +21,7 @@ public sealed class ExpansionRule : IDiagramRule
             if (visited.Add(controller.Id)) CheckChain(state, controller, Follow(state, links, controller, visited), issues);
 
         foreach (var device in state.Devices.Where(d => d.Definition.Expansion is not null && !visited.Contains(d.Id)))
-            issues.Add(new(IssueSeverity.Warning, $"{device.Tag} ({device.Definition.Name}) is not connected to a controller.", [device.Id]));
+            issues.Add(new(IssueSeverity.Warning, UiTexts.Fill($"{device.Tag} ({device.Definition.Name}) is not connected to a controller."), [device.Id]));
         return issues;
     }
 
@@ -54,13 +54,13 @@ public sealed class ExpansionRule : IDiagramRule
         string[] ids = [controller.Id, .. chain.Select(d => d.Id)];
         var name = $"{controller.Tag} ({controller.Definition.Name})";
         if (chain.Any(d => d.Definition.Expansion?.Role == ExpansionRole.Controller))
-            issues.Add(new(IssueSeverity.Error, $"{name} shares its expansion chain with another controller.", ids));
+            issues.Add(new(IssueSeverity.Error, UiTexts.Fill($"{name} shares its expansion chain with another controller."), ids));
 
         var max = controller.Definition.Expansion!.MaxModules;
         var supplyName = controller.Definition.Expansion.SupplyName;
         if (chain.Count > max)
             issues.Add(new(IssueSeverity.Error,
-                $"{name} takes at most {max} expansion module{(max == 1 ? "" : "s")}, power supplies included. {chain.Count} are connected.", ids));
+                UiTexts.Fill($"{name} takes at most {max} expansion module{(max == 1 ? "" : "s")}, power supplies included. {chain.Count} are connected."), ids));
 
         var modules = chain.Where(d => d.Definition.Expansion?.Role == ExpansionRole.IoModule).ToList();
         var supplies = chain.Count(d => d.Definition.Expansion?.Role == ExpansionRole.PowerSupply);
@@ -68,7 +68,7 @@ public sealed class ExpansionRule : IDiagramRule
         if (supplies < needed)
         {
             issues.Add(new(IssueSeverity.Error,
-                $"{name} needs {needed} {(supplyName ?? (needed == 1 ? "power supply" : "power supplies"))} for its {modules.Count} I/O modules. {(supplies == 0 ? "None is" : supplies + (supplies == 1 ? " is" : " are"))} connected.", ids));
+                UiTexts.Fill($"{name} needs {needed} {(supplyName ?? (needed == 1 ? UiTexts.Get("power supply") : UiTexts.Get("power supplies")))} for its {modules.Count} I/O modules. {(supplies == 0 ? UiTexts.Get("None is") : supplies + (supplies == 1 ? UiTexts.Get(" is") : UiTexts.Get(" are")))} connected."), ids));
             return;
         }
 
@@ -87,7 +87,7 @@ public sealed class ExpansionRule : IDiagramRule
                 : stretch.Sum(d => 1.0 / Math.Max(1, d.Expansion!.ModulesPerSupply)) > 1 + 1e-9;
             if (overloaded)
                 issues.Add(new(IssueSeverity.Warning,
-                    $"{source.Tag} has {stretch.Count} I/O modules after it before the next {supplyName ?? "power supply"}, more than it can power.", [source.Id]));
+                    UiTexts.Fill($"{source.Tag} has {stretch.Count} I/O modules after it before the next {supplyName ?? UiTexts.Get("power supply")}, more than it can power."), [source.Id]));
             stretch.Clear();
             if (device is not null) source = device;
         }

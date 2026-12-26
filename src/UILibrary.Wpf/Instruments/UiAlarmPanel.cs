@@ -25,7 +25,7 @@ public class UiAlarmPanel : Control
     /// <summary>Acknowledges every alarm that needs it.</summary>
     public static readonly RoutedCommand AcknowledgeAllCommand = new(nameof(AcknowledgeAllCommand), typeof(UiAlarmPanel));
 
-    public static readonly DependencyProperty LabelProperty = DependencyProperty.Register(nameof(Label), typeof(string), typeof(UiAlarmPanel), new PropertyMetadata("Alarms"));
+    public static readonly DependencyProperty LabelProperty = DependencyProperty.Register(nameof(Label), typeof(string), typeof(UiAlarmPanel), new PropertyMetadata(UiTexts.Get("Alarms")));
     public static readonly DependencyProperty ColumnsProperty = DependencyProperty.Register(nameof(Columns), typeof(int), typeof(UiAlarmPanel), new PropertyMetadata(4), v => (int)v is >= 1 and <= 50);
     public static readonly DependencyProperty AllowAcknowledgeAllProperty = DependencyProperty.Register(nameof(AllowAcknowledgeAll), typeof(bool), typeof(UiAlarmPanel),
         new PropertyMetadata(true, (_, _) => CommandManager.InvalidateRequerySuggested()));
@@ -102,9 +102,9 @@ public class UiAlarmPanel : Control
     internal ContextMenu MenuFor(AlarmItem alarm)
     {
         var menu = new ContextMenu();
-        if (alarm.NeedsAcknowledge) Add("Acknowledge", () => Acknowledge(alarm));
-        foreach (var time in ShelveTimes) Add("Shelve for " + Words(time), () => alarm.Shelve(time, Operator));
-        if (alarm.IsShelved) Add("End shelving", () => alarm.Unshelve(Operator));
+        if (alarm.NeedsAcknowledge) Add(UiTexts.Get("Acknowledge"), () => Acknowledge(alarm));
+        foreach (var time in ShelveTimes) Add(UiTexts.Get("Shelve for ") + Words(time), () => alarm.Shelve(time, Operator));
+        if (alarm.IsShelved) Add(UiTexts.Get("End shelving"), () => alarm.Unshelve(Operator));
         return menu;
 
         void Add(string header, Action action)
@@ -114,9 +114,9 @@ public class UiAlarmPanel : Control
             menu.Items.Add(item);
         }
 
-        static string Words(TimeSpan time) => time.TotalDays >= 1 && time.Ticks % TimeSpan.TicksPerDay == 0 ? Count(time.Days, "day")
-            : time.TotalHours >= 1 && time.Ticks % TimeSpan.TicksPerHour == 0 ? Count((int)time.TotalHours, "hour") : Count((int)Math.Ceiling(time.TotalMinutes), "minute");
-        static string Count(int number, string what) => number == 1 ? $"1 {what}" : $"{number} {what}s";
+        static string Words(TimeSpan time) => time.TotalDays >= 1 && time.Ticks % TimeSpan.TicksPerDay == 0 ? time.Days == 1 ? UiTexts.Get("1 day") : UiTexts.Fill($"{time.Days} days")
+            : time.TotalHours >= 1 && time.Ticks % TimeSpan.TicksPerHour == 0 ? (int)time.TotalHours == 1 ? UiTexts.Get("1 hour") : UiTexts.Fill($"{(int)time.TotalHours} hours")
+            : (int)Math.Ceiling(time.TotalMinutes) == 1 ? UiTexts.Get("1 minute") : UiTexts.Fill($"{(int)Math.Ceiling(time.TotalMinutes)} minutes");
     }
 
     private void OnAlarmsReplaced(ObservableCollection<AlarmItem>? old)
@@ -150,7 +150,7 @@ public class UiAlarmPanel : Control
         var waiting = Unacknowledged;
         var active = _watched.Count(a => a.IsActive);
         var shelved = _watched.Count(a => a.IsShelved);
-        SetValue(SummaryKey, (waiting == 0 && active == 0 ? "All normal" : $"{waiting} to acknowledge, {active} active") + (shelved > 0 ? $", {shelved} shelved" : ""));
+        SetValue(SummaryKey, (waiting == 0 && active == 0 ? UiTexts.Get("All normal") : UiTexts.Fill($"{waiting} to acknowledge, {active} active")) + (shelved > 0 ? UiTexts.Fill($", {shelved} shelved") : ""));
         Animate();
         CommandManager.InvalidateRequerySuggested();
         // Screen readers announce more alarms, not each acknowledgement.

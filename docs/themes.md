@@ -21,6 +21,23 @@ ThemeManager.Apply(someWindow, ThemeManager.ModernLight);
 
 `Apply` without an accent goes back to the theme's own, so pass your accent again when you switch themes.
 
+## Follow Windows
+
+With a theme for light and one for dark, the app follows the setting of Windows, also when the user changes it while the app runs:
+
+```xml
+<ResourceDictionary.MergedDictionaries>
+  <ui:ThemeResources LightTheme="ModernLight" DarkTheme="ModernDark" HighContrastTheme="HighContrastDark" />
+</ResourceDictionary.MergedDictionaries>
+```
+
+In code it is `ThemeManager.FollowWindows(Application.Current)`. Setting `Theme`, or a call of `Apply`, ends it.
+
+- `HighContrastTheme` is for while a contrast theme of Windows is on. It is always the theme of the library with this name and does not take over the colors of Windows. Leave it out to keep to the other two.
+- `ThemeManager.IsWindowsDark` tells which it is now, such as for a choice of pictures.
+
+## One part of a window
+
 In XAML, `ui:ThemeManager.Theme` gives one part of a window another theme:
 
 ```xml

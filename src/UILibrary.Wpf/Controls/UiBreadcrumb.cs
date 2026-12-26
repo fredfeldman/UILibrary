@@ -108,7 +108,7 @@ public class UiBreadcrumb : ItemsControl
     {
         protected override string GetClassNameCore() => nameof(UiBreadcrumb);
         protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.List;
-        protected override string GetNameCore() => base.GetNameCore() is { Length: > 0 } name ? name : "Breadcrumb";
+        protected override string GetNameCore() => base.GetNameCore() is { Length: > 0 } name ? name : UiTexts.Get("Breadcrumb");
     }
 }
 
@@ -157,7 +157,7 @@ public class UiBreadcrumbItem : Button
 
         protected override string GetClassNameCore() => nameof(UiBreadcrumbItem);
         protected override AutomationControlType GetAutomationControlTypeCore() => IsCurrent ? AutomationControlType.Text : AutomationControlType.Hyperlink;
-        protected override string GetItemStatusCore() => IsCurrent ? "Current" : base.GetItemStatusCore();
+        protected override string GetItemStatusCore() => IsCurrent ? UiTexts.Get("Current") : base.GetItemStatusCore();
         public override object? GetPattern(PatternInterface pattern) => pattern == PatternInterface.Invoke && IsCurrent ? null : base.GetPattern(pattern);
     }
 }

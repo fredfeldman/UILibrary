@@ -44,7 +44,7 @@ public class UiPieChart : UiChart
         List<BarItem> own = parts.Count <= MaximumSlices ? parts : [.. parts.OrderByDescending(p => p.Value).Take(MaximumSlices - 1)];
         var rest = parts.Except(own).Sum(p => p.Value);
         var slices = parts.Where(own.Contains).Select(p => (p.Name, p.Value, p.Value / total, false)).ToList();
-        if (own.Count < parts.Count) slices.Add(("Other", rest, rest / total, true));
+        if (own.Count < parts.Count) slices.Add((UiTexts.Get("Other"), rest, rest / total, true));
         return slices;
     }
 
@@ -55,9 +55,9 @@ public class UiPieChart : UiChart
         get
         {
             var slices = Slices();
-            if (slices.Count == 0) return "No data";
+            if (slices.Count == 0) return UiTexts.Get("No data");
             var left = Items.Count(i => !(double.IsFinite(i.Value) && i.Value > 0));
-            return $"Total {ValueText(slices.Sum(s => s.Value))}: " + string.Join(", ", slices.Select(s => $"{s.Name} {ValueText(s.Value)}, {Percent(s.Share)}")) + (left > 0 ? $". {left} without a value above zero" : "");
+            return UiTexts.Fill($"Total {ValueText(slices.Sum(s => s.Value))}: ") + string.Join(", ", slices.Select(s => $"{s.Name} {ValueText(s.Value)}, {Percent(s.Share)}")) + (left > 0 ? UiTexts.Fill($". {left} without a value above zero") : "");
         }
     }
 
@@ -84,7 +84,7 @@ public class UiPieChart : UiChart
         if (_pointer >= slices.Count) _pointer = null;
         if (slices.Count == 0)
         {
-            var empty = Text("No data", FontSize, SecondaryBrush);
+            var empty = Text(UiTexts.Get("No data"), FontSize, SecondaryBrush);
             context.DrawText(empty, new Point((size.Width - empty.Width) / 2, (size.Height + top - empty.Height) / 2));
             return;
         }
@@ -111,7 +111,7 @@ public class UiPieChart : UiChart
         }
         if (inner > 0)
         {
-            var name = Text("Total", SmallSize, SecondaryBrush);
+            var name = Text(UiTexts.Get("Total"), SmallSize, SecondaryBrush);
             var total = Text(ValueText(slices.Sum(s => s.Value)), FontSize + 4, Foreground, bold: true);
             if (Math.Max(name.Width, total.Width) < inner * 1.8 && name.Height + total.Height < inner * 1.6)
             {
@@ -123,7 +123,7 @@ public class UiPieChart : UiChart
         if (_pointer is { } p)
         {
             var middle = (slices.Take(p).Sum(s => s.Share) + slices[p].Share / 2) * 2 * Math.PI;
-            DrawTip(context, new Point(center.X + Math.Sin(middle) * outer * 0.7, 0), slices[p].Name, [(null, "Value", ValueText(slices[p].Value)), (null, "Share", Percent(slices[p].Share))]);
+            DrawTip(context, new Point(center.X + Math.Sin(middle) * outer * 0.7, 0), slices[p].Name, [(null, UiTexts.Get("Value"), ValueText(slices[p].Value)), (null, UiTexts.Get("Share"), Percent(slices[p].Share))]);
         }
     }
 
@@ -144,7 +144,7 @@ public class UiPieChart : UiChart
             context.DrawText(names[i], new Point(room.X + 18, y + 2));
             context.DrawText(shares[i], new Point(right - shares[i].Width, y + 2));
         }
-        if (fits < slices.Count) context.DrawText(Text($"{slices.Count - fits} more", SmallSize, SecondaryBrush), new Point(room.X + 18, y + 2));
+        if (fits < slices.Count) context.DrawText(Text(UiTexts.Fill($"{slices.Count - fits} more"), SmallSize, SecondaryBrush), new Point(room.X + 18, y + 2));
     }
 
     private Brush BrushOf(int index, bool isRest) => isRest ? SecondaryBrush ?? Brushes.Gray : SeriesBrush(index);

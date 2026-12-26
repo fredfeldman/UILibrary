@@ -25,7 +25,7 @@ public class PivotField : INotifyPropertyChanged
     /// <summary>What is made of the values. Only for <see cref="PivotArea.Value"/>.</summary>
     public SummaryKind Summary { get => _summary; set => Set(ref _summary, value); }
 
-    internal string Title => Header is { Length: > 0 } header ? header : Path is { Length: > 0 } path ? path : "Count";
+    internal string Title => Header is { Length: > 0 } header ? header : Path is { Length: > 0 } path ? path : UiTexts.Get("Count");
 
     internal string ValueTitle => Summary switch
     {

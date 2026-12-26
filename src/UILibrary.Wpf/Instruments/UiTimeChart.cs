@@ -74,13 +74,13 @@ public abstract class UiTimeChart : UiChart
     private protected DateTime TimeAt(double x) => Time.From + (Time.To - Time.From) * Math.Clamp((x - Plot.Left) / Plot.Width, 0, 1);
     private protected override double AlignLeft(double needed) => TimeView?.Align(this, needed) ?? needed;
 
-    private protected string LookingBack => ShownEnd is { } time ? $", showing {time.ToString("g", CultureInfo.CurrentCulture)}" : "";
+    private protected string LookingBack => ShownEnd is { } time ? UiTexts.Fill($", showing {time.ToString("g", CultureInfo.CurrentCulture)}") : "";
 
     /// <summary>Says that the chart stands still, so that nobody takes old values for new ones.</summary>
     private protected void DrawLiveButton(DrawingContext context)
     {
         if (ShownEnd is null) return;
-        var text = Text("Looking back. Show live", SmallSize, Foreground);
+        var text = Text(UiTexts.Get("Looking back. Show live"), SmallSize, Foreground);
         if (Plot.Width < text.Width + 16 || Plot.Height < text.Height + 8) return;
         // Beside the title when there is room, so that it hides nothing.
         var hasRoom = !string.IsNullOrEmpty(Label) && Plot.Right - text.Width - 16 > Text($"{Label}, {ShownUnit}", FontSize, Foreground, bold: true).Width + 12;

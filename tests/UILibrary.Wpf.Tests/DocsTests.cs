@@ -6,7 +6,7 @@ namespace UILibrary.Wpf.Tests;
 
 public class DocsTests
 {
-    private static readonly string Root = FindRoot();
+    internal static readonly string Root = FindRoot();
 
     private static string FindRoot()
     {

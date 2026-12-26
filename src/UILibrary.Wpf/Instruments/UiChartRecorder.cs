@@ -56,7 +56,7 @@ public class UiChartRecorder : UiChart
         get
         {
             var latest = Series.Where(s => s.Count > 0).Select(s => $"{s.Name} {ValueText(s[^1].Value)}").ToArray();
-            return latest.Length == 0 ? "No data" : string.Join(", ", latest) + (ViewTime is { } t ? $", showing {t.ToString("g", CultureInfo.CurrentCulture)}" : "");
+            return latest.Length == 0 ? UiTexts.Get("No data") : string.Join(", ", latest) + (ViewTime is { } t ? UiTexts.Fill($", showing {t.ToString("g", CultureInfo.CurrentCulture)}") : "");
         }
     }
 
@@ -285,7 +285,7 @@ public class UiChartRecorder : UiChart
     private double DrawKey(DrawingContext context, Size size, double top)
     {
         double x = 0, line = 0;
-        foreach (var pen in Series) Entry(pen.Name, pen.Count > 0 ? ValueText(pen[^1].Value) : "No data", new Pen(PenBrush(pen), 2.5));
+        foreach (var pen in Series) Entry(pen.Name, pen.Count > 0 ? ValueText(pen[^1].Value) : UiTexts.Get("No data"), new Pen(PenBrush(pen), 2.5));
         foreach (var limit in PrintedLimits) Entry(limit.Name, ValueText(limit.Value), new Pen(PaperInkBrush, 1.5) { DashStyle = new DashStyle([3, 2], 0), DashCap = PenLineCap.Flat });
         return top + line;
 

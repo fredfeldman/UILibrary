@@ -58,7 +58,7 @@ public abstract class UiChart : UiInstrument
     private protected virtual double ShownFactor => 1;
     private protected virtual string? ShownUnit => Unit;
 
-    internal string ValueText(double value) => double.IsFinite(value) ? $"{(value * ShownFactor).ToString(Format, CultureInfo.CurrentCulture)} {ShownUnit}".Trim() : "No signal";
+    internal string ValueText(double value) => double.IsFinite(value) ? $"{(value * ShownFactor).ToString(Format, CultureInfo.CurrentCulture)} {ShownUnit}".Trim() : UiTexts.Get("No signal");
 
     internal Brush SeriesBrush(int slot) => TryFindResource("Ui.Brush.Series." + (slot + 1)) as Brush ?? AccentBrush ?? Brushes.SteelBlue;
 
@@ -137,9 +137,9 @@ public abstract class UiChart : UiInstrument
     }
 
     /// <summary>Says that there is nothing to show.</summary>
-    private protected void DrawNothing(DrawingContext context, Size size, double top, string words = "No data")
+    private protected void DrawNothing(DrawingContext context, Size size, double top, string? words = null)
     {
-        var empty = Text(words, FontSize, SecondaryBrush, maxWidth: size.Width);
+        var empty = Text(words ?? UiTexts.Get("No data"), FontSize, SecondaryBrush, maxWidth: size.Width);
         context.DrawText(empty, new Point((size.Width - empty.Width) / 2, (size.Height + top - empty.Height) / 2));
     }
 

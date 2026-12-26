@@ -15,18 +15,18 @@ public class UiPartsList : UiTable
 
     public UiPartsList()
     {
-        (Title, EmptyText) = ("Parts list", "No devices on the drawing");
+        (Title, EmptyText) = (UiTexts.Get("Parts list"), UiTexts.Get("No devices on the drawing"));
         (AutoGenerateColumns, IsReadOnly, CanUserAddRows, CanUserDeleteRows, ShowPrintButton, ShowExportButton) = (false, true, false, false, true, true);
         // Opening the list must not select the first row, and with it devices on the drawing.
         IsSynchronizedWithCurrentItem = false;
-        Columns.Add(Number("Item", nameof(PartsListEntry.Item), 70));
-        var quantity = Number("Qty", nameof(PartsListEntry.Quantity), 95);
+        Columns.Add(Number(UiTexts.Get("Item"), nameof(PartsListEntry.Item), 70));
+        var quantity = Number(UiTexts.Get("Qty"), nameof(PartsListEntry.Quantity), 95);
         UiColumn.SetSummary(quantity, SummaryKind.Sum);
         Columns.Add(quantity);
-        Columns.Add(Text("Description", nameof(PartsListEntry.Description), new(3, DataGridLengthUnitType.Star), 180));
-        Columns.Add(Text("Manufacturer", nameof(PartsListEntry.Manufacturer), 140, 90));
-        Columns.Add(Text("Part number", nameof(PartsListEntry.PartNumber), 150, 90));
-        var tags = Text("Tags", nameof(PartsListEntry.Tags), new(2, DataGridLengthUnitType.Star), 120);
+        Columns.Add(Text(UiTexts.Get("Description"), nameof(PartsListEntry.Description), new(3, DataGridLengthUnitType.Star), 180));
+        Columns.Add(Text(UiTexts.Get("Manufacturer"), nameof(PartsListEntry.Manufacturer), 140, 90));
+        Columns.Add(Text(UiTexts.Get("Part number"), nameof(PartsListEntry.PartNumber), 150, 90));
+        var tags = Text(UiTexts.Get("Tags"), nameof(PartsListEntry.Tags), new(2, DataGridLengthUnitType.Star), 120);
         // A part used many times has more tags than fit on one line.
         var wrap = new Style(typeof(TextBlock)) { Setters = { new Setter(TextBlock.TextWrappingProperty, TextWrapping.Wrap), new Setter(VerticalAlignmentProperty, VerticalAlignment.Center), new Setter(MarginProperty, new Thickness(0, 4, 0, 4)) } };
         (tags.ElementStyle, ((DataGridTextColumn)Columns[2]).ElementStyle) = (wrap, wrap);

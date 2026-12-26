@@ -53,7 +53,7 @@ public static class ReportPages
         return [.. pages.Select((rows, n) => Draw(new Size(width, height), context =>
         {
             context.DrawText(Text(heading, 14, room, bold: true), new Point(margin, margin - 10));
-            context.DrawText(Text($"{footer}   Page {n + 1} of {pages.Count}".TrimStart(), size, room), new Point(margin, height - margin + 6));
+            context.DrawText(Text(UiTexts.Fill($"{footer}   Page {n + 1} of {pages.Count}").TrimStart(), size, room), new Point(margin, height - margin + 6));
             var y = top;
             void Row(FormattedText[] cells, double tall)
             {

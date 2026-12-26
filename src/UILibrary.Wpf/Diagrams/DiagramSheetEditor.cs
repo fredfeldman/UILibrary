@@ -16,7 +16,7 @@ public sealed record SheetOptionChoice(object? Value, string Name);
 /// </summary>
 public sealed class DiagramSheetEditor : INotifyPropertyChanged
 {
-    private static readonly PaperChoice NoSheet = new("No sheet", null), CustomSize = new("Custom", null);
+    private static readonly PaperChoice NoSheet = new(UiTexts.Get("No sheet"), null), CustomSize = new("Custom", null);
 
     private readonly UiWiringDiagram _owner;
     private WiringDocument? _document;
@@ -40,13 +40,13 @@ public sealed class DiagramSheetEditor : INotifyPropertyChanged
     public IReadOnlyList<PaperChoice> Papers { get; private set; } = [];
     public static IReadOnlyList<SheetOptionChoice> Orientations { get; } =
         [new(SheetOrientation.Landscape, "Landscape"), new(SheetOrientation.Portrait, "Portrait")];
-    public static IReadOnlyList<SheetOptionChoice> Units { get; } = [new(PaperUnit.Millimeter, "Millimeters"), new(PaperUnit.Inch, "Inches")];
+    public static IReadOnlyList<SheetOptionChoice> Units { get; } = [new(PaperUnit.Millimeter, UiTexts.Get("Millimeters")), new(PaperUnit.Inch, UiTexts.Get("Inches"))];
     public static IReadOnlyList<SheetOptionChoice> Layouts { get; } =
         [new(WatermarkLayout.Overlaid, "Text over logo"), new(WatermarkLayout.Stacked, "Text below logo")];
     public static IReadOnlyList<SheetOptionChoice> Corners { get; } =
     [
-        new(SheetCorner.BottomRight, "Bottom right"), new(SheetCorner.BottomLeft, "Bottom left"),
-        new(SheetCorner.TopRight, "Top right"), new(SheetCorner.TopLeft, "Top left"),
+        new(SheetCorner.BottomRight, UiTexts.Get("Bottom right")), new(SheetCorner.BottomLeft, UiTexts.Get("Bottom left")),
+        new(SheetCorner.TopRight, UiTexts.Get("Top right")), new(SheetCorner.TopLeft, UiTexts.Get("Top left")),
     ];
 
     // ---- Sheet ----
@@ -188,7 +188,7 @@ public sealed class DiagramSheetEditor : INotifyPropertyChanged
     private static double? Degrees(decimal? angle) => angle is { } a ? (double)Math.Clamp(a, -360, 360) : null;
 
     public string? LogoText => Document.Watermark?.Logo?.Image is { } image
-        ? $"{image.PixelWidth} × {image.PixelHeight} pixels, {(image.Data.Length + 1023) / 1024} KB" : null;
+        ? UiTexts.Fill($"{image.PixelWidth} × {image.PixelHeight} pixels, {(image.Data.Length + 1023) / 1024} KB") : null;
     /// <summary>Why the last file could not be used.</summary>
     public string? LogoError { get; private set; }
 

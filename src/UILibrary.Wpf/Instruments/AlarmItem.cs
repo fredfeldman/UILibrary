@@ -210,21 +210,21 @@ public sealed class AlarmItem : INotifyPropertyChanged
 
     public string StateText => State switch
     {
-        AlarmState.New => "New",
-        AlarmState.Acknowledged => "Acknowledged",
-        AlarmState.Cleared => "Cleared, not acknowledged",
-        AlarmState.Shelved => "Shelved until " + TimeText(ShelvedUntil!.Value, "t", "g"),
-        _ => "Normal",
+        AlarmState.New => UiTexts.Get("New"),
+        AlarmState.Acknowledged => UiTexts.Get("Acknowledged"),
+        AlarmState.Cleared => UiTexts.Get("Cleared, not acknowledged"),
+        AlarmState.Shelved => UiTexts.Get("Shelved until ") + TimeText(ShelvedUntil!.Value, "t", "g"),
+        _ => UiTexts.Get("Normal"),
     };
 
     private string TimeText(DateTime time, string today, string otherDay) => time.ToString(time.Date == _clock.GetLocalNow().Date ? today : otherDay, CultureInfo.CurrentCulture);
 
     /// <summary>When it was raised, how often, and the value now: "10:57:40 PM, 3 times, 27.3 °C".</summary>
     public string Detail => _state == AlarmState.Normal || RaisedAt is not { } raised ? ""
-        : TimeText(raised, "T", "G") + (Count > 1 ? $", {Count} times" : "") + (ValueText is { Length: > 0 } value ? ", " + value : "");
+        : TimeText(raised, "T", "G") + (Count > 1 ? UiTexts.Fill($", {Count} times") : "") + (ValueText is { Length: > 0 } value ? ", " + value : "");
 
     /// <summary>Everything in words, for screen readers.</summary>
-    public string Description => $"{Name}, {(Severity == AlarmSeverity.Alarm ? "alarm" : "warning")}, {StateText}" + (Detail.Length > 0 ? ", " + Detail : "");
+    public string Description => $"{Name}, {(Severity == AlarmSeverity.Alarm ? UiTexts.Get("alarm") : UiTexts.Get("warning"))}, {StateText}" + (Detail.Length > 0 ? ", " + Detail : "");
 
     public event PropertyChangedEventHandler? PropertyChanged;
 

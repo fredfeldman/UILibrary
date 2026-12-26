@@ -11,10 +11,10 @@ public static class PipeServices
 {
     public static IReadOnlyList<PipeServiceChoice> All { get; } =
     [
-        new(PipeService.Unspecified, "Not specified", "BK"), new(PipeService.Suction, "Suction", "BU"), new(PipeService.Discharge, "Discharge", "RD"),
-        new(PipeService.Liquid, "Liquid", "OG"), new(PipeService.LowPressureLiquid, "Low pressure liquid", "GN"), new(PipeService.HotGas, "Hot gas", "PK"),
-        new(PipeService.Oil, "Oil", "BN"), new(PipeService.SecondarySupply, "Water or brine supply", "TQ"), new(PipeService.SecondaryReturn, "Water or brine return", "VT"),
-        new(PipeService.Relief, "Relief", "GY"), new(PipeService.Drain, "Drain", "YE"),
+        new(PipeService.Unspecified, UiTexts.Get("Not specified"), "BK"), new(PipeService.Suction, UiTexts.Get("Suction"), "BU"), new(PipeService.Discharge, UiTexts.Get("Discharge"), "RD"),
+        new(PipeService.Liquid, UiTexts.Get("Liquid"), "OG"), new(PipeService.LowPressureLiquid, UiTexts.Get("Low pressure liquid"), "GN"), new(PipeService.HotGas, UiTexts.Get("Hot gas"), "PK"),
+        new(PipeService.Oil, UiTexts.Get("Oil"), "BN"), new(PipeService.SecondarySupply, UiTexts.Get("Water or brine supply"), "TQ"), new(PipeService.SecondaryReturn, UiTexts.Get("Water or brine return"), "VT"),
+        new(PipeService.Relief, UiTexts.Get("Relief"), "GY"), new(PipeService.Drain, UiTexts.Get("Drain"), "YE"),
     ];
 
     public static PipeServiceChoice Of(PipeService service) => All.First(s => s.Service == service);
@@ -67,13 +67,13 @@ public sealed class PipeRule : IDiagramRule
             if (state.FindTerminal(pipe.From) is not { } from || state.FindTerminal(pipe.To) is not { } to) continue;
             string start = state.NameOf(pipe.From), end = state.NameOf(pipe.To);
             if (from.Flow == to.Flow && from.Flow != PortFlow.Either)
-                yield return new(IssueSeverity.Warning, $"{start} and {end} are both {(from.Flow == PortFlow.Out ? "outlets" : "inlets")}.", [pipe.Id]);
+                yield return new(IssueSeverity.Warning, UiTexts.Fill($"{start} and {end} are both {(from.Flow == PortFlow.Out ? UiTexts.Get("outlets") : UiTexts.Get("inlets"))}."), [pipe.Id]);
             else if (from.Flow == PortFlow.In || to.Flow == PortFlow.Out)
-                yield return new(IssueSeverity.Warning, $"The arrow from {start} to {end} goes against the flow. Reverse the pipe.", [pipe.Id]);
+                yield return new(IssueSeverity.Warning, UiTexts.Fill($"The arrow from {start} to {end} goes against the flow. Reverse the pipe."), [pipe.Id]);
             if (pipe.Service is { } service and not PipeService.Unspecified)
                 foreach (var (port, name) in new[] { (from, start), (to, end) })
                     if (port.Service is { } expected && expected != service)
-                        yield return new(IssueSeverity.Warning, $"{name} is for {PipeServices.Of(expected).Name.ToLowerInvariant()}, but its pipe is marked {PipeServices.Of(service).Name.ToLowerInvariant()}.", [pipe.Id]);
+                        yield return new(IssueSeverity.Warning, UiTexts.Fill($"{name} is for {PipeServices.Of(expected).Name.ToLowerInvariant()}, but its pipe is marked {PipeServices.Of(service).Name.ToLowerInvariant()}."), [pipe.Id]);
         }
 
         var used = pipes.SelectMany(p => new[] { p.From, p.To }).ToHashSet();
@@ -82,7 +82,7 @@ public sealed class PipeRule : IDiagramRule
             .SelectMany(d => d.Definition.Terminals.Where(t => t is { Signal: SignalType.Pipe, IsOptional: false }).Select(t => new TerminalRef(d.Id, t.Id)))
             .Where(t => !used.Contains(t)).ToList();
         if (open.Count > 0)
-            yield return new(IssueSeverity.Info, "Ports without a pipe: " + string.Join(", ", open.Take(5).Select(state.NameOf)) + (open.Count > 5 ? $" and {open.Count - 5} more." : "."),
+            yield return new(IssueSeverity.Info, UiTexts.Get("Ports without a pipe: ") + string.Join(", ", open.Take(5).Select(state.NameOf)) + (open.Count > 5 ? UiTexts.Fill($" and {open.Count - 5} more.") : "."),
                 [.. open.Select(o => o.DeviceId).Distinct()]);
     }
 }

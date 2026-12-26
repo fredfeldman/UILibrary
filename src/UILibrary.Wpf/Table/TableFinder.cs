@@ -84,7 +84,7 @@ public sealed class TableFinder : INotifyPropertyChanged
     /// <summary>Whether the table lets the user replace: it needs AllowBlockEdit, which has undo.</summary>
     public bool CanReplace => _table.AllowBlockEdit && !_table.IsReadOnly;
     /// <summary>What the last search or replacement did, such as "2 of 5".</summary>
-    public string Message => _message ?? (_text == "" ? "" : Matches.Count == 0 ? "Not found" : Current is null ? $"{Matches.Count:N0} found" : $"{_at + 1:N0} of {Matches.Count:N0}");
+    public string Message => _message ?? (_text == "" ? "" : Matches.Count == 0 ? UiTexts.Get("Not found") : Current is null ? UiTexts.Fill($"{Matches.Count:N0} found") : UiTexts.Fill($"{_at + 1:N0} of {Matches.Count:N0}"));
 
     public void FindNext() => Step(1);
     public void FindPrevious() => Step(-1);
@@ -124,9 +124,9 @@ public sealed class TableFinder : INotifyPropertyChanged
 
     private static string Tell(TableEditResult result, int tried)
     {
-        var text = $"{result.Changes.Count:N0} replaced";
-        if (result.Rejected.Count > 0) return $"{text}, {result.Rejected.Count:N0} not taken: {result.Rejected[0].Reason}";
-        return tried == result.Changes.Count ? text : $"{text}, {tried - result.Changes.Count:N0} cannot be changed";
+        var text = UiTexts.Fill($"{result.Changes.Count:N0} replaced");
+        if (result.Rejected.Count > 0) return UiTexts.Fill($"{text}, {result.Rejected.Count:N0} not taken: {result.Rejected[0].Reason}");
+        return tried == result.Changes.Count ? text : UiTexts.Fill($"{text}, {tried - result.Changes.Count:N0} cannot be changed");
     }
 
     private void Step(int by)

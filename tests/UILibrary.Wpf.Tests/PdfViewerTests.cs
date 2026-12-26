@@ -249,6 +249,97 @@ public sealed class PdfViewerTests : IDisposable
         Assert.Equal(3, viewer.Page);
     });
 
+    [Theory]
+    [InlineData(90)]
+    [InlineData(180)]
+    [InlineData(270)]
+    public void Pages_turn_with_their_text_and_links(int turn) => Wpf.Run(window =>
+    {
+        var sample = SamplePdf.Of(["MMMM", "relay"], ["two"]);
+        var viewer = Show(window, new UiPdfViewer { Source = Save(sample), Fit = PdfFit.WholePage });
+        WaitForPages(viewer);
+        viewer.Rotation = turn - 360;
+        Assert.Equal(turn, viewer.Rotation);
+        WaitForPages(viewer);
+        var pages = Surface(viewer);
+        var page = pages.PageBox(0);
+        Assert.Equal(turn != 180, page.Width > page.Height);
+        // The dark letters in the picture are where the text says.
+        var drawn = pages.Known[0];
+        var letters = pages.Place(0, drawn.Text!.Boxes(0, 4).Single());
+        letters.Inflate(2, 2);
+        var picture = drawn.Whole!;
+        var pixels = new byte[picture.PixelWidth * picture.PixelHeight * 4];
+        picture.CopyPixels(pixels, picture.PixelWidth * 4, 0);
+        var scale = page.Width / picture.PixelWidth;
+        var inside = 0;
+        for (var i = 0; i < pixels.Length; i += 4)
+            if (pixels[i] < 80 && pixels[i + 2] < 80 && letters.Contains(new Point(page.X + i / 4 % picture.PixelWidth * scale, page.Y + i / 4 / picture.PixelWidth * scale))) inside++;
+        Assert.True(inside > 20, $"{inside} dark points in {letters}");
+        viewer.SearchText = "relay";
+        WaitFor(() => viewer.SearchStatus == "1 of 1");
+        Assert.True(page.Contains(pages.Place(0, pages.Match!.Boxes[0])));
+        UiPdfViewer.TurnRightCommand.Execute(null, viewer);
+        Assert.Equal((turn + 90) % 360, viewer.Rotation);
+        viewer.Source = Save(Pages(1), "b.pdf");
+        WaitForPages(viewer);
+        Assert.Equal(0, viewer.Rotation);
+    });
+
+    [Theory]
+    [InlineData(0, 92)]
+    [InlineData(90, 0)]
+    [InlineData(180, 700)]
+    [InlineData(270, 612)]
+    public void Bookmarks_find_their_place_on_a_page_that_the_file_turns(int turn, double points) => Wpf.Run(_ =>
+    {
+        var sample = SamplePdf.Of(["one"], ["two"]);
+        sample.Pages[1] = sample.Pages[1] with { Turn = turn };
+        sample.Bookmarks.Add(("Two", 2)); // to 0, 700
+        using var file = PdfFile.Open(sample.Stream());
+        Assert.Equal(points * 96 / 72, file.TopOf(file.Bookmarks[0].Target!), 0);
+    });
+
+    [Fact]
+    public void Goes_back_after_a_link() => Wpf.Run(window =>
+    {
+        var viewer = Show(window, new UiPdfViewer { Source = Save(Pages(20)), Page = 3 });
+        WaitForPages(viewer);
+        Assert.False(UiPdfViewer.GoBackCommand.CanExecute(null, viewer));
+        var pages = Surface(viewer);
+        pages.SetVerticalOffset(pages.VerticalOffset + 60);
+        var before = pages.VerticalOffset;
+        viewer.Follow(new PageLink(default, new PdfTarget(12, 0), null));
+        viewer.Follow(new PageLink(default, new PdfTarget(18, 0), null));
+        viewer.GoBack();
+        Assert.Equal(12, viewer.Page);
+        viewer.ZoomOut(); // the way back does not depend on the size
+        viewer.ZoomIn();
+        viewer.GoBack();
+        Assert.Equal(3, viewer.Page);
+        viewer.GoBack();
+        viewer.GoForward();
+        Assert.Equal(12, viewer.Page);
+        viewer.GoBack();
+        viewer.Zoom = pages.Zoom;
+        Assert.InRange(pages.VerticalOffset, before - before / 2, before * 2);
+        viewer.Document = null;
+        Assert.False(UiPdfViewer.GoForwardCommand.CanExecute(null, viewer));
+    });
+
+    [Fact]
+    public void Whole_words_are_found_alone() => Wpf.Run(window =>
+    {
+        var viewer = Show(window, new UiPdfViewer { Source = Save(SamplePdf.Of(["arm, alarm", "army K1 K10"])), SearchText = "arm" });
+        WaitFor(() => viewer.SearchStatus == "1 of 3");
+        viewer.WholeWord = true;
+        WaitFor(() => viewer.SearchStatus == "1 of 1");
+        viewer.SearchText = "K1";
+        WaitFor(() => viewer.SearchStatus == "1 of 1");
+        viewer.SearchText = ", al";
+        WaitFor(() => viewer.SearchStatus == "Not found");
+    });
+
     [Fact]
     public void Screen_reader_gets_the_text_of_the_page() => Wpf.Run(window =>
     {

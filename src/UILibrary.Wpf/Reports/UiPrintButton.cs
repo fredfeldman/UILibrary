@@ -63,7 +63,7 @@ public class UiPrintButton : Button
         base.OnClick();
         Printer.FinishEdit(Target);
         if (Target is UiTable { Items.Count: > ManyRows } table
-            && !Confirm($"This prints {table.Items.Count:N0} rows and can take a while. Search or filter first to print fewer.")) return;
+            && !Confirm(UiTexts.Fill($"This prints {table.Items.Count:N0} rows and can take a while. Search or filter first to print fewer."))) return;
         try
         {
             if (Create(Orientation) is not { } pages) return;
@@ -105,15 +105,15 @@ public class UiPrintButton : Button
             RaiseEvent(args);
             if (args.Cancel) return null;
             if (args.Document is null && report.IsEmpty) throw new InvalidOperationException("There is nothing to print.");
-            return (args.Document ?? report.CreateDocument(), report.Title ?? Printer.NameOf(Target) ?? "Report", args.Document is null);
+            return (args.Document ?? report.CreateDocument(), report.Title ?? Printer.NameOf(Target) ?? UiTexts.Get("Report"), args.Document is null);
         }
         finally { Mouse.OverrideCursor = cursor; }
     }
 
     // Tests replace these four, which need a user.
     protected virtual bool Confirm(string question) =>
-        UiMessage.Confirm(this, question, "Print", "Print all");
-    protected virtual void ShowProblem(string message) => UiMessage.Show(this, message, "Print", Tone.Warning);
+        UiMessage.Confirm(this, question, UiTexts.Get("Print"), UiTexts.Get("Print all"));
+    protected virtual void ShowProblem(string message) => UiMessage.Show(this, message, UiTexts.Get("Print"), Tone.Warning);
     protected virtual void Show(UiPrintPreview preview) => preview.Show();
     protected virtual void Print(FixedDocument document, string name) => Printer.Print(document, name);
 }

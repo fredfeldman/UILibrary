@@ -30,12 +30,13 @@ Where a Modbus value is, and how its registers make a number.
 | `Length` | `int` | Registers, or coils, that it takes up. |
 | `Number` | `int` | Counted from 0, as it is sent. A manual that calls the first holding register 40001 counts from 1. |
 | `Swapped` | `bool` | The register with the low part comes first. The standard leaves this open, so makers differ. |
+| `SwappedBytes` | `bool` | The two bytes of each register are the other way round. Rare, and also possible for a value of one register. |
 | `Type` | `ModbusType` |  |
 | `Unit` | `byte?` | The device on the line. Null takes the connection's. |
 
 | Method | About |
 |---|---|
-| `ModbusAddress Parse(string text)` (static) | Reads "[unit N] area number [type \| bit N] [swapped]". A number of five or six digits, such as 40101, is taken as in manuals: the first digit is the area, and the rest counts from 1. |
+| `ModbusAddress Parse(string text)` (static) | Reads "[unit N] area number [type \| bit N] [swapped] [byteswapped]". Instead of the last two, a value of two registers can have the letters of its bytes as in many manuals: abcd, cdab, badc or dcba. A number of five or six digits, such as 40101, is taken as in manuals: the first digit is the area, and the rest counts from 1. |
 
 
 ## ModbusArea

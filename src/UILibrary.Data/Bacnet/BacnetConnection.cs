@@ -28,6 +28,26 @@ public sealed record BacnetIpSettings(string Name) : ConnectionSettings(Name)
 /// <param name="Address">Its IP address and port, and its place behind a router.</param>
 public sealed record BacnetDevice(int Instance, string Address, int Vendor);
 
+/// <summary>An object that a device lists.</summary>
+/// <param name="Name">As the device calls it. Empty when it does not say.</param>
+public sealed record BacnetObject(BacnetAddress Address, string Name)
+{
+    public string? Description { get; init; }
+    /// <summary>Null when the device gives none, or one that this library does not know.</summary>
+    public string? Unit { get; init; }
+    /// <summary>Names of the states of a binary or multi-state object.</summary>
+    public IReadOnlyDictionary<int, string>? States { get; init; }
+    /// <summary>Whether a point can read it. A device also lists schedules, files, and itself.</summary>
+    public bool HasValue => Address.HasValue;
+
+    /// <summary>A point for this object. Give it another name when several devices use the same one.</summary>
+    public PointDefinition ToPoint(string connection, string? name = null)
+    {
+        var address = Address.ToText();
+        return new(name ?? (Name.Length > 0 ? Name : address), connection, address) { Description = Description, Unit = Unit, States = States };
+    }
+}
+
 /// <summary>Reads and writes BACnet/IP devices as a client. It asks for values in every round and does not subscribe to changes.</summary>
 public sealed class BacnetConnection : PointConnection
 {
@@ -81,6 +101,101 @@ public sealed class BacnetConnection : PointConnection
         var found = new Dictionary<int, Device>();
         await SearchAsync(null, found, wait, cancellation).ConfigureAwait(false);
         return [.. found.OrderBy(f => f.Key).Select(f => new BacnetDevice(f.Key, f.Value.Place.ToString(), f.Value.Vendor))];
+    }
+
+    /// <summary>
+    /// Lists what a device has, with the names and units that it gives, so that its points need not be typed. This can take some seconds.
+    /// Do not call it while a source reads this connection.
+    /// </summary>
+    /// <param name="device">Instance number of the device. Null takes the connection's host.</param>
+    /// <exception cref="TimeoutException">The device does not answer.</exception>
+    /// <exception cref="InvalidOperationException">The device refused.</exception>
+    public async Task<IReadOnlyList<BacnetObject>> ListObjectsAsync(int? device = null, CancellationToken cancellation = default)
+    {
+        if (device is null && _settings.Host is null) throw new ArgumentException("Give the number of the device, because the connection has no host.", nameof(device));
+        if (device is < 0 or > 4194302) throw new ArgumentOutOfRangeException(nameof(device), device, "The number of a device is from 0 to 4194302.");
+        var place = await FindAsync(device ?? -1, cancellation).ConfigureAwait(false);
+        var ids = await ListIdsAsync(place, 8u << 22 | (uint)(device ?? AnyInstance), cancellation).ConfigureAwait(false);
+        var texts = await ReadTextsAsync(place, [.. ids.Select(id => (id, Properties(id)))], cancellation).ConfigureAwait(false);
+        return [.. ids.Select(id => Describe(id))];
+
+        static int[] Properties(uint id) => (id >> 22) switch
+        {
+            0 or 1 or 2 or 23 or 45 or 46 or 48 => [ObjectName, Description, Units],
+            3 or 4 or 5 => [ObjectName, Description, InactiveText, ActiveText],
+            13 or 14 or 19 => [ObjectName, Description, StateText],
+            _ => [ObjectName, Description],
+        };
+
+        BacnetObject Describe(uint id)
+        {
+            string? Text(int property) => texts.GetValueOrDefault((id, property))?.OfType<string>().FirstOrDefault() is { Length: > 0 } text ? text : null;
+            Dictionary<int, string> states = [];
+            if (Text(InactiveText) is { } off) states[0] = off;
+            if (Text(ActiveText) is { } on) states[1] = on;
+            var number = 0;
+            foreach (var state in texts.GetValueOrDefault((id, StateText))?.OfType<string>() ?? [])
+                if (++number > 0 && state.Length > 0) states[number] = state;
+            return new(new BacnetAddress((int)(id >> 22), (int)(id & 0x3FFFFF)) { Device = device }, Text(ObjectName) ?? "")
+            {
+                Description = Text(Description), States = states.Count > 0 ? states : null,
+                Unit = texts.GetValueOrDefault((id, Units))?.OfType<uint>().Select(u => BacnetUnits.Text((int)u)).FirstOrDefault(),
+            };
+        }
+    }
+
+    // Any device takes the highest number for its own.
+    private const int AnyInstance = 0x3FFFFF, ObjectList = 76, ObjectName = 77, Description = 28, Units = 117, StateText = 110, ActiveText = 4, InactiveText = 46, MostObjects = 50_000;
+
+    private async Task<List<uint>> ListIdsAsync(Device device, uint deviceId, CancellationToken cancellation)
+    {
+        async Task<List<object>> Ask(Func<byte, byte[]> request) =>
+            BacnetRequests.Answer((await RequestAsync(device.Place, request, cancellation).ConfigureAwait(false))!, null, ObjectList).Contents(3);
+
+        List<object> list;
+        try { list = await Ask(invoke => BacnetRequests.Read(invoke, deviceId, ObjectList)).ConfigureAwait(false); }
+        catch (Refused e) when (e.Kind is 6 or 7)
+        {
+            // Too long for one answer. Then one after the other.
+            var count = (await Ask(invoke => BacnetRequests.ReadPart(invoke, deviceId, ObjectList, 0)).ConfigureAwait(false)).OfType<uint>().FirstOrDefault();
+            if (count > MostObjects) throw new InvalidDataException($"The device says that it has {count} objects.");
+            list = [];
+            for (var i = 1; i <= count; i++)
+                try { list.AddRange(await Ask(invoke => BacnetRequests.ReadPart(invoke, deviceId, ObjectList, i)).ConfigureAwait(false)); }
+                catch (Refused gone) when (gone.Kind == 5) { break; } // it has become shorter
+        }
+        return [.. list.OfType<BacnetObjectId>().Select(o => o.Id).Distinct()];
+    }
+
+    /// <summary>Texts and numbers of several properties. What a device does not have is missing.</summary>
+    private async Task<Dictionary<(uint, int), List<object>>> ReadTextsAsync(Device device, List<(uint Id, int[] Properties)> objects, CancellationToken cancellation)
+    {
+        var values = new Dictionary<(uint, int), List<object>>();
+        var batch = 10;
+        var oneByOne = device.OneByOne;
+        for (var i = 0; i < objects.Count;)
+        {
+            var part = objects.Skip(i).Take(oneByOne ? 1 : batch).ToList();
+            if (!oneByOne)
+                try
+                {
+                    var answer = await RequestAsync(device.Place, invoke => BacnetRequests.ReadMany(invoke, part), cancellation).ConfigureAwait(false);
+                    foreach (var (key, value) in BacnetRequests.ParseMany(answer!, r => r.Contents(4), _ => [])) values[key] = value;
+                    i += part.Count;
+                    continue;
+                }
+                catch (Refused e) when (e.Kind == 7 && part.Count > 1) { batch = part.Count / 2; continue; }
+                catch (Refused e) { oneByOne = e.Kind != 7; } // 7 is only that this one object has too much text
+            foreach (var property in part[0].Properties)
+                try
+                {
+                    var answer = await RequestAsync(device.Place, invoke => BacnetRequests.Read(invoke, part[0].Id, property), cancellation).ConfigureAwait(false);
+                    values[(part[0].Id, property)] = BacnetRequests.Answer(answer!, part[0].Id, property).Contents(3);
+                }
+                catch (Refused) { }
+            i++;
+        }
+        return values;
     }
 
     public override void Close()

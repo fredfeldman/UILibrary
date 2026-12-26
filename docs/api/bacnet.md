@@ -8,6 +8,7 @@ Made from the code by `tools/ApiDocs`; do not edit. [All documentation](../READM
 | [`BacnetConnection`](#bacnetconnection) | Reads and writes BACnet/IP devices as a client. |
 | [`BacnetDevice`](#bacnetdevice) | A device that answered a search. |
 | [`BacnetIpSettings`](#bacnetipsettings) | BACnet/IP: controllers on the network, and those behind a BACnet router. |
+| [`BacnetObject`](#bacnetobject) | An object that a device lists. |
 
 ## BacnetAddress
 
@@ -29,6 +30,7 @@ Where a BACnet value is: a property of an object of a device.
 | Method | About |
 |---|---|
 | `BacnetAddress Parse(string text)` (static) | Reads "[device N] type instance [property N]". The type is a name such as "analog-input", its short form "ai", or "object N" for any other number. |
+| `string ToText()` | The address in the words of `BacnetAddress.Parse`. |
 
 
 ## BacnetConnection
@@ -40,6 +42,7 @@ Reads and writes BACnet/IP devices as a client. It asks for values in every roun
 | Method | About |
 |---|---|
 | `Task<IReadOnlyList<BacnetDevice>> FindDevicesAsync(TimeSpan wait, CancellationToken cancellation = default)` | Asks all devices on the network to report, and collects the answers. Do not call it while a source reads this connection. |
+| `Task<IReadOnlyList<BacnetObject>> ListObjectsAsync(int? device = null, CancellationToken cancellation = default)` | Lists what a device has, with the names and units that it gives, so that its points need not be typed. This can take some seconds. Do not call it while a source reads this connection. |
 
 
 ## BacnetDevice
@@ -77,4 +80,28 @@ BACnet/IP: controllers on the network, and those behind a BACnet router.
 | `LocalPort` | `int?` | UDP port of this computer. Null takes 47808 when devices have to be searched for, as they answer there, or else any free one. |
 | `TimeoutSeconds` | `double` |  |
 | `WritePriority` | `int` | Priority of what is written, from 3 (strong) to 16 (weak). At 16, the default, anything the controller decides itself wins. |
+
+
+## BacnetObject
+
+`sealed record BacnetObject`
+
+An object that a device lists.
+
+| Constructor | About |
+|---|---|
+| `BacnetObject(BacnetAddress Address, string Name)` | An object that a device lists. |
+
+| Property | Type | About |
+|---|---|---|
+| `Address` | `BacnetAddress` |  |
+| `Description` | `string?` |  |
+| `HasValue` | `bool` | Whether a point can read it. A device also lists schedules, files, and itself. |
+| `Name` | `string` | As the device calls it. Empty when it does not say. |
+| `States` | `IReadOnlyDictionary<int, string>?` | Names of the states of a binary or multi-state object. |
+| `Unit` | `string?` | Null when the device gives none, or one that this library does not know. |
+
+| Method | About |
+|---|---|
+| `PointDefinition ToPoint(string connection, string? name = null)` | A point for this object. Give it another name when several devices use the same one. |
 

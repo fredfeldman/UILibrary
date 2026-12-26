@@ -191,6 +191,11 @@
             <DataTrigger Binding="{Binding State}" Value="Cleared">
               <Setter TargetName="Edge" Property="BorderBrush" Value="{DynamicResource Ui.Brush.TextSecondary}" />
             </DataTrigger>
+            <DataTrigger Binding="{Binding IsShelved}" Value="True">
+              <Setter TargetName="Fill" Property="Opacity" Value="0.25" />
+              <Setter TargetName="Edge" Property="Opacity" Value="0.4" />
+              <Setter TargetName="AlarmName" Property="Foreground" Value="{DynamicResource Ui.Brush.TextSecondary}" />
+            </DataTrigger>
             <DataTrigger Binding="{Binding NeedsAcknowledge}" Value="True">
               <Setter TargetName="Edge" Property="BorderThickness" Value="3" />
               <Setter TargetName="Edge" Property="Opacity" Value="{Binding Flash, RelativeSource={RelativeSource AncestorType={x:Type instruments:UiAlarmPanel}}}" />

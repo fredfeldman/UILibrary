@@ -64,10 +64,11 @@ A live value of a `PointSource`. It says when there is no signal, and never keep
 | `HasSignal` | `bool` |  |
 | `IsOn` | `bool` | For a state: whether it is anything but 0. False without a signal, so look at `DataPoint.HasSignal` too. |
 | `Name` | `string` |  |
+| `StateName` | `string?` | The name of the value among the `PointDefinition.States`. Null when it has none. |
 | `Time` | `DateTime?` | Local time of the last good value, or null. |
 | `Unit` | `string?` |  |
 | `Value` | `double` | The value now. `Double.NaN` without a signal. |
-| `ValueText` | `string` | The value with its unit, or "No signal". |
+| `ValueText` | `string` | The value with its unit, the name of the state, or "No signal". |
 
 | Event | About |
 |---|---|
@@ -116,6 +117,7 @@ Describes a point: what it is called, which connection has it, and where it is t
 | `Offset` | `double` |  |
 | `PollSeconds` | `double?` | Seconds from one reading to the next, for a value that has to be read more or less often than the others. Null takes that of the connection. Without a signal, and after a write, it is read at the pace of the connection. |
 | `Scale` | `double` | The value is what the device sends, times this, plus `PointDefinition.Offset`. |
+| `States` | `IReadOnlyDictionary<int, string>?` | Names of the numbers that a device sends for its states, such as 3 for "Defrost". A number that is not in it shows as a number. |
 | `Unit` | `string?` |  |
 | `Writable` | `bool` | Whether `PointSource.WriteAsync` may change it. Off unless set, so that nothing is written by mistake. |
 

@@ -18,6 +18,8 @@ public class UiPsychrometricChart : UiChart
     public static readonly DependencyProperty IsConnectedProperty = Add(nameof(IsConnected), true);
     public static readonly DependencyProperty ShowEnthalpyProperty = Add(nameof(ShowEnthalpy), true);
 
+    public static readonly DependencyProperty UnitsProperty = Add(nameof(Units), ChartUnits.Metric);
+
     private (double Min, double Max) _t = (0, 1);
     private (double Temperature, double Water)? _pointer;
     private int _point = -1;
@@ -39,6 +41,13 @@ public class UiPsychrometricChart : UiChart
     /// <summary>The lines of equal enthalpy.</summary>
     public bool ShowEnthalpy { get => (bool)GetValue(ShowEnthalpyProperty); set => SetValue(ShowEnthalpyProperty, value); }
 
+    /// <summary>What the chart shows. The values, and the ends of the axes, are in °C and g/kg all the same.</summary>
+    public ChartUnits Units { get => (ChartUnits)GetValue(UnitsProperty); set => SetValue(UnitsProperty, value); }
+    private UnitTexts Texts => UnitTexts.Of(Units);
+    private protected override double ShownFactor => Texts.WaterFactor;
+    // A unit of the app's own stays.
+    private protected override string? ShownUnit => Units == ChartUnits.Metric || Unit != UnitTexts.Metric.Water ? Unit : Texts.Water;
+
     protected override Size NaturalSize => new(640, 420);
     private protected override bool IsPointing => _pointer is not null;
     internal (double Temperature, double Water)? Pointed => _pointer;
@@ -46,7 +55,7 @@ public class UiPsychrometricChart : UiChart
     internal double X(double temperature) => Plot.Left + (temperature - _t.Min) / (_t.Max - _t.Min) * Plot.Width;
     private Point Place(double temperature, double water) => new(X(temperature), Math.Clamp(Y(water), -1e5, 1e5));
 
-    private static string Degrees(double value) => $"{value.ToString("0.0", CultureInfo.CurrentCulture)} °C";
+    private string Degrees(double value) => Texts.DegreeText(value);
     private static string Percent(double value) => $"{value.ToString("0", CultureInfo.CurrentCulture)} %";
 
     public override string Description => Points.Count == 0 ? "No points" : string.Join(", ", Points.Select(p => $"{p.Name} {Degrees(p.Air.Temperature)} {Percent(p.Air.Humidity)}"));
@@ -61,20 +70,20 @@ public class UiPsychrometricChart : UiChart
             context.DrawText(title, default);
             top = title.Height + 4;
         }
-        var unit = Text($"Water, {Unit}", SmallSize, SecondaryBrush);
+        var unit = Text($"Water, {ShownUnit}", SmallSize, SecondaryBrush);
         context.DrawText(unit, new Point(0, top));
         if (size.Width > unit.Width + 240)
         {
             context.PushTransform(new TranslateTransform(unit.Width + 24, top));
-            DrawLegend(context, size, 0, ShowEnthalpy ? [("Relative humidity", SeriesBrush(0)), ("Enthalpy, kJ/kg", SeriesBrush(1))] : [("Relative humidity", SeriesBrush(0))]);
+            DrawLegend(context, size, 0, ShowEnthalpy ? [("Relative humidity", SeriesBrush(0)), ($"Enthalpy, {Texts.Enthalpy}", SeriesBrush(1))] : [("Relative humidity", SeriesBrush(0))]);
             context.Pop();
         }
         top += unit.Height + 2;
         var highest = Points.Select(p => p.Air.Water).Append(25).Max();
         if (!DrawAxes(context, new Size(size.Width, Math.Max(size.Height - unit.Height - 4, 0)), top, 0, highest)) { Plot = Rect.Empty; return; }
-        var below = Text("Temperature, °C", SmallSize, SecondaryBrush);
+        var below = Text($"Temperature, {Texts.Degree}", SmallSize, SecondaryBrush);
         context.DrawText(below, new Point(Plot.Left + (Plot.Width - below.Width) / 2, size.Height - below.Height));
-        _t = DrawXAxis(context, size, Points.Select(p => p.Air.Temperature).Append(-10).Min(), Points.Select(p => p.Air.Temperature).Append(45).Max(), TemperatureMinimum, TemperatureMaximum, false);
+        _t = DrawXAxis(context, size, Points.Select(p => p.Air.Temperature).Append(-10).Min(), Points.Select(p => p.Air.Temperature).Append(45).Max(), TemperatureMinimum, TemperatureMaximum, false, Texts.DegreeFactor, Texts.DegreeOffset);
         DrawLimitLines(context);
 
         var names = new List<Rect>();
@@ -106,8 +115,8 @@ public class UiPsychrometricChart : UiChart
         var air = _point >= 0 ? Points[_point].Air : AirAt(pointer.Temperature, pointer.Water);
         DrawTip(context, cross, _point >= 0 ? Points[_point].Name : air is null ? "More water than the air can hold" : "Air", air is null ? [(null, "Temperature", Degrees(pointer.Temperature))] :
         [
-            (null, "Temperature", Degrees(air.Temperature)), (null, "Relative humidity", Percent(air.Humidity)), (null, "Water", $"{air.Water.ToString("0.0", CultureInfo.CurrentCulture)} {Unit}"),
-            (null, "Dew point", double.IsNaN(air.DewPoint) ? "Below -100 °C" : Degrees(air.DewPoint)), (null, "Wet bulb", Degrees(air.WetBulb)), (null, "Enthalpy", $"{air.Enthalpy.ToString("0.0", CultureInfo.CurrentCulture)} kJ/kg"),
+            (null, "Temperature", Degrees(air.Temperature)), (null, "Relative humidity", Percent(air.Humidity)), (null, "Water", $"{(air.Water * ShownFactor).ToString("0.0", CultureInfo.CurrentCulture)} {ShownUnit}"),
+            (null, "Dew point", double.IsNaN(air.DewPoint) ? "Below " + Degrees(-100) : Degrees(air.DewPoint)), (null, "Wet bulb", Degrees(air.WetBulb)), (null, "Enthalpy", Texts.AirEnthalpyText(air.Enthalpy)),
         ]);
     }
 
@@ -137,9 +146,12 @@ public class UiPsychrometricChart : UiChart
         var pen = new Pen(SeriesBrush(1), 0.75) { DashStyle = new DashStyle([6, 3], 0) };
         double low = 1.006 * _t.Min, high = 1.006 * _t.Max + Axis.Max / 1000 * (2501 + 1.86 * _t.Max);
         double WaterOf(double enthalpy, double t) => 1000 * (enthalpy - 1.006 * t) / (2501 + 1.86 * t);
+        var (factor, offset) = (Texts.EnthalpyFactor, Texts.AirOffset);
+        (low, high) = (low * factor + offset, high * factor + offset);
         var step = Scale.Step(high - low, Math.Clamp((int)(Plot.Width / 60), 2, 14));
-        for (var enthalpy = Math.Ceiling(low / step) * step; enthalpy < high; enthalpy += step)
+        for (var number = Math.Ceiling(low / step) * step; number < high; number += step)
         {
+            var enthalpy = (number - offset) / factor;
             // From the saturation curve, where it is found by halves, down to dry air. The lines are straight to within a pixel.
             double from = _t.Min, dry = enthalpy / 1.006;
             if (WaterOf(enthalpy, from) is var there && !(there < WaterFor(from, 100)))
@@ -149,7 +161,7 @@ public class UiPsychrometricChart : UiChart
             }
             Point start = Place(from, WaterOf(enthalpy, from)), end = Place(dry, 0);
             context.DrawLine(pen, start, end);
-            var text = Text(Scale.Text(enthalpy, step), SmallSize - 1, SecondaryBrush);
+            var text = Text(Scale.Text(number, step), SmallSize - 1, SecondaryBrush);
             var at = new Point(start.X - text.Width - 4, start.Y - text.Height);
             if (Plot.Contains(new Rect(at, new Size(text.Width, text.Height)))) DrawName(context, names, text, at);
         }

@@ -17,6 +17,8 @@ Made from the code by `tools/ApiDocs`; do not edit. [All documentation](../READM
 | [`AlarmsAcknowledgedEventArgs`](#alarmsacknowledgedeventargs) |  |
 | [`BarItem`](#baritem) | A named value of a `UiBarChart`. |
 | [`ChartLimit`](#chartlimit) | A dashed line across a chart, such as an alarm limit, with its name and number. |
+| [`ChartTimeView`](#charttimeview) | The time that several charts show together, such as trends above each other. |
+| [`ChartUnits`](#chartunits) | The units that a refrigeration or air chart shows. |
 | [`ColorScale`](#colorscale) | The colors for values from low to high, in a `UiWaterfall` or a `UiHeatMap`. |
 | [`CompressorEnvelope`](#compressorenvelope) | A published operating envelope: which compressors, refrigerants and supply it is for, and its zones. |
 | [`ControllerMode`](#controllermode) |  |
@@ -92,6 +94,7 @@ Made from the code by `tools/ApiDocs`; do not edit. [All documentation](../READM
 | [`UiStateTimeline`](#uistatetimeline) | When each motor or valve was in which state, as bars over time, one line for each. |
 | [`UiStraightGauge`](#uistraightgauge) | Base of the straight instruments: label, value and state around a horizontal or vertical scale. |
 | [`UiTankGauge`](#uitankgauge) | Vessel filled to the value, for levels. |
+| [`UiTimeChart`](#uitimechart) | Base of the charts over time. |
 | [`UiTreemap`](#uitreemap) | Parts of a whole as rectangles, for more of them than a pie can show, and for parts within parts, such as the cost of the devices in each panel. |
 | [`UiTrendChart`](#uitrendchart) | Lines over time, for live or recorded values that share one unit. |
 | [`UiTripCurveChart`](#uitripcurvechart) | When breakers and fuses trip, on logarithmic scales of current and time, with the currents of the loads they protect. |
@@ -139,7 +142,7 @@ A state of the air with its name, such as "After the cooler".
 
 | Property | Type | About |
 |---|---|---|
-| `By` | `string?` | Who acknowledged it, if known. |
+| `By` | `string?` | Who acknowledged or shelved it, if known. Null for a shelving that ended by its time. |
 | `Kind` | `AlarmEventKind` |  |
 | `Time` | `DateTime` |  |
 
@@ -153,13 +156,15 @@ A state of the air with its name, such as "After the cooler".
 | `Raised` |  |
 | `Acknowledged` |  |
 | `Cleared` |  |
+| `Shelved` |  |
+| `Unshelved` |  |
 
 
 ## AlarmItem
 
 `sealed class AlarmItem`
 
-One alarm of a `UiAlarmPanel`. The app sets `AlarmItem.IsActive` from its data, on the UI thread.
+One alarm of a `UiAlarmPanel`. The app sets `AlarmItem.IsActive` from its data, or gives it a `AlarmItem.Limit` and sets the `AlarmItem.Value`. Use it on the UI thread.
 
 | Constructor | About |
 |---|---|
@@ -169,21 +174,37 @@ One alarm of a `UiAlarmPanel`. The app sets `AlarmItem.IsActive` from its data, 
 |---|---|---|
 | `AcknowledgedAt` | `DateTime?` | When and by whom it was acknowledged, since it was last raised. |
 | `AcknowledgedBy` | `string?` |  |
+| `ClearDelay` | `TimeSpan` | How long the `AlarmItem.Condition` has to be away before the alarm clears. Zero by default. |
 | `ClearedAt` | `DateTime?` | When it ended, since it was last raised. |
+| `Condition` | `bool` | What the data says now. The alarm follows it after its delay. |
 | `Count` | `int` | Times it became active since it was last acknowledged. |
+| `Deadband` | `double` | How far the value has to go back over the limit before the alarm clears, so that a value near the limit does not raise it again and again. |
 | `Description` | `string` | Everything in words, for screen readers. |
-| `Detail` | `string` | When it was raised, and how often: "10:57:40 PM, 3 times". |
-| `IsActive` | `bool` | Whether the alarm's condition is present now. |
+| `Detail` | `string` | When it was raised, how often, and the value now: "10:57:40 PM, 3 times, 27.3 °C". |
+| `Format` | `string` | .NET number format of the value and the limit. |
+| `IsActive` | `bool` | Whether the alarm is raised. Setting it does so at once, without the delay. |
+| `IsLowLimit` | `bool` | The alarm is raised below the limit, and not above it. |
+| `IsShelved` | `bool` |  |
+| `Limit` | `double?` | The value at which the alarm is raised. Null for an alarm without one. |
+| `LimitText` | `string` | "above 25 °C" or "below 2 bar". |
 | `Name` | `string` |  |
 | `NeedsAcknowledge` | `bool` |  |
+| `RaiseDelay` | `TimeSpan` | How long the `AlarmItem.Condition` has to last before the alarm is raised, so that a short peak does not raise it. Zero by default. |
 | `RaisedAt` | `DateTime?` | Local time the alarm last became active. |
 | `Severity` | `AlarmSeverity` |  |
+| `ShelvedBy` | `string?` |  |
+| `ShelvedUntil` | `DateTime?` | When the alarm comes back by itself. Null when it is not shelved. |
 | `State` | `AlarmState` |  |
 | `StateText` | `string` |  |
+| `Unit` | `string?` | Of the value and the limit, such as "°C". |
+| `Value` | `double` | The measured value. With a `AlarmItem.Limit`, setting it raises and clears the alarm. NaN, for no signal, leaves the alarm as it is. |
+| `ValueText` | `string` |  |
 
 | Method | About |
 |---|---|
 | `bool Acknowledge(string? by = null)` | Marks the alarm as seen. False when there was nothing to acknowledge. Does not touch the cause. |
+| `void Shelve(TimeSpan time, string? by = null)` | Puts the alarm aside for some time, such as while someone repairs what causes it. It does not flash or ask for anything then, and says until when. Its history goes on. When it clears meanwhile, that counts as acknowledged by who shelved it. When it is still active at the end, it asks to be acknowledged as before. |
+| `bool Unshelve(string? by = null)` | Ends the shelving before its time. False when the alarm was not shelved. |
 
 | Event | About |
 |---|---|
@@ -233,11 +254,17 @@ One occurrence of an alarm. Create one yourself to show stored history.
 | `ClearedAt` | `DateTime?` |  |
 | `Duration` | `TimeSpan?` | From raised to cleared. Null while active. |
 | `DurationText` | `string` |  |
+| `Format` | `string` |  |
 | `IsClosed` | `bool` | Cleared and acknowledged: nothing more will happen to it. |
+| `Limit` | `double?` | The limit that it went over. |
+| `LimitText` | `string` |  |
 | `Name` | `string` |  |
 | `RaisedAt` | `DateTime` |  |
 | `Severity` | `AlarmSeverity` |  |
 | `StateText` | `string` | The words the alarm panel uses, and "Closed". |
+| `Unit` | `string?` |  |
+| `Value` | `double?` | The measured value when it was raised. Null for an alarm without one. |
+| `ValueText` | `string` |  |
 
 | Event | About |
 |---|---|
@@ -277,6 +304,7 @@ One occurrence of an alarm. Create one yourself to show stored history.
 | `New` | Active and not acknowledged. |
 | `Acknowledged` | Active and acknowledged. |
 | `Cleared` | No longer active, but nobody acknowledged it. Stays until someone does. |
+| `Shelved` | Put aside for some time by the operator. It may be active or not, and asks for nothing. |
 
 
 ## AlarmsAcknowledgedEventArgs
@@ -322,6 +350,35 @@ A dashed line across a chart, such as an alarm limit, with its name and number.
 |---|---|---|
 | `Name` | `string` |  |
 | `Value` | `double` | Default: `NaN`. |
+
+
+## ChartTimeView
+
+`sealed class ChartTimeView`
+
+The time that several charts show together, such as trends above each other. Give the same one to the `UiTimeChart.TimeView` of each: then they zoom and look back together, show the values of the same moment, and their time axes line up.
+
+| Property | Type | About |
+|---|---|---|
+| `Pointer` | `DateTime?` | The moment that the user points at in one of the charts. |
+| `Span` | `TimeSpan` | How long a time to show. Zero, the default, shows everything. |
+| `ViewTime` | `DateTime?` | The newest time to show. Null, the default, follows the newest reading of all the charts. |
+
+| Event | About |
+|---|---|
+| `Changed` | The time or the zoom is another one. |
+
+
+## ChartUnits
+
+`enum ChartUnits`
+
+The units that a refrigeration or air chart shows. What the app gives it is always in °C, bar, kJ/kg and g/kg.
+
+| Value | About |
+|---|---|
+| `Metric` |  |
+| `UnitedStates` | °F, psia, Btu/lb and grains of water per pound. |
 
 
 ## ColorScale
@@ -1035,10 +1092,12 @@ Alarm tiles in fixed places. An alarm flashes until it is acknowledged, by its t
 |---|---|---|
 | `Alarms` | `ObservableCollection<AlarmItem>` |  |
 | `AllowAcknowledgeAll` | `bool` | False hides the button, so that each alarm has to be acknowledged on its own. Default: `True`. |
+| `AllowShelve` | `bool` | Lets the user shelve an alarm for some time, in the right-click menu of its tile. Off by default, as not every site allows it. |
 | `Columns` | `int` | Default: `4`. |
 | `Flash` | `double` | Strength of the flashing parts, 0 to 1. One value for the panel, so that its tiles flash together. Default: `1`. |
 | `Label` | `string?` | Default: `"Alarms"`. |
-| `Operator` | `string?` | Who is at the panel. Recorded with each acknowledgement; the panel does not check it. |
+| `Operator` | `string?` | Who is at the panel. Recorded with each acknowledgement and shelving; the panel does not check it. |
+| `ShelveTimes` | `IList<TimeSpan>` | The times to choose from: 15 minutes, 1 hour and 8 hours to begin with. |
 | `Summary` | `string` |  |
 | `Unacknowledged` | `int` |  |
 
@@ -1409,6 +1468,7 @@ The pressure-enthalpy diagram of a refrigerant, with a refrigeration cycle on it
 | `EnthalpyMinimum` | `double` | Left end of the axis. NaN, the default, fits it. The ends of the pressure are `UiChart.Minimum` and `UiChart.Maximum`. Default: `NaN`. |
 | `Refrigerant` | `Refrigerant?` | Its name in XAML, such as "R744". Null takes that of the cycle. |
 | `ShowEntropy` | `bool` | The lines of equal entropy, along which a compression without losses goes. Default: `True`. |
+| `Units` | `ChartUnits` | What the chart shows. The values, and the ends of the axes, are in bar and kJ/kg all the same. Default: `Metric`. |
 
 
 ## UiPsychrometricChart
@@ -1426,6 +1486,7 @@ The psychrometric chart: temperature and water in the air, with the way of the a
 | `ShowEnthalpy` | `bool` | The lines of equal enthalpy. Default: `True`. |
 | `TemperatureMaximum` | `double` | NaN, the default, is 45 °C or more. Default: `NaN`. |
 | `TemperatureMinimum` | `double` | Left end of the axis, in °C. NaN, the default, is -10 or less. The ends of the water are `UiChart.Minimum` and `UiChart.Maximum`. Default: `NaN`. |
+| `Units` | `ChartUnits` | What the chart shows. The values, and the ends of the axes, are in °C and g/kg all the same. Default: `Metric`. |
 
 
 ## UiPushButton
@@ -1613,14 +1674,13 @@ Base of the spectrum and the waterfall: frequencies from left to right, the filt
 
 ## UiStateTimeline
 
-`class UiStateTimeline : UiChart`
+`class UiStateTimeline : UiTimeChart`
 
 When each motor or valve was in which state, as bars over time, one line for each.
 
 | Property | Type | About |
 |---|---|---|
 | `Description` | `string` |  |
-| `Span` | `TimeSpan` | How far back to show from the newest time. Zero, the default, shows everything. Default: `00:00:00`. |
 | `States` | `FreezableCollection<TimelineState>` | Off, On and Fault to begin with. A state that is not in the list is shown like On. |
 | `Tracks` | `ObservableCollection<StateTrack>` |  |
 
@@ -1643,6 +1703,28 @@ Base of the straight instruments: label, value and state around a horizontal or 
 Vessel filled to the value, for levels.
 
 
+## UiTimeChart
+
+`abstract class UiTimeChart : UiChart`
+
+Base of the charts over time. The user zooms with Ctrl and the mouse wheel or + and -, and looks back by dragging, with Page Up and Page Down. End follows the newest reading again, and a double-click goes back to how it was.
+
+| Property | Type | About |
+|---|---|---|
+| `AllowZoom` | `bool` | Whether the user can zoom and look back. Default: `True`. |
+| `Span` | `TimeSpan` | How long a time to show, up to the newest reading. Zero, the default, shows everything. Zooming changes it. Default: `00:00:00`. |
+| `TimeView` | `ChartTimeView?` | Shows the same time as the other charts with this view. It goes before `UiTimeChart.Span` and `UiTimeChart.ViewTime`. |
+| `ViewTime` | `DateTime?` | The newest time to show, to look back. Null, the default, follows the newest reading. |
+
+| Method | About |
+|---|---|
+| `void ResetZoom()` | Goes back to the span before the user zoomed, and to the newest reading. |
+| `void ShowLive()` | Follows the newest reading. |
+| `void ShowNext()` | Shows the time after this one, up to the newest reading. |
+| `void ShowPrevious()` | Shows the time before this one, down to the oldest reading. |
+| `void Zoom(double factor)` | Shows less time for a factor below 1, and more for one above. A chart that follows the newest reading goes on doing so. |
+
+
 ## UiTreemap
 
 `class UiTreemap : UiChart`
@@ -1657,7 +1739,7 @@ Parts of a whole as rectangles, for more of them than a pie can show, and for pa
 
 ## UiTrendChart
 
-`class UiTrendChart : UiChart`
+`class UiTrendChart : UiTimeChart`
 
 Lines over time, for live or recorded values that share one unit. Up to eight series.
 
@@ -1665,7 +1747,6 @@ Lines over time, for live or recorded values that share one unit. Up to eight se
 |---|---|---|
 | `Description` | `string` |  |
 | `Series` | `ObservableCollection<TrendSeries>` |  |
-| `Span` | `TimeSpan` | How far back to show from the newest point. Zero, the default, shows everything. Default: `00:00:00`. |
 
 | Constant or field | About |
 |---|---|

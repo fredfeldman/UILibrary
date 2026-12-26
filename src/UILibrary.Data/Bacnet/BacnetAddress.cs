@@ -20,9 +20,15 @@ public sealed record BacnetAddress(int ObjectType, int Instance)
     /// <summary>Number of the property. 85 is the present value.</summary>
     public int Property { get; init; } = PresentValue;
 
+    /// <summary>Whether objects of this type have a value that a point can read.</summary>
+    internal bool HasValue => Types.ContainsValue(ObjectType);
+
     internal uint ObjectId => (uint)ObjectType << 22 | (uint)Instance;
 
     private const string Help = "Use for example \"analog-input 3\", \"bv 12\", \"device 1001 analog-value 7\" or \"analog-value 7 property 104\".";
+
+    /// <summary>The address in the words of <see cref="Parse"/>.</summary>
+    public string ToText() => (Device is { } device ? $"device {device} " : "") + (Types.FirstOrDefault(t => t.Value == ObjectType).Key ?? $"object {ObjectType}") + $" {Instance}" + (Property == PresentValue ? "" : $" property {Property}");
 
     /// <summary>Reads "[device N] type instance [property N]". The type is a name such as "analog-input", its short form "ai", or "object N" for any other number.</summary>
     /// <exception cref="FormatException">The text is no address.</exception>

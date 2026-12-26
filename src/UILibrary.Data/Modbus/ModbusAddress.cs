@@ -16,6 +16,8 @@ public sealed record ModbusAddress(ModbusArea Area, int Number)
     public int Bit { get; init; }
     /// <summary>The register with the low part comes first. The standard leaves this open, so makers differ.</summary>
     public bool Swapped { get; init; }
+    /// <summary>The two bytes of each register are the other way round. Rare, and also possible for a value of one register.</summary>
+    public bool SwappedBytes { get; init; }
     /// <summary>The device on the line. Null takes the connection's.</summary>
     public byte? Unit { get; init; }
 
@@ -26,9 +28,9 @@ public sealed record ModbusAddress(ModbusArea Area, int Number)
         ModbusType.Int32 or ModbusType.UInt32 or ModbusType.Float32 => 2, ModbusType.Int64 or ModbusType.UInt64 or ModbusType.Float64 => 4, _ => 1,
     };
 
-    private const string Help = "Use for example \"holding 100 float32\", \"input 7 int16\", \"holding 12 bit 3\", \"coil 5\", \"discrete 2\", \"40101 float32\", or \"unit 5 holding 100\".";
+    private const string Help = "Use for example \"holding 100 float32\", \"input 7 int16\", \"holding 12 bit 3\", \"coil 5\", \"discrete 2\", \"40101 float32 swapped\", or \"unit 5 holding 100\".";
 
-    /// <summary>Reads "[unit N] area number [type | bit N] [swapped]". A number of five or six digits, such as 40101, is taken as in manuals: the first digit is the area, and the rest counts from 1.</summary>
+    /// <summary>Reads "[unit N] area number [type | bit N] [swapped] [byteswapped]". Instead of the last two, a value of two registers can have the letters of its bytes as in many manuals: abcd, cdab, badc or dcba. A number of five or six digits, such as 40101, is taken as in manuals: the first digit is the area, and the rest counts from 1.</summary>
     /// <exception cref="FormatException">The text is no address.</exception>
     public static ModbusAddress Parse(string text)
     {
@@ -37,12 +39,15 @@ public sealed record ModbusAddress(ModbusArea Area, int Number)
         int Next(string what, int most) => words.TryDequeue(out var word) && int.TryParse(word, NumberStyles.None, CultureInfo.InvariantCulture, out var n) && n <= most
             ? n : throw Wrong($"{what} has to be a number from 0 to {most}");
 
-        byte? unit = null;
-        if (words.TryPeek(out var first) && first == "unit")
+        bool Take(string word)
         {
+            if (!words.TryPeek(out var next) || next != word) return false;
             words.Dequeue();
-            unit = (byte)Next("the unit", 255);
+            return true;
         }
+
+        byte? unit = null;
+        if (Take("unit")) unit = (byte)Next("the unit", 255);
         if (!words.TryDequeue(out var areaWord)) throw Wrong("the area is missing");
         ModbusArea area;
         int number;
@@ -64,11 +69,20 @@ public sealed record ModbusAddress(ModbusArea Area, int Number)
             if (type == "bit") result = result with { Type = ModbusType.Bit, Bit = Next("the bit", 15) };
             else if (!char.IsAsciiDigit(type[0]) && Enum.TryParse<ModbusType>(type, true, out var known)) result = result with { Type = known };
             else throw Wrong($"\"{type}\" is no type");
-            if (words.TryPeek(out var last) && last == "swapped")
+            if (words.TryPeek(out var letters) && letters is "abcd" or "cdab" or "badc" or "dcba")
             {
                 words.Dequeue();
-                if (result.Length == 1) throw Wrong("only a value of several registers can be swapped");
-                result = result with { Swapped = true };
+                if (result.Length != 2) throw Wrong($"\"{letters}\" is for a value of two registers");
+                result = result with { Swapped = letters is "cdab" or "dcba", SwappedBytes = letters is "badc" or "dcba" };
+            }
+            else
+            {
+                if (Take("swapped"))
+                {
+                    if (result.Length == 1) throw Wrong("only a value of several registers can be swapped");
+                    result = result with { Swapped = true };
+                }
+                if (Take("byteswapped")) result = result with { SwappedBytes = true };
             }
         }
         if (words.Count > 0) throw Wrong($"\"{words.Peek()}\" is too much");
@@ -127,6 +141,10 @@ public sealed record ModbusAddress(ModbusArea Area, int Number)
 
     private void Order(ReadOnlySpan<byte> from, Span<byte> to)
     {
-        for (var i = 0; i < from.Length; i += 2) from.Slice(i, 2).CopyTo(to[(Swapped ? from.Length - 2 - i : i)..]);
+        for (var i = 0; i < from.Length; i += 2)
+        {
+            var at = Swapped ? from.Length - 2 - i : i;
+            (to[at], to[at + 1]) = SwappedBytes ? (from[i + 1], from[i]) : (from[i], from[i + 1]);
+        }
     }
 }

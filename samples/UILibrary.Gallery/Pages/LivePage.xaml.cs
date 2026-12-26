@@ -35,8 +35,14 @@ public partial class LivePage : UserControl
             Trend.Series.Add(series);
             series.Follow(_demo, name);
         }
-        AlarmItem high = new("High discharge pressure"), door = new("Door open", AlarmSeverity.Warning), lost = new("Rack controller lost");
-        high.Follow(_demo, "Discharge pressure", v => v > 25);
+        var cooler = new StateTrack("Cooler");
+        States.States.Add(new TimelineState { Name = "Cooling", Tone = UILibrary.Wpf.Controls.Tone.Success });
+        States.States.Add(new TimelineState { Name = "Defrost", Tone = UILibrary.Wpf.Controls.Tone.Warning });
+        States.Tracks.Add(cooler);
+        cooler.Follow(_demo, "Cooler");
+        Trend.TimeView = States.TimeView = new ChartTimeView();
+        AlarmItem high = new("High discharge pressure") { Limit = 25, Deadband = 1 }, door = new("Door open", AlarmSeverity.Warning), lost = new("Rack controller lost");
+        high.Follow(_demo, "Discharge pressure");
         door.Follow(_demo, "Door open", v => v != 0);
         lost.FollowSignal(_demo, "Suction pressure");
         foreach (var alarm in new[] { high, door, lost }) Alarms.Alarms.Add(alarm);

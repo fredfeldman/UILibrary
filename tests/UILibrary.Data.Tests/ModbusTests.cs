@@ -26,7 +26,7 @@ public class ModbusTests
 
     [Theory]
     [InlineData("")] [InlineData("holding")] [InlineData("holding -1")] [InlineData("holding 65536")] [InlineData("holding 65535 float32")] [InlineData("holding 1 real")]
-    [InlineData("holding 1 bit")] [InlineData("holding 1 bit 16")] [InlineData("coil 1 int16")] [InlineData("holding 1 int16 swapped")] [InlineData("unit 256 coil 1")]
+    [InlineData("holding 1 bit")] [InlineData("holding 1 bit 16")] [InlineData("coil 1 int16")] [InlineData("holding 1 int16 swapped")] [InlineData("holding 1 float64 cdab")] [InlineData("holding 1 int16 badc")] [InlineData("holding 1 float32 cdab swapped")] [InlineData("holding 1 byteswapped")] [InlineData("unit 256 coil 1")]
     [InlineData("50001")] [InlineData("40000")] [InlineData("register 4")] [InlineData("holding 1 3")]
     public void Refuses_wrong_addresses(string text) => Assert.Contains("no Modbus address", Assert.Throws<FormatException>(() => ModbusAddress.Parse(text)).Message);
 
@@ -35,6 +35,14 @@ public class ModbusTests
     [InlineData("holding 0 uint16", "FFFE", 65534)]
     [InlineData("holding 0 int32", "FFFFFFFE", -2)]
     [InlineData("holding 0 uint32 swapped", "00020001", 65538)]
+    [InlineData("holding 0 uint32 abcd", "01020304", 0x01020304)]
+    [InlineData("holding 0 uint32 cdab", "03040102", 0x01020304)]
+    [InlineData("holding 0 uint32 badc", "02010403", 0x01020304)]
+    [InlineData("holding 0 uint32 byteswapped", "02010403", 0x01020304)]
+    [InlineData("holding 0 uint32 dcba", "04030201", 0x01020304)]
+    [InlineData("holding 0 float32 swapped byteswapped", "00004842", 50)]
+    [InlineData("holding 0 float64 swapped byteswapped", "0000000000004940", 50)]
+    [InlineData("holding 0 int16 byteswapped", "FEFF", -2)]
     [InlineData("holding 0 float32", "42480000", 50)]
     [InlineData("holding 0 float32 swapped", "00004248", 50)]
     [InlineData("holding 0 float64", "4049000000000000", 50)]
@@ -130,6 +138,19 @@ public class ModbusTests
             Assert.Equal("Unit 2 does not answer.", values[1].Error);
         }
         Assert.Equal(2, line.Requests.Count); // unit 2 gets a pause
+        connection.Close();
+    }
+
+    [Fact]
+    public async Task What_was_read_before_a_unit_fell_silent_is_good_also_when_it_is_zero()
+    {
+        using var line = new FakeModbus(rtu: true);
+        line.Set(1, 0, 0);
+        line.Set(3, 0, 7);
+        line.SilentFunctions.Add(4);
+        var connection = line.Settings.CreateConnection();
+        var values = await Read(connection, "holding 0", "input 0", "unit 3 holding 0");
+        Assert.Equal([0, double.NaN, 7], values.Select(v => v.Value));
         connection.Close();
     }
 

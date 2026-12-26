@@ -54,9 +54,16 @@ public abstract class UiChart : UiInstrument
 
     internal double Y(double value) => Plot.Bottom - Scale.Part(value, Axis.Min, Axis.Max, HasLogAxis) * Plot.Height;
 
-    internal string ValueText(double value) => double.IsFinite(value) ? $"{value.ToString(Format, CultureInfo.CurrentCulture)} {Unit}".Trim() : "No signal";
+    /// <summary>What the numbers of the axis are, times the value. The value stays as the app gave it.</summary>
+    private protected virtual double ShownFactor => 1;
+    private protected virtual string? ShownUnit => Unit;
+
+    internal string ValueText(double value) => double.IsFinite(value) ? $"{(value * ShownFactor).ToString(Format, CultureInfo.CurrentCulture)} {ShownUnit}".Trim() : "No signal";
 
     internal Brush SeriesBrush(int slot) => TryFindResource("Ui.Brush.Series." + (slot + 1)) as Brush ?? AccentBrush ?? Brushes.SteelBlue;
+
+    /// <summary>The room to the left of the plot, for charts that line up with others.</summary>
+    private protected virtual double AlignLeft(double needed) => needed;
 
     private IEnumerable<ChartLimit> ShownLimits => (Limits ?? []).Where(l => double.IsFinite(l.Value) && (!HasLogAxis || l.Value > 0));
 
@@ -69,14 +76,16 @@ public abstract class UiChart : UiInstrument
         var height = size.Height - top - line - 8 - line / 2;
         if (height < 20) return false;
         var count = Math.Clamp((int)(height / 40), 2, 8);
-        Axis = (min, max) = Ends(min, max, Minimum, Maximum, count, HasLogAxis);
+        var factor = ShownFactor;
+        (min, max) = Ends(min * factor, max * factor, Minimum * factor, Maximum * factor, count, HasLogAxis);
+        Axis = (min / factor, max / factor);
         var ticks = TicksOf(min, max, count, HasLogAxis).Select(t => (t.Value, Text: Text(t.Text, SmallSize, SecondaryBrush))).ToArray();
-        var left = Math.Ceiling(ticks.Select(t => t.Text.Width).DefaultIfEmpty().Max()) + 8;
+        var left = AlignLeft(Math.Ceiling(ticks.Select(t => t.Text.Width).DefaultIfEmpty().Max()) + 8);
         if (size.Width - left - 8 < 20) return false;
         Plot = new Rect(left, top + line / 2, size.Width - left - 8, height);
         foreach (var (value, text) in ticks)
         {
-            var y = Math.Round(Y(value)) + 0.5;
+            var y = Math.Round(Y(value / factor)) + 0.5;
             DrawGridLine(context, new Point(Plot.Left, y), new Point(Plot.Right, y), text.Width > 0);
             context.DrawText(text, new Point(left - 8 - text.Width, y - text.Height / 2));
         }
@@ -106,11 +115,12 @@ public abstract class UiChart : UiInstrument
         if (!hasText) context.Pop();
     }
 
-    /// <summary>Draws the grid and the numbers of an axis below <see cref="Plot"/>, and gives its ends. An end that is not NaN is used as it is.</summary>
-    private protected (double Min, double Max) DrawXAxis(DrawingContext context, Size size, double min, double max, double fixedMin, double fixedMax, bool isLog)
+    /// <summary>Draws the grid and the numbers of an axis below <see cref="Plot"/>, and gives its ends. An end that is not NaN is used as it is. The numbers are the values times the factor, plus the offset.</summary>
+    private protected (double Min, double Max) DrawXAxis(DrawingContext context, Size size, double min, double max, double fixedMin, double fixedMax, bool isLog, double factor = 1, double offset = 0)
     {
         var count = Math.Clamp((int)(Plot.Width / 70), 2, 10);
-        (min, max) = Ends(min, max, fixedMin, fixedMax, count, isLog);
+        double Shown(double value) => value * factor + offset;
+        (min, max) = Ends(Shown(min), Shown(max), Shown(fixedMin), Shown(fixedMax), count, isLog);
         var right = double.NegativeInfinity;
         foreach (var (tick, words) in TicksOf(min, max, count, isLog))
         {
@@ -123,7 +133,7 @@ public abstract class UiChart : UiInstrument
             right = left + text.Width;
         }
         context.DrawLine(new Pen(LineBrush, 1), new Point(Plot.Left, Math.Round(Plot.Bottom) + 0.5), new Point(Plot.Right, Math.Round(Plot.Bottom) + 0.5));
-        return (min, max);
+        return ((min - offset) / factor, (max - offset) / factor);
     }
 
     /// <summary>Says that there is nothing to show.</summary>
@@ -135,7 +145,7 @@ public abstract class UiChart : UiInstrument
 
     private protected double DrawTitle(DrawingContext context, Size size)
     {
-        var title = string.Join(", ", new[] { Label, Unit }.Where(t => !string.IsNullOrEmpty(t)));
+        var title = string.Join(", ", new[] { Label, ShownUnit }.Where(t => !string.IsNullOrEmpty(t)));
         if (title.Length == 0) return 0;
         var text = Text(title, FontSize, Foreground, bold: true, maxWidth: size.Width);
         context.DrawText(text, default);

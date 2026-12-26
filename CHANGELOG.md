@@ -39,6 +39,17 @@ Added to the property grid, and all but the first to the data form too:
 - An enum or a `bool` that can be null has a choice for nothing.
 - `DateOnly` has a date field, and a property whose getter throws shows the message in its row.
 
+Added to charts, alarms and live data:
+
+- Trend charts and timelines zoom and look back, with the mouse, the keys or from code. Their scale fits the time on show. `AllowZoom="False"` turns it off.
+- Charts with the same `ChartTimeView` show the same time, with one line of the mouse through all of them.
+- `Units="UnitedStates"` on the pressure-enthalpy diagram and the psychrometric chart.
+- An alarm can have a `Limit` with a `Deadband`, a `RaiseDelay` and a `ClearDelay`, and can be shelved for some time. The history shows the value and the limit.
+  `AlarmState` and `AlarmEventKind` have new members, which matters to an app that handles each of them.
+- `States` of a point gives names to numbers, such as 3 for Defrost. A `StateTrack` can follow a point.
+- Modbus values whose bytes are swapped, with `byteswapped` or the letters `abcd`, `cdab`, `badc` and `dcba`.
+- `BacnetConnection.ListObjectsAsync` lists what a BACnet device has, with names and units, and makes points of it.
+
 Fixed, where something wrong was stored or shown without a word:
 
 - A new device on a drawing could get the id of a deleted one, and with it its part number, rated current, comments and place on the mounting plate. Ids are no longer used again, for sheets too.
@@ -50,6 +61,7 @@ Fixed, where something wrong was stored or shown without a word:
 - Applying a column filter dropped values that the filter of another column was hiding.
 - The date field of the property grid and the data form set the time of a `DateTime` to midnight.
 - A column of choices was sorted by the hidden key instead of the text on show.
+- A Modbus value of 0 that was read just before its device fell silent was shown as no signal.
 - A `UiScope` could stop the app for many seconds when an input had nothing but a little noise around the trigger level.
 
 ## 0.10.0

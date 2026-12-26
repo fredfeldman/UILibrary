@@ -16,6 +16,15 @@ public sealed class AlarmRecord(string name, AlarmSeverity severity, DateTime ra
     public string? AcknowledgedBy { get => _acknowledgedBy; init => _acknowledgedBy = value; }
     public DateTime? ClearedAt { get => _clearedAt; init => _clearedAt = value; }
 
+    /// <summary>The measured value when it was raised. Null for an alarm without one.</summary>
+    public double? Value { get; init; }
+    /// <summary>The limit that it went over.</summary>
+    public double? Limit { get; init; }
+    public string? Unit { get; init; }
+    public string Format { get; init; } = "0.##";
+    public string ValueText => Value is { } value ? AlarmItem.AlarmText(value, Format, Unit) : "";
+    public string LimitText => Limit is { } limit ? AlarmItem.AlarmText(limit, Format, Unit) : "";
+
     /// <summary>Cleared and acknowledged: nothing more will happen to it.</summary>
     public bool IsClosed => AcknowledgedAt is not null && ClearedAt is not null;
 
@@ -82,8 +91,9 @@ public sealed class AlarmLog
         {
             if (!_open.TryAdd(alarm, [])) continue;
             alarm.Occurred += OnOccurred;
-            if (alarm.State != AlarmState.Normal && alarm.RaisedAt is { } raised)
-                Add(alarm, new(alarm.Name, alarm.Severity, raised) { AcknowledgedAt = alarm.AcknowledgedAt, AcknowledgedBy = alarm.AcknowledgedBy, ClearedAt = alarm.ClearedAt });
+            // Also one that is shelved.
+            if (alarm.RaisedAt is { } raised && (alarm.IsActive || alarm.AcknowledgedAt is null))
+                Add(alarm, new(alarm.Name, alarm.Severity, raised) { Limit = alarm.Limit, Unit = alarm.Unit, Format = alarm.Format, AcknowledgedAt = alarm.AcknowledgedAt, AcknowledgedBy = alarm.AcknowledgedBy, ClearedAt = alarm.ClearedAt });
         }
     }
 
@@ -96,7 +106,12 @@ public sealed class AlarmLog
     private void OnOccurred(object? sender, AlarmEventArgs e)
     {
         var alarm = (AlarmItem)sender!;
-        if (e.Kind == AlarmEventKind.Raised) { Add(alarm, new(alarm.Name, alarm.Severity, e.Time)); return; }
+        if (e.Kind is AlarmEventKind.Shelved or AlarmEventKind.Unshelved) return;
+        if (e.Kind == AlarmEventKind.Raised)
+        {
+            Add(alarm, new(alarm.Name, alarm.Severity, e.Time) { Value = double.IsFinite(alarm.Value) ? alarm.Value : null, Limit = alarm.Limit, Unit = alarm.Unit, Format = alarm.Format });
+            return;
+        }
         var open = _open[alarm];
         // One acknowledgement covers every occurrence nobody had seen.
         foreach (var record in open.Where(r => e.Kind == AlarmEventKind.Cleared ? r.ClearedAt is null : r.AcknowledgedAt is null).ToArray())

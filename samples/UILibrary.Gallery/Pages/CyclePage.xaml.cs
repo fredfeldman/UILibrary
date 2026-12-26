@@ -32,6 +32,8 @@ public partial class CyclePage : UserControl
         Update();
     }
 
+    private void OnUnits(object sender, RoutedEventArgs e) => Diagram.Units = UsUnits.IsChecked == true ? ChartUnits.UnitedStates : ChartUnits.Metric;
+
     private void OnChanged(object sender, RoutedPropertyChangedEventArgs<decimal?> e) => Update();
 
     private void Update()

@@ -252,4 +252,27 @@ public class PointTests
     [InlineData("""{ "connections": [ { "kind": "modbus-tcp", "name": "a" } ], "points": [] }""", "host")]
     [InlineData("""{ "points": [] }""", "connections")]
     public void A_wrong_file_says_where(string json, string word) => Assert.Contains(word, Assert.Throws<JsonException>(() => PointFile.Parse(json)).Message);
+
+    [Fact]
+    public async Task States_have_names()
+    {
+        var value = 3.0;
+        await using var source = new PointSource();
+        source.AddConnection(new Own(a => [new(value)]) { PollInterval = TimeSpan.FromMilliseconds(20) });
+        var states = new Dictionary<int, string> { [0] = "Off", [3] = "Defrost", [4] = "" };
+        var mode = source.AddPoint(new("Mode", "own", "x") { States = states, Unit = "x" });
+        Assert.Equal((null, "No signal"), (mode.StateName, mode.ValueText));
+        source.Start();
+        await Wait.Until(() => mode.ValueText == "Defrost");
+        foreach (var (next, text) in new[] { (0, "Off"), (4, "4 x"), (7, "7 x"), (3.5, "3.5 x"), (1e12, "1000000000000 x") })
+        {
+            value = next;
+            await Wait.Until(() => mode.ValueText == text);
+        }
+        // In a file, with numbers as keys.
+        var file = PointFile.Parse("""{ "connections": [], "points": [{ "name": "Mode", "connection": "own", "address": "x", "states": { "0": "Off", "3": "Defrost" } }] }""");
+        Assert.Equal("Defrost", file.Points[0].States![3]);
+        Assert.Equal("Off", PointFile.Parse(file.ToJson()).Points[0].States![0]);
+        Assert.Throws<JsonException>(() => PointFile.Parse("""{ "connections": [], "points": [{ "name": "M", "connection": "o", "address": "x", "states": { "x": "Off" } }] }"""));
+    }
 }

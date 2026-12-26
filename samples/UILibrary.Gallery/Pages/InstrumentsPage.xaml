@@ -57,7 +57,7 @@
         </ui:UiCard>
         </Grid>
       <ui:UiCard Margin="0,16,0,0">
-        <ui:UiAlarmPanel x:Name="Alarms" Operator="Operator 1" />
+        <ui:UiAlarmPanel x:Name="Alarms" Operator="Operator 1" AllowShelve="True" />
       </ui:UiCard>
       <ui:UiAlarmHistory x:Name="History" Height="380" Margin="0,16,0,0" />
       <Grid Margin="0,16,0,0">

@@ -30,7 +30,7 @@ public class UiOrganizationChart : UiBoxChart
     }
 
     private protected override IEnumerable<ChartBox> AllBoxes => Roots.SelectMany(r => r.Descendants().Prepend(r));
-    private protected override string KindName => "organization chart";
+    private protected override string KindName => UiTexts.Get("organization chart");
     private protected override BoxLayout MakeLayout(PlanInk ink) => OrganizationLayout.Make(Roots, StacksLast, ink);
 
     private OrganizationBox? ParentOf(ChartBox box) => AllBoxes.OfType<OrganizationBox>().FirstOrDefault(b => b.Items.Contains(box));
@@ -47,8 +47,8 @@ public class UiOrganizationChart : UiBoxChart
     private protected override string Explain(ChartBox box)
     {
         var (own, words) = ((OrganizationBox)box, new List<string>());
-        if (ParentOf(box) is { } above) words.Add($"Below {above.Text}");
-        if (own.Items.Count > 0) words.Add($"{own.Items.Count} below");
+        if (ParentOf(box) is { } above) words.Add(UiTexts.Fill($"Below {above.Text}"));
+        if (own.Items.Count > 0) words.Add(UiTexts.Fill($"{own.Items.Count} below"));
         return string.Join(", ", words);
     }
 

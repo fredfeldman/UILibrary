@@ -16,9 +16,9 @@ public sealed class TerminalChoiceRule : IDiagramRule
                 var used = group.Where(id => wires.Any(w => Uses(w.From, id) || Uses(w.To, id))).ToList();
                 var name = $"{device.Tag} ({device.Definition.Name})";
                 if (used.Count > 1)
-                    yield return new(IssueSeverity.Error, $"{name} has wires on {string.Join(" and ", used)}. Only one of them may be used.", [device.Id]);
+                    yield return new(IssueSeverity.Error, UiTexts.Fill($"{name} has wires on {string.Join(UiTexts.Get(" and "), used)}. Only one of them may be used."), [device.Id]);
                 else if (used.Count == 0)
-                    yield return new(IssueSeverity.Warning, $"{name} has no wire on {string.Join(" or ", group)}. One of them is needed.", [device.Id]);
+                    yield return new(IssueSeverity.Warning, UiTexts.Fill($"{name} has no wire on {string.Join(UiTexts.Get(" or "), group)}. One of them is needed."), [device.Id]);
             }
         }
     }

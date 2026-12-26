@@ -89,7 +89,7 @@ public partial class UiTable
         try
         {
             var result = ImportFile(path);
-            if (!result.HasChanges) message = result.UnknownHeaders.Count == 0 ? "The file has no rows." : $"No heading in the file is one of this table. It has {string.Join(", ", result.UnknownHeaders.Take(8))}.";
+            if (!result.HasChanges) message = result.UnknownHeaders.Count == 0 ? UiTexts.Get("The file has no rows.") : UiTexts.Fill($"No heading in the file is one of this table. It has {string.Join(", ", result.UnknownHeaders.Take(8))}.");
             else if (result.Rejected.Count + result.UnknownHeaders.Count > 0)
             {
                 var problems = result.Rejected.Take(8).Select(r => $"{(r.Column is null ? "" : TableData.TitleOf(r.Column) + ": ")}{(r.Text == "" ? "" : $"“{r.Text}”. ")}{r.Reason}");
@@ -104,8 +104,8 @@ public partial class UiTable
     // Tests replace these two, which need a user.
     protected virtual string? AskForImportFile()
     {
-        var dialog = new OpenFileDialog { Title = "Import", Filter = UiImport.FileFilter };
+        var dialog = new OpenFileDialog { Title = UiTexts.Get("Import"), Filter = UiImport.FileFilter };
         return dialog.ShowDialog(Window.GetWindow(this)) == true ? dialog.FileName : null;
     }
-    protected virtual void ShowImportMessage(string message) => UiMessage.Show(this, message, "Import", Tone.Warning);
+    protected virtual void ShowImportMessage(string message) => UiMessage.Show(this, message, UiTexts.Get("Import"), Tone.Warning);
 }

@@ -96,7 +96,7 @@ internal sealed class DetailsArrow : ToggleButton
     private void Update()
     {
         Visibility = DataContext != CollectionView.NewItemPlaceholder && (!HasPath || HasAny(GetValue(SourceProperty))) ? Visibility.Visible : Visibility.Hidden;
-        AutomationProperties.SetName(this, IsChecked == true ? "Close details" : "Open details");
+        AutomationProperties.SetName(this, IsChecked == true ? UiTexts.Get("Close details") : UiTexts.Get("Open details"));
     }
 
     private sealed class OpenConverter : IValueConverter

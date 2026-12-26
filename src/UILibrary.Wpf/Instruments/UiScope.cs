@@ -82,8 +82,8 @@ public class UiScope : UiInstrument
 
     public ScopeState State => !IsRunning ? ScopeState.Stopped : _hasTriggered ? ScopeState.Triggered
         : TriggerMode == TriggerMode.Auto && _captures.Count > 0 ? ScopeState.FreeRunning : ScopeState.Waiting;
-    public override string Description => $"{StateWords}, {Quantity(TimePerDivision, "s")} per division";
-    private string StateWords => State switch { ScopeState.FreeRunning => "No trigger", ScopeState.Waiting => "Waiting for the trigger", var s => s.ToString() };
+    public override string Description => UiTexts.Fill($"{StateWords}, {Quantity(TimePerDivision, "s")} per division");
+    private string StateWords => State switch { ScopeState.FreeRunning => UiTexts.Get("No trigger"), ScopeState.Waiting => UiTexts.Get("Waiting for the trigger"), ScopeState.Stopped => UiTexts.Get("Stopped"), _ => UiTexts.Get("Triggered") };
 
     /// <summary>When the trigger of the picture came, in seconds since the first sample. NaN without a picture.</summary>
     internal double TriggerTime => _time;
@@ -285,7 +285,7 @@ public class UiScope : UiInstrument
         var room = Math.Min(StateWidth(state), size.Width / 2);
         DrawState(context, tone, state, new Point(size.Width - room, 2), room);
         var x = 0.0;
-        foreach (var words in _channels.Select((c, i) => (Text: $"{c.Name} {Quantity(c.PerDivision, c.Unit)}", Brush: (Brush?)ChannelBrush(i), c.IsShown)).Where(c => c.IsShown).Append((Text: $"{Quantity(TimePerDivision, "s")} per division", Brush: SecondaryBrush, IsShown: true)))
+        foreach (var words in _channels.Select((c, i) => (Text: $"{c.Name} {Quantity(c.PerDivision, c.Unit)}", Brush: (Brush?)ChannelBrush(i), c.IsShown)).Where(c => c.IsShown).Append((Text: UiTexts.Fill($"{Quantity(TimePerDivision, "s")} per division"), Brush: SecondaryBrush, IsShown: true)))
         {
             var text = Text(words.Text, SmallSize, words.Brush, maxWidth: size.Width - room - x - 12);
             if (x + 30 > size.Width - room) return;
@@ -297,7 +297,7 @@ public class UiScope : UiInstrument
     private void DrawFooter(DrawingContext context, Size size)
     {
         var between = Math.Abs(CursorB - CursorA);
-        var words = $"A {Quantity(CursorA, "s")}   B {Quantity(CursorB, "s")}   Between {Quantity(between, "s")}" + (between > 0 ? $" = {Quantity(1 / between, "Hz")}" : "");
+        var words = UiTexts.Fill($"A {Quantity(CursorA, "s")}   B {Quantity(CursorB, "s")}   Between {Quantity(between, "s")}") + (between > 0 ? $" = {Quantity(1 / between, "Hz")}" : "");
         foreach (var channel in _channels.Where(c => c.IsShown))
             if (ValueAt(channel, CursorA) is var a && ValueAt(channel, CursorB) is var b && double.IsFinite(a) && double.IsFinite(b))
                 words += $"      {channel.Name}: A {Quantity(a, channel.Unit)}, B {Quantity(b, channel.Unit)}";

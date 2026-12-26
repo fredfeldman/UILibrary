@@ -44,7 +44,7 @@ public class UiPhasorDiagram : UiChart
 
     private Phasor[] Of(bool isCurrent) => [.. Phasors.Where(p => p.IsCurrent == isCurrent)];
     private int SlotOf(Phasor phasor) => Array.IndexOf(Of(phasor.IsCurrent), phasor) % 8;
-    private string Words(Phasor phasor) => !phasor.HasSignal ? "No signal" : $"{Size(phasor)}, {Angle(phasor.Angle)}";
+    private string Words(Phasor phasor) => !phasor.HasSignal ? UiTexts.Get("No signal") : $"{Size(phasor)}, {Angle(phasor.Angle)}";
     private string Size(Phasor phasor) => $"{phasor.Magnitude.ToString(Format, CultureInfo.CurrentCulture)} {(phasor.IsCurrent ? CurrentUnit : VoltageUnit)}".Trim();
     private static string Angle(double angle) => $"{Phasor.Turn(angle).ToString("0.#", CultureInfo.CurrentCulture)}°";
 
@@ -64,12 +64,12 @@ public class UiPhasorDiagram : UiChart
             if (u.Length == 3 && u.All(p => p.HasSignal))
             {
                 var order = Order;
-                rows.Add(("Phase order", order switch { PhaseOrder.Forward => $"{u[0].Name}, {u[1].Name}, {u[2].Name}", PhaseOrder.Reverse => $"Reverse: {u[0].Name}, {u[2].Name}, {u[1].Name}", _ => "Not clear" }, order != PhaseOrder.Forward));
-                Unbalance("Unbalance of the voltages", u);
+                rows.Add((UiTexts.Get("Phase order"), order switch { PhaseOrder.Forward => $"{u[0].Name}, {u[1].Name}, {u[2].Name}", PhaseOrder.Reverse => UiTexts.Fill($"Reverse: {u[0].Name}, {u[2].Name}, {u[1].Name}"), _ => UiTexts.Get("Not clear") }, order != PhaseOrder.Forward));
+                Unbalance(UiTexts.Get("Unbalance of the voltages"), u);
             }
-            if (i.Length == 3 && i.All(p => p.HasSignal)) Unbalance("Unbalance of the currents", i);
+            if (i.Length == 3 && i.All(p => p.HasSignal)) Unbalance(UiTexts.Get("Unbalance of the currents"), i);
             for (var n = 0; n < Math.Min(u.Length, i.Length); n++)
-                if (ThreePhase.PowerFactor(u[n], i[n]) is var factor && double.IsFinite(factor)) rows.Add(($"Power factor, {i[n].Name}", Factor(u[n], i[n], factor), false));
+                if (ThreePhase.PowerFactor(u[n], i[n]) is var factor && double.IsFinite(factor)) rows.Add((UiTexts.Fill($"Power factor, {i[n].Name}"), Factor(u[n], i[n], factor), false));
             return rows;
 
             void Unbalance(string name, Phasor[] three)
@@ -86,7 +86,7 @@ public class UiPhasorDiagram : UiChart
         return factor.ToString("0.00", CultureInfo.CurrentCulture) + (factor > 0.9995 || factor < 0 ? "" : angle > 0 ? " lagging" : " leading");
     }
 
-    public override string Description => Phasors.Count == 0 ? "No data"
+    public override string Description => Phasors.Count == 0 ? UiTexts.Get("No data")
         : string.Join(", ", Phasors.Select(p => $"{p.Name} {Words(p)}")) + string.Concat(Findings.Select(f => $". {f.Name}: {f.Value}"));
 
     protected override void Draw(DrawingContext context, Size size)
@@ -102,7 +102,7 @@ public class UiPhasorDiagram : UiChart
         var line = Text("0", SmallSize, SecondaryBrush).Height;
         if (Order == PhaseOrder.Reverse)
         {
-            DrawState(context, Controls.Tone.Warning, "Reverse phase order", new Point(0, top), size.Width);
+            DrawState(context, Controls.Tone.Warning, UiTexts.Get("Reverse phase order"), new Point(0, top), size.Width);
             top += line + 4;
         }
         var height = size.Height - top;
@@ -154,10 +154,10 @@ public class UiPhasorDiagram : UiChart
         context.DrawEllipse(Foreground, null, center, 2.5, 2.5);
         if (hasNumbers) DrawNumbers(context, new Rect(around + 16, top, size.Width - around - 16, height), line + 5, findings);
         if (Pointed is not { } pointed) return;
-        var rows = new List<(Brush?, string, string)> { (SeriesBrush(SlotOf(pointed)), pointed.IsCurrent ? "Current" : "Voltage", pointed.HasSignal ? Size(pointed) : "No signal") };
-        if (pointed.HasSignal) rows.Add((null, "Angle", Angle(pointed.Angle)));
+        var rows = new List<(Brush?, string, string)> { (SeriesBrush(SlotOf(pointed)), pointed.IsCurrent ? UiTexts.Get("Current") : UiTexts.Get("Voltage"), pointed.HasSignal ? Size(pointed) : UiTexts.Get("No signal")) };
+        if (pointed.HasSignal) rows.Add((null, UiTexts.Get("Angle"), Angle(pointed.Angle)));
         if (PartnerOf(pointed) is { } partner && (pointed.IsCurrent ? (partner, pointed) : (pointed, partner)) is var (voltage, current) && ThreePhase.PowerFactor(voltage, current) is var factor && double.IsFinite(factor))
-            rows.Add((null, "Power factor", Factor(voltage, current, factor)));
+            rows.Add((null, UiTexts.Get("Power factor"), Factor(voltage, current, factor)));
         DrawTip(context, pointed.HasSignal ? TipOf(pointed, center, radius) : center, pointed.Name, rows);
     }
 

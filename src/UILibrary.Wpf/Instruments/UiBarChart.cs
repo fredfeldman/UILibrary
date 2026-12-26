@@ -39,7 +39,7 @@ public class UiBarChart : UiChart
     internal int? Pointer => _pointer;
     private protected override bool IsPointing => _pointer is not null;
 
-    public override string Description => Items.Count == 0 ? "No data" : string.Join(", ", Items.Select(i => $"{i.Name} {ValueText(i.Value)}"));
+    public override string Description => Items.Count == 0 ? UiTexts.Get("No data") : string.Join(", ", Items.Select(i => $"{i.Name} {ValueText(i.Value)}"));
 
     private void OnItemsChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
@@ -61,7 +61,7 @@ public class UiBarChart : UiChart
         var top = DrawTitle(context, size);
         if (Items.Count == 0)
         {
-            var empty = Text("No data", FontSize, SecondaryBrush);
+            var empty = Text(UiTexts.Get("No data"), FontSize, SecondaryBrush);
             context.DrawText(empty, new Point((size.Width - empty.Width) / 2, (size.Height + top - empty.Height) / 2));
             return;
         }
@@ -95,7 +95,7 @@ public class UiBarChart : UiChart
         DrawLimitNames(context, columns);
         if (_pointer is { } p)
             DrawTip(context, new Point(Plot.Left + (p + 0.5) * band, Plot.Top), Items[p].Name,
-                [(SeriesBrush(0), Label ?? "Value", ValueText(Items[p].Value)), .. (Limits ?? []).Where(l => double.IsFinite(l.Value)).Select(l => ((Brush?)null, l.Name, ValueText(l.Value)))]);
+                [(SeriesBrush(0), Label ?? UiTexts.Get("Value"), ValueText(Items[p].Value)), .. (Limits ?? []).Where(l => double.IsFinite(l.Value)).Select(l => ((Brush?)null, l.Name, ValueText(l.Value)))]);
 
         // Round at the value, square at zero.
         void Column(double x, double y)

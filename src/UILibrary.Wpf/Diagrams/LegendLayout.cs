@@ -41,12 +41,12 @@ internal sealed class LegendLayout
         if (state.Legend is not { } legend) return items;
         if (legend.ShowDetails && legend.Details.Count > 0)
         {
-            items.Add(new(LegendItemKind.Heading, "Project details"));
+            items.Add(new(LegendItemKind.Heading, UiTexts.Get("Project details")));
             items.AddRange(legend.Details.Select(d => new LegendItem(LegendItemKind.Detail, d.Name, d.Value)));
         }
         if (legend.ShowSymbols && state.Devices.Count > 0)
         {
-            items.Add(new(LegendItemKind.Heading, "Symbols used"));
+            items.Add(new(LegendItemKind.Heading, UiTexts.Get("Symbols used")));
             items.AddRange(state.Devices.Select(d => d.Definition).DistinctBy(d => d.Id)
                 .Select(d => new LegendItem(LegendItemKind.Symbol, d.Name, Definition: d)));
         }
@@ -54,8 +54,8 @@ internal sealed class LegendLayout
             .Select(w => (Color: state.ColorOf(w), w.Circuit)).ToHashSet();
         if (legend.ShowWireColors && circuits.Count > 0)
         {
-            items.Add(new(LegendItemKind.Heading, "Wire colors used"));
-            if (state.ColorProfile.IsExample) items.Add(new(LegendItemKind.Note, "Example colors, not from a standard."));
+            items.Add(new(LegendItemKind.Heading, UiTexts.Get("Wire colors used")));
+            if (state.ColorProfile.IsExample) items.Add(new(LegendItemKind.Note, UiTexts.Get("Example colors, not from a standard.")));
             foreach (var color in WireColors.All)
                 if (CircuitTypes.All.Where(c => circuits.Contains((color.Code, c.Type))).Select(c => c.Name).ToList() is { Count: > 0 } names)
                     items.Add(new(LegendItemKind.WireColor, string.Join(", ", names), color.Code));
@@ -63,7 +63,7 @@ internal sealed class LegendLayout
         var pipes = state.Wires.Where(w => w.IsPipe).Select(w => (Color: state.ColorOf(w), Service: w.Service!.Value)).ToHashSet();
         if (legend.ShowWireColors && pipes.Count > 0)
         {
-            items.Add(new(LegendItemKind.Heading, "Pipe colors used"));
+            items.Add(new(LegendItemKind.Heading, UiTexts.Get("Pipe colors used")));
             foreach (var service in PipeServices.All)
                 foreach (var pipe in pipes.Where(p => p.Service == service.Service).OrderBy(p => p.Color, StringComparer.Ordinal))
                     items.Add(new(LegendItemKind.WireColor, service.Name, pipe.Color));
@@ -71,7 +71,7 @@ internal sealed class LegendLayout
         return items;
     }
 
-    public static string MoreText(int count) => $"+ {count} more that do not fit";
+    public static string MoreText(int count) => UiTexts.Fill($"+ {count} more that do not fit");
 
     public static FormattedText Text(string text, double width, Brush? brush, bool bold = false) =>
         new(text, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, bold ? Bold : Normal, TextSize, brush, 1)

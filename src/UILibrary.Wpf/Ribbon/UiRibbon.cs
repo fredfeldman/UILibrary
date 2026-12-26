@@ -37,7 +37,7 @@ public class UiRibbon : TabControl
     private WeakReference<IInputElement>? _returnTo;
 
     /// <summary>Shows only the tabs, or everything again. Ctrl+F1 does the same.</summary>
-    public static readonly RoutedUICommand ToggleMinimizedCommand = new("Show only the tabs", nameof(ToggleMinimizedCommand), typeof(UiRibbon));
+    public static readonly RoutedUICommand ToggleMinimizedCommand = new(UiTexts.Get("Show only the tabs"), nameof(ToggleMinimizedCommand), typeof(UiRibbon));
 
     static UiRibbon()
     {

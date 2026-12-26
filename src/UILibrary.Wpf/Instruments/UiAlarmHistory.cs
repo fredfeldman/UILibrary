@@ -21,20 +21,20 @@ public class UiAlarmHistory : UiTable
 
     public UiAlarmHistory()
     {
-        (Title, EmptyText) = ("Alarm history", "No alarms recorded");
+        (Title, EmptyText) = (UiTexts.Get("Alarm history"), UiTexts.Get("No alarms recorded"));
         (AutoGenerateColumns, IsReadOnly, CanUserAddRows, CanUserDeleteRows) = (false, true, false, false);
 
-        Columns.Add(new DataGridTextColumn { Header = "Alarm", Binding = Read(nameof(AlarmRecord.Name)), Width = new(1, DataGridLengthUnitType.Star), MinWidth = 175 });
-        Columns.Add(new UiStatusColumn { Header = "Severity", Binding = Read(nameof(AlarmRecord.Severity)), Width = 100, MinWidth = 100, Rules = { new() { Value = "Alarm", Tone = Tone.Danger }, new() { Value = "Warning", Tone = Tone.Warning } } });
-        Columns.Add(new UiStatusColumn { Header = "State", Binding = Read(nameof(AlarmRecord.StateText)), Width = 225, MinWidth = 190, Rules = { new() { Value = "New", Tone = Tone.Danger }, new() { Value = "Cleared, not acknowledged", Tone = Tone.Warning }, new() { Value = "Acknowledged", Tone = Tone.Accent } } });
-        Columns.Add(Time("Raised", nameof(AlarmRecord.RaisedAt)));
+        Columns.Add(new DataGridTextColumn { Header = UiTexts.Get("Alarm"), Binding = Read(nameof(AlarmRecord.Name)), Width = new(1, DataGridLengthUnitType.Star), MinWidth = 175 });
+        Columns.Add(new UiStatusColumn { Header = UiTexts.Get("Severity"), Binding = Read(nameof(AlarmRecord.Severity)), Width = 100, MinWidth = 100, Rules = { new() { Value = "Alarm", Tone = Tone.Danger }, new() { Value = "Warning", Tone = Tone.Warning } } });
+        Columns.Add(new UiStatusColumn { Header = UiTexts.Get("State"), Binding = Read(nameof(AlarmRecord.StateText)), Width = 225, MinWidth = 190, Rules = { new() { Value = UiTexts.Get("New"), Tone = Tone.Danger }, new() { Value = UiTexts.Get("Cleared, not acknowledged"), Tone = Tone.Warning }, new() { Value = UiTexts.Get("Acknowledged"), Tone = Tone.Accent } } });
+        Columns.Add(Time(UiTexts.Get("Raised"), nameof(AlarmRecord.RaisedAt)));
         // They come with the first alarm that has a value.
-        _measured = [Number("Value", nameof(AlarmRecord.ValueText), nameof(AlarmRecord.Value)), Number("Limit", nameof(AlarmRecord.LimitText), nameof(AlarmRecord.Limit))];
+        _measured = [Number(UiTexts.Get("Value"), nameof(AlarmRecord.ValueText), nameof(AlarmRecord.Value)), Number(UiTexts.Get("Limit"), nameof(AlarmRecord.LimitText), nameof(AlarmRecord.Limit))];
         foreach (var column in _measured) Columns.Add(column);
-        Columns.Add(Time("Acknowledged", nameof(AlarmRecord.AcknowledgedAt)));
-        Columns.Add(new DataGridTextColumn { Header = "By", Binding = Read(nameof(AlarmRecord.AcknowledgedBy)), Width = 95, MinWidth = 95 });
-        Columns.Add(Time("Cleared", nameof(AlarmRecord.ClearedAt)));
-        var duration = Number("Duration", nameof(AlarmRecord.DurationText), nameof(AlarmRecord.Duration));
+        Columns.Add(Time(UiTexts.Get("Acknowledged"), nameof(AlarmRecord.AcknowledgedAt)));
+        Columns.Add(new DataGridTextColumn { Header = UiTexts.Get("By"), Binding = Read(nameof(AlarmRecord.AcknowledgedBy)), Width = 95, MinWidth = 95 });
+        Columns.Add(Time(UiTexts.Get("Cleared"), nameof(AlarmRecord.ClearedAt)));
+        var duration = Number(UiTexts.Get("Duration"), nameof(AlarmRecord.DurationText), nameof(AlarmRecord.Duration));
         duration.Visibility = Visibility.Visible;
         Columns.Add(duration);
 

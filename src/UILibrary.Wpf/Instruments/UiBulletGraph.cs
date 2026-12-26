@@ -14,7 +14,7 @@ public class UiBulletGraph : UiStraightGauge
     private protected override double ShownSetpoint => double.NaN; // the line stands for it
     private protected override bool HasRangeStrips => false;
 
-    public override string Description => base.Description + (double.IsFinite(Setpoint) ? $", target {Setpoint.ToString(Format, CultureInfo.CurrentCulture)} {Unit}".TrimEnd() : "");
+    public override string Description => base.Description + (double.IsFinite(Setpoint) ? UiTexts.Fill($", target {Setpoint.ToString(Format, CultureInfo.CurrentCulture)} {Unit}").TrimEnd() : "");
 
     private protected override void DrawBody(DrawingContext context, Rect body, bool vertical)
     {

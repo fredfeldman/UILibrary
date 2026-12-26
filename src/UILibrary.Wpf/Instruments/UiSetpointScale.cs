@@ -46,7 +46,7 @@ public class UiSetpointScale : UiLinearGauge
         get
         {
             var words = base.Description;
-            foreach (var (name, value) in new[] { ("setpoint", Setpoint), ("low limit", LowLimit), ("high limit", HighLimit) })
+            foreach (var (name, value) in new[] { ("setpoint", Setpoint), (UiTexts.Get("low limit"), LowLimit), (UiTexts.Get("high limit"), HighLimit) })
                 if (double.IsFinite(value)) words += $", {name} {Words(value)}";
             return words;
         }
@@ -55,7 +55,7 @@ public class UiSetpointScale : UiLinearGauge
     private string Words(double value) => $"{value.ToString(Format, CultureInfo.CurrentCulture)} {Unit}".Trim();
 
     internal override InstrumentRange? RangeAt(double value) =>
-        value > HighLimit ? new() { Name = "Above the limit", Tone = Controls.Tone.Danger } : value < LowLimit ? new() { Name = "Below the limit", Tone = Controls.Tone.Danger } : base.RangeAt(value);
+        value > HighLimit ? new() { Name = UiTexts.Get("Above the limit"), Tone = Controls.Tone.Danger } : value < LowLimit ? new() { Name = UiTexts.Get("Below the limit"), Tone = Controls.Tone.Danger } : base.RangeAt(value);
 
     private protected override double ShownSetpoint => Of(Part.Setpoint);
 

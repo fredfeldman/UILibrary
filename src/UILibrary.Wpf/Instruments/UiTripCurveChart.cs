@@ -17,7 +17,7 @@ public class UiTripCurveChart : UiChart
     public static readonly DependencyProperty CurrentMinimumProperty = Add(nameof(CurrentMinimum), double.NaN);
     public static readonly DependencyProperty CurrentMaximumProperty = Add(nameof(CurrentMaximum), double.NaN);
     public static readonly DependencyProperty FaultCurrentProperty = Add(nameof(FaultCurrent), double.NaN);
-    public static readonly DependencyProperty FaultNameProperty = Add(nameof(FaultName), "Short circuit");
+    public static readonly DependencyProperty FaultNameProperty = Add(nameof(FaultName), UiTexts.Get("Short circuit"));
 
     private (double Min, double Max) _x = (1, 10);
     private double? _pointer;
@@ -57,7 +57,7 @@ public class UiTripCurveChart : UiChart
     {
         get
         {
-            if (Curves.Count + Loads.Count == 0) return "No curves";
+            if (Curves.Count + Loads.Count == 0) return UiTexts.Get("No curves");
             var at = _pointer ?? (HasFault ? FaultCurrent : double.NaN);
             var names = string.Join(", ", Curves.Select(c => c.Name).Concat(Loads.Select(l => l.Name)));
             return double.IsNaN(at) ? names : $"At {Amperes(at)}: " + string.Join(", ", Curves.Select(c => $"{c.Name} {Lower(c.TextAt(at))}"));
@@ -72,12 +72,12 @@ public class UiTripCurveChart : UiChart
         var top = DrawTitle(context, size);
         if (Curves.Count + Loads.Count == 0)
         {
-            DrawNothing(context, size, top, "No curves");
+            DrawNothing(context, size, top, UiTexts.Get("No curves"));
             return;
         }
         top = DrawLegend(context, size, top, Curves.Select((c, i) => (c.Name, SeriesBrush(i))).Concat(Loads.Select((l, i) => (l.Name, SeriesBrush(Curves.Count + i)))));
         var line = Text("0", SmallSize, SecondaryBrush);
-        context.DrawText(Text("Time, s", SmallSize, SecondaryBrush), new Point(0, top));
+        context.DrawText(Text(UiTexts.Get("Time, s"), SmallSize, SecondaryBrush), new Point(0, top));
         top += line.Height + 2;
 
         var points = Curves.SelectMany(c => c.Earliest.Concat(c.Latest)).ToList();
@@ -85,7 +85,7 @@ public class UiTripCurveChart : UiChart
         var times = points.Select(p => p.Y).Concat(steps.Select(s => s.Until)).Where(double.IsFinite).DefaultIfEmpty(1).ToList();
         var currents = points.Select(p => p.X).Concat(steps.Select(s => s.Current)).Concat(HasFault ? [FaultCurrent] : []).ToList();
         if (!DrawAxes(context, new Size(size.Width, Math.Max(size.Height - line.Height - 4, 0)), top, times.Min(), times.Max())) { Plot = Rect.Empty; return; }
-        var below = Text("Current, A", SmallSize, SecondaryBrush, maxWidth: size.Width);
+        var below = Text(UiTexts.Get("Current, A"), SmallSize, SecondaryBrush, maxWidth: size.Width);
         context.DrawText(below, new Point(Plot.Left + Math.Max((Plot.Width - below.Width) / 2, 0), size.Height - below.Height));
         _x = DrawXAxis(context, size, currents.Min(), currents.Max(), CurrentMinimum, CurrentMaximum, true);
         DrawLimitLines(context);

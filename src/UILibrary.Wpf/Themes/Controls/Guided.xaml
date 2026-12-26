@@ -1,5 +1,6 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:t="clr-namespace:UILibrary.Wpf"
                     xmlns:ui="clr-namespace:UILibrary.Wpf.Controls">
 
   <!-- Steps -->
@@ -282,7 +283,7 @@
           <Border Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
             <Grid KeyboardNavigation.TabNavigation="Once" KeyboardNavigation.DirectionalNavigation="Contained">
               <ui:UiMenuButton x:Name="PART_More" Width="28" Height="26" MinHeight="0" Padding="0" HorizontalAlignment="Left" VerticalAlignment="Center" Visibility="Hidden"
-                               Style="{DynamicResource Ui.Breadcrumb.More}" ToolTip="Show what is before this" AutomationProperties.Name="Earlier places" />
+                               Style="{DynamicResource Ui.Breadcrumb.More}" ToolTip="{t:Text 'Show what is before this'}" AutomationProperties.Name="{t:Text 'Earlier places'}" />
               <ItemsPresenter />
             </Grid>
           </Border>

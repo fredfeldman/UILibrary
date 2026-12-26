@@ -180,7 +180,7 @@ public class UiPivotTable : UiTreeList
             AddTo(row);
             for (var i = 0; i < Math.Max(rows.Length, 1); i++)
             {
-                var (text, value) = rows.Length == 0 ? ("All", null) : TextOf(rows[i], rowReaders[i], item);
+                var (text, value) = rows.Length == 0 ? (UiTexts.Get("All"), null) : TextOf(rows[i], rowReaders[i], item);
                 if (!row.ByName.TryGetValue(text, out var next))
                     row.ByName[text] = next = new PivotRow(this, i == 0 ? null : row, rows.ElementAtOrDefault(i), text, value, i >= rows.Length - 1);
                 next.Meet(_reading, value);
@@ -250,7 +250,7 @@ public class UiPivotTable : UiTreeList
                 else Add(id, i, values[i].ValueTitle, string.Join(", ", texts));
             }
         if (columns.Length == 0) for (var i = 0; i < values.Length; i++) Add("", i, values[i].ValueTitle, null);
-        else if (ShowTotalColumn) for (var i = 0; i < values.Length; i++) Add("", i, values.Length == 1 ? "Total" : values[i].ValueTitle, values.Length == 1 ? values[0].ValueTitle : "Total");
+        else if (ShowTotalColumn) for (var i = 0; i < values.Length; i++) Add("", i, values.Length == 1 ? UiTexts.Get("Total") : values[i].ValueTitle, values.Length == 1 ? values[0].ValueTitle : UiTexts.Get("Total"));
 
         RowProperties = new PropertyDescriptorCollection([RowName(), .. _cells.Select(c => new PivotProperty(PathOf(c.Key), row => ValueOf(row, c.Value)))]);
         // A column that stays keeps its width, sorting and filter.
@@ -304,7 +304,7 @@ public class UiPivotTable : UiTreeList
 
     // ---- What the table does differently here ----
 
-    private protected override string? StatusNote => _keysFound > _keysShown ? $"The first {_keysShown:N0} of {_keysFound:N0} columns" : null;
+    private protected override string? StatusNote => _keysFound > _keysShown ? UiTexts.Fill($"The first {_keysShown:N0} of {_keysFound:N0} columns") : null;
 
     /// <summary>The totals come from the source, since an average of averages would be wrong.</summary>
     private protected override List<SummaryCell> MakeSummaries()
@@ -321,7 +321,7 @@ public class UiPivotTable : UiTreeList
         if (HasFilter) Collect(_top.Cast<PivotRow>());
         else counted.Add(_root);
 
-        var cells = new List<SummaryCell> { new(_names, "Total", "") };
+        var cells = new List<SummaryCell> { new(_names, UiTexts.Get("Total"), "") };
         foreach (var column in Columns)
         {
             if (!_cells.TryGetValue(column, out var cell)) continue;

@@ -40,8 +40,8 @@ public sealed partial record WatermarkText(string Text)
     /// <summary>Such as "#C23B3B". Null uses the theme's text color.</summary>
     public string? Color { get; init; }
 
-    internal string? WhyInvalid() => Text is null ? "The watermark has no text."
-        : Color is { } color && !ColorPattern().IsMatch(color) ? "Enter a color such as #C23B3B."
+    internal string? WhyInvalid() => Text is null ? UiTexts.Get("The watermark has no text.")
+        : Color is { } color && !ColorPattern().IsMatch(color) ? UiTexts.Get("Enter a color such as #C23B3B.")
         : DiagramWatermark.WhyInvalid(Opacity, Angle, Size);
 
     internal FormattedText Format(Brush? brush) => new(Text, CultureInfo.InvariantCulture, FlowDirection.LeftToRight,
@@ -63,7 +63,7 @@ public sealed record WatermarkLogo(WatermarkImage Image)
     /// <summary>Above 0, up to 1 for as large as fits inside the margins. Null chooses a size that suits the page.</summary>
     public double? Size { get; init; }
 
-    internal string? WhyInvalid() => Image is null ? "The logo has no image." : DiagramWatermark.WhyInvalid(Opacity, Angle, Size);
+    internal string? WhyInvalid() => Image is null ? UiTexts.Get("The logo has no image.") : DiagramWatermark.WhyInvalid(Opacity, Angle, Size);
 }
 
 /// <summary>
@@ -132,12 +132,12 @@ public sealed record DiagramWatermark
     }
 
     internal string? WhyInvalid() => Text?.WhyInvalid() ?? Logo?.WhyInvalid()
-        ?? (Enum.IsDefined(Layout) ? null : "The watermark has no such layout.");
+        ?? (Enum.IsDefined(Layout) ? null : UiTexts.Get("The watermark has no such layout."));
 
     internal static string? WhyInvalid(double opacity, double? angle, double? size) =>
-        !(opacity is >= 0 and <= 1) ? "The opacity must be from 0 to 1."
-        : angle is { } a && !(Math.Abs(a) <= 360) ? "The angle must be from -360 to 360 degrees."
-        : size is { } s && !(s is > 0 and <= 1) ? "The size must be above 0 and at most 1."
+        !(opacity is >= 0 and <= 1) ? UiTexts.Get("The opacity must be from 0 to 1.")
+        : angle is { } a && !(Math.Abs(a) <= 360) ? UiTexts.Get("The angle must be from -360 to 360 degrees.")
+        : size is { } s && !(s is > 0 and <= 1) ? UiTexts.Get("The size must be above 0 and at most 1.")
         : null;
 }
 
@@ -193,7 +193,7 @@ public sealed class WatermarkImage
         catch (Exception e) when (e is not OutOfMemoryException) { throw new InvalidDataException("The logo is damaged and cannot be read.", e); }
     }
 
-    private static InvalidDataException TooManyBytes() => new($"The logo is larger than {MaxBytes / 1024 / 1024} MB.");
+    private static InvalidDataException TooManyBytes() => new(UiTexts.Fill($"The logo is larger than {MaxBytes / 1024 / 1024} MB."));
 
     private static (long Width, long Height)? ReadSize(ReadOnlySpan<byte> data, out bool isPng)
     {

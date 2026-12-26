@@ -60,7 +60,7 @@ internal sealed class ReportLayout
         for (var i = 0; i < _pages.Count; i++)
         {
             var (page, _, number) = _pages[i];
-            number.Text = $"Page {i + 1} of {_pages.Count}";
+            number.Text = UiTexts.Fill($"Page {i + 1} of {_pages.Count}");
             page.Measure(_size);
             page.Arrange(new Rect(_size));
             page.UpdateLayout();

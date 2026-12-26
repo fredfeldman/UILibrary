@@ -121,9 +121,9 @@ public class UiWaterfall : UiSpectrumBase
     private void DrawTimes(DrawingContext context, Rect plot, double linesPerUnit)
     {
         if (_rows.Count == 0) return;
-        Write("Now", 0);
+        Write(UiTexts.Get("Now"), 0);
         foreach (var (row, age) in Times((int)(plot.Height * linesPerUnit), (int)(50 * linesPerUnit)))
-            Write(age.TotalMinutes < 1 ? $"{age.TotalSeconds:0} s" : age.TotalMinutes % 1 == 0 ? $"{age.TotalMinutes:0} min" : $"{age.TotalSeconds:0} s", row / linesPerUnit);
+            Write(age.TotalMinutes < 1 ? $"{age.TotalSeconds:0} s" : age.TotalMinutes % 1 == 0 ? UiTexts.Fill($"{age.TotalMinutes:0} min") : $"{age.TotalSeconds:0} s", row / linesPerUnit);
 
         void Write(string words, double y)
         {

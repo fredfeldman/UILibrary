@@ -66,13 +66,21 @@ internal sealed class PageText(string text, Rect[] boxes, IReadOnlyList<PageLink
     }
 
     /// <summary>Finds words also where a line ends between them, and without regard to capitals.</summary>
-    public IEnumerable<(int Start, int End)> Find(string words)
+    /// <param name="wholeWords">Not where a letter or digit stands right next to them.</param>
+    public IEnumerable<(int Start, int End)> Find(string words, bool wholeWords = false)
     {
         var (plain, places) = _plain ??= Plain(text);
         var wanted = Plain(words.Trim()).Text;
         if (wanted == "") yield break;
-        for (var at = plain.IndexOf(wanted, StringComparison.OrdinalIgnoreCase); at >= 0; at = plain.IndexOf(wanted, at + wanted.Length, StringComparison.OrdinalIgnoreCase))
-            yield return (places[at], places[at + wanted.Length - 1] + 1);
+        for (var at = plain.IndexOf(wanted, StringComparison.OrdinalIgnoreCase); at >= 0;)
+        {
+            var end = at + wanted.Length;
+            var isWhole = !wholeWords || !(at > 0 && Joins(plain[at - 1], plain[at])) && !(end < plain.Length && Joins(plain[end], plain[end - 1]));
+            if (isWhole) yield return (places[at], places[end - 1] + 1);
+            at = plain.IndexOf(wanted, isWhole ? end : at + 1, StringComparison.OrdinalIgnoreCase);
+        }
+
+        static bool Joins(char outside, char inside) => char.IsLetterOrDigit(outside) && char.IsLetterOrDigit(inside);
     }
 
     /// <summary>One space for any gap, and single letters for a joined "fi".</summary>

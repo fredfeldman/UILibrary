@@ -8,8 +8,9 @@
   <ui:UiWindow.TitleBarContent>
     <StackPanel Orientation="Horizontal">
       <TextBlock Text="Theme" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="{DynamicResource Ui.Brush.TextMuted}" />
-      <ComboBox x:Name="Themes" Width="160" MinHeight="26" VerticalAlignment="Center" Margin="0,0,20,0" DisplayMemberPath="Name" SelectedValuePath="Name"
+      <ComboBox x:Name="Themes" Width="160" MinHeight="26" VerticalAlignment="Center" Margin="0,0,8,0" DisplayMemberPath="Name" SelectedValuePath="Name"
                 AutomationProperties.Name="Theme" SelectionChanged="OnThemeChanged" />
+      <ToggleButton x:Name="AsWindows" MinHeight="26" Margin="0,0,20,0" Padding="8,0" VerticalAlignment="Center" Content="As Windows" ToolTip="Light or dark, as Windows is set" Click="OnAsWindowsClick" />
       <StackPanel x:Name="Accents" Orientation="Horizontal" ButtonBase.Click="OnAccentClick">
         <TextBlock Text="Accent" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="{DynamicResource Ui.Brush.TextMuted}" />
       </StackPanel>

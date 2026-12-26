@@ -21,7 +21,7 @@ public class UiPrintPreview : UiWindow
     {
         ArgumentNullException.ThrowIfNull(document);
         (_name, _remake) = (name, remake);
-        (Title, Width, Height, MinWidth, MinHeight) = ($"Print preview: {name}", 920, 900, 620, 360);
+        (Title, Width, Height, MinWidth, MinHeight) = (UiTexts.Fill($"Print preview: {name}"), 920, 900, 620, 360);
         MaxHeight = SystemParameters.MaximizedPrimaryScreenHeight;
         Height = Math.Min(Height, SystemParameters.WorkArea.Height - 40);
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
@@ -70,7 +70,7 @@ public class UiPageViewer : DocumentViewer
     protected override void OnPrintCommand()
     {
         if (PrintRequested is { } print) print();
-        else if (Document is FixedDocument document) Printer.Print(document, "Report");
+        else if (Document is FixedDocument document) Printer.Print(document, UiTexts.Get("Report"));
         else base.OnPrintCommand();
     }
 

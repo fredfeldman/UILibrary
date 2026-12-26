@@ -330,8 +330,8 @@ internal sealed class GanttChart : FrameworkElement
         public override object? GetPattern(PatternInterface pattern) => pattern == PatternInterface.Value ? this : base.GetPattern(pattern);
         protected override string GetClassNameCore() => nameof(GanttChart);
         protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Custom;
-        protected override string GetLocalizedControlTypeCore() => "Gantt chart";
-        protected override string GetNameCore() => Gantt.Title is { Length: > 0 } title ? $"{title}, chart" : "Chart";
-        protected override string GetHelpTextCore() => "Up and Down choose a task. Alt with Left and Right moves it, with Shift too its end.";
+        protected override string GetLocalizedControlTypeCore() => UiTexts.Get("Gantt chart");
+        protected override string GetNameCore() => Gantt.Title is { Length: > 0 } title ? UiTexts.Fill($"{title}, chart") : UiTexts.Get("Chart");
+        protected override string GetHelpTextCore() => UiTexts.Get("Up and Down choose a task. Alt with Left and Right moves it, with Shift too its end.");
     }
 }

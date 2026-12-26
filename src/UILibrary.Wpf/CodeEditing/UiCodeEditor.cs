@@ -22,14 +22,19 @@ namespace UILibrary.Wpf.CodeEditing;
 [TemplatePart(Name = "PART_List", Type = typeof(ListBox))]
 public class UiCodeEditor : Control
 {
-    private readonly DispatcherTimer _finds, _hovers;
+    private readonly DispatcherTimer _finds, _hovers, _checks;
+    private readonly List<Place> _back = [], _forward = []; // where the caret was before it went to a definition
+    private readonly StackPanel _info = new() { MaxWidth = 480 };
     private readonly ToolTip _tip = new() { Placement = PlacementMode.Mouse };
     private ScrollViewer? _scroll;
     private TextBox? _search;
     private Popup? _popup;
     private ListBox? _list;
     private PopupFollower? _follower;
-    private string? _message;  // of the mark under the mouse
+    private (string? Message, Place? Word) _pointed; // the mark and the word under the mouse
+    private List<CodeArea> _marked = [], _checked = [];
+    private int _version;      // of the text, to know whether a check is still about it
+    private bool _checking, _checksAgain;
     private bool _changing;    // the text goes from the editor to the property, or back
     private bool _requested;   // the list was opened by key
     private Place _from;         // where the word starts that a line of the list replaces
@@ -47,6 +52,12 @@ public class UiCodeEditor : Control
         Command(CloseSearchCommand, e => e.CloseSearch());
         Command(NextMarkCommand, e => e.GoToMark(true));
         Command(PreviousMarkCommand, e => e.GoToMark(false));
+        Command(GoToPairCommand, e => e.View.GoToPair());
+        Command(ShowInfoCommand, e => e.ShowInfo());
+        Command(GoToDefinitionCommand, e => e.GoToDefinition(), e => e.DefinitionRequested is not null);
+        Command(GoBackCommand, e => e.GoBack(), e => e._back.Count > 0);
+        Command(GoForwardCommand, e => e.GoForward(), e => e._forward.Count > 0);
+        Command(FormatCodeCommand, e => e.FormatCode(), e => !e.IsReadOnly);
         Command(ToggleCommentCommand, e => e.ToggleComment(), e => !e.IsReadOnly && e.View.Scanner.Language?.LineComment is not null);
         TextCommand(ApplicationCommands.Undo, v => v.Undo(), e => e.CanUndo);
         TextCommand(ApplicationCommands.Redo, v => v.Redo(), e => e.CanRedo);
@@ -62,6 +73,12 @@ public class UiCodeEditor : Control
         Input(PreviousMarkCommand, Key.F8, ModifierKeys.Shift);
         Input(ToggleCommentCommand, Key.Oem2, ModifierKeys.Control);
         Input(ToggleCommentCommand, Key.Divide, ModifierKeys.Control);
+        Input(GoToPairCommand, Key.Oem6, ModifierKeys.Control);
+        Input(ShowInfoCommand, Key.I, ModifierKeys.Control);
+        Input(GoToDefinitionCommand, Key.F12);
+        Input(GoBackCommand, Key.Left, ModifierKeys.Alt);
+        Input(GoForwardCommand, Key.Right, ModifierKeys.Alt);
+        Input(FormatCodeCommand, Key.F, ModifierKeys.Alt | ModifierKeys.Shift);
     }
 
     /// <summary>For the text. The fields of the search have commands of the same names.</summary>
@@ -84,7 +101,9 @@ public class UiCodeEditor : Control
         View.LostKeyboardFocus += (_, _) => CloseList();
         Unloaded += (_, _) => { HideTip(); CloseList(); };
         _finds = Later(150, () => FindAll(false));
-        _hovers = Later(400, ShowTip);
+        _hovers = Later(400, ShowPointed);
+        _checks = Later(600, RunChecks);
+        _tip.Content = _info;
         // The view draws with the brushes of the theme. These properties hear when it changes.
         SetResourceReference(PaperProperty, "Ui.Brush.Field");
         SetResourceReference(InkProperty, "Ui.Brush.Code.Keyword");
@@ -96,13 +115,15 @@ public class UiCodeEditor : Control
     private static ContextMenu Menu()
     {
         static MenuItem Line(ICommand command) => new() { Command = command };
+        static MenuItem Own(ICommand command, string text, string keys) => new() { Command = command, Header = text, InputGestureText = keys };
         return new ContextMenu
         {
             Items =
             {
                 Line(ApplicationCommands.Undo), Line(ApplicationCommands.Redo), new Separator(),
                 Line(ApplicationCommands.Cut), Line(ApplicationCommands.Copy), Line(ApplicationCommands.Paste), Line(ApplicationCommands.SelectAll), new Separator(),
-                Line(ApplicationCommands.Find), Line(ApplicationCommands.Replace), new MenuItem { Command = ToggleCommentCommand, Header = "Comment", InputGestureText = "Ctrl+/" },
+                Line(ApplicationCommands.Find), Line(ApplicationCommands.Replace), Own(ToggleCommentCommand, UiTexts.Get("Comment"), "Ctrl+/"),
+                Own(FormatCodeCommand, UiTexts.Get("Format"), UiTexts.Get("Alt+Shift+F")), Own(GoToDefinitionCommand, UiTexts.Get("Go to definition"), "F12"),
             },
         };
     }
@@ -123,6 +144,14 @@ public class UiCodeEditor : Control
     public static RoutedCommand NextMarkCommand { get; } = new("NextMark", typeof(UiCodeEditor));
     public static RoutedCommand PreviousMarkCommand { get; } = new("PreviousMark", typeof(UiCodeEditor));
     public static RoutedCommand ToggleCommentCommand { get; } = new(nameof(ToggleComment), typeof(UiCodeEditor));
+    /// <summary>Goes from a bracket or the start of a block to the other end, and back.</summary>
+    public static RoutedCommand GoToPairCommand { get; } = new("GoToPair", typeof(UiCodeEditor));
+    /// <summary>Shows what the mouse would show at the caret.</summary>
+    public static RoutedCommand ShowInfoCommand { get; } = new(nameof(ShowInfo), typeof(UiCodeEditor));
+    public static RoutedCommand GoToDefinitionCommand { get; } = new(nameof(GoToDefinition), typeof(UiCodeEditor));
+    public static RoutedCommand GoBackCommand { get; } = new(nameof(GoBack), typeof(UiCodeEditor));
+    public static RoutedCommand GoForwardCommand { get; } = new(nameof(GoForward), typeof(UiCodeEditor));
+    public static RoutedCommand FormatCodeCommand { get; } = new(nameof(FormatCode), typeof(UiCodeEditor));
 
     public static readonly DependencyProperty TextProperty = DependencyProperty.Register(nameof(Text), typeof(string), typeof(UiCodeEditor),
         new FrameworkPropertyMetadata("", FrameworkPropertyMetadataOptions.BindsTwoWayByDefault, (d, _) => ((UiCodeEditor)d).OnTextChanged(), (_, value) => value ?? "", true, UpdateSourceTrigger.LostFocus));
@@ -138,6 +167,9 @@ public class UiCodeEditor : Control
         new PropertyMetadata(4, (d, _) => ((UiCodeEditor)d).View.Restyle()), value => (int)value is >= 1 and <= 16);
     public static readonly DependencyProperty UsesTabsProperty = Register(nameof(UsesTabs), false, _ => { });
     public static readonly DependencyProperty ShowBlanksProperty = Register(nameof(ShowBlanks), false, e => e.View.InvalidateVisual());
+    public static readonly DependencyProperty AutoIndentProperty = Register(nameof(AutoIndent), true, _ => { });
+    public static readonly DependencyProperty ShowPairsProperty = Register(nameof(ShowPairs), true, e => { e.View.ForgetPair(); e.View.InvalidateVisual(); });
+    public static readonly DependencyProperty ChecksProperty = Register<IEnumerable<ICodeCheck>?>(nameof(Checks), null, e => e.CheckSoon());
     public static readonly DependencyProperty MarksProperty = DependencyProperty.Register(nameof(Marks), typeof(IEnumerable<CodeMark>), typeof(UiCodeEditor), new PropertyMetadata(null, OnMarksChanged));
     public static readonly DependencyProperty SuggestionsProperty = Register<IEnumerable<CodeSuggestion>?>(nameof(Suggestions), null, _ => { });
 
@@ -155,6 +187,8 @@ public class UiCodeEditor : Control
     public static readonly DependencyProperty LineProperty = LineKey.DependencyProperty;
     private static readonly DependencyPropertyKey ColumnKey = ReadOnly(nameof(Column), 1);
     public static readonly DependencyProperty ColumnProperty = ColumnKey.DependencyProperty;
+    private static readonly DependencyPropertyKey ProblemsKey = ReadOnly<IReadOnlyList<CodeMark>>(nameof(Problems), []);
+    public static readonly DependencyProperty ProblemsProperty = ProblemsKey.DependencyProperty;
     private static readonly DependencyPropertyKey ListedKey = ReadOnly<IReadOnlyList<CodeSuggestion>>("Listed", []);
     internal static readonly DependencyProperty ListedProperty = ListedKey.DependencyProperty;
 
@@ -185,6 +219,14 @@ public class UiCodeEditor : Control
     public bool UsesTabs { get => (bool)GetValue(UsesTabsProperty); set => SetValue(UsesTabsProperty, value); }
     /// <summary>Shows blanks and tabs as signs.</summary>
     public bool ShowBlanks { get => (bool)GetValue(ShowBlanksProperty); set => SetValue(ShowBlanksProperty, value); }
+    /// <summary>A new line after the start of a block stands further in, and the end of a block goes to where the block starts. Without it, a new line stands like the one above it.</summary>
+    public bool AutoIndent { get => (bool)GetValue(AutoIndentProperty); set => SetValue(AutoIndentProperty, value); }
+    /// <summary>Marks the bracket at the caret and the one that belongs to it, and the same for the words of a block.</summary>
+    public bool ShowPairs { get => (bool)GetValue(ShowPairsProperty); set => SetValue(ShowPairsProperty, value); }
+    /// <summary>Run a moment after each change, and mark what they find. See <see cref="CodeSyntaxCheck"/> and <see cref="CodeFormatCheck"/>.</summary>
+    public IEnumerable<ICodeCheck>? Checks { get => (IEnumerable<ICodeCheck>?)GetValue(ChecksProperty); set => SetValue(ChecksProperty, value); }
+    /// <summary>What the <see cref="Checks"/> found last, from the first line to the last.</summary>
+    public IReadOnlyList<CodeMark> Problems => (IReadOnlyList<CodeMark>)GetValue(ProblemsProperty);
     /// <summary>Places with a wavy line and a message, such as errors.</summary>
     public IEnumerable<CodeMark>? Marks { get => (IEnumerable<CodeMark>?)GetValue(MarksProperty); set => SetValue(MarksProperty, value); }
     /// <summary>What the list offers everywhere. For what depends on the place, handle <see cref="Suggesting"/>.</summary>
@@ -238,6 +280,10 @@ public class UiCodeEditor : Control
 
     /// <summary>The list is about to open.</summary>
     public event EventHandler<CodeSuggestingEventArgs>? Suggesting;
+    /// <summary>The mouse rests on a word, or the user pressed Ctrl+I. Set <see cref="CodeInfoEventArgs.Info"/> to say something about it.</summary>
+    public event EventHandler<CodeInfoEventArgs>? InfoRequested;
+    /// <summary>The user wants to see where a word comes from: F12, or a click with Ctrl. Without a handler the editor does not offer it.</summary>
+    public event EventHandler<CodeDefinitionEventArgs>? DefinitionRequested;
 
     internal CodeFinder Finder { get; }
     internal CodeView View { get; }
@@ -287,6 +333,8 @@ public class UiCodeEditor : Control
     {
         // The commands of the menu look for the element with the focus.
         if (e.OriginalSource is not TextBox) View.Focus();
+        foreach (var line in ContextMenu?.Items.OfType<MenuItem>() ?? [])
+            if (line.Command == GoToDefinitionCommand) line.Visibility = DefinitionRequested is null ? Visibility.Collapsed : Visibility.Visible;
         base.OnContextMenuOpening(e);
     }
 
@@ -303,6 +351,10 @@ public class UiCodeEditor : Control
         }
         finally { _changing = false; }
         CloseList();
+        _version++;
+        _back.Clear();
+        _forward.Clear();
+        SetProblems([]);
         Mark();
         AfterChange();
         OnCaretMoved();
@@ -310,7 +362,9 @@ public class UiCodeEditor : Control
 
     internal void OnChanged(CodeChange change)
     {
+        _version++;
         foreach (var mark in Found) mark.Move(change);
+        foreach (var list in new[] { _back, _forward }) for (var i = 0; i < list.Count; i++) list[i] = change.Move(list[i], false);
         foreach (var match in Matches ?? []) match.Move(change);
     }
 
@@ -339,6 +393,7 @@ public class UiCodeEditor : Control
 
     private void AfterChange()
     {
+        CheckSoon();
         if (IsSearchOpen) Restart(_finds);
         else Finder.Clear();
     }
@@ -380,7 +435,11 @@ public class UiCodeEditor : Control
 
     internal Brush Brush(string key) => TryFindResource("Ui.Brush." + key) as Brush ?? Brushes.Gray;
 
-    private void SetLanguage() => View.SetLanguage(CodeLanguage.Find(LanguageName));
+    private void SetLanguage()
+    {
+        View.SetLanguage(CodeLanguage.Find(LanguageName));
+        CheckSoon();
+    }
 
     internal bool IsInWord(char c) => char.IsLetterOrDigit(c) || c == '_' || View.Scanner.Language?.WordSigns.Contains(c) == true;
 
@@ -398,13 +457,33 @@ public class UiCodeEditor : Control
         editor.Mark();
     }
 
-    private void OnMarkListChanged(object? sender, NotifyCollectionChangedEventArgs e) => Mark();
+    private void OnMarkListChanged(object? sender, NotifyCollectionChangedEventArgs e) => Mark(true);
 
-    private void Mark()
+    /// <param name="keeps">A mark that was there already stays where it has moved to.</param>
+    private void Mark(bool keeps = false)
     {
-        Found = [];
-        foreach (var mark in Marks ?? [])
+        var before = new Dictionary<CodeMark, CodeArea>(ReferenceEqualityComparer.Instance);
+        if (keeps) foreach (var area in _marked) before.TryAdd(area.Mark!, area);
+        _marked = Place(Marks ?? [], before);
+        ShowMarks();
+    }
+
+    private void ShowMarks()
+    {
+        Found = [.. _marked, .. _checked];
+        View.InvalidateVisual();
+    }
+
+    private List<CodeArea> Place(IEnumerable<CodeMark> marks, Dictionary<CodeMark, CodeArea>? before = null)
+    {
+        var places = new List<CodeArea>();
+        foreach (var mark in marks)
         {
+            if (before?.TryGetValue(mark, out var known) == true)
+            {
+                places.Add(known);
+                continue;
+            }
             var line = Math.Clamp(mark.Line - 1, 0, LineCount - 1);
             var text = Document[line];
             var start = Math.Clamp(mark.Column - 1, 0, text.Length);
@@ -418,9 +497,90 @@ public class UiCodeEditor : Control
             }
             if (to == new Place(line, start)) to = new Place(line, Math.Min(start + 1, text.Length));
             if (to.Line == line && to.Column == start) start = 0; // at the end of a line, all of it
-            Found.Add(new CodeArea(new Place(line, start), to, mark));
+            places.Add(new CodeArea(new Place(line, start), to, mark));
         }
-        View.InvalidateVisual();
+        return places;
+    }
+
+    // Checks
+
+    private void CheckSoon()
+    {
+        if (Checks is not null) Restart(_checks);
+        else
+        {
+            _checks.Stop();
+            if (Problems.Count > 0) SetProblems([]);
+        }
+    }
+
+    private CodeSource Source() => new(Text, View.Scanner.Language, IndentSize, UsesTabs) { CaretLine = View.IsKeyboardFocused ? View.Caret.Line : -1 };
+
+    private static List<CodeMark> Run(IEnumerable<ICodeCheck> checks, CodeSource source) => [.. checks.SelectMany(c => c.Check(source)).OrderBy(m => m.Line).ThenBy(m => m.Column)];
+
+    private async void RunChecks()
+    {
+        if (_checking)
+        {
+            _checksAgain = true;
+            return;
+        }
+        if (Checks?.ToList() is not { } checks) return;
+        var (version, source) = (_version, Source());
+        _checking = true;
+        try
+        {
+            var found = await Task.Run(() => Run(checks, source));
+            // For a text that has changed, the next check is on its way.
+            if (version == _version && Checks is not null) SetProblems(found);
+        }
+        finally { _checking = false; }
+        if (!_checksAgain) return;
+        _checksAgain = false;
+        CheckSoon();
+    }
+
+    /// <summary>Runs the <see cref="Checks"/> now, such as before the text is saved, and gives what they found.</summary>
+    public IReadOnlyList<CodeMark> Check()
+    {
+        _checks.Stop();
+        SetProblems(Run(Checks ?? [], Source()));
+        return Problems;
+    }
+
+    private void SetProblems(List<CodeMark> found)
+    {
+        if (found.Count == 0 && Problems.Count == 0) return;
+        _checked = Place(found);
+        SetValue(ProblemsKey, found);
+        ShowMarks();
+    }
+
+    /// <summary>
+    /// Puts indents, line ends and more right, in one step of undo. It goes by the <see cref="CodeFormatCheck"/> in <see cref="Checks"/>, or by a new one. False when there was nothing to do.
+    /// </summary>
+    public bool FormatCode()
+    {
+        if (IsReadOnly) return false;
+        var wanted = (Checks?.OfType<CodeFormatCheck>().FirstOrDefault() ?? new CodeFormatCheck()).Arrange(Source());
+        var version = _version;
+        using (Document.Group())
+            for (var i = wanted.Length - 1; i >= 0; i--)
+            {
+                var now = Document[i];
+                if (wanted[i] is not { } then)
+                {
+                    Document.Replace(new Place(i, 0), new Place(i + 1, 0), "");
+                    continue;
+                }
+                if (now == then) continue;
+                // Only what is different, so that the caret stays at its word.
+                var start = now.AsSpan().CommonPrefixLength(then);
+                var end = 0;
+                while (end < Math.Min(now.Length, then.Length) - start && now[^(end + 1)] == then[^(end + 1)]) end++;
+                Document.Replace(new Place(i, start), new Place(i, now.Length - end), then[start..^end]);
+            }
+        return _version != version;
     }
 
     /// <summary>Goes to the next place in <see cref="Marks"/>, and from the last to the first.</summary>
@@ -440,19 +600,110 @@ public class UiCodeEditor : Control
     /// <summary>The mouse is over a letter, or over none.</summary>
     internal void OnPointed(Place? place)
     {
-        var message = place is { } at ? MessageAt(at) : null;
-        if (message == _message) return;
+        (string? Message, Place? Word) now = place is { } at ? (MessageAt(at), InfoRequested is null ? null : WordAt(at)?.From) : default;
+        if (now == _pointed) return;
         HideTip();
-        _message = message;
-        if (message is not null) Restart(_hovers);
+        _pointed = now;
+        if (now != default) Restart(_hovers);
     }
 
-    private void ShowTip() => (_tip.Content, _tip.PlacementTarget, _tip.IsOpen) = (_message, this, _message is not null);
+    /// <summary>The word with a letter, but not in a comment or text.</summary>
+    private (Place From, Place To)? WordAt(Place letter)
+    {
+        var text = Document[letter.Line];
+        if (letter.Column >= text.Length || !IsInWord(text[letter.Column]) || IsInComment(letter with { Column = letter.Column + 1 })) return null;
+        return View.WordAt(letter);
+    }
+
+    /// <summary>The word that the caret is in, or right behind.</summary>
+    private (Place From, Place To)? WordAtCaret() => WordAt(View.Caret) ?? (View.Caret.Column > 0 ? WordAt(View.Caret with { Column = View.Caret.Column - 1 }) : null);
+
+    private void ShowPointed()
+    {
+        _tip.Placement = PlacementMode.Mouse;
+        ShowTip(_pointed.Message, _pointed.Word is { } word ? WordAt(word) : null);
+    }
+
+    /// <summary>Shows the message of a mark and what the app knows of the word at the caret.</summary>
+    public void ShowInfo()
+    {
+        HideTip();
+        if (View.RectOf(View.Caret) is not { IsEmpty: false } place) return;
+        (_tip.Placement, _tip.PlacementRectangle) = (PlacementMode.Bottom, place);
+        if (ShowTip(MessageAt(View.Caret), WordAtCaret()) is { } text) Announce(text);
+    }
+
+    private string? ShowTip(string? message, (Place From, Place To)? word)
+    {
+        object? info = null;
+        if (word is var (from, to) && InfoRequested is { } ask)
+        {
+            var e = new CodeInfoEventArgs(Document.OffsetOf(from), Document.GetText(from, to), Document[from.Line][..from.Column]);
+            ask(this, e);
+            info = e.Info is "" ? null : e.Info;
+        }
+        _info.Children.Clear();
+        foreach (var part in new[] { message, info })
+            if (part is not null) _info.Children.Add(part as UIElement ?? (part is string text ? new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap } : new ContentPresenter { Content = part }));
+        if (_info.Children.Count == 0) return null;
+        (_tip.PlacementTarget, _tip.IsOpen) = (View, true);
+        return string.Join("\n", new[] { message, info as string }.Where(t => t is not null));
+    }
+
+    internal ToolTip Tip => _tip;
 
     private void HideTip()
     {
         _hovers.Stop();
-        (_message, _tip.IsOpen) = (null, false);
+        (_pointed, _tip.IsOpen) = (default, false);
+    }
+
+    // Definitions
+
+    internal bool CanGoToDefinition(Place letter) => DefinitionRequested is not null && WordAt(letter) is not null;
+
+    /// <summary>Asks the app where the word at the caret comes from, and goes there. False when the app does not know.</summary>
+    public bool GoToDefinition()
+    {
+        if (DefinitionRequested is not { } ask || WordAtCaret() is not var (from, to)) return false;
+        var (start, version) = (View.Caret, _version);
+        var e = new CodeDefinitionEventArgs(Document.OffsetOf(from), Document.GetText(from, to), Document[from.Line][..from.Column]);
+        ask(this, e);
+        // The app can also have opened another text.
+        if (e.Line < 1 || e.Line > LineCount) return e.Handled;
+        if (version == _version)
+        {
+            _back.Add(start);
+            _forward.Clear();
+        }
+        var place = new Place(e.Line - 1, Math.Clamp(e.Column - 1, 0, Document[e.Line - 1].Length));
+        if (WordAt(place) is var (first, last) && first == place) Select(first, last);
+        else View.Select(place, false);
+        CommandManager.InvalidateRequerySuggested();
+        return true;
+    }
+
+    /// <summary>Goes back to where the caret was before it went to a definition.</summary>
+    public void GoBack() => Travel(_back, _forward);
+    public void GoForward() => Travel(_forward, _back);
+
+    private void Travel(List<Place> from, List<Place> to)
+    {
+        if (from.Count == 0) return;
+        to.Add(View.Caret);
+        View.Select(from[^1], false);
+        from.RemoveAt(from.Count - 1);
+        CommandManager.InvalidateRequerySuggested();
+    }
+
+    protected override void OnMouseDown(MouseButtonEventArgs e)
+    {
+        base.OnMouseDown(e);
+        // The buttons at the side of the mouse, as in a browser
+        if (e.Handled || e.ChangedButton is not (MouseButton.XButton1 or MouseButton.XButton2) || _back.Count + _forward.Count == 0) return;
+        if (e.ChangedButton == MouseButton.XButton1) GoBack();
+        else GoForward();
+        e.Handled = true;
     }
 
     private void Announce(string text)
@@ -516,8 +767,8 @@ public class UiCodeEditor : Control
     {
         var matches = Matches ?? [];
         var index = matches.FindIndex(m => m.From >= View.SelectionStart);
-        SetValue(SearchStatusKey, SearchText.Length == 0 ? "" : matches.Count == 0 ? Finder.Problem ?? "Not found"
-            : (index >= 0 && IsSelected(matches[index]) ? $"{index + 1:N0} of {matches.Count:N0}" : $"{matches.Count:N0} found") + (Finder.Problem is null ? "" : $" ({Finder.Problem.ToLowerInvariant()})"));
+        SetValue(SearchStatusKey, SearchText.Length == 0 ? "" : matches.Count == 0 ? Finder.Problem ?? UiTexts.Get("Not found")
+            : (index >= 0 && IsSelected(matches[index]) ? UiTexts.Format("{0:N0} of {1:N0}", index + 1, matches.Count) : UiTexts.Format("{0:N0} found", matches.Count)) + (Finder.Problem is null ? "" : $" ({Finder.Problem.ToLowerInvariant()})"));
     }
 
     /// <summary>Goes to the next place that has the text, and from the last to the first.</summary>
@@ -565,7 +816,7 @@ public class UiCodeEditor : Control
         var count = Finder.ReplaceAll(Document, ReplaceText);
         _finds.Stop();
         FindAll(true);
-        SetValue(SearchStatusKey, $"{count:N0} replaced");
+        SetValue(SearchStatusKey, UiTexts.Format("{0:N0} replaced", count));
         return count;
     }
 
@@ -656,6 +907,7 @@ public class UiCodeEditor : Control
     {
         SetValue(LineKey, View.Caret.Line + 1);
         SetValue(ColumnKey, View.Caret.Column + 1);
+        if (_tip.IsOpen) HideTip();
         if (_search?.IsKeyboardFocused != true && IsSearchOpen) UpdateStatus();
         if (AutomationPeer.ListenerExists(AutomationEvents.TextPatternOnTextSelectionChanged)) UIElementAutomationPeer.CreatePeerForElement(View)?.RaiseAutomationEvent(AutomationEvents.TextPatternOnTextSelectionChanged);
         if (!IsListOpen) return;
@@ -672,6 +924,7 @@ public class UiCodeEditor : Control
         var end = caret.Column;
         while (end < text.Length && IsInWord(text[end])) end++;
         View.Select(Document.Replace(_from, caret with { Column = end }, line.Text), false);
+        View.PlaceEnd(null);
     }
 
     private void OnEditorKey(object sender, KeyEventArgs e)
@@ -685,6 +938,7 @@ public class UiCodeEditor : Control
             case Key.PageDown when IsListOpen: Choose(8); break;
             case Key.PageUp when IsListOpen: Choose(-8); break;
             case Key.Escape when IsListOpen: CloseList(); break;
+            case Key.Escape when _tip.IsOpen: HideTip(); break;
             case Key.Escape when IsSearchOpen: CloseSearch(); break;
             case Key.Enter or Key.Tab when chosen is not null: Take(chosen); break;
             default: return;

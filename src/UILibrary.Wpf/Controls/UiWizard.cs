@@ -50,10 +50,10 @@ public class UiWizard : ItemsControl
         nameof(StepsOrientation), typeof(Orientation), typeof(UiWizard), new PropertyMetadata(Orientation.Horizontal));
     public static readonly DependencyProperty ShowCancelProperty = DependencyProperty.Register(
         nameof(ShowCancel), typeof(bool), typeof(UiWizard), new PropertyMetadata(true));
-    public static readonly DependencyProperty BackTextProperty = Text(nameof(BackText), "Back");
-    public static readonly DependencyProperty NextTextProperty = Text(nameof(NextText), "Next");
-    public static readonly DependencyProperty FinishTextProperty = Text(nameof(FinishText), "Finish");
-    public static readonly DependencyProperty CancelTextProperty = Text(nameof(CancelText), "Cancel");
+    public static readonly DependencyProperty BackTextProperty = Text(nameof(BackText), UiTexts.Get("Back"));
+    public static readonly DependencyProperty NextTextProperty = Text(nameof(NextText), UiTexts.Get("Next"));
+    public static readonly DependencyProperty FinishTextProperty = Text(nameof(FinishText), UiTexts.Get("Finish"));
+    public static readonly DependencyProperty CancelTextProperty = Text(nameof(CancelText), UiTexts.Get("Cancel"));
     public static readonly DependencyProperty FinishCommandProperty = DependencyProperty.Register(
         nameof(FinishCommand), typeof(ICommand), typeof(UiWizard), new PropertyMetadata(null, (d, e) =>
         {

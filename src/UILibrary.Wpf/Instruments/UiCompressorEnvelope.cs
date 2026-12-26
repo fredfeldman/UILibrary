@@ -107,12 +107,12 @@ public class UiCompressorEnvelope : UiChart
     internal IReadOnlyList<Point> Labels => _labels;
     internal IReadOnlyList<(int Zone, Rect Area)> Rows => _rows;
 
-    private (Tone Tone, string Text) State => !HasSignal ? (Tone.Neutral, "No signal")
-        : Zones.Count == 0 ? (Tone.Neutral, "No zones")
-        : CurrentZone is not { } zone ? (Tone.Danger, "Outside the envelope")
+    private (Tone Tone, string Text) State => !HasSignal ? (Tone.Neutral, UiTexts.Get("No signal"))
+        : Zones.Count == 0 ? (Tone.Neutral, UiTexts.Get("No zones"))
+        : CurrentZone is not { } zone ? (Tone.Danger, UiTexts.Get("Outside the envelope"))
         : (zone.Tone, Title(Zones.IndexOf(zone)) + (zone.Limits.Count > 0 ? ": " + zone.LimitText : ""));
 
-    public override string Description => (HasSignal ? $"Evaporating {ValueText(Evaporating)}, condensing {ValueText(Condensing)}, " : "") + State.Text;
+    public override string Description => (HasSignal ? UiTexts.Fill($"Evaporating {ValueText(Evaporating)}, condensing {ValueText(Condensing)}, ") : "") + State.Text;
 
     /// <summary>Sets both temperatures as one step, so that <see cref="CurrentZoneChanged"/> never sees half of a move.</summary>
     public void SetOperatingPoint(double evaporating, double condensing)
@@ -133,7 +133,7 @@ public class UiCompressorEnvelope : UiChart
     }
 
     private string Number(int zone) => string.IsNullOrEmpty(Zones[zone].Number) ? (zone + 1).ToString(CultureInfo.CurrentCulture) : Zones[zone].Number;
-    private string Title(int zone) => $"Zone {Number(zone)}, {Zones[zone].Name}";
+    private string Title(int zone) => UiTexts.Fill($"Zone {Number(zone)}, {Zones[zone].Name}");
 
     private void UpdateZone()
     {
@@ -192,8 +192,8 @@ public class UiCompressorEnvelope : UiChart
         if (corners.Length == 0) corners = [new(-30, 20), new(20, 70)];
         // The axes names take one line above and one below.
         if (!DrawAxes(context, new Size(room.Width, room.Bottom - line - 2), room.Top + line + 2, corners.Min(p => p.Y), corners.Max(p => p.Y))) { Plot = default; return; }
-        context.DrawText(Text($"Condensing, {Unit}", SmallSize, SecondaryBrush, maxWidth: room.Width), room.TopLeft);
-        var below = Text($"Evaporating, {Unit}", SmallSize, SecondaryBrush, maxWidth: Plot.Width);
+        context.DrawText(Text(UiTexts.Fill($"Condensing, {Unit}"), SmallSize, SecondaryBrush, maxWidth: room.Width), room.TopLeft);
+        var below = Text(UiTexts.Fill($"Evaporating, {Unit}"), SmallSize, SecondaryBrush, maxWidth: Plot.Width);
         context.DrawText(below, new Point(Plot.Right - below.Width, room.Bottom - line));
 
         var count = Math.Clamp((int)(Plot.Width / 60), 2, 10);
@@ -275,7 +275,7 @@ public class UiCompressorEnvelope : UiChart
         var lines = (int)(room.Height / row);
         if (lines < 2) return full;
         var shown = Zones.Count <= lines - 1 ? Zones.Count : lines - 2;
-        context.DrawText(Text("Zone", SmallSize, SecondaryBrush, maxWidth: number + zoneWidth), new Point(room.Left + 6, room.Top + 3));
+        context.DrawText(Text(UiTexts.Get("Zone"), SmallSize, SecondaryBrush, maxWidth: number + zoneWidth), new Point(room.Left + 6, room.Top + 3));
         foreach (var (name, x, width) in places) context.DrawText(Text(name, SmallSize, SecondaryBrush, maxWidth: width + 1), new Point(x, room.Top + 3));
         context.DrawLine(new Pen(LineBrush, 1), new Point(room.Left, room.Top + row - 0.5), new Point(room.Right, room.Top + row - 0.5));
         for (var i = 0; i < shown; i++)
@@ -289,7 +289,7 @@ public class UiCompressorEnvelope : UiChart
             DrawState(context, zone.Tone, zone.Name, new Point(area.Left + number, area.Top + 3), zoneWidth);
             foreach (var (name, x, width) in places) context.DrawText(Text(Cell(zone, name), SmallSize, Foreground, bold: current, maxWidth: width + 1), new Point(x, area.Top + 3));
         }
-        if (shown < Zones.Count) context.DrawText(Text($"and {Zones.Count - shown} more", SmallSize, SecondaryBrush, maxWidth: room.Width), new Point(room.Left + 6, room.Top + row * (shown + 1) + 3));
+        if (shown < Zones.Count) context.DrawText(Text(UiTexts.Fill($"and {Zones.Count - shown} more"), SmallSize, SecondaryBrush, maxWidth: room.Width), new Point(room.Left + 6, room.Top + row * (shown + 1) + 3));
         return full;
     }
 

@@ -179,7 +179,7 @@ public partial class UiTable
         var shown = new HashSet<object>(ShownRows(), ReferenceEqualityComparer.Instance);
         if (result.AddedRows.FirstOrDefault(shown.Contains) is { } first) SelectForTyping(first, column);
         var hidden = result.AddedRows.Count(r => !shown.Contains(r));
-        ShowNote(result + (hidden == 0 ? "" : ", and the filter hides " + (hidden == result.AddedRows.Count ? "all of them" : $"{hidden:N0} of them")));
+        ShowNote(result + (hidden == 0 ? "" : UiTexts.Get(", and the filter hides ") + (hidden == result.AddedRows.Count ? UiTexts.Get("all of them") : UiTexts.Fill($"{hidden:N0} of them"))));
         return result;
     }
 
@@ -296,10 +296,10 @@ public partial class UiTable
         menu.Items.Add(new Separator());
         if (CanInsertRows)
         {
-            add(Rows("Insert row above", "Insert {0:N0} rows above"), "Ctrl++", true, () => InsertRows(count));
-            add(Rows("Insert row below", "Insert {0:N0} rows below"), "", true, () => InsertRows(count, below: true));
-            add(Rows("Duplicate row", "Duplicate {0:N0} rows"), "Ctrl+J", true, () => DuplicateRows());
+            add(Rows(UiTexts.Get("Insert row above"), UiTexts.Get("Insert {0:N0} rows above")), UiTexts.Get("Ctrl++"), true, () => InsertRows(count));
+            add(Rows(UiTexts.Get("Insert row below"), UiTexts.Get("Insert {0:N0} rows below")), "", true, () => InsertRows(count, below: true));
+            add(Rows(UiTexts.Get("Duplicate row"), UiTexts.Get("Duplicate {0:N0} rows")), UiTexts.Get("Ctrl+J"), true, () => DuplicateRows());
         }
-        if (CanDeleteRows) add(Rows("Delete row", "Delete {0:N0} rows"), "Ctrl+-", true, () => DeleteRows());
+        if (CanDeleteRows) add(Rows(UiTexts.Get("Delete row"), UiTexts.Get("Delete {0:N0} rows")), UiTexts.Get("Ctrl+-"), true, () => DeleteRows());
     }
 }

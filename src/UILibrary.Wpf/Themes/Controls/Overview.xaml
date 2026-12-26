@@ -1,5 +1,6 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:t="clr-namespace:UILibrary.Wpf"
                     xmlns:ui="clr-namespace:UILibrary.Wpf.Controls">
   <ResourceDictionary.MergedDictionaries>
     <ResourceDictionary Source="/UILibrary.Wpf;component/Themes/Controls/Editors.xaml" />
@@ -37,11 +38,11 @@
                           <ColumnDefinition Width="8" />
                           <ColumnDefinition />
                         </Grid.ColumnDefinitions>
-                        <TextBox x:Name="PART_From" ui:Field.Label="From" />
-                        <TextBox x:Name="PART_To" Grid.Column="2" ui:Field.Label="To" />
+                        <TextBox x:Name="PART_From" ui:Field.Label="{t:Text 'From'}" />
+                        <TextBox x:Name="PART_To" Grid.Column="2" ui:Field.Label="{t:Text 'To'}" />
                       </Grid>
                       <Calendar x:Name="PART_Calendar" Margin="0,8,0,0" BorderThickness="0" DisplayDateStart="{TemplateBinding Minimum}" DisplayDateEnd="{TemplateBinding Maximum}" />
-                      <Button x:Name="PART_Clear" HorizontalAlignment="Right" Style="{StaticResource Ui.Button.Ghost}" Content="Clear" />
+                      <Button x:Name="PART_Clear" HorizontalAlignment="Right" Style="{StaticResource Ui.Button.Ghost}" Content="{t:Text 'Clear'}" />
                     </StackPanel>
                   </DockPanel>
                 </ContentControl>
@@ -79,7 +80,7 @@
               <DockPanel>
                 <DockPanel x:Name="Top" DockPanel.Dock="Top" Margin="6,8,6,4" MinHeight="36">
                   <ToggleButton x:Name="Toggle" Width="40" Height="36" Padding="0" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource Ui.Brush.TextSecondary}"
-                                ui:UiIcon.Glyph="{x:Static ui:Glyphs.Menu}" ToolTip="Show or hide the names" AutomationProperties.Name="Show names"
+                                ui:UiIcon.Glyph="{x:Static ui:Glyphs.Menu}" ToolTip="{t:Text 'Show or hide the names'}" AutomationProperties.Name="{t:Text 'Show names'}"
                                 IsChecked="{Binding IsOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}" />
                   <ContentPresenter x:Name="Header" Margin="8,0,4,0" VerticalAlignment="Center" Content="{TemplateBinding PaneHeader}" TextElement.FontWeight="SemiBold" />
                 </DockPanel>

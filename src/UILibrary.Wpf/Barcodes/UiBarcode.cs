@@ -161,6 +161,6 @@ public class UiBarcode : FrameworkElement
         protected override string GetClassNameCore() => nameof(UiBarcode);
         protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Image;
         protected override string GetNameCore() => base.GetNameCore() is { Length: > 0 } name ? name
-            : ((UiBarcode)Owner) is var code && code.Problem is { } problem ? problem : string.IsNullOrEmpty(code.Value) ? "" : $"Barcode: {code._code?.Text}";
+            : ((UiBarcode)Owner) is var code && code.Problem is { } problem ? problem : string.IsNullOrEmpty(code.Value) ? "" : UiTexts.Fill($"Barcode: {code._code?.Text}");
     }
 }

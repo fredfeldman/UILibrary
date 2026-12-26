@@ -576,11 +576,11 @@ public class UiDockHost : ContentControl
         }
         Action Then(Action action) => () => { action(); FocusLater(pane); };
 
-        var sides = Add(menu, "_Move to", null);
-        foreach (var (side, text, key) in new[] { (DockSide.Left, "_Left side", "Left"), (DockSide.Right, "_Right side", "Right"), (DockSide.Top, "_Top", "Up"), (DockSide.Bottom, "_Bottom", "Down") })
-            Add(sides, text, Then(() => Dock(pane, side)), keys: $"Alt+Shift+{key}");
+        var sides = Add(menu, UiTexts.Get("_Move to"), null);
+        foreach (var (side, text, key) in new[] { (DockSide.Left, UiTexts.Get("_Left side"), "Left"), (DockSide.Right, UiTexts.Get("_Right side"), "Right"), (DockSide.Top, UiTexts.Get("_Top"), "Up"), (DockSide.Bottom, UiTexts.Get("_Bottom"), "Down") })
+            Add(sides, text, Then(() => Dock(pane, side)), keys: UiTexts.Fill($"Alt+Shift+{key}"));
         var others = Layout.Docked.Concat(Layout.Floating).Where(n => n != node).Select(n => (Node: n, Panes: Shown(n))).Where(n => n.Panes.Count > 0).ToList();
-        var tabs = Add(menu, "_Tab with", null, others.Count > 0);
+        var tabs = Add(menu, UiTexts.Get("_Tab with"), null, others.Count > 0);
         foreach (var (other, there) in others)
             // An underscore in a title is no access key.
             Add(tabs, string.Join(", ", there.Select(p => p.Title)).Replace("_", "__"), Then(() => Change([pane], ids => { Layout.AddTabs(ids, other); other.IsCollapsed = false; })));
@@ -596,22 +596,22 @@ public class UiDockHost : ContentControl
                 var beside = panes.Count > 1 ? node : row.ElementAtOrDefault(place + (after ? 1 : -1));
                 Add(menu, text, Then(() => Change([pane], ids => Layout.Dock(ids, at, beside, after))), beside is not null);
             }
-            Step(isRow ? "Move l_eft" : "Move _up", after: false);
-            Step(isRow ? "Move _right" : "Move _down", after: true);
+            Step(isRow ? UiTexts.Get("Move l_eft") : UiTexts.Get("Move _up"), after: false);
+            Step(isRow ? UiTexts.Get("Move _right") : UiTexts.Get("Move _down"), after: true);
         }
         if (panes.Count > 1)
         {
             var index = panes.IndexOf(pane);
-            Add(menu, "Tab _earlier", Then(() => Change([pane], ids => Layout.AddTabs(ids, node, panes[index - 1].Id))), index > 0);
-            Add(menu, "Tab _later", Then(() => Change([pane], ids => Layout.AddTabs(ids, node, panes.ElementAtOrDefault(index + 2)?.Id))), index < panes.Count - 1);
+            Add(menu, UiTexts.Get("Tab _earlier"), Then(() => Change([pane], ids => Layout.AddTabs(ids, node, panes[index - 1].Id))), index > 0);
+            Add(menu, UiTexts.Get("Tab _later"), Then(() => Change([pane], ids => Layout.AddTabs(ids, node, panes.ElementAtOrDefault(index + 2)?.Id))), index < panes.Count - 1);
         }
 
         menu.Items.Add(new Separator());
-        if (node.Side is null) Add(menu, "D_ock", Then(() => Dock(pane)));
-        else Add(menu, "_Float", Then(() => Float(pane)), pane.CanFloat);
-        if (node.IsCollapsed) Add(menu, "_Keep open", Then(() => Expand(pane)));
-        else if (node.Side is not null) Add(menu, "C_ollapse to the edge", () => ToggleCollapsed(GroupOf(pane)!), panes.All(p => p.CanCollapse));
-        Add(menu, "_Close", () => CloseByUser(pane), pane.CanClose, "Shift+Esc");
+        if (node.Side is null) Add(menu, UiTexts.Get("D_ock"), Then(() => Dock(pane)));
+        else Add(menu, UiTexts.Get("_Float"), Then(() => Float(pane)), pane.CanFloat);
+        if (node.IsCollapsed) Add(menu, UiTexts.Get("_Keep open"), Then(() => Expand(pane)));
+        else if (node.Side is not null) Add(menu, UiTexts.Get("C_ollapse to the edge"), () => ToggleCollapsed(GroupOf(pane)!), panes.All(p => p.CanCollapse));
+        Add(menu, UiTexts.Get("_Close"), () => CloseByUser(pane), pane.CanClose, UiTexts.Get("Shift+Esc"));
         return menu;
     }
 }

@@ -110,7 +110,7 @@ public partial class UiWiringDiagram
         try { WriteClipboard(part); }
         catch (ExternalException)
         {
-            SetStatus("Another program is using the clipboard. Try again.");
+            SetStatus(UiTexts.Get("Another program is using the clipboard. Try again."));
             return false;
         }
         return true;
@@ -137,18 +137,18 @@ public partial class UiWiringDiagram
         try { text = ReadClipboard(); }
         catch (ExternalException)
         {
-            SetStatus("Another program is using the clipboard. Try again.");
+            SetStatus(UiTexts.Get("Another program is using the clipboard. Try again."));
             return false;
         }
         if (text is null)
         {
-            SetStatus("There is no part of a drawing on the clipboard.");
+            SetStatus(UiTexts.Get("There is no part of a drawing on the clipboard."));
             return false;
         }
         try { Place(Document.ReadPart(text, Library), at); }
         catch (InvalidDataException e)
         {
-            SetStatus("This cannot go on the drawing. " + e.Message);
+            SetStatus(UiTexts.Get("This cannot go on the drawing. ") + e.Message);
             return false;
         }
         return true;

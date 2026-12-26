@@ -35,14 +35,14 @@ public class UiRunCounter : UiInstrument
     /// <summary>The hours until the next service, below zero when it is overdue. NaN without a signal or an interval.</summary>
     public double HoursLeft => double.IsFinite(Hours) && ServiceInterval is > 0 and < double.PositiveInfinity ? (double.IsFinite(LastService) ? LastService : 0) + ServiceInterval - Hours : double.NaN;
     /// <summary>Such as "Service in 320 h", "Service due" or "Service overdue by 40 h". Empty without an interval.</summary>
-    public string ServiceText => !double.IsFinite(HoursLeft) ? "" : HoursLeft <= -1 ? $"Service overdue by {Number(Math.Floor(-HoursLeft))} h" : HoursLeft < 1 ? "Service due" : $"Service in {Number(Math.Floor(HoursLeft))} h";
+    public string ServiceText => !double.IsFinite(HoursLeft) ? "" : HoursLeft <= -1 ? UiTexts.Fill($"Service overdue by {Number(Math.Floor(-HoursLeft))} h") : HoursLeft < 1 ? UiTexts.Get("Service due") : UiTexts.Fill($"Service in {Number(Math.Floor(HoursLeft))} h");
     public Tone Tone => !double.IsFinite(HoursLeft) ? Tone.Neutral : HoursLeft < 1 ? Tone.Danger : HoursLeft <= (double.IsFinite(WarnBefore) ? WarnBefore : ServiceInterval / 10) ? Tone.Warning : Tone.Success;
 
     private static string Number(double value) => value.ToString("#,0", CultureInfo.CurrentCulture);
     /// <summary>Rounded down, as a counter shows them.</summary>
     private string HoursText => double.IsFinite(Hours) ? Number(Math.Floor(Hours)) : "—";
 
-    public override string Description => (double.IsFinite(Hours) ? $"{HoursText} h" : "No signal") + (double.IsFinite(Starts) ? $", {Number(Starts)} starts" : "") + (ServiceText.Length > 0 ? $", {char.ToLowerInvariant(ServiceText[0])}{ServiceText[1..]}" : "");
+    public override string Description => (double.IsFinite(Hours) ? $"{HoursText} h" : UiTexts.Get("No signal")) + (double.IsFinite(Starts) ? UiTexts.Fill($", {Number(Starts)} starts") : "") + (ServiceText.Length > 0 ? $", {char.ToLowerInvariant(ServiceText[0])}{ServiceText[1..]}" : "");
 
     protected override Size NaturalSize => new(240, double.IsNaN(ServiceInterval) ? FontSize * 4.2 + 6 : FontSize * 5.5 + 22);
 
@@ -71,7 +71,7 @@ public class UiRunCounter : UiInstrument
         context.DrawText(unit, new Point(hours.Width + 5, y + hours.Baseline - unit.Baseline));
         if (double.IsFinite(Starts))
         {
-            var starts = Text($"{Number(Starts)} starts", FontSize, SecondaryBrush);
+            var starts = Text(UiTexts.Fill($"{Number(Starts)} starts"), FontSize, SecondaryBrush);
             if (hours.Width + unit.Width + 24 + starts.Width <= size.Width) context.DrawText(starts, new Point(size.Width - starts.Width, y + hours.Baseline - starts.Baseline));
         }
         y += hours.Height + 4;

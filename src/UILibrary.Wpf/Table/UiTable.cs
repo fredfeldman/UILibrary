@@ -93,7 +93,7 @@ public partial class UiTable : DataGrid
     public static readonly DependencyProperty ShowExportButtonProperty = DependencyProperty.Register(
         nameof(ShowExportButton), typeof(bool), typeof(UiTable), new PropertyMetadata(false));
     public static readonly DependencyProperty EmptyTextProperty = DependencyProperty.Register(
-        nameof(EmptyText), typeof(string), typeof(UiTable), new PropertyMetadata("No rows to show"));
+        nameof(EmptyText), typeof(string), typeof(UiTable), new PropertyMetadata(UiTexts.Get("No rows to show")));
     public static readonly DependencyProperty SearchTextProperty = DependencyProperty.Register(
         nameof(SearchText), typeof(string), typeof(UiTable),
         new FrameworkPropertyMetadata("", FrameworkPropertyMetadataOptions.BindsTwoWayByDefault, (d, _) => ((UiTable)d).ApplyFilter()));
@@ -354,19 +354,19 @@ public partial class UiTable : DataGrid
         }
         var path = column.SortMemberPath;
         var canSort = CanUserSortColumns && column.CanUserSort && !string.IsNullOrEmpty(path) && Items.CanSort;
-        Add("Sort ascending", canSort, () => SortBy(column, ListSortDirection.Ascending));
-        Add("Sort descending", canSort, () => SortBy(column, ListSortDirection.Descending));
-        Add("Clear sort", CurrentSorts.Count > 0 || Columns.Any(c => c.SortDirection is not null), () => SortBy(column, null));
+        Add(UiTexts.Get("Sort ascending"), canSort, () => SortBy(column, ListSortDirection.Ascending));
+        Add(UiTexts.Get("Sort descending"), canSort, () => SortBy(column, ListSortDirection.Descending));
+        Add(UiTexts.Get("Clear sort"), CurrentSorts.Count > 0 || Columns.Any(c => c.SortDirection is not null), () => SortBy(column, null));
         if (AllowGrouping && CanGroupRows)
         {
             menu.Items.Add(new Separator());
-            Add("Group by this column", column is not UiSparklineColumn && !string.IsNullOrEmpty(path) && !GroupPaths.Contains(path),
+            Add(UiTexts.Get("Group by this column"), column is not UiSparklineColumn && !string.IsNullOrEmpty(path) && !GroupPaths.Contains(path),
                 () => SetCurrentValue(GroupByProperty, string.Join(",", GroupPaths.Append(path))));
-            Add("Clear grouping", GroupPaths.Length > 0, () => SetCurrentValue(GroupByProperty, null));
+            Add(UiTexts.Get("Clear grouping"), GroupPaths.Length > 0, () => SetCurrentValue(GroupByProperty, null));
         }
         menu.Items.Add(new Separator());
         AddHeaderMenuItems(Add);
-        Add("Hide column", CanHide(column) && Columns.Count(c => c.Visibility == Visibility.Visible) > 1,
+        Add(UiTexts.Get("Hide column"), CanHide(column) && Columns.Count(c => c.Visibility == Visibility.Visible) > 1,
             () => SetColumnVisible(column, false));
         menu.IsOpen = true;
     }
@@ -483,8 +483,8 @@ public partial class UiTable : DataGrid
     {
         _statusPending = false;
         var (rows, total) = CountRows();
-        var status = rows == total ? $"{total:N0} rows" : $"{rows:N0} of {total:N0} rows";
-        if (SelectedItems.Count > 1) status += $"  ·  {SelectedItems.Count:N0} selected";
+        var status = rows == total ? UiTexts.Fill($"{total:N0} rows") : UiTexts.Fill($"{rows:N0} of {total:N0} rows");
+        if (SelectedItems.Count > 1) status += UiTexts.Fill($"  ·  {SelectedItems.Count:N0} selected");
         if (StatusNote is { } note) status += $"  ·  {note}";
         if (_editNote is not null) status += $"  ·  {_editNote}";
         SetValue(StatusTextKey, status);
@@ -492,7 +492,11 @@ public partial class UiTable : DataGrid
 
     private static string Caption(SummaryKind kind) => kind switch
     {
-        SummaryKind.Average => "Avg",
+        SummaryKind.Average => UiTexts.Get("Avg"),
+        SummaryKind.Sum => UiTexts.Get("Sum"),
+        SummaryKind.Count => UiTexts.Get("Count"),
+        SummaryKind.Min => UiTexts.Get("Min"),
+        SummaryKind.Max => UiTexts.Get("Max"),
         _ => kind.ToString(),
     };
 

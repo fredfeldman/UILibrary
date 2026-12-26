@@ -7,9 +7,10 @@
 | [Getting started](getting-started.md) | Add the library to an app, and show a first window |
 | [Developer guide](DeveloperGuide.md) | Build an app with the library, from an empty project to one you can give to others, with pictures |
 | [Themes](themes.md) | Choose, switch and make themes; styles for the standard controls |
+| [Translate the texts, and remember windows](languages-and-windows.md) | The built-in texts in another language; windows that open where the user left them |
 | [Fields](fields.md) | Text, number, date, list and password fields, with validation |
 | [Formulas](formulas.md) | A field for formulas that the user writes, with names, functions and the result; work out formulas in code |
-| [Code editor](code-editor.md) | Programs and other long texts: colors, folding, search and replace, marks for errors, suggestions |
+| [Code editor](code-editor.md) | Programs and other long texts: colors, folding, search and replace, checks and formatting, suggestions |
 | [Property grid, accordion and range slider](property-grid.md) | Edit the properties of any object; folding sections; a range |
 | [Tiles, cards, navigation pane and date range](overview.md) | A first page with numbers; rows as cards; the pages of an app in a list; choose a first and a last day |
 | [Wizard, step progress, breadcrumb and data form](guided-work.md) | Lead the user through pages; show how far work is and where the user is; edit an object with Save and Cancel |
@@ -23,7 +24,7 @@
 | [Tree list](tree-list.md) | A table whose rows have rows below them |
 | [Docking](docking.md) | Panes around a drawing that the user can move, float and close, and saved layouts |
 | [Reports, printing and export](reports.md) | Pages, preview, Excel, Word, CSV and pictures |
-| [PDF viewer](pdf-viewer.md) | Show data sheets and manuals: search, links, copying and printing |
+| [PDF viewer](pdf-viewer.md) | Show data sheets and manuals: search, links, turning, copying and printing |
 | [Barcodes](barcodes.md) | QR, Data Matrix and bars, on screen, in tables and on labels |
 | [Wiring diagram](wiring-diagram.md) | The editor, its document, lists, checks, sheets and files |
 | [Projects of several sheets](projects.md) | Many drawings as one panel: lists, checks, mounting plate, Excel and print |
@@ -43,7 +44,7 @@
 ## Reference
 
 Every public type, made from the code:
-[Theming](api/theming.md), [Controls](api/controls.md), [Docking](api/docking.md), [Ribbon](api/ribbon.md), [Table](api/table.md), [Reports](api/reports.md), [Barcodes](api/barcodes.md), [Diagrams](api/diagrams.md), [Projects](api/projects.md), [Planning](api/planning.md), [Formulas](api/formulas.md), [CodeEditing](api/codeediting.md), [Instruments](api/instruments.md), [LiveData](api/livedata.md), [Pdf](api/pdf.md),
+[Built-in texts](api/wpf.md), [Theming](api/theming.md), [Controls](api/controls.md), [Docking](api/docking.md), [Ribbon](api/ribbon.md), [Table](api/table.md), [Reports](api/reports.md), [Barcodes](api/barcodes.md), [Diagrams](api/diagrams.md), [Projects](api/projects.md), [Planning](api/planning.md), [Formulas](api/formulas.md), [CodeEditing](api/codeediting.md), [Instruments](api/instruments.md), [LiveData](api/livedata.md), [Pdf](api/pdf.md),
 [Data](api/data.md), [Modbus](api/modbus.md), [BACnet](api/bacnet.md).
 
 ## Sources of the device data

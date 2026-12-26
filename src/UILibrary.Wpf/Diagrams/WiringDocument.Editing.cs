@@ -103,9 +103,9 @@ public sealed partial class WiringDocument
     public string? WhyNotReconnect(string wireId, TerminalRef from, TerminalRef to)
     {
         var wire = WireOf(wireId);
-        if (State.FindTerminal(from) is not { } a || State.FindTerminal(to) is not { } b) return "There is no such terminal.";
-        if (wire.IsPipe != (a.Signal == SignalType.Pipe) || wire.IsPipe != (b.Signal == SignalType.Pipe)) return "A pipe port only joins another pipe port.";
-        if (State.FindTerminal(wire.From)!.Signal == SignalType.ExpansionBus != (a.Signal == SignalType.ExpansionBus)) return "The expansion connector only joins another expansion connector.";
+        if (State.FindTerminal(from) is not { } a || State.FindTerminal(to) is not { } b) return UiTexts.Get("There is no such terminal.");
+        if (wire.IsPipe != (a.Signal == SignalType.Pipe) || wire.IsPipe != (b.Signal == SignalType.Pipe)) return UiTexts.Get("A pipe port only joins another pipe port.");
+        if (State.FindTerminal(wire.From)!.Signal == SignalType.ExpansionBus != (a.Signal == SignalType.ExpansionBus)) return UiTexts.Get("The expansion connector only joins another expansion connector.");
         return WhyNotJoin(State with { Wires = State.Wires.Remove(wire) }, from, to);
     }
 

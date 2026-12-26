@@ -24,8 +24,8 @@ public class UiWeekSchedule : UiInstrument
     public static readonly DependencyProperty HasValuesProperty = Add(nameof(HasValues), false);
     public static readonly DependencyProperty UnitProperty = Add<string?>(nameof(Unit), null);
     public static readonly DependencyProperty FormatProperty = Add(nameof(Format), "0.#");
-    public static readonly DependencyProperty OnTextProperty = Add(nameof(OnText), "On");
-    public static readonly DependencyProperty OffTextProperty = Add(nameof(OffText), "Off");
+    public static readonly DependencyProperty OnTextProperty = Add(nameof(OnText), UiTexts.Get("On"));
+    public static readonly DependencyProperty OffTextProperty = Add(nameof(OffText), UiTexts.Get("Off"));
     public static readonly DependencyProperty NewValueProperty = Add(nameof(NewValue), 1.0, isValid: v => double.IsFinite((double)v));
     public static readonly DependencyProperty ValueStepProperty = Add(nameof(ValueStep), 0.5, isValid: v => (double)v is > 0 and < double.PositiveInfinity);
     public static readonly DependencyProperty TimeStepProperty = Add(nameof(TimeStep), TimeSpan.FromMinutes(15), isValid: v => (TimeSpan)v >= TimeSpan.FromMinutes(1) && (TimeSpan)v <= TimeSpan.FromHours(6));
@@ -58,14 +58,14 @@ public class UiWeekSchedule : UiInstrument
     {
         ContextMenu = new ContextMenu();
         foreach (var (words, command) in new (string, RoutedUICommand)[]
-            { ("New period", InsertCommand), ("Delete period", ApplicationCommands.Delete), ("Copy day", ApplicationCommands.Copy), ("Paste day", ApplicationCommands.Paste), ("Copy day to the whole week", CopyToWeekCommand) })
+            { (UiTexts.Get("New period"), InsertCommand), (UiTexts.Get("Delete period"), ApplicationCommands.Delete), (UiTexts.Get("Copy day"), ApplicationCommands.Copy), (UiTexts.Get("Paste day"), ApplicationCommands.Paste), (UiTexts.Get("Copy day to the whole week"), CopyToWeekCommand) })
             ContextMenu.Items.Add(new MenuItem { Header = words, Command = command, CommandTarget = this });
     }
 
     /// <summary>Adds a period to the selected day.</summary>
-    public static RoutedUICommand InsertCommand { get; } = new("New period", nameof(InsertCommand), typeof(UiWeekSchedule));
+    public static RoutedUICommand InsertCommand { get; } = new(UiTexts.Get("New period"), nameof(InsertCommand), typeof(UiWeekSchedule));
     /// <summary>Gives every day of the week the periods of the selected day.</summary>
-    public static RoutedUICommand CopyToWeekCommand { get; } = new("Copy day to the whole week", nameof(CopyToWeekCommand), typeof(UiWeekSchedule));
+    public static RoutedUICommand CopyToWeekCommand { get; } = new(UiTexts.Get("Copy day to the whole week"), nameof(CopyToWeekCommand), typeof(UiWeekSchedule));
 
     public WeekSchedule? Schedule { get => (WeekSchedule?)GetValue(ScheduleProperty); set => SetValue(ScheduleProperty, value); }
     /// <summary>True for periods with a number, such as a setpoint. False for on and off.</summary>
@@ -117,16 +117,16 @@ public class UiWeekSchedule : UiInstrument
     {
         get
         {
-            if (Schedule is null) return "No schedule";
+            if (Schedule is null) return UiTexts.Get("No schedule");
             if (SelectedPeriod is { } period) return $"{RowName(SelectedDay!)}, {Words(period)}";
-            return SelectedDay is { } day ? $"{RowName(day)}, " + (day.Periods.Count == 0 ? $"all day {OffText}" : string.Join(", ", day.Periods.Select(Words))) : "";
+            return SelectedDay is { } day ? $"{RowName(day)}, " + (day.Periods.Count == 0 ? UiTexts.Fill($"all day {OffText}") : string.Join(", ", day.Periods.Select(Words))) : "";
         }
     }
 
-    private string Words(SchedulePeriod period) => $"{Clock(period.From)} to {Clock(period.To)} {ValueOf(period)}";
+    private string Words(SchedulePeriod period) => UiTexts.Fill($"{Clock(period.From)} to {Clock(period.To)} {ValueOf(period)}");
     private string ValueOf(SchedulePeriod period) => HasValues ? $"{period.Value.ToString(Format, CultureInfo.CurrentCulture)} {Unit}".Trim() : OnText;
     internal static string Clock(TimeSpan time) => time == Day && CultureInfo.CurrentCulture.DateTimeFormat.ShortTimePattern.Contains('H') ? "24:00" : (DateTime.MinValue + (time == Day ? TimeSpan.Zero : time)).ToString("t", CultureInfo.CurrentCulture);
-    private static string RowName(ScheduleDay day) => day is not ScheduleException e ? day.Name : $"{day.Name}, {e.From.ToString("d", CultureInfo.CurrentCulture)}" + (e.To > e.From ? $" to {e.To.ToString("d", CultureInfo.CurrentCulture)}" : "");
+    private static string RowName(ScheduleDay day) => day is not ScheduleException e ? day.Name : $"{day.Name}, {e.From.ToString("d", CultureInfo.CurrentCulture)}" + (e.To > e.From ? UiTexts.Fill($" to {e.To.ToString("d", CultureInfo.CurrentCulture)}") : "");
 
     private void OnScheduleChanged(WeekSchedule? old, WeekSchedule? now)
     {
@@ -165,7 +165,7 @@ public class UiWeekSchedule : UiInstrument
         }
         if (rows.Count == 0)
         {
-            context.DrawText(Text("No schedule", FontSize, SecondaryBrush), new Point(0, top));
+            context.DrawText(Text(UiTexts.Get("No schedule"), FontSize, SecondaryBrush), new Point(0, top));
             return;
         }
         var today = Now is { } moment ? Schedule!.DayFor(moment) : null;

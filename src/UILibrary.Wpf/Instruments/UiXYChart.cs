@@ -61,7 +61,7 @@ public class UiXYChart : UiChart
     public static readonly DependencyProperty IsLogarithmicProperty = Add(nameof(IsLogarithmic), false);
     public static readonly DependencyProperty XIsLogarithmicProperty = Add(nameof(XIsLogarithmic), false);
     public static readonly DependencyProperty MarkProperty = Add<Point?>(nameof(Mark), null);
-    public static readonly DependencyProperty MarkNameProperty = Add(nameof(MarkName), "Now");
+    public static readonly DependencyProperty MarkNameProperty = Add(nameof(MarkName), UiTexts.Get("Now"));
 
     private readonly List<XYSeries> _followed = [];
     private (XYSeries Series, double At)? _pointer; // 2.5 is halfway from the third point to the fourth
@@ -105,7 +105,7 @@ public class UiXYChart : UiChart
     private string XText(double value) => $"{value.ToString(XFormat, CultureInfo.CurrentCulture)} {XUnit}".Trim();
 
     public override string Description => Mark is { } mark && IsReal(mark) ? $"{MarkName} {XText(mark.X)}, {ValueText(mark.Y)}"
-        : Series.Any(s => s.Points.Any(IsReal)) ? string.Join(", ", Series.Select(s => s.Name)) : "No data";
+        : Series.Any(s => s.Points.Any(IsReal)) ? string.Join(", ", Series.Select(s => s.Name)) : UiTexts.Get("No data");
 
     protected override void Draw(DrawingContext context, Size size)
     {

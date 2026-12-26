@@ -114,7 +114,7 @@ public sealed class UiReport
     public bool Print()
     {
         if (Printer.Ask(PageSize) is not { } dialog) return false;
-        dialog.PrintDocument(CreateDocument().DocumentPaginator, Title ?? "Report");
+        dialog.PrintDocument(CreateDocument().DocumentPaginator, Title ?? UiTexts.Get("Report"));
         return true;
     }
 

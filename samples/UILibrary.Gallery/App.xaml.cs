@@ -22,6 +22,7 @@ public partial class App : Application
             Shutdown(code);
             return;
         }
+        UILibrary.Wpf.Controls.WindowMemory.SetName(window, "Main");
         window.Show();
     }
 }

@@ -19,14 +19,14 @@ public class UiLed : UiInstrument
     public static readonly DependencyProperty IsBlinkingProperty = DependencyProperty.Register(nameof(IsBlinking), typeof(bool), typeof(UiLed), Meta(false));
     public static readonly DependencyProperty ShapeProperty = DependencyProperty.Register(nameof(Shape), typeof(LedShape), typeof(UiLed), Meta(LedShape.Round));
     public static readonly DependencyProperty LampSizeProperty = DependencyProperty.Register(nameof(LampSize), typeof(double), typeof(UiLed), Meta(14.0, true), v => (double)v is >= 4 and <= 400);
-    public static readonly DependencyProperty OnTextProperty = DependencyProperty.Register(nameof(OnText), typeof(string), typeof(UiLed), Meta("On", true));
-    public static readonly DependencyProperty OffTextProperty = DependencyProperty.Register(nameof(OffText), typeof(string), typeof(UiLed), Meta("Off", true));
+    public static readonly DependencyProperty OnTextProperty = DependencyProperty.Register(nameof(OnText), typeof(string), typeof(UiLed), Meta(UiTexts.Get("On"), true));
+    public static readonly DependencyProperty OffTextProperty = DependencyProperty.Register(nameof(OffText), typeof(string), typeof(UiLed), Meta(UiTexts.Get("Off"), true));
     private static readonly DependencyProperty LightProperty = DependencyProperty.Register("Light", typeof(double), typeof(UiLed),
         new FrameworkPropertyMetadata(1.0, FrameworkPropertyMetadataOptions.AffectsRender));
 
     static UiLed() => LabelProperty.OverrideMetadata(typeof(UiLed), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender));
 
-    private string _description = "Off";
+    private string _description = UiTexts.Get("Off");
 
     public UiLed()
     {
@@ -49,10 +49,10 @@ public class UiLed : UiInstrument
 
     internal bool IsAnimated { get; private set; }
     private bool IsLit => IsOn && HasSignal;
-    private string StateText => !HasSignal ? "No signal" : (IsOn ? OnText : OffText) ?? "";
+    private string StateText => !HasSignal ? UiTexts.Get("No signal") : (IsOn ? OnText : OffText) ?? "";
     private double LampRoom => LampSize + 10;
 
-    public override string Description => (StateText.Length > 0 ? StateText : IsOn ? "On" : "Off") + (IsLit && IsBlinking ? ", flashing" : "");
+    public override string Description => (StateText.Length > 0 ? StateText : IsOn ? UiTexts.Get("On") : UiTexts.Get("Off")) + (IsLit && IsBlinking ? ", flashing" : "");
 
     protected override Size NaturalSize
     {

@@ -71,14 +71,14 @@ public partial class WiringDiagramSurface
             MinWidth = text.Width ?? 120, MaxWidth = text.Width ?? double.PositiveInfinity,
         };
         if (TryFindResource("Ui.Diagram.TextEditor") is Style style) _editor.Style = style;
-        System.Windows.Automation.AutomationProperties.SetName(_editor, "Text on the drawing");
+        System.Windows.Automation.AutomationProperties.SetName(_editor, UiTexts.Get("Text on the drawing"));
         // Not the keyboard focus: that also goes to the text box's own menu, and to another window.
         _editor.LostFocus += (_, _) => EndTextEdit();
         _editor.PreviewKeyDown += OnEditorKey;
         AddVisualChild(_editor);
         ForgetContent();
         InvalidateMeasure();
-        _owner!.SetStatus("Type the text  ·  Enter for a new line  ·  Click elsewhere or Ctrl+Enter when done  ·  Esc cancels");
+        _owner!.SetStatus(UiTexts.Get("Type the text  ·  Enter for a new line  ·  Click elsewhere or Ctrl+Enter when done  ·  Esc cancels"));
         _editor.Focus();
         _editor.CaretIndex = text.Text.Length;
     }

@@ -12,9 +12,9 @@ namespace UILibrary.Wpf.Table;
 [TemplatePart(Name = "PART_Fields", Type = typeof(Decorator))]
 public class UiPivotFields : Control
 {
-    private static readonly (PivotArea Area, string Name)[] Areas = [(PivotArea.Row, "Rows"), (PivotArea.Column, "Columns"), (PivotArea.Value, "Values"), (PivotArea.None, "Hidden")];
+    private static readonly (PivotArea Area, string Name)[] Areas = [(PivotArea.Row, UiTexts.Get("Rows")), (PivotArea.Column, UiTexts.Get("Columns")), (PivotArea.Value, UiTexts.Get("Values")), (PivotArea.None, UiTexts.Get("Hidden"))];
     private static readonly (SummaryKind Kind, string Name)[] Kinds =
-        [(SummaryKind.Sum, "Sum"), (SummaryKind.Average, "Average"), (SummaryKind.Count, "Count"), (SummaryKind.Min, "Lowest"), (SummaryKind.Max, "Highest")];
+        [(SummaryKind.Sum, UiTexts.Get("Sum")), (SummaryKind.Average, UiTexts.Get("Average")), (SummaryKind.Count, UiTexts.Get("Count")), (SummaryKind.Min, UiTexts.Get("Lowest")), (SummaryKind.Max, UiTexts.Get("Highest"))];
 
     private readonly HashSet<PivotField> _watched = [];
     private Decorator? _host;
@@ -91,7 +91,7 @@ public class UiPivotFields : Control
             panel.Children.Add(heading);
             if (fields.Length == 0)
             {
-                var none = new TextBlock { Text = area == PivotArea.Value ? "None, so the rows are counted" : "None", Margin = new Thickness(0, 4, 0, 4) };
+                var none = new TextBlock { Text = area == PivotArea.Value ? UiTexts.Get("None, so the rows are counted") : UiTexts.Get("None"), Margin = new Thickness(0, 4, 0, 4) };
                 none.SetResourceReference(TextBlock.ForegroundProperty, "Ui.Brush.TextMuted");
                 panel.Children.Add(none);
             }
@@ -108,9 +108,9 @@ public class UiPivotFields : Control
     {
         var line = new DockPanel { Margin = new Thickness(0, 2, 0, 2) };
         FrameworkElement block = line;
-        var where = Choice($"Place of {field.Title}", 104, Areas.Select(a => a.Name), Array.FindIndex(Areas, a => a.Area == field.Area), i => Change(field, "Area", () => field.Area = Areas[i].Area));
-        var up = Move(Glyphs.ChevronUp, $"Move {field.Title} up", field, before, "Up");
-        var down = Move(Glyphs.ChevronDown, $"Move {field.Title} down", field, after, "Down");
+        var where = Choice(UiTexts.Fill($"Place of {field.Title}"), 104, Areas.Select(a => a.Name), Array.FindIndex(Areas, a => a.Area == field.Area), i => Change(field, "Area", () => field.Area = Areas[i].Area));
+        var up = Move(Glyphs.ChevronUp, UiTexts.Fill($"Move {field.Title} up"), field, before, "Up");
+        var down = Move(Glyphs.ChevronDown, UiTexts.Fill($"Move {field.Title} down"), field, after, "Down");
         foreach (var part in new FrameworkElement[] { down, up, where })
         {
             DockPanel.SetDock(part, Dock.Right);
@@ -118,7 +118,7 @@ public class UiPivotFields : Control
         }
         if (field.Area == PivotArea.Value)
         {
-            var kind = Choice($"What is made of {field.Title}", 104, Kinds.Select(k => k.Name), Math.Max(0, Array.FindIndex(Kinds, k => k.Kind == field.Summary)), i => Change(field, "Kind", () => field.Summary = Kinds[i].Kind));
+            var kind = Choice(UiTexts.Fill($"What is made of {field.Title}"), 104, Kinds.Select(k => k.Name), Math.Max(0, Array.FindIndex(Kinds, k => k.Kind == field.Summary)), i => Change(field, "Kind", () => field.Summary = Kinds[i].Kind));
             // Below the place, so that the name of the field keeps its room.
             (kind.HorizontalAlignment, kind.Margin) = (HorizontalAlignment.Right, new Thickness(0, 2, 60, 6));
             if (_focus is { Part: "Kind" } k && k.Field == field) focus = kind;

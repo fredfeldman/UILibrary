@@ -15,12 +15,12 @@ public static class UiMessage
     /// <summary>Shows a message with an OK button.</summary>
     /// <param name="owner">A control or window that asks. The message is over its window and has its theme. Null for none.</param>
     /// <param name="tone">The icon and its color. Neutral has no icon.</param>
-    public static void Show(DependencyObject? owner, string text, string title, Tone tone = Tone.Neutral) => Ask(owner, text, title, ["OK"], tone);
+    public static void Show(DependencyObject? owner, string text, string title, Tone tone = Tone.Neutral) => Ask(owner, text, title, [UiTexts.Get("OK")], tone);
 
     /// <summary>Asks for a yes. False when the user cancels or closes the window.</summary>
     /// <param name="action">What the user agrees to, such as "Remove sheet".</param>
     public static bool Confirm(DependencyObject? owner, string text, string title, string action = "OK", string cancel = "Cancel", Tone tone = Tone.Neutral) =>
-        Ask(owner, text, title, [action, cancel], tone) == 0;
+        Ask(owner, text, title, [action == "OK" ? UiTexts.Get("OK") : action, cancel == "Cancel" ? UiTexts.Get("Cancel") : cancel], tone) == 0;
 
     /// <summary>Asks a question with buttons of its own, and gives the index of the one chosen.</summary>
     /// <param name="buttons">The texts, with what is asked for first. The last one counts as cancel: Escape and closing the window choose it.</param>

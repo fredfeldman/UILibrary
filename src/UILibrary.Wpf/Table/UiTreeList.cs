@@ -347,8 +347,8 @@ public class UiTreeList : UiTable
 
     private protected override void AddHeaderMenuItems(Action<string, bool, Action> add)
     {
-        add("Expand all", true, ExpandAll);
-        add("Collapse all", true, CollapseAll);
+        add(UiTexts.Get("Expand all"), true, ExpandAll);
+        add(UiTexts.Get("Collapse all"), true, CollapseAll);
     }
 
     private protected override void SetFilter(Predicate<object>? filter)

@@ -155,7 +155,7 @@ internal sealed class DockArea : Panel
         foreach (var side in Enum.GetValues<DockSide>())
         {
             var splitter = new DockSplitter { MovesSideways = side is DockSide.Left or DockSide.Right };
-            AutomationProperties.SetName(splitter, $"Size of the {side.ToString().ToLowerInvariant()} side");
+            AutomationProperties.SetName(splitter, UiTexts.Fill($"Size of the {side.ToString().ToLowerInvariant()} side"));
             splitter.Moved += (_, delta) => Resize(side, side is DockSide.Left or DockSide.Top ? delta : -delta);
             splitter.Done += (_, _) => host.OnLayoutChanged();
             var stack = new DockStack(host, side);
@@ -267,7 +267,7 @@ internal sealed class DockFlyout : Panel
 
     public DockFlyout()
     {
-        AutomationProperties.SetName(_splitter, "Size of the open pane");
+        AutomationProperties.SetName(_splitter, UiTexts.Get("Size of the open pane"));
         _splitter.Moved += (_, delta) =>
         {
             if (_host is null || Group is not { } group) return;

@@ -327,6 +327,7 @@ A heading in a `UiDevicePicker`.
 | `Count` | `int` |  |
 | `IsOpen` | `bool` |  |
 | `Name` | `string` |  |
+| `Title` | `string` | The name that the user sees. The groups of the control itself can have it in another language. |
 
 | Event | About |
 |---|---|

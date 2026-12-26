@@ -177,7 +177,7 @@ public class UiPathField : UiTextField
             Dispatcher.BeginInvoke(() =>
             {
                 if (!MustExist || path != Clean(Text) || kind != Kind) return; // a later check answers
-                ShowMissing(found ? null : kind == UiPathKind.OpenFile ? "This file does not exist" : "This folder does not exist");
+                ShowMissing(found ? null : kind == UiPathKind.OpenFile ? UiTexts.Get("This file does not exist") : UiTexts.Get("This folder does not exist"));
             });
         });
     }

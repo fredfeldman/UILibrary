@@ -15,14 +15,14 @@ public class UiFlowChart : UiBoxChart
     public ObservableCollection<FlowStep> Steps { get; } = [];
 
     private protected override IEnumerable<ChartBox> AllBoxes => FlowLayout.AllSteps(Steps);
-    private protected override string KindName => "flow chart";
+    private protected override string KindName => UiTexts.Get("flow chart");
     private protected override BoxLayout MakeLayout(PlanInk ink) => FlowLayout.Make(Steps, ink);
 
     private protected override string Explain(ChartBox box)
     {
         var step = (FlowStep)box;
-        var kind = step.Shape switch { FlowShape.Decision => "Decision. ", FlowShape.Data => "Data. ", _ => "" };
-        return kind + (step.Next.Count == 0 ? "Nothing follows" : "Next: " + string.Join(", ", step.Next.Select(n => string.IsNullOrEmpty(n.Text) ? n.To.Text : $"{n.Text}: {n.To.Text}")));
+        var kind = step.Shape switch { FlowShape.Decision => UiTexts.Get("Decision. "), FlowShape.Data => UiTexts.Get("Data. "), _ => "" };
+        return kind + (step.Next.Count == 0 ? UiTexts.Get("Nothing follows") : UiTexts.Get("Next: ") + string.Join(", ", step.Next.Select(n => string.IsNullOrEmpty(n.Text) ? n.To.Text : $"{n.Text}: {n.To.Text}")));
     }
 
     private protected override void DrawOutline(DrawingContext context, Rect place, ChartBox box, Brush? fill, Pen? pen)

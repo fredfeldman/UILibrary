@@ -31,10 +31,10 @@ public sealed class AlarmRecord(string name, AlarmSeverity severity, DateTime ra
     /// <summary>The words the alarm panel uses, and "Closed".</summary>
     public string StateText => (AcknowledgedAt, ClearedAt) switch
     {
-        (null, null) => "New",
-        (not null, null) => "Acknowledged",
-        (null, not null) => "Cleared, not acknowledged",
-        _ => "Closed",
+        (null, null) => UiTexts.Get("New"),
+        (not null, null) => UiTexts.Get("Acknowledged"),
+        (null, not null) => UiTexts.Get("Cleared, not acknowledged"),
+        _ => UiTexts.Get("Closed"),
     };
 
     /// <summary>From raised to cleared. Null while active.</summary>

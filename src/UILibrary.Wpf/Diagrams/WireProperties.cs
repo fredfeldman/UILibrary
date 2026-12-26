@@ -22,11 +22,11 @@ public static class CircuitTypes
 {
     public static IReadOnlyList<CircuitChoice> All { get; } =
     [
-        new(CircuitType.Unspecified, "Not specified"), new(CircuitType.Power, "Power"), new(CircuitType.AcControl, "AC control"),
-        new(CircuitType.DcControl, "DC control"), new(CircuitType.Neutral, "Neutral"),
-        new(CircuitType.ProtectiveEarth, "Protective earth"), new(CircuitType.ExternallyPowered, "Externally powered"),
-        new(CircuitType.DcGrounded, "Grounded DC"), new(CircuitType.ExternallyPoweredDc, "Externally powered DC"),
-        new(CircuitType.ExternallyPoweredNeutral, "Externally powered, grounded"),
+        new(CircuitType.Unspecified, UiTexts.Get("Not specified")), new(CircuitType.Power, UiTexts.Get("Power")), new(CircuitType.AcControl, "AC control"),
+        new(CircuitType.DcControl, "DC control"), new(CircuitType.Neutral, UiTexts.Get("Neutral")),
+        new(CircuitType.ProtectiveEarth, UiTexts.Get("Protective earth")), new(CircuitType.ExternallyPowered, UiTexts.Get("Externally powered")),
+        new(CircuitType.DcGrounded, UiTexts.Get("Grounded DC")), new(CircuitType.ExternallyPoweredDc, UiTexts.Get("Externally powered DC")),
+        new(CircuitType.ExternallyPoweredNeutral, UiTexts.Get("Externally powered, grounded")),
     ];
 }
 
@@ -97,17 +97,17 @@ public static class WireColors
 {
     public static IReadOnlyList<WireColor> All { get; } =
     [
-        new("BK", "Black"), new("BN", "Brown"), new("RD", "Red"), new("OG", "Orange"), new("YE", "Yellow"),
-        new("GN", "Green"), new("BU", "Blue"), new("VT", "Violet"), new("GY", "Grey"), new("WH", "White"),
-        new("PK", "Pink"), new("TQ", "Turquoise"), new("GNYE", "Green-yellow"),
-        new("WHBU", "White with blue stripe"), new("WHOG", "White with orange stripe"), new("OGBU", "Orange with blue stripe"),
+        new("BK", UiTexts.Get("Black")), new("BN", UiTexts.Get("Brown")), new("RD", UiTexts.Get("Red")), new("OG", UiTexts.Get("Orange")), new("YE", UiTexts.Get("Yellow")),
+        new("GN", UiTexts.Get("Green")), new("BU", UiTexts.Get("Blue")), new("VT", UiTexts.Get("Violet")), new("GY", UiTexts.Get("Grey")), new("WH", UiTexts.Get("White")),
+        new("PK", UiTexts.Get("Pink")), new("TQ", UiTexts.Get("Turquoise")), new("GNYE", UiTexts.Get("Green-yellow")),
+        new("WHBU", UiTexts.Get("White with blue stripe")), new("WHOG", UiTexts.Get("White with orange stripe")), new("OGBU", UiTexts.Get("Orange with blue stripe")),
     ];
 
     /// <summary>The two colors of a wire with a stripe, or null.</summary>
     internal static (string Base, string Stripe)? StripeOf(string code) => code.Length == 4 ? (code[..2], code[2..]) : null;
 
     /// <summary>For editing <see cref="DiagramWire.ColorOverride"/>: the colors, after an empty code for "no override".</summary>
-    public static IReadOnlyList<WireColor> OverrideChoices { get; } = [new("", "From profile"), .. All];
+    public static IReadOnlyList<WireColor> OverrideChoices { get; } = [new("", UiTexts.Get("From profile")), .. All];
 
     internal static string Check(string code) => All.Any(c => c.Code == code)
         ? code

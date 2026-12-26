@@ -202,11 +202,11 @@ public class UiCompareTable : UiTable
         get
         {
             int Count(RowChangeKind kind) => Changes.Count(c => c.Kind == kind);
-            return $"{Count(RowChangeKind.Added):N0} added  ·  {Count(RowChangeKind.Removed):N0} removed  ·  {Count(RowChangeKind.Changed):N0} changed";
+            return UiTexts.Fill($"{Count(RowChangeKind.Added):N0} added  ·  {Count(RowChangeKind.Removed):N0} removed  ·  {Count(RowChangeKind.Changed):N0} changed");
         }
     }
 
-    private static readonly TableFormat AddedFormat = new() { Tone = Tone.Success, ToolTip = "Added" }, RemovedFormat = new() { Tone = Tone.Danger, ToolTip = "Removed" };
+    private static readonly TableFormat AddedFormat = new() { Tone = Tone.Success, ToolTip = UiTexts.Get("Added") }, RemovedFormat = new() { Tone = Tone.Danger, ToolTip = UiTexts.Get("Removed") };
 
     internal override RowFormat? FormatOf(object item)
     {
@@ -215,7 +215,7 @@ public class UiCompareTable : UiTable
         var whole = change.Kind switch { RowChangeKind.Added => AddedFormat, RowChangeKind.Removed => RemovedFormat, _ => own?.Row };
         if (change.Cells.Count == 0) return whole is null && own is null ? null : new RowFormat(whole, own?.Cells ?? new Dictionary<DataGridColumn, TableFormat>());
         var cells = own?.Cells.ToDictionary() ?? [];
-        foreach (var cell in change.Cells) cells[cell.Column] = new TableFormat { Tone = Tone.Warning, ToolTip = cell.Before == "" ? "Was empty" : $"Was {cell.Before}" };
+        foreach (var cell in change.Cells) cells[cell.Column] = new TableFormat { Tone = Tone.Warning, ToolTip = cell.Before == "" ? UiTexts.Get("Was empty") : UiTexts.Fill($"Was {cell.Before}") };
         return new RowFormat(whole, cells);
     }
 }

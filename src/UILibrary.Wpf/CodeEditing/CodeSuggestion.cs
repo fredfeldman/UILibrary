@@ -24,3 +24,35 @@ public sealed class CodeSuggestingEventArgs : EventArgs
     /// <summary>Already has those of <see cref="UiCodeEditor.Suggestions"/>, except after a point.</summary>
     public IList<CodeSuggestion> Suggestions { get; } = [];
 }
+
+/// <summary>Asks what there is to say about a word.</summary>
+public sealed class CodeInfoEventArgs : EventArgs
+{
+    internal CodeInfoEventArgs(int offset, string word, string before) => (Offset, Word, Before) = (offset, word, before);
+
+    /// <summary>Where the word starts in the text.</summary>
+    public int Offset { get; }
+    public string Word { get; }
+    /// <summary>The line in front of the word. It ends in a point after a name, such as <c>motor.</c></summary>
+    public string Before { get; }
+    /// <summary>A text, or an element or other object for the tooltip. Null when there is nothing to say.</summary>
+    public object? Info { get; set; }
+}
+
+/// <summary>Asks where a word comes from.</summary>
+public sealed class CodeDefinitionEventArgs : EventArgs
+{
+    internal CodeDefinitionEventArgs(int offset, string word, string before) => (Offset, Word, Before) = (offset, word, before);
+
+    /// <summary>Where the word starts in the text.</summary>
+    public int Offset { get; }
+    public string Word { get; }
+    /// <summary>The line in front of the word. It ends in a point after a name, such as <c>motor.</c></summary>
+    public string Before { get; }
+    /// <summary>Set it to the line with the definition, from 1, and the editor goes there. 0 when it is not in this text.</summary>
+    public int Line { get; set; }
+    /// <summary>From 1.</summary>
+    public int Column { get; set; } = 1;
+    /// <summary>Set it when the app has shown the definition itself, such as in another file.</summary>
+    public bool Handled { get; set; }
+}

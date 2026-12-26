@@ -27,9 +27,9 @@ public class UiExportButton : Button
         base.OnClick();
         if (Target is null) return;
         Printer.FinishEdit(Target);
-        var name = string.Join("_", (FileName ?? Printer.NameOf(Target) ?? "Export").Split(Path.GetInvalidFileNameChars())).Trim();
-        if (AskForFile(name == "" ? "Export" : name, Target is UiTable ? "Excel workbook (*.xlsx)|*.xlsx|Word document (*.docx)|*.docx|CSV text (*.csv)|*.csv"
-            : Target is UiWiringDiagram ? "Picture (*.png)|*.png|Scalable picture (*.svg)|*.svg|CAD drawing (*.dxf)|*.dxf" : "Picture (*.png)|*.png") is not { } path) return;
+        var name = string.Join("_", (FileName ?? Printer.NameOf(Target) ?? UiTexts.Get("Export")).Split(Path.GetInvalidFileNameChars())).Trim();
+        if (AskForFile(name == "" ? UiTexts.Get("Export") : name, Target is UiTable ? UiTexts.Get("Excel workbook (*.xlsx)|*.xlsx|Word document (*.docx)|*.docx|CSV text (*.csv)|*.csv")
+            : Target is UiWiringDiagram ? UiTexts.Get("Picture (*.png)|*.png|Scalable picture (*.svg)|*.svg|CAD drawing (*.dxf)|*.dxf") : UiTexts.Get("Picture (*.png)|*.png")) is not { } path) return;
         var cursor = Mouse.OverrideCursor;
         Mouse.OverrideCursor = Cursors.Wait;
         string? problem = null;
@@ -42,8 +42,8 @@ public class UiExportButton : Button
     // Tests replace these two, which need a user.
     protected virtual string? AskForFile(string name, string filter)
     {
-        var dialog = new SaveFileDialog { Title = "Export", FileName = name, Filter = filter, AddExtension = true };
+        var dialog = new SaveFileDialog { Title = UiTexts.Get("Export"), FileName = name, Filter = filter, AddExtension = true };
         return dialog.ShowDialog(Window.GetWindow(this)) == true ? dialog.FileName : null;
     }
-    protected virtual void ShowProblem(string message) => UiMessage.Show(this, message, "Export", Tone.Warning);
+    protected virtual void ShowProblem(string message) => UiMessage.Show(this, message, UiTexts.Get("Export"), Tone.Warning);
 }

@@ -33,13 +33,13 @@ public sealed class TableEditResult : EventArgs
     {
         static string Count(int count, string one, string many) => count == 1 ? $"1 {one}" : $"{count:N0} {many}";
         var done = new List<string>();
-        if (Changes.Count > 0) done.Add(Count(Changes.Count, "cell changed", "cells changed"));
-        if (AddedRows.Count > 0) done.Add(Count(AddedRows.Count, "row added", "rows added"));
-        if (RemovedRows.Count > 0) done.Add(Count(RemovedRows.Count, "row removed", "rows removed"));
-        if (MovedRows.Count > 0) done.Add(Count(MovedRows.Count, "row moved", "rows moved"));
-        if (done.Count == 0) done.Add("Nothing changed");
-        if (Rejected.Count > 0) done.Add($"{Count(Rejected.Count, "cell", "cells")} not taken: {Rejected[0].Reason}");
-        if (UnknownHeaders.Count > 0) done.Add("no column to fill for " + string.Join(", ", UnknownHeaders.Take(3)) + (UnknownHeaders.Count > 3 ? " …" : ""));
+        if (Changes.Count > 0) done.Add(Count(Changes.Count, UiTexts.Get("cell changed"), UiTexts.Get("cells changed")));
+        if (AddedRows.Count > 0) done.Add(Count(AddedRows.Count, UiTexts.Get("row added"), UiTexts.Get("rows added")));
+        if (RemovedRows.Count > 0) done.Add(Count(RemovedRows.Count, UiTexts.Get("row removed"), UiTexts.Get("rows removed")));
+        if (MovedRows.Count > 0) done.Add(Count(MovedRows.Count, UiTexts.Get("row moved"), UiTexts.Get("rows moved")));
+        if (done.Count == 0) done.Add(UiTexts.Get("Nothing changed"));
+        if (Rejected.Count > 0) done.Add(UiTexts.Fill($"{Count(Rejected.Count, UiTexts.Get("cell"), UiTexts.Get("cells"))} not taken: {Rejected[0].Reason}"));
+        if (UnknownHeaders.Count > 0) done.Add(UiTexts.Get("no column to fill for ") + string.Join(", ", UnknownHeaders.Take(3)) + (UnknownHeaders.Count > 3 ? " …" : ""));
         return string.Join(", ", done);
     }
 }

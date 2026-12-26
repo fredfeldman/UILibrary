@@ -38,7 +38,9 @@ Viewer.Document = PdfFile.Open(stream);
 | Move | Mouse wheel, arrow keys, Page Up and Page Down, Space. Drag with the middle mouse button |
 | Go to a page | The number in the toolbar, Ctrl+Page Up and Ctrl+Page Down, Home, End |
 | Zoom | Ctrl with the mouse wheel, Ctrl and + or -. Ctrl+0 fits the width |
-| Search | Ctrl+F, then Enter or F3 for the next place, with Shift for the one before |
+| Turn the pages | The button in the toolbar, Ctrl+Shift and + or - |
+| Search | Ctrl+F, then Enter or F3 for the next place, with Shift for the one before. "Whole word" leaves out places inside of longer words |
+| Go back after a link | Alt+Left, the button in the toolbar, or the side button of a mouse. Alt+Right goes forward again |
 | Copy | Drag over the text, or double-click a word, then Ctrl+C |
 | Print | Ctrl+P |
 
@@ -53,7 +55,9 @@ or open another file do nothing, and no script in a file runs.
 |---|---|
 | `Page`, `PageCount`, `GoTo` | The page one reads, from 1 |
 | `Zoom`, `Fit` | `Fit` is `PageWidth`, `WholePage` or `None`. Setting `Zoom` turns it to `None` |
-| `SearchText`, `FindNext`, `FindPrevious`, `SearchStatus` | Search, also without the toolbar |
+| `Rotation` | 0, 90, 180 or 270 degrees for all pages. Another file starts with 0, and paper is not turned |
+| `GoBack`, `GoForward` | To the place before a link, an entry of the table of contents or another jump |
+| `SearchText`, `WholeWord`, `FindNext`, `FindPrevious`, `SearchStatus` | Search, also without the toolbar |
 | `ShowToolBar`, `ShowBookmarks` | Hide the toolbar; show the table of contents |
 | `Status`, `Message` | Whether the file is open, or why not. The viewer shows the message itself, and asks for a password |
 | `Print`, `Copy`, `GetSelectedTextAsync` | The same as the keys |
@@ -71,7 +75,7 @@ To open a data sheet at the right page, set both:
 - Some files do not allow printing or copying. The viewer follows that.
 - While pages go to the printer, the window waits. Pages are printed as pictures with 300 dots per inch.
 - A file takes its own size in memory, and the pages near the visible one some megabytes each.
-- Forms are shown but cannot be filled in. There are no thumbnails, and pages cannot be turned.
+- Forms are shown but cannot be filled in. There are no thumbnails.
 - A screen reader gets the text of the current page as one piece, not line by line.
 
 ## Keep PDFium up to date

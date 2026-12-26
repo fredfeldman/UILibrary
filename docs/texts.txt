@@ -1,0 +1,873 @@
+  ·  {0:N0} selected
+  ·  {0} pipes
+  ·  {0} selected
+  ·  {0} wires
+ (example, not from a standard)
+ and 
+ and {0} more
+ and {0} more.
+ are
+ is
+ of 
+ or 
+ to {0}
++ {0} more that do not fit
+, above the limit of {0}
+, and the filter hides 
+, and {0} more
+, command {0}
+, limit {0}
+, outside the normal range
+, showing {0}
+, target {0} {1}
+, {0} shelved
+, {0} starts
+, {0} times
+. Above their limit: 
+. Already in use: {0}{1}
+. No order above its limit
+. {0} above the limit
+. {0} without a value above zero
+1 1/8 in or DN 25
+1 day
+1 device
+1 hour
+1 minute
+1 pipe
+1 port
+1 terminal
+1 text
+1 wire
+A comma is only for the arguments of a function.
+A division by zero has no result.
+A module cannot be joined to itself.
+A name in a formula cannot have a closing square bracket.
+A negative number has no square root.
+A pipe has no circuit, voltage or wire size.
+A pipe port only joins another pipe port.
+A pipe size is a text of at most 40 characters.
+A port takes one pipe. Put a tee in the pipe to branch off.
+A project detail is incomplete.
+A text has at most {0} characters.
+A value is missing at the end.
+A value is missing before “{0}”.
+A wire needs two different terminals.
+A {0}   B {1}   Between {2}
+Above the critical pressure
+Above the limit
+Acknowledge
+Acknowledge all
+Acknowledged
+Add a text or comment (T): click on the drawing, or drag to set its width
+Add detail
+Add group
+Add rule
+Add text here
+Add to favorites
+Added
+Adds numbers up.
+After 
+Air
+Alarm
+Alarm history
+Alarms
+Align bottom
+Align centers
+Align left
+Align middles
+Align right
+Align top
+All
+All makes
+All normal
+All of these are true
+All tabs
+Alt+Shift+F
+Alt+Shift+{0}
+Amplitude
+An expansion connector joins one module only.
+An operator is missing before “{0}”.
+An operator or a closing bracket is missing before “{0}”.
+Angle
+Another app is using the clipboard. Try again
+Another program is using the clipboard. Try again.
+Any of these is true
+Any value
+Apply
+Argument {0} has to be a number.
+Argument {0} has to be true or false, such as Load > 16.
+Arrange
+As wide as the text
+Auto
+Automatic
+Average
+Avg
+Back
+Back to the start layout
+Back to where you were before a link (Alt+Left)
+Barcode: {0}
+Below 
+Below the limit
+Below {0}
+Black
+Blanks at the end of the line
+Blue
+Bold
+Bottom left
+Bottom right
+Breadcrumb
+Brightness
+Brown
+Browse
+Browse (F4)
+By
+COP {0}
+C_ollapse to the edge
+Cancel
+Chart
+Checks
+Choose PNG or JPEG…
+Choose a color
+Choose a logo
+Choose a printer (Ctrl+P)
+Choose a time
+Choose columns
+Circuit
+Clear
+Clear cells
+Clear filters
+Clear grouping
+Clear sort
+Clear the groups to move rows
+Clear the sorting to move rows
+Cleared
+Cleared, not acknowledged
+Click on the drawing to place {0}  ·  Shift+click for several  ·  R turns it  ·  Esc stops
+Click on the drawing. Shift+click for several, R turns it, Esc stops.
+Click to acknowledge
+Click where the text goes, or drag to set its width  ·  Esc stops
+Click, then click on the drawing. Or drag it there.
+Clockwise. R turns by 90°, Shift+R turns back.
+Close
+Close (Ctrl+F4)
+Close (Escape)
+Close all
+Close all groups
+Close details
+Close others
+Close the search
+Closed
+Closing
+Collapse
+Collapse all
+Collapse to the edge
+Color
+Color set for this pipe
+Color set for this wire
+Column
+Columns
+Command {0}
+Comment
+Components
+Condensing, {0}
+Condition
+Confirmed
+Copy
+Copy day
+Copy day to the whole week
+Corner
+Count
+Ctrl++
+Ctrl+-
+Ctrl+C
+Ctrl+D
+Ctrl+F
+Ctrl+F4
+Ctrl+H
+Ctrl+J
+Ctrl+Shift+D
+Ctrl+V
+Ctrl+X
+Ctrl+Y
+Ctrl+Z
+Ctrl+wheel
+Current
+Current, A
+Cut
+D_ock
+Data from 
+Data. 
+Decision. 
+Decrease
+Del
+Delete
+Delete period
+Delete row
+Delete selection (Del)
+Delete view
+Delete {0:N0} rows
+Description
+Devices
+Dew point
+Diagram
+Discharge
+Dock
+Does not follow
+Done
+Done again: 
+Drag onto the diagram, or double-click
+Drag the row
+Drag to move the view (Esc to stop). Without it: drag with the right button, or hold Space
+Drain
+Duplicate
+Duplicate row
+Duplicate {0:N0} rows
+Duration
+Earlier places
+Edit text
+End
+End shelving
+Enter a color such as #C23B3B.
+Enthalpy
+Enthalpy, {0}
+Entropy
+Evaporating {0}, condensing {1}, 
+Evaporating, {0}
+Example colors, not from a standard.
+Excel workbook (*.xlsx)|*.xlsx|Word document (*.docx)|*.docx|CSV text (*.csv)|*.csv
+Expand
+Expand all
+Expand group {0}
+Export
+Export to Excel or CSV
+Externally powered
+Externally powered DC
+Externally powered, grounded
+Favorites
+Fill down
+Fill series
+Filter
+Filter by rules
+Filter column
+Find
+Find and replace
+Finish
+Fit
+Format
+Frame
+Frequency in Hz
+From
+From 
+From profile
+From setpoint
+From theme, or #C23B3B
+From {0}
+Gantt chart
+General symbols
+Go to definition
+Goes into {0} {1}
+Green
+Green-yellow
+Grey
+Grounded DC
+Group by this column
+Has an error
+Height
+Hidden
+Hide column
+Highest
+Hot gas
+How the rules count
+Hue
+Import
+Import from Excel or CSV
+In place
+Inches
+Increase
+Insert row above
+Insert row below
+Insert {0:N0} rows above
+Insert {0:N0} rows below
+Item
+Keep open
+Keep when renumbering
+Landscape
+Last 30 days
+Last 7 days
+Last month
+Lasted
+Latest {0}{1}, lowest {2}, highest {3}
+Length
+Limit
+Line number
+Liquid
+Longer lines wrap. You can also drag the handle at the right edge of the text.
+Looking back. Show live
+Low pressure liquid
+Lowest
+Lowest {0} at {1}, highest {2} at {3}
+Machine in {0}
+Make
+Manual
+Manufacturer
+Match case
+Max
+Maximize
+Measured
+Messages
+Millimeters
+Min
+Minimize
+More than {0:N0}
+More water than the air can hold
+Move _down
+Move _right
+Move _up
+Move l_eft
+Move or close this pane
+Move up
+Move {0} down
+Move {0} up
+Name
+Name of the view
+Name, part number, make or a common name such as VFD
+Neutral
+New
+New period
+Next
+Next (F3)
+Next match
+Next match (F3)
+Next page
+Next page (Ctrl+Page Down)
+Next: 
+No
+No alarms recorded
+No answer
+No command known
+No curves
+No data
+No devices on the drawing
+No document
+No heading in the file is one of this table. It has {0}.
+No points
+No refrigerant
+No rows to show
+No schedule
+No sheet
+No signal
+No tasks
+No trigger
+No zones
+None
+None is
+None, so the rows are counted
+Normal
+Not a number
+Not a pattern
+Not before {0}
+Not clear
+Not found
+Not in the curve
+Not in the table
+Not known
+Not specified
+Not within {0}
+Nothing changed
+Nothing follows
+Nothing found. Try fewer words, or choose All makes.
+Nothing selected
+Now
+Number
+OK
+Off
+Oil
+On
+On every symbol or wire that has the same tag or number
+On the project legend: text {0}.
+One order
+Only a number above zero has a logarithm.
+Only a pipe has a pipe size.
+Opacity
+Open
+Open all groups
+Open calendar
+Open details
+Opening
+Opening…
+Orange
+Orange with blue stripe
+Order
+Order {0}
+Orientation
+Other
+Output
+Outside the envelope
+Outside the {0} sheet: 
+Over range
+Own text
+Page
+Page width
+Page {0} of {1}
+Pan
+Pane menu
+Paper
+Part number
+Parts list
+Parts list: 
+Password
+Paste
+Paste day
+Paste here
+Pattern
+Phase order
+Picture (*.png)|*.png
+Picture (*.png)|*.png|Scalable picture (*.svg)|*.svg|CAD drawing (*.dxf)|*.dxf
+Pink
+Pipe
+Pipe color
+Pipe colors used
+Pipe length
+Pipe size
+Place of {0}
+Ports without a pipe: 
+Power
+Power factor
+Power factor, {0}
+Pressure
+Pressure, bar absolute
+Pressure, psia
+Previous
+Previous (Shift+F3)
+Previous match
+Previous match (Shift+F3)
+Previous page
+Previous page (Ctrl+Page Up)
+Print
+Print (Ctrl+P)
+Print all
+Print preview: {0}
+Print the drawing
+Progress
+Project details
+Project legend
+Protective earth
+Qty
+Raised
+Ready-made text
+Recently used
+Red
+Redo
+Redo (Ctrl+Y)
+Relative humidity
+Relief
+Remove
+Remove from favorites
+Remove group
+Remove rule
+Remove {0}
+Removed
+Renumbering the project leaves this number as it is
+Replace
+Replace all
+Replace by
+Report
+Restore
+Reverse flow
+Reverse phase order
+Reverse: {0}, {1}, {2}
+Rotate
+Rotate 180°
+Rotate left
+Rotate right
+Rotation
+Rounds away from zero.
+Rounds to so many digits after the point. A half goes away from zero.
+Rounds toward zero.
+Route automatically
+Rows
+Saturation
+Save
+Save as a new view…
+Save changes to “{0}”
+Save the drawing as a picture, or for a CAD program
+Save view
+Search
+Search (Ctrl+F)
+Search components
+Search devices
+Search properties
+Search table
+Search values
+Searching…
+Second value
+Select all
+Service
+Service due
+Service in {0} h
+Service overdue by {0} h
+Setpoint
+Several values
+Severity
+Share
+Sheet
+Shelve for 
+Shelved until 
+Shift+Esc
+Shift+R
+Short circuit
+Show names
+Show on the drawing
+Show only the tabs
+Show only the tabs (Ctrl+F1)
+Show or hide password
+Show or hide the names
+Show password
+Show the whole diagram
+Show the whole ribbon
+Show the whole ribbon (Ctrl+F1)
+Show what is before this
+Size
+Size of the open pane
+Size of the {0} side
+Size of {0}
+Snap
+Sort ascending
+Sort descending
+Space evenly across
+Space evenly down
+Start
+Starts before the end of {0}
+State
+Still off
+Still on
+Stopped
+Subcooling
+Suction
+Suggestions
+Sum
+Superheat
+Symbols used
+Tab _earlier
+Tab _later
+Table of contents
+Tag
+Tag, wire number or text
+Tags
+Takes one of two values.
+Takes too long
+Task
+Temperature
+Temperature, {0}
+Terminals from 
+Text
+Text and logo
+Text color
+Text on the drawing
+Text size
+The active checks found nothing.
+The angle must be from -360 to 360 degrees.
+The arrow from {0} to {1} goes against the flow. Reverse the pipe.
+The average of numbers.
+The closing bracket is missing.
+The closing quotation mark of this text is missing.
+The closing square bracket of this name is missing.
+The cosine of an angle in degrees.
+The digits have to be a whole number from {0} to 15.
+The expansion cable from {0} to {1} is longer than {2} m.
+The expansion connector only joins another expansion connector.
+The file has no rows.
+The first {0:N0} of {1:N0} columns
+The formula has too many parts inside each other.
+The formula is empty.
+The formula is too long.
+The indent should be of blanks
+The indent should be of tabs
+The indent should be {0} letters, not {1}
+The largest number.
+The legend has no such corner.
+The length cannot be negative.
+The line is longer than {0} letters
+The logarithm to base 10.
+The logo has no image.
+The logo is larger than {0} MB.
+The natural logarithm.
+The number as a text, with so many digits after the point.
+The number of characters.
+The number without its sign.
+The opacity must be from 0 to 1.
+The other value when the first one is not known.
+The parts of this drawing (BOM)
+The path of the wire is not valid.
+The position of the text is not valid.
+The project legend does not fit on the sheet. Missing: {0}.
+The result has to be {0}.
+The result is too large, or no number.
+The series has no more values
+The sine of an angle in degrees.
+The size must be above 0 and at most 1.
+The size of a text is {0} to {1}.
+The smallest number.
+The square root.
+The tangent of an angle in degrees.
+The text in large letters.
+The text in small letters.
+The text is a regular expression
+The text is empty.
+The value of “{0}” is no number, text, or true or false.
+The voltage cannot be negative.
+The watermark has no such layout.
+The watermark has no text.
+The width of a text is {0} to {1}.
+The wire size is not valid.
+There are no more columns
+There are no more rows
+There is no function “{0}”.
+There is no name between the square brackets.
+There is no name “{0}”.
+There is no opening bracket for this one.
+There is no part of a drawing on the clipboard.
+There is no such pipe service.
+There is no such terminal.
+There is nothing to write to
+These terminals are already connected.
+This cannot be empty
+This cannot go on the drawing. 
+This comment has no end
+This file does not exist
+This file is protected in a way that cannot be opened here.
+This file needs its password.
+This folder does not exist
+This is no PDF file, or it is damaged.
+This is not the password.
+This month
+This number is too large.
+This part has no end
+This part of the wire is too short to move. Drag a longer one.
+This pipe was moved by hand. Lets it find its own way again.
+This prints {0:N0} rows and can take a while. Search or filter first to print fewer.
+This text has no end
+This value is not valid.
+This wire was moved by hand. Lets it find its own way again.
+This year
+Time, s
+Times
+To
+To 
+To do
+Today
+Too many empty lines
+Top left
+Top right
+Total
+Total distortion {0}
+Total {0}
+Total {0}: 
+Triggered
+True when all conditions are true.
+True when one of the conditions is true.
+True when the part is somewhere in the text. Large and small letters are the same.
+Tuned to {0} Hz
+Turn the pages
+Turn the pages (Ctrl+Shift++)
+Turn the paper
+Turn the selected devices by 90° (R), back with Shift+R
+Turns the arrow around
+Turns true into false.
+Turquoise
+Type the text  ·  Enter for a new line  ·  Click elsewhere or Ctrl+Enter when done  ·  Esc cancels
+Unbalance of the currents
+Unbalance of the voltages
+Under range
+Under the project legend: {0}.
+Undo
+Undo (Ctrl+Z)
+Undone: 
+Unit
+Unknown wire color '{0}'.
+Unsaved changes
+Until {0}
+Up and Down choose a task. Alt with Left and Right moves it, with Shift too its end.
+Value
+Values
+Vapor
+Views
+Violet
+Voltage
+Waiting
+Waiting for the trigger
+Was empty
+Was {0}
+Water
+Water or brine return
+Water or brine supply
+Water, {0}
+Watermark logo
+Watermark text
+Wet bulb
+What is left after a division. It has the sign of the divisor.
+What is made of {0}
+White
+White with blue stripe
+White with orange stripe
+Whole cell
+Whole page
+Whole plan
+Whole word
+Width
+Width of the table
+Wire
+Wire and pipe colors used
+Wire colors used
+Wire number
+Within {0}
+Write numbers with a point, such as 1.5.
+Written {0} here
+Yellow
+Yes
+Yesterday
+Zone
+Zone {0}, {1}
+Zoom in
+Zoom in (Ctrl++)
+Zoom in (Ctrl+wheel)
+Zoom out
+Zoom out (Ctrl+-)
+Zoom out (Ctrl+wheel)
+_Bottom
+_Close
+_Float
+_Keep open
+_Left side
+_Move to
+_Right side
+_Tab with
+_Top
+a cable
+a number
+a text
+after
+after in the alphabet
+alarm
+all day {0}
+all of them
+and {0} more
+at least
+at most
+before
+before in the alphabet
+between
+cell
+cell changed
+cells
+cells changed
+contains
+day
+days
+does not contain
+does not equal
+e to the power of the number.
+ends with
+equals
+flow chart
+greater than
+high limit
+inlets
+is
+is blank
+is not
+is not blank
+less than
+low limit
+no column to fill for 
+no signal
+of {0}
+on or after
+on or before
+order {0}, {1}
+organization chart
+outlets
+pipe
+power supplies
+power supply
+row added
+row moved
+row removed
+rows added
+rows moved
+rows removed
+selector switch
+starts with
+subcooling {0}, 
+task
+tasks
+the text “{0}”
+true or false
+unknown
+warning
+wire
+{0:0} min
+{0:N0} added  ·  {1:N0} removed  ·  {2:N0} changed
+{0:N0} found
+{0:N0} of them
+{0:N0} of {1:N0}
+{0:N0} of {1:N0} rows
+{0:N0} replaced
+{0:N0} rows
+{0}   Page {1} of {2}
+{0} ({1}) is not connected to a controller.
+{0} and {1} are both {2}.
+{0} below
+{0} days
+{0} devices
+{0} done
+{0} for its service (not from a standard)
+{0} found
+{0} from profile: {1}{2}
+{0} gave a {1}, which is no value for a formula.
+{0} h {1} min
+{0} has no start
+{0} has no wire on {1}. One of them is needed.
+{0} has no {1}
+{0} has wires on {1}. Only one of them may be used.
+{0} has {1} I/O modules after it before the next {2}, more than it can power.
+{0} hours
+{0} in all
+{0} is for {1}, but its pipe is marked {2}.
+{0} min {1} s
+{0} minutes
+{0} more
+{0} needs more arguments.
+{0} needs {1} {2} for its {3} I/O modules. {4} connected.
+{0} not taken: {1}
+{0} of {1}
+{0} open, 
+{0} orders
+{0} per division
+{0} pipes
+{0} ports
+{0} replaced
+{0} shares its expansion chain with another controller.
+{0} starts
+{0} takes at most {1} expansion module{2}, power supplies included. {3} are connected.
+{0} takes fewer arguments.
+{0} terminals
+{0} texts
+{0} to acknowledge, {1} active
+{0} to {1}
+{0} to {1} {2}
+{0} wires
+{0} × {1} pixels, {2} KB
+{0}, all shown
+{0}, chart
+{0}, no cycle
+{0}, {1:N0} cannot be changed
+{0}, {1:N0} not taken: {2}
+{0}, {1} per division
+{0}, {1} to {2}, superheat {3}, 
+“{0}” compares two numbers or two texts.
+“{0}” does not fit here
+“{0}” has no meaning in a formula.
+“{0}” is no choice of this column
+“{0}” is no name for a function.
+“{0}” needs numbers, and {1} is none.

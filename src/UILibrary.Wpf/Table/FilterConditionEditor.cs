@@ -26,7 +26,7 @@ internal sealed class FilterConditionEditor : Grid
     public FilterConditionEditor(bool isOptional, bool isStacked, CultureInfo culture)
     {
         (_isOptional, _culture) = (isOptional, culture);
-        AutomationProperties.SetName(_operator, "Condition");
+        AutomationProperties.SetName(_operator, UiTexts.Get("Condition"));
         var gap = new Thickness(isStacked ? 0 : 6, isStacked ? 6 : 0, 0, 0);
         foreach (var (element, place) in new (FrameworkElement, int)[] { (_operator, 0), (_first, 1), (_second, 2) })
         {
@@ -50,8 +50,8 @@ internal sealed class FilterConditionEditor : Grid
         List<Choice> choices = [.. FilterCompiler.For(kind).Select(o => new Choice(o, FilterCompiler.NameOf(o, kind)))];
         // A rule from code can have one that the user is not offered.
         if (condition is not null && !choices.Exists(c => c.Operator == condition.Operator)) choices.Add(new(condition.Operator, FilterCompiler.NameOf(condition.Operator, kind)));
-        if (_isOptional) choices.Insert(0, new Choice(null, "Any value"));
-        (_first.Content, _second.Content) = (CreateValue(condition?.Value, "Value"), CreateValue(condition?.Second, "Second value"));
+        if (_isOptional) choices.Insert(0, new Choice(null, UiTexts.Get("Any value")));
+        (_first.Content, _second.Content) = (CreateValue(condition?.Value, UiTexts.Get("Value")), CreateValue(condition?.Second, UiTexts.Get("Second value")));
         _operator.ItemsSource = choices;
         _operator.SelectedItem = choices.Find(c => c.Operator == condition?.Operator) ?? choices[0];
         ShowValues();
@@ -78,7 +78,7 @@ internal sealed class FilterConditionEditor : Grid
         switch (_kind)
         {
             case FilterValueKind.YesNo:
-                field = new ComboBox { ItemsSource = new[] { "Yes", "No" }, SelectedIndex = value is null ? 0 : value is true or "True" or "true" ? 0 : 1 };
+                field = new ComboBox { ItemsSource = new[] { UiTexts.Get("Yes"), UiTexts.Get("No") }, SelectedIndex = value is null ? 0 : value is true or "True" or "true" ? 0 : 1 };
                 break;
             case FilterValueKind.Date:
                 var date = new UiDateField { Placeholder = "Date", SelectedDate = value switch
@@ -89,7 +89,7 @@ internal sealed class FilterConditionEditor : Grid
                 field = date;
                 break;
             default:
-                field = new UiTextField { Placeholder = _kind == FilterValueKind.Number ? "Number" : "Text", Text = Convert.ToString(value, _culture) ?? "" };
+                field = new UiTextField { Placeholder = _kind == FilterValueKind.Number ? UiTexts.Get("Number") : "Text", Text = Convert.ToString(value, _culture) ?? "" };
                 break;
         }
         AutomationProperties.SetName(field, name);
@@ -116,7 +116,7 @@ internal sealed class FilterConditionEditor : Grid
     private object? ReadNumber(UiTextField field)
     {
         var isNumber = NumberText.TryParse(field.Text, NumberStyles.Any, _culture, out decimal number);
-        field.ErrorText = isNumber ? null : "Not a number";
+        field.ErrorText = isNumber ? null : UiTexts.Get("Not a number");
         return isNumber ? number : null;
     }
 

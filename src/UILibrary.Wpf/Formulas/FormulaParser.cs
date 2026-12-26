@@ -35,13 +35,13 @@ internal sealed class FormulaParser
     public FormulaNode Read()
     {
         if (Is("=")) _at++;
-        if (Now.Kind == FormulaTokenKind.End) throw new FormulaException("The formula is empty.", _text.Length, 0, true);
+        if (Now.Kind == FormulaTokenKind.End) throw new FormulaException(UiTexts.Get("The formula is empty."), _text.Length, 0, true);
         var root = Comparison();
         if (Now.Kind == FormulaTokenKind.End) return root;
-        if (Is(")")) throw Wrong("There is no opening bracket for this one.", Now);
-        if (Is(",") && _at > 0 && _tokens[_at - 1].Kind == FormulaTokenKind.Number && _tokens[_at + 1].Kind == FormulaTokenKind.Number) throw Wrong("Write numbers with a point, such as 1.5.", Now);
-        if (Is(",")) throw Wrong("A comma is only for the arguments of a function.", Now);
-        throw Wrong($"An operator is missing before “{Now.Text}”.", Now);
+        if (Is(")")) throw Wrong(UiTexts.Get("There is no opening bracket for this one."), Now);
+        if (Is(",") && _at > 0 && _tokens[_at - 1].Kind == FormulaTokenKind.Number && _tokens[_at + 1].Kind == FormulaTokenKind.Number) throw Wrong(UiTexts.Get("Write numbers with a point, such as 1.5."), Now);
+        if (Is(",")) throw Wrong(UiTexts.Get("A comma is only for the arguments of a function."), Now);
+        throw Wrong(UiTexts.Fill($"An operator is missing before “{Now.Text}”."), Now);
     }
 
     private bool Is(params ReadOnlySpan<string> signs)
@@ -117,14 +117,14 @@ internal sealed class FormulaParser
                     Close(token);
                     return inside;
                 });
-            case FormulaTokenKind.End: throw Wrong("A value is missing at the end.", token);
-            default: throw Wrong($"A value is missing before “{token.Text}”.", token);
+            case FormulaTokenKind.End: throw Wrong(UiTexts.Get("A value is missing at the end."), token);
+            default: throw Wrong(UiTexts.Fill($"A value is missing before “{token.Text}”."), token);
         }
     }
 
     private FormulaNode Call(FormulaToken name)
     {
-        if (!_functions.TryGetValue(name.Text, out var function)) throw Wrong($"There is no function “{name.Text}”.", name);
+        if (!_functions.TryGetValue(name.Text, out var function)) throw Wrong(UiTexts.Fill($"There is no function “{name.Text}”."), name);
         var open = _tokens[_at++];
         return Deeper(() =>
         {
@@ -139,8 +139,8 @@ internal sealed class FormulaParser
                 }
             }
             Close(open);
-            if (arguments.Count < function.Minimum) throw Wrong($"{function} needs more arguments.", name);
-            if (arguments.Count > function.Maximum) throw Wrong($"{function} takes fewer arguments.", name);
+            if (arguments.Count < function.Minimum) throw Wrong(UiTexts.Fill($"{function} needs more arguments."), name);
+            if (arguments.Count > function.Maximum) throw Wrong(UiTexts.Fill($"{function} takes fewer arguments."), name);
             return Checked(new CallNode(name, function, [.. arguments]));
         });
     }
@@ -148,20 +148,20 @@ internal sealed class FormulaParser
     private void Close(FormulaToken open)
     {
         if (Is(")")) _at++;
-        else if (Now.Kind == FormulaTokenKind.End) throw new FormulaException("The closing bracket is missing.", open.Start, open.Length, true);
-        else throw Wrong($"An operator or a closing bracket is missing before “{Now.Text}”.", Now);
+        else if (Now.Kind == FormulaTokenKind.End) throw new FormulaException(UiTexts.Get("The closing bracket is missing."), open.Start, open.Length, true);
+        else throw Wrong(UiTexts.Fill($"An operator or a closing bracket is missing before “{Now.Text}”."), Now);
     }
 
     private FormulaNode Deeper(Func<FormulaNode> read)
     {
-        if (++_depth > Deepest) throw Wrong("The formula has too many parts inside each other.", Now);
+        if (++_depth > Deepest) throw Wrong(UiTexts.Get("The formula has too many parts inside each other."), Now);
         var node = read();
         _depth--;
         return node;
     }
 
     // Also a long sum is deep: each sign has all before it on its left.
-    private static FormulaNode Checked(FormulaNode node) => node.Depth <= 5 * Deepest ? node : throw Wrong("The formula is too long.", node.Token);
+    private static FormulaNode Checked(FormulaNode node) => node.Depth <= 5 * Deepest ? node : throw Wrong(UiTexts.Get("The formula is too long."), node.Token);
 
     internal static bool IsWord(string? text) => text is { Length: > 0 } && (char.IsLetter(text[0]) || text[0] == '_') && text.All(IsInWord) && text[^1] != '.';
     private static bool IsInWord(char c) => char.IsLetterOrDigit(c) || c is '_' or '.';
@@ -196,7 +196,7 @@ internal sealed class FormulaParser
                     }
                 }
                 var number = double.Parse(text.AsSpan(start, i - start), NumberStyles.Float, CultureInfo.InvariantCulture);
-                if (!double.IsFinite(number)) return Stop("This number is too large.", i - start, out mistake);
+                if (!double.IsFinite(number)) return Stop(UiTexts.Get("This number is too large."), i - start, out mistake);
                 tokens.Add(new(FormulaTokenKind.Number, text[start..i], start, i - start, number));
             }
             else if (char.IsLetter(c) || c == '_')
@@ -208,8 +208,8 @@ internal sealed class FormulaParser
             else if (c == '[')
             {
                 i = text.IndexOf(']', i) + 1;
-                if (i == 0) return Stop("The closing square bracket of this name is missing.", text.Length - start, out mistake, true);
-                if (string.IsNullOrWhiteSpace(text[(start + 1)..(i - 1)])) return Stop("There is no name between the square brackets.", i - start, out mistake);
+                if (i == 0) return Stop(UiTexts.Get("The closing square bracket of this name is missing."), text.Length - start, out mistake, true);
+                if (string.IsNullOrWhiteSpace(text[(start + 1)..(i - 1)])) return Stop(UiTexts.Get("There is no name between the square brackets."), i - start, out mistake);
                 tokens.Add(new(FormulaTokenKind.Name, text[(start + 1)..(i - 1)].Trim(), start, i - start));
             }
             else if (c is '"' or '“' or '”')
@@ -218,7 +218,7 @@ internal sealed class FormulaParser
                 var made = new System.Text.StringBuilder();
                 for (i++; ; i++)
                 {
-                    if (i >= text.Length) return Stop("The closing quotation mark of this text is missing.", text.Length - start, out mistake, true);
+                    if (i >= text.Length) return Stop(UiTexts.Get("The closing quotation mark of this text is missing."), text.Length - start, out mistake, true);
                     if (text[i] is '"' or '“' or '”')
                     {
                         if (i + 1 >= text.Length || text[i + 1] != '"' || text[i] != '"') break;
@@ -246,7 +246,7 @@ internal sealed class FormulaParser
                     '≠' => "<>",
                     _ => null,
                 };
-                if (sign is null) return Stop($"“{c}” has no meaning in a formula.", 1, out mistake);
+                if (sign is null) return Stop(UiTexts.Fill($"“{c}” has no meaning in a formula."), 1, out mistake);
                 tokens.Add(new(FormulaTokenKind.Sign, sign, start, i - start));
             }
 
@@ -270,11 +270,11 @@ internal abstract class FormulaNode(FormulaToken token, int depth)
 
     protected FormulaException Wrong(string message) => new(message, Token.Start, Token.Length);
 
-    protected double Finite(double number) => double.IsFinite(number) ? number : throw Wrong("The result is too large, or no number.");
+    protected double Finite(double number) => double.IsFinite(number) ? number : throw Wrong(UiTexts.Get("The result is too large, or no number."));
 
-    protected double Number(object value, string sign) => value is double number ? number : throw Wrong($"“{sign}” needs numbers, and {Kind(value)} is none.");
+    protected double Number(object value, string sign) => value is double number ? number : throw Wrong(UiTexts.Fill($"“{sign}” needs numbers, and {Kind(value)} is none."));
 
-    private static string Kind(object value) => value is string text ? $"the text “{(text.Length > 20 ? text[..20] + "…" : text)}”" : (bool)value ? "TRUE" : "FALSE";
+    private static string Kind(object value) => value is string text ? UiTexts.Fill($"the text “{(text.Length > 20 ? text[..20] + "…" : text)}”") : (bool)value ? "TRUE" : "FALSE";
 }
 
 internal sealed class ValueNode(object? value) : FormulaNode(default, 1)
@@ -295,7 +295,7 @@ internal sealed class NameNode(FormulaToken token) : FormulaNode(token, 1)
             // By way of its text, so that 0.1f is 0.1 and not 0.10000000149.
             case float number: return Finite(double.Parse(number.ToString(CultureInfo.InvariantCulture), CultureInfo.InvariantCulture));
             case byte or sbyte or short or ushort or int or uint or long or ulong or decimal: return Convert.ToDouble(found, CultureInfo.InvariantCulture);
-            default: throw Wrong($"The value of “{Token.Text}” is no number, text, or true or false.");
+            default: throw Wrong(UiTexts.Fill($"The value of “{Token.Text}” is no number, text, or true or false."));
         }
     }
 }
@@ -333,12 +333,12 @@ internal sealed class OperatorNode(FormulaToken token, FormulaNode left, Formula
             "+" => x + y,
             "-" => x - y,
             "*" => x * y,
-            "/" => y != 0 ? x / y : throw Wrong("A division by zero has no result."),
+            "/" => y != 0 ? x / y : throw Wrong(UiTexts.Get("A division by zero has no result.")),
             _ => Math.Pow(x, y),
         });
     }
 
-    private int Order(object a, object b) => a.GetType() == b.GetType() && a is not bool ? Compare(a, b) : throw Wrong($"“{Token.Text}” compares two numbers or two texts.");
+    private int Order(object a, object b) => a.GetType() == b.GetType() && a is not bool ? Compare(a, b) : throw Wrong(UiTexts.Fill($"“{Token.Text}” compares two numbers or two texts."));
 
     private static int Compare(object a, object b) => (a, b) switch
     {
@@ -372,7 +372,7 @@ internal sealed class CallNode(FormulaToken token, FormulaFunction function, For
             null or string or bool => result,
             double number => Finite(number),
             byte or sbyte or short or ushort or int or uint or long or ulong or decimal or float => Finite(Convert.ToDouble(result, CultureInfo.InvariantCulture)),
-            _ => throw Wrong($"{function.Name} gave a {result.GetType().Name}, which is no value for a formula."),
+            _ => throw Wrong(UiTexts.Fill($"{function.Name} gave a {result.GetType().Name}, which is no value for a formula.")),
         };
     }
 }

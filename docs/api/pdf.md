@@ -127,7 +127,7 @@ A place in the file.
 | Property | Type | About |
 |---|---|---|
 | `Page` | `int` | Number of the page, from 1. |
-| `Top` | `double` | Distance from the top of the page, in units of 1/96 inch. |
+| `Top` | `double` | Distance from the top of the page, in units of 1/96 inch. For a page that the file turns or cuts it is only a guess; the viewer goes to the right place. |
 
 
 ## UiPdfViewer
@@ -143,16 +143,22 @@ Shows a PDF file, with search, a table of contents, links, copying and printing.
 | `FindPreviousCommand` (static) | `RoutedCommand` |  |
 | `Fit` | `PdfFit` | Default: `PageWidth`. |
 | `FitCommand` (static) | `RoutedCommand` | Sets `UiPdfViewer.Fit` to the value in the command parameter. |
+| `GoBackCommand` (static) | `RoutedCommand` |  |
+| `GoForwardCommand` (static) | `RoutedCommand` |  |
 | `MatchCount` | `int` | How many places the search has found so far. Default: `0`. |
 | `Message` | `string` | Why the file did not open, or what the viewer waits for. |
 | `Page` | `int` | Number of the page that one reads, from 1. Setting it goes to that page. Default: `1`. |
 | `PageCount` | `int` | Default: `0`. |
+| `Rotation` | `int` | How far all pages are turned to the right: 0, 90, 180 or 270. The file and the print stay as they are. Another file starts at 0 again. Default: `0`. |
 | `SearchStatus` | `string` | Such as "3 of 17". |
 | `SearchText` | `string` | Marks this text in the pages, and goes to the first place from the current page on. |
 | `ShowBookmarks` | `bool` | Shows the table of contents, if the file has one. |
 | `ShowToolBar` | `bool` | Default: `True`. |
 | `Source` | `string?` | Path of the file. The viewer opens it in the background, and closes it when another one comes. |
 | `Status` | `PdfStatus` | Default: `Empty`. |
+| `TurnLeftCommand` (static) | `RoutedCommand` |  |
+| `TurnRightCommand` (static) | `RoutedCommand` |  |
+| `WholeWord` | `bool` | The search does not find "arm" in "alarm". |
 | `Zoom` | `double` | 1 is the true size on a screen with 96 dots per inch. Setting it turns `UiPdfViewer.Fit` off. Default: `1`. |
 
 | Method | About |
@@ -161,6 +167,8 @@ Shows a PDF file, with search, a table of contents, links, copying and printing.
 | `void FindNext()` | Goes to the next place that the search found, and from the last to the first. |
 | `void FindPrevious()` |  |
 | `Task<string> GetSelectedTextAsync()` | The text that the user selected, with an empty line between pages. A large selection takes a while. |
+| `void GoBack()` | Goes back to where one read before a click on a link or on the table of contents. |
+| `void GoForward()` |  |
 | `void GoTo(int page)` | Goes to a page. |
 | `void GoTo(PdfTarget? target)` |  |
 | `bool Print()` | Asks for a printer and the pages, and prints. The window waits until the pages are with the printer. False when the user cancels. |

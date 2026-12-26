@@ -89,10 +89,10 @@ public class UiHarmonicsChart : UiChart
     {
         get
         {
-            if (Columns == 0 || !(Whole > 0)) return "No data";
+            if (Columns == 0 || !(Whole > 0)) return UiTexts.Get("No data");
             var above = OrdersAboveLimit;
-            return $"Total distortion {ValueText(Distortion)}" + (IsTooHigh ? $", above the limit of {ValueText(DistortionLimit)}" : "")
-                + (above.Count > 0 ? ". Above their limit: " + string.Join(", ", above.Select(o => $"order {o}, {ValueText(ShareOf(o))}")) : OrderLimits.Count > 0 ? ". No order above its limit" : "");
+            return UiTexts.Fill($"Total distortion {ValueText(Distortion)}") + (IsTooHigh ? UiTexts.Fill($", above the limit of {ValueText(DistortionLimit)}") : "")
+                + (above.Count > 0 ? UiTexts.Get(". Above their limit: ") + string.Join(", ", above.Select(o => UiTexts.Fill($"order {o}, {ValueText(ShareOf(o))}"))) : OrderLimits.Count > 0 ? UiTexts.Get(". No order above its limit") : "");
         }
     }
 
@@ -106,14 +106,14 @@ public class UiHarmonicsChart : UiChart
             return;
         }
         var above = OrdersAboveLimit;
-        var total = $"Total {ValueText(Distortion)}" + (double.IsFinite(DistortionLimit) ? $", limit {ValueText(DistortionLimit)}" : "") + (above.Count > 0 ? $". {(above.Count == 1 ? "One order" : $"{above.Count} orders")} above the limit" : "");
+        var total = UiTexts.Fill($"Total {ValueText(Distortion)}") + (double.IsFinite(DistortionLimit) ? UiTexts.Fill($", limit {ValueText(DistortionLimit)}") : "") + (above.Count > 0 ? UiTexts.Fill($". {(above.Count == 1 ? UiTexts.Get("One order") : UiTexts.Fill($"{above.Count} orders"))} above the limit") : "");
         DrawState(context, IsTooHigh || above.Count > 0 ? Controls.Tone.Danger : double.IsFinite(DistortionLimit) || OrderLimits.Count > 0 ? Controls.Tone.Success : Controls.Tone.Accent, total, new Point(0, top), size.Width);
         var line = Text("0", SmallSize, SecondaryBrush).Height;
         top += line + 6;
         var shares = Enumerable.Range(2, Columns).Select(o => (Order: o, Share: ShareOf(o), Limit: LimitOf(o))).ToArray();
         var highest = shares.SelectMany(s => new[] { s.Share, s.Limit }).Where(double.IsFinite).DefaultIfEmpty(1).Max();
         if (!DrawAxes(context, new Size(size.Width, Math.Max(size.Height - line - 4, 0)), top, 0, Math.Max(highest, 0.1))) { Plot = Rect.Empty; return; }
-        var below = Text("Order", SmallSize, SecondaryBrush);
+        var below = Text(UiTexts.Get("Order"), SmallSize, SecondaryBrush);
         context.DrawText(below, new Point(Plot.Left + (Plot.Width - below.Width) / 2, size.Height - below.Height));
         DrawLimitLines(context);
 
@@ -152,10 +152,10 @@ public class UiHarmonicsChart : UiChart
         }
         DrawLimitNames(context, boxes);
         if (_pointer is not { } p || p > Columns + 1) return;
-        var rows = new List<(Brush?, string, string)> { (ShareOf(p) > LimitOf(p) ? DangerBrush : SeriesBrush(0), "Share", ValueText(ShareOf(p))) };
-        if (double.IsFinite(Amplitudes![p - 1])) rows.Add((null, "Amplitude", $"{Amplitudes[p - 1].ToString("0.###", CultureInfo.CurrentCulture)} {AmplitudeUnit}".Trim()));
-        if (double.IsFinite(LimitOf(p))) rows.Add((null, "Limit", ValueText(LimitOf(p))));
-        DrawTip(context, new Point(Plot.Left + (p - 1.5) * band, Plot.Top), $"Order {p}", rows);
+        var rows = new List<(Brush?, string, string)> { (ShareOf(p) > LimitOf(p) ? DangerBrush : SeriesBrush(0), UiTexts.Get("Share"), ValueText(ShareOf(p))) };
+        if (double.IsFinite(Amplitudes![p - 1])) rows.Add((null, UiTexts.Get("Amplitude"), $"{Amplitudes[p - 1].ToString("0.###", CultureInfo.CurrentCulture)} {AmplitudeUnit}".Trim()));
+        if (double.IsFinite(LimitOf(p))) rows.Add((null, UiTexts.Get("Limit"), ValueText(LimitOf(p))));
+        DrawTip(context, new Point(Plot.Left + (p - 1.5) * band, Plot.Top), UiTexts.Fill($"Order {p}"), rows);
     }
 
     private protected override void PointAt(Point at)

@@ -26,6 +26,7 @@ Read the guide of the area first, then search the reference for the exact member
 |---|---|---|---|
 | Adding it to an app | `getting-started.md` | | |
 | Themes, icons, standard controls | `themes.md` | `theming.md`, `controls.md` | `ControlsPage.xaml` |
+| Other languages for the built-in texts, windows that remember their place | `languages-and-windows.md` | `wpf.md`, `controls.md` | |
 | Fields and validation | `fields.md` | `controls.md` | `FieldsPage.xaml`, `EditorsPage.xaml` |
 | Pivot table, pie chart, bullet graph, treemap | `numbers.md` | `table.md`, `instruments.md` | `NumbersPage.xaml` |
 | Formulas that the user writes | `formulas.md` | `formulas.md` | `FormulasPage.xaml` |

@@ -69,8 +69,8 @@ internal sealed class RowGrip : Border
         icon.SetResourceReference(StyleProperty, "Ui.Icon");
         icon.SetResourceReference(TextBlock.ForegroundProperty, "Ui.Brush.TextMuted");
         Child = icon;
-        ToolTip = "Drag the row";
-        AutomationProperties.SetName(this, "Drag the row");
+        ToolTip = UiTexts.Get("Drag the row");
+        AutomationProperties.SetName(this, UiTexts.Get("Drag the row"));
     }
 
     private UiTable? Table

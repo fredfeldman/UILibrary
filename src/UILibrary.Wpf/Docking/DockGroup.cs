@@ -83,7 +83,7 @@ internal sealed class DockGroup : TabControl
         CanClose = SelectedPane?.CanClose == true;
         CanCollapse = Panes.All(p => p.CanCollapse);
         AutomationProperties.SetName(this, SelectedPane?.Title ?? "");
-        AutomationProperties.SetName(Splitter, $"Size of {SelectedPane?.Title}");
+        AutomationProperties.SetName(Splitter, UiTexts.Fill($"Size of {SelectedPane?.Title}"));
         if (Window.GetWindow(this) is DockWindow window) window.Title = SelectedPane?.Title ?? "";
     }
 

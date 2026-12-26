@@ -88,14 +88,14 @@ public class UiPositionIndicator : UiInstrument
     private static string Percent(double value) => $"{value.ToString("0", CultureInfo.CurrentCulture)} %";
     private string StateWords => State switch
     {
-        PositionState.InPlace => Position <= 0.5 ? "Closed" : Position >= 99.5 ? "Open" : "In place",
-        PositionState.Moving => Command > Position ? "Opening" : "Closing",
-        PositionState.Stuck => "Does not follow",
-        _ => double.IsFinite(Position) ? "No command known" : "No signal",
+        PositionState.InPlace => Position <= 0.5 ? UiTexts.Get("Closed") : Position >= 99.5 ? UiTexts.Get("Open") : UiTexts.Get("In place"),
+        PositionState.Moving => Command > Position ? UiTexts.Get("Opening") : UiTexts.Get("Closing"),
+        PositionState.Stuck => UiTexts.Get("Does not follow"),
+        _ => double.IsFinite(Position) ? UiTexts.Get("No command known") : UiTexts.Get("No signal"),
     };
     private Tone Tone => State switch { PositionState.InPlace => Tone.Success, PositionState.Moving => Tone.Accent, PositionState.Stuck => Tone.Danger, _ => Tone.Neutral };
 
-    public override string Description => (double.IsFinite(Position) ? $"{Percent(Position)} open, " : "") + StateWords + (double.IsFinite(Command) && State != PositionState.InPlace ? $", command {Percent(Command)}" : "");
+    public override string Description => (double.IsFinite(Position) ? UiTexts.Fill($"{Percent(Position)} open, ") : "") + StateWords + (double.IsFinite(Command) && State != PositionState.InPlace ? UiTexts.Fill($", command {Percent(Command)}") : "");
 
     protected override Size NaturalSize => new(230, 110);
 
@@ -123,7 +123,7 @@ public class UiPositionIndicator : UiInstrument
         context.DrawText(number, new Point(left, y));
         DrawState(context, Tone, StateWords, new Point(left, y + number.Height), size.Width - left);
         if (double.IsFinite(Command) && y + number.Height + 2 * line <= size.Height - 20)
-            context.DrawText(Text($"Command {Percent(Command)}", SmallSize, SecondaryBrush, maxWidth: size.Width - left), new Point(left, y + number.Height + line + 1));
+            context.DrawText(Text(UiTexts.Fill($"Command {Percent(Command)}"), SmallSize, SecondaryBrush, maxWidth: size.Width - left), new Point(left, y + number.Height + line + 1));
 
         // The scale, with the command as a mark above it.
         var bar = new Rect(0, Math.Max(size.Height - 9, y), size.Width, 8);

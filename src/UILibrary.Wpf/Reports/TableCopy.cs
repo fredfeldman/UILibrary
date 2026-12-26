@@ -16,7 +16,7 @@ internal static class TableCopy
     [
         DataGrid.RowHeightProperty, DataGrid.MinRowHeightProperty, DataGrid.RowStyleProperty, DataGrid.CellStyleProperty, DataGrid.ColumnHeaderStyleProperty,
         DataGrid.ColumnHeaderHeightProperty, DataGrid.GridLinesVisibilityProperty, ItemsControl.AlternationCountProperty, DataGrid.ColumnWidthProperty,
-        DataGrid.MinColumnWidthProperty, DataGrid.MaxColumnWidthProperty, UiTable.EmptyTextProperty, FrameworkElement.LanguageProperty, FrameworkElement.FlowDirectionProperty,
+        DataGrid.MinColumnWidthProperty, DataGrid.MaxColumnWidthProperty, UiTable.EmptyTextProperty, UiTable.ShowGroupSummariesProperty, FrameworkElement.LanguageProperty, FrameworkElement.FlowDirectionProperty,
     ];
 
     // State of the table on screen. The width is set by the report.

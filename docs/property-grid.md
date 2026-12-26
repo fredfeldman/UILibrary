@@ -14,26 +14,42 @@
 |---|---|
 | Numbers | `UiNumericField`, held to the `[Range]` of the property or else to its type |
 | `bool` | `UiToggleSwitch` |
-| An enum | `UiComboField`. An enum with `[Flags]` is text, such as `Read, Write` |
-| `DateTime` | `UiDateField` |
+| `bool?` | `UiComboField` with Yes, No and nothing |
+| An enum | `UiComboField`. One that can be null has a choice for nothing, unless it is `[Required]`. An enum with `[Flags]` is text, such as `Read, Write` |
+| `DateTime`, `DateOnly` | `UiDateField`. A `DateTime` keeps its time of day |
 | `TimeOnly` | `UiTimeField` |
 | `Color` | `UiColorField` |
 | Anything else | Text, through the `TypeConverter` of the type. Read only when that takes no text |
 
-The attributes `Category`, `DisplayName`, `Description`, `ReadOnly`, `Browsable` and `Range` count. The description is the tooltip of the name.
+The attributes `Category`, `DisplayName`, `Description`, `ReadOnly`, `Browsable`, `Range` and `Unit` count. The description is the tooltip of the name, and the unit stands in the field.
 
 ```csharp
 public sealed class Motor
 {
-    [Category("Electrical"), DisplayName("Power (kW)"), Range(0.1, 500)]
+    [Category("Electrical"), Unit("kW"), Range(0.1, 500)]
     public double Power { get; set; } = 7.5;
 }
 ```
 
 - A setter that throws leaves the old value, and its message shows under the editor. So does what an object says through `IDataErrorInfo`.
 - An object with `INotifyPropertyChanged` is followed. Without it, the other rows are still read again after each edit.
-- `PropertyValueChanged` comes after each edit, with the old and the new value. Use it for undo.
+- `PropertyValueChanged` comes after each edit, with the old and the new value. `Changes` has them for each object. Use it for undo.
 - `ShowCategories`, `ShowSearch` and `IsReadOnly` do what they say. Closed categories stay closed for the next object.
+
+### Several objects
+
+`SelectedObjects` takes a list, such as the selected rows of a table, and follows its changes:
+
+```xml
+<ui:UiTable x:Name="Motors" ItemsSource="{Binding Motors}" />
+<ui:UiPropertyGrid SelectedObjects="{Binding SelectedItems, ElementName=Motors}" />
+```
+
+- It shows the properties that all of the objects have, with the same name and type. A property with `[MergableProperty(false)]` is left out, such as a name that must be different in each.
+- Where the values differ, the editor is empty and says "Several values". An edit goes into all objects, or into none when one of them refuses it.
+- When the list is empty, the grid shows `SelectedObject`.
+
+### Your own editors
 
 An editor of your own goes into `Editors`, for a property name, a type or both. It binds to `Value`, `Text` or `Number` of a `UiPropertyItem`:
 

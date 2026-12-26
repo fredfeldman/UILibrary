@@ -28,7 +28,7 @@ public class UiTreeList : UiTable
     private TreeNode _root;
     private CellReader? _children;
     private Predicate<object>? _filter;
-    private (CellReader Reader, ListSortDirection Direction)? _sort;
+    private (Func<object, object?> Read, ListSortDirection Direction)? _sort;
     private string? _sortPath;
 
     static UiTreeList()
@@ -282,9 +282,9 @@ public class UiTreeList : UiTable
 
     private IEnumerable<TreeNode> Sorted(List<TreeNode> nodes)
     {
-        if (_sort is not var (reader, direction)) return nodes;
+        if (_sort is not var (read, direction)) return nodes;
         var comparer = Comparer<object?>.Create(CompareValues);
-        return direction == ListSortDirection.Ascending ? nodes.OrderBy(n => reader.Value(n.Item), comparer) : nodes.OrderByDescending(n => reader.Value(n.Item), comparer);
+        return direction == ListSortDirection.Ascending ? nodes.OrderBy(n => read(n.Item!), comparer) : nodes.OrderByDescending(n => read(n.Item!), comparer);
     }
 
     // ---- Opening and closing ----
@@ -361,7 +361,7 @@ public class UiTreeList : UiTable
     private protected override void SetSort(string path, ListSortDirection? direction)
     {
         _sortPath = path;
-        _sort = direction is { } d && !string.IsNullOrEmpty(path) ? (CellReader.At(path, Culture), d) : null;
+        _sort = direction is { } d && !string.IsNullOrEmpty(path) ? (SortKeyOf(path), d) : null;
         UpdateRows();
     }
 

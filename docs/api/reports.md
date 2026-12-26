@@ -10,6 +10,7 @@ Made from the code by `tools/ApiDocs`; do not edit. [All documentation](../READM
 | [`ReportTable`](#reporttable) | A table without a control, for lists that are not on screen. |
 | [`UiExport`](#uiexport) | Writes tables to Excel, Word and CSV files, and diagrams, plans, charts, gauges and barcodes to pictures. |
 | [`UiExportButton`](#uiexportbutton) | Saves its `UiExportButton.Target` to a file the user chooses: a table as Excel, Word or CSV, a wiring diagram as a picture or for a CAD program, and a chart, gauge or barcode as a picture. |
+| [`UiImport`](#uiimport) | Reads tables from Excel workbooks and CSV files. |
 | [`UiPageViewer`](#uipageviewer) | A DocumentViewer with the theme's look. |
 | [`UiPrintButton`](#uiprintbutton) | Prints its `UiPrintButton.Target`: a table with the rows shown, a diagram at true size, a plan or a program on as many pages as it needs, or a chart or gauge. |
 | [`UiPrintPreview`](#uiprintpreview) | Window that shows pages before they are printed, with a print button, zoom and page buttons. |
@@ -93,6 +94,19 @@ Saves its `UiExportButton.Target` to a file the user chooses: a table as Excel, 
 |---|---|---|
 | `FileName` | `string?` | The name offered, without extension. Null uses the target's title. |
 | `Target` | `FrameworkElement?` | A `UiTable`, a `UiWiringDiagram`, or a chart, gauge or `UiBarcode`. |
+
+
+## UiImport
+
+`static class UiImport`
+
+Reads tables from Excel workbooks and CSV files. `UiTable.ImportRows` puts them into a table on screen.
+
+| Method | About |
+|---|---|
+| `IReadOnlyList<ReportTable> Read(string path)` (static) | Reads a file by its extension: the visible sheets of an .xlsx or .xlsm workbook, or the one table of a text file. It may be open in Excel. A file that is damaged or of another kind gives an `InvalidDataException`. |
+| `ReportTable ReadCsv(Stream source, string name = "Table")` (static) | The rows of a CSV file as texts. The first line that is not empty has the headings. Commas, semicolons, tabs and bars are recognized as separators, and UTF-8, UTF-16 and the older encoding of the region as letters. |
+| `IReadOnlyList<ReportTable> ReadExcel(Stream source)` (static) | The visible sheets of a workbook that have something in them. The first row with a value has the headings. Values are texts, numbers as `Double`, `DateTime`, `TimeOnly` and `Boolean`. A formula gives the result that Excel saved. |
 
 
 ## UiPageViewer

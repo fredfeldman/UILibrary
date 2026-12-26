@@ -4,9 +4,9 @@
              xmlns:ui="urn:uilibrary:wpf">
   <DockPanel>
     <TextBlock DockPanel.Dock="Bottom" Margin="4,10,0,0" TextWrapping="Wrap" Foreground="{DynamicResource Ui.Brush.TextMuted}"
-               Text="Paste cells from Excel with Ctrl+V. Select wire numbers and press Ctrl+Shift+D to number them on from the first, or Ctrl+D to copy it down. Delete empties cells, Ctrl+Z takes back." />
+               Text="Paste cells from Excel with Ctrl+V. Select wire numbers and press Ctrl+Shift+D to number them on from the first, or Ctrl+D to copy it down. Ctrl++ inserts rows, Ctrl+J duplicates them, Ctrl+H finds and replaces, Ctrl+Z takes back." />
     <ui:UiTable x:Name="Wires" Title="Wire list" AutoGenerateColumns="False" CanUserAddRows="True" AllowBlockEdit="True"
-                ShowViewsButton="True" ShowFilterBuilderButton="True" ShowExportButton="True">
+                ShowViewsButton="True" ShowFilterBuilderButton="True" ShowExportButton="True" ShowImportButton="True">
       <ui:UiTable.Columns>
         <DataGridTextColumn Header="Wire" Width="110" Binding="{Binding Number}" />
         <ui:UiComboColumn x:Name="Sizes" Header="Size" Width="120" Binding="{Binding Size}" />

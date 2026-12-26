@@ -12,6 +12,7 @@
       <ui:UiCard Header="Property grid" VerticalAlignment="Top">
         <StackPanel>
           <ui:UiPropertyGrid x:Name="Properties" PropertyValueChanged="OnPropertyValueChanged" />
+          <CheckBox x:Name="Both" Content="Edit two motors at once" Margin="0,4,0,0" Click="OnBoth" />
           <TextBlock x:Name="LastEdit" Text="Change a value" Margin="0,4,0,0" Foreground="{DynamicResource Ui.Brush.TextMuted}" />
         </StackPanel>
       </ui:UiCard>

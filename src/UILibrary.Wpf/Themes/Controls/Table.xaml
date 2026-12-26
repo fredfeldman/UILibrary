@@ -248,13 +248,18 @@
           <StackPanel>
             <Border Background="{DynamicResource Ui.Brush.TableHeader}" BorderBrush="{DynamicResource Ui.Brush.BorderSubtle}" BorderThickness="0,0,0,1"
                     MinHeight="{DynamicResource Ui.RowHeight}">
-              <StackPanel Orientation="Horizontal" Margin="8,0" VerticalAlignment="Center">
-                <!-- Spacer that keeps the caption in view while the table scrolls sideways -->
-                <Border Width="{Binding HorizontalOffset, RelativeSource={RelativeSource AncestorType=table:UiTable}}" />
-                <ToggleButton x:Name="Toggle" Style="{StaticResource Ui.Disclosure}" IsChecked="True" AutomationProperties.Name="Expand group" />
-                <TextBlock Margin="6,0,8,0" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="{DynamicResource Ui.Brush.Text}" Text="{Binding Name}" />
-                <TextBlock VerticalAlignment="Center" Foreground="{DynamicResource Ui.Brush.TextMuted}" Text="{Binding ItemCount, StringFormat=N0}" />
-              </StackPanel>
+              <Grid>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                  <!-- Spacer that keeps the caption in view while the table scrolls sideways -->
+                  <Border Width="{Binding HorizontalOffset, RelativeSource={RelativeSource AncestorType=table:UiTable}}" />
+                  <StackPanel x:Name="Caption" Orientation="Horizontal">
+                    <ToggleButton x:Name="Toggle" Margin="8,0,0,0" Style="{StaticResource Ui.Disclosure}" IsChecked="True" AutomationProperties.Name="{Binding Name, StringFormat=Expand group {0}}" />
+                    <TextBlock Margin="6,0,8,0" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="{DynamicResource Ui.Brush.Text}" Text="{Binding Name}" />
+                    <TextBlock VerticalAlignment="Center" Foreground="{DynamicResource Ui.Brush.TextMuted}" Text="{Binding ItemCount, StringFormat=N0}" />
+                  </StackPanel>
+                </StackPanel>
+                <table:UiTableGroupSummaryRow CaptionWidth="{Binding ActualWidth, ElementName=Caption}" />
+              </Grid>
             </Border>
             <ItemsPresenter x:Name="Rows" />
           </StackPanel>
@@ -276,7 +281,10 @@
           <StackPanel>
             <Border Background="{DynamicResource Ui.Brush.TableHeader}" BorderBrush="{DynamicResource Ui.Brush.BorderSubtle}" BorderThickness="0,0,0,1"
                     MinHeight="{DynamicResource Ui.RowHeight}">
-              <TextBlock Margin="12,0" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="{DynamicResource Ui.Brush.Text}" Text="{Binding Name}" />
+              <Grid>
+                <TextBlock x:Name="Caption" Margin="12,0" HorizontalAlignment="Left" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="{DynamicResource Ui.Brush.Text}" Text="{Binding Name}" />
+                <table:UiTableGroupSummaryRow CaptionWidth="{Binding ActualWidth, ElementName=Caption}" />
+              </Grid>
             </Border>
             <ItemsPresenter />
           </StackPanel>
@@ -376,28 +384,55 @@
                 <RowDefinition />
                 <RowDefinition Height="Auto" />
               </Grid.RowDefinitions>
-              <Border x:Name="PART_Toolbar" Padding="12,10" BorderBrush="{DynamicResource Ui.Brush.BorderSubtle}" BorderThickness="0,0,0,1">
-                <DockPanel LastChildFill="False">
-                  <TextBlock x:Name="Title" Margin="0,0,16,0" VerticalAlignment="Center" FontWeight="SemiBold"
-                             FontSize="{DynamicResource Ui.FontSize.Title}" Text="{TemplateBinding Title}" />
-                  <Button DockPanel.Dock="Right" Style="{StaticResource Ui.Button.Icon}" Width="32" Height="32" Margin="6,0,0,0" ui:UiIcon.Glyph="{x:Static ui:Glyphs.Columns}"
-                          Command="{x:Static table:UiTable.ChooseColumnsCommand}" ToolTip="Choose columns" AutomationProperties.Name="Choose columns" />
-                  <Button x:Name="Views" DockPanel.Dock="Right" Style="{StaticResource Ui.Button.Icon}" Width="32" Height="32" Margin="6,0,0,0" ui:UiIcon.Glyph="{x:Static ui:Glyphs.List}" Visibility="Collapsed"
-                          Command="{x:Static table:UiTable.OpenViewsCommand}" ToolTip="Views" AutomationProperties.Name="Views" />
-                  <Button x:Name="Builder" DockPanel.Dock="Right" Style="{StaticResource Ui.Button.Icon}" Width="32" Height="32" Margin="6,0,0,0" ui:UiIcon.Glyph="{x:Static ui:Glyphs.Filter}" Visibility="Collapsed"
-                          Command="{x:Static table:UiTable.OpenFilterBuilderCommand}" ToolTip="Filter by rules" AutomationProperties.Name="Filter by rules" />
-                  <reports:UiExportButton x:Name="Export" DockPanel.Dock="Right" Style="{StaticResource Ui.Button.Icon}" Width="32" Height="32" Margin="6,0,0,0" Visibility="Collapsed"
-                                          Target="{Binding RelativeSource={RelativeSource TemplatedParent}}" ToolTip="Export to Excel or CSV" AutomationProperties.Name="Export" />
-                  <reports:UiPrintButton x:Name="Print" DockPanel.Dock="Right" Style="{StaticResource Ui.Button.Icon}" Width="32" Height="32" Margin="6,0,0,0" Visibility="Collapsed"
-                                         Target="{Binding RelativeSource={RelativeSource TemplatedParent}}" ToolTip="Print" AutomationProperties.Name="Print" />
-                  <ui:UiTextField x:Name="Search" DockPanel.Dock="Right" Width="210" VerticalAlignment="Center" Placeholder="Search"
-                                  AutomationProperties.Name="Search table" Icon="{x:Static ui:Glyphs.Search}" ShowClearButton="True"
-                                  Text="{Binding SearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, Delay=200, RelativeSource={RelativeSource TemplatedParent}}" />
-                  <Button x:Name="ClearFilters" DockPanel.Dock="Right" Style="{StaticResource Ui.Button.Ghost}" Margin="0,0,8,0" Visibility="Collapsed"
-                          Foreground="{DynamicResource Ui.Brush.AccentText}" Command="{x:Static table:UiTable.ClearFiltersCommand}" Content="Clear filters" />
-                  <ContentPresenter VerticalAlignment="Center" Content="{TemplateBinding ToolbarContent}" />
-                </DockPanel>
-              </Border>
+              <StackPanel>
+                <Border x:Name="PART_Toolbar" Padding="12,10" BorderBrush="{DynamicResource Ui.Brush.BorderSubtle}" BorderThickness="0,0,0,1">
+                  <DockPanel LastChildFill="False">
+                    <TextBlock x:Name="Title" Margin="0,0,16,0" VerticalAlignment="Center" FontWeight="SemiBold"
+                               FontSize="{DynamicResource Ui.FontSize.Title}" Text="{TemplateBinding Title}" />
+                    <Button DockPanel.Dock="Right" Style="{StaticResource Ui.Button.Icon}" Width="32" Height="32" Margin="6,0,0,0" ui:UiIcon.Glyph="{x:Static ui:Glyphs.Columns}"
+                            Command="{x:Static table:UiTable.ChooseColumnsCommand}" ToolTip="Choose columns" AutomationProperties.Name="Choose columns" />
+                    <Button x:Name="Views" DockPanel.Dock="Right" Style="{StaticResource Ui.Button.Icon}" Width="32" Height="32" Margin="6,0,0,0" ui:UiIcon.Glyph="{x:Static ui:Glyphs.List}" Visibility="Collapsed"
+                            Command="{x:Static table:UiTable.OpenViewsCommand}" ToolTip="Views" AutomationProperties.Name="Views" />
+                    <Button x:Name="Builder" DockPanel.Dock="Right" Style="{StaticResource Ui.Button.Icon}" Width="32" Height="32" Margin="6,0,0,0" ui:UiIcon.Glyph="{x:Static ui:Glyphs.Filter}" Visibility="Collapsed"
+                            Command="{x:Static table:UiTable.OpenFilterBuilderCommand}" ToolTip="Filter by rules" AutomationProperties.Name="Filter by rules" />
+                    <reports:UiExportButton x:Name="Export" DockPanel.Dock="Right" Style="{StaticResource Ui.Button.Icon}" Width="32" Height="32" Margin="6,0,0,0" Visibility="Collapsed"
+                                            Target="{Binding RelativeSource={RelativeSource TemplatedParent}}" ToolTip="Export to Excel or CSV" AutomationProperties.Name="Export" />
+                    <Button x:Name="Import" DockPanel.Dock="Right" Style="{StaticResource Ui.Button.Icon}" Width="32" Height="32" Margin="6,0,0,0" ui:UiIcon.Glyph="{x:Static ui:Glyphs.Import}" Visibility="Collapsed"
+                            Command="{x:Static table:UiTable.ImportCommand}" ToolTip="Import from Excel or CSV" AutomationProperties.Name="Import" />
+                    <reports:UiPrintButton x:Name="Print" DockPanel.Dock="Right" Style="{StaticResource Ui.Button.Icon}" Width="32" Height="32" Margin="6,0,0,0" Visibility="Collapsed"
+                                           Target="{Binding RelativeSource={RelativeSource TemplatedParent}}" ToolTip="Print" AutomationProperties.Name="Print" />
+                    <ui:UiTextField x:Name="Search" DockPanel.Dock="Right" Width="210" VerticalAlignment="Center" Placeholder="Search"
+                                    AutomationProperties.Name="Search table" Icon="{x:Static ui:Glyphs.Search}" ShowClearButton="True"
+                                    Text="{Binding SearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, Delay=200, RelativeSource={RelativeSource TemplatedParent}}" />
+                    <Button x:Name="ClearFilters" DockPanel.Dock="Right" Style="{StaticResource Ui.Button.Ghost}" Margin="0,0,8,0" Visibility="Collapsed"
+                            Foreground="{DynamicResource Ui.Brush.AccentText}" Command="{x:Static table:UiTable.ClearFiltersCommand}" Content="Clear filters" />
+                    <ContentPresenter VerticalAlignment="Center" Content="{TemplateBinding ToolbarContent}" />
+                  </DockPanel>
+                </Border>
+                <Border x:Name="PART_FindBar" Visibility="Collapsed" Padding="10,6" BorderBrush="{DynamicResource Ui.Brush.BorderSubtle}" BorderThickness="0,0,0,1"
+                        DataContext="{Binding Finder, RelativeSource={RelativeSource TemplatedParent}}">
+                  <WrapPanel>
+                    <ui:UiTextField x:Name="PART_FindText" Width="180" Margin="0,2,4,2" Placeholder="Find" Icon="{x:Static ui:Glyphs.Search}" AutomationProperties.Name="Find"
+                                    Text="{Binding Text, UpdateSourceTrigger=PropertyChanged, Delay=200}" />
+                    <Button Style="{StaticResource Ui.Button.Icon}" ui:UiIcon.Glyph="{x:Static ui:Glyphs.ChevronUp}" Command="{x:Static table:UiTable.FindPreviousCommand}"
+                            CommandTarget="{Binding RelativeSource={RelativeSource TemplatedParent}}" ToolTip="Previous (Shift+F3)" AutomationProperties.Name="Previous" />
+                    <Button Style="{StaticResource Ui.Button.Icon}" ui:UiIcon.Glyph="{x:Static ui:Glyphs.ChevronDown}" Command="{x:Static table:UiTable.FindNextCommand}"
+                            CommandTarget="{Binding RelativeSource={RelativeSource TemplatedParent}}" ToolTip="Next (F3)" AutomationProperties.Name="Next" />
+                    <StackPanel x:Name="ReplaceTools" Orientation="Horizontal">
+                      <ui:UiTextField Width="140" Margin="8,2,4,2" Placeholder="Replace by" AutomationProperties.Name="Replace by" Text="{Binding Replacement, UpdateSourceTrigger=PropertyChanged}" />
+                      <Button Style="{StaticResource Ui.Button.Ghost}" Content="Replace" Command="{x:Static table:UiTable.ReplaceMatchCommand}"
+                              CommandTarget="{Binding RelativeSource={RelativeSource TemplatedParent}}" />
+                      <Button Style="{StaticResource Ui.Button.Ghost}" Content="All" Command="{x:Static table:UiTable.ReplaceAllCommand}"
+                              CommandTarget="{Binding RelativeSource={RelativeSource TemplatedParent}}" AutomationProperties.Name="Replace all" />
+                    </StackPanel>
+                    <CheckBox Margin="8,0" VerticalAlignment="Center" Content="Match case" IsChecked="{Binding MatchCase}" />
+                    <CheckBox Margin="8,0" VerticalAlignment="Center" Content="Whole cell" IsChecked="{Binding WholeCell}" />
+                    <Button Style="{StaticResource Ui.Button.Icon}" ui:UiIcon.Glyph="{x:Static ui:Glyphs.Clear}" Command="{x:Static table:UiTable.CloseFinderCommand}"
+                            CommandTarget="{Binding RelativeSource={RelativeSource TemplatedParent}}" ToolTip="Close (Escape)" AutomationProperties.Name="Close the search" />
+                    <TextBlock Margin="8,0,0,0" VerticalAlignment="Center" Foreground="{DynamicResource Ui.Brush.TextSecondary}" Text="{Binding Message, Mode=OneWay}" AutomationProperties.LiveSetting="Polite" />
+                  </WrapPanel>
+                </Border>
+              </StackPanel>
               <ScrollViewer x:Name="DG_ScrollViewer" Grid.Row="1" Focusable="False" Template="{StaticResource Ui.Table.ScrollViewer}">
                 <ItemsPresenter />
               </ScrollViewer>
@@ -430,6 +465,15 @@
             </Trigger>
             <Trigger Property="ShowToolbar" Value="False">
               <Setter TargetName="PART_Toolbar" Property="Visibility" Value="Collapsed" />
+            </Trigger>
+            <DataTrigger Binding="{Binding Finder.IsOpen, RelativeSource={RelativeSource Self}}" Value="True">
+              <Setter TargetName="PART_FindBar" Property="Visibility" Value="Visible" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Finder.CanReplace, RelativeSource={RelativeSource Self}}" Value="False">
+              <Setter TargetName="ReplaceTools" Property="Visibility" Value="Collapsed" />
+            </DataTrigger>
+            <Trigger Property="ShowImportButton" Value="True">
+              <Setter TargetName="Import" Property="Visibility" Value="Visible" />
             </Trigger>
             <Trigger Property="ShowPrintButton" Value="True">
               <Setter TargetName="Print" Property="Visibility" Value="Visible" />

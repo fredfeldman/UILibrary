@@ -52,8 +52,7 @@ internal sealed class WordTable
         if (rows.Count == 0) rows.Add(new(WordRowKind.Data, [table.EmptyText ?? ""]));
 
         table.RefreshSummaries();
-        var totals = columns.Select(c => table.Summaries.FirstOrDefault(s => s.Column == c.Column)).ToArray();
-        if (totals.Any(t => t is not null)) rows.Add(new(WordRowKind.Total, [.. totals.Select(t => t?.Text ?? "")], 0, [.. totals.Select(t => t?.Caption ?? "")]));
+        AddTotals(table.Summaries);
         return new WordTable
         {
             Title = table.Title, Headers = [.. columns.Select(c => TableData.TitleOf(c.Column))], ShowHeaders = table.HeadersVisibility.HasFlag(DataGridHeadersVisibility.Column),
@@ -73,7 +72,14 @@ internal sealed class WordTable
                 }
                 rows.Add(new(WordRowKind.Group, [Show(group.Name, null, culture)], level));
                 AddGroups(group.Items, level + 1);
+                AddTotals(table.SummariesOf(group));
             }
+        }
+
+        void AddTotals(IReadOnlyList<SummaryCell> cells)
+        {
+            var totals = columns.Select(c => cells.FirstOrDefault(s => s.Column == c.Column)).ToArray();
+            if (totals.Any(t => t is not null)) rows.Add(new(WordRowKind.Total, [.. totals.Select(t => t?.Text ?? "")], 0, [.. totals.Select(t => t?.Caption ?? "")]));
         }
 
         void AddRow(object row)

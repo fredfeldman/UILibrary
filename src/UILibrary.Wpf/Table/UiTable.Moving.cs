@@ -22,7 +22,7 @@ public partial class UiTable
     // A tree has its rows in several lists, which only the app knows.
     private protected virtual bool HasMovableRows => SourceList is not null;
 
-    private string? WhyNoMove => Items.SortDescriptions.Count > 0 ? "Clear the sorting to move rows" : Items.GroupDescriptions.Count > 0 ? "Clear the groups to move rows" : null;
+    private string? WhyNoMove => CurrentSorts.Count > 0 ? "Clear the sorting to move rows" : Items.GroupDescriptions.Count > 0 ? "Clear the groups to move rows" : null;
 
     /// <summary>Moves rows in the source, as one step of undo.</summary>
     /// <param name="rows">In the order that they get.</param>

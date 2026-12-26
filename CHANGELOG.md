@@ -24,6 +24,21 @@ Added to projects and the mounting plate:
 - The parts list has accessories, which are new in `PartInfo`, and the rails and ducts of the mounting plate by length. It also has a column for the place.
 - Ducts can be vertical, and rails and ducts get longer or shorter by dragging an end.
 
+Added to tables, with more in [the guide](docs/table-editing.md):
+
+- Insert, duplicate and delete rows, with undo. Ctrl++, Ctrl+J and Ctrl+-, or the right-click menu.
+- Find and replace, with Ctrl+F and Ctrl+H.
+- Import from Excel and CSV files, with `ShowImportButton`, `ImportFile` and `UiImport`.
+- Totals in the heading of each group, with `ShowGroupSummaries`.
+- Numbers in a text count when sorting, so W2 comes before W10. `Items.SortDescriptions` is empty now, except with a `DataTable`; an app that reads it takes the `SortDirection` of the columns.
+
+Added to the property grid, and all but the first to the data form too:
+
+- `SelectedObjects` edits several objects at once.
+- `[Unit("mm")]` on a property shows the unit in its field.
+- An enum or a `bool` that can be null has a choice for nothing.
+- `DateOnly` has a date field, and a property whose getter throws shows the message in its row.
+
 Fixed, where something wrong was stored or shown without a word:
 
 - A new device on a drawing could get the id of a deleted one, and with it its part number, rated current, comments and place on the mounting plate. Ids are no longer used again, for sheets too.
@@ -33,6 +48,8 @@ Fixed, where something wrong was stored or shown without a word:
 - A wire that goes on at an off-page reference could have another size, color or circuit on each sheet, and the wire list showed one of them. The list shows both now, and the checks give a warning.
   What only one half says goes for the whole wire.
 - Applying a column filter dropped values that the filter of another column was hiding.
+- The date field of the property grid and the data form set the time of a `DateTime` to midnight.
+- A column of choices was sorted by the hidden key instead of the text on show.
 - A `UiScope` could stop the app for many seconds when an input had nothing but a little noise around the trigger level.
 
 ## 0.10.0

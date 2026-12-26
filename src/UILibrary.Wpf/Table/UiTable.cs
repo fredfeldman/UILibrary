@@ -67,6 +67,9 @@ public partial class UiTable : DataGrid
         CommandBindings.Add(new CommandBinding(OpenFilterBuilderCommand, (_, _) => OpenFilterBuilder(), (_, e) => e.CanExecute = Items.CanFilter));
         CommandBindings.Add(new CommandBinding(OpenViewsCommand, (_, e) => OpenViews(e.OriginalSource as UIElement)));
         InitializeEditing();
+        Finder = new TableFinder(this);
+        InitializeFinding();
+        CommandBindings.Add(new CommandBinding(ImportCommand, (_, _) => Import(), (_, e) => e.CanExecute = CanImportRows));
         Formats.CollectionChanged += (_, _) => RefreshFormats();
         Columns.CollectionChanged += OnColumnsChanged;
         Loaded += (_, _) => { UpdateFilterableColumns(); KeepStart(); QueueRefresh(); };
@@ -102,6 +105,8 @@ public partial class UiTable : DataGrid
         nameof(AllowGrouping), typeof(bool), typeof(UiTable), new PropertyMetadata(true));
     public static readonly DependencyProperty GroupByProperty = DependencyProperty.Register(
         nameof(GroupBy), typeof(string), typeof(UiTable), new PropertyMetadata(null, (d, _) => ((UiTable)d).ApplyGrouping()));
+    public static readonly DependencyProperty ShowGroupSummariesProperty = DependencyProperty.Register(
+        nameof(ShowGroupSummaries), typeof(bool), typeof(UiTable), new PropertyMetadata(false, (d, _) => ((UiTable)d).SummariesChanged?.Invoke()));
 
     private static readonly DependencyPropertyKey IsFilteredKey = DependencyProperty.RegisterReadOnly(
         nameof(IsFiltered), typeof(bool), typeof(UiTable), new PropertyMetadata(false));
@@ -145,6 +150,8 @@ public partial class UiTable : DataGrid
     public bool AllowGrouping { get => (bool)GetValue(AllowGroupingProperty); set => SetValue(AllowGroupingProperty, value); }
     /// <summary>Property path to group by, or several separated by commas.</summary>
     public string? GroupBy { get => (string?)GetValue(GroupByProperty); set => SetValue(GroupByProperty, value); }
+    /// <summary>Shows the totals of the columns with a <c>UiColumn.Summary</c> in the heading of each group too.</summary>
+    public bool ShowGroupSummaries { get => (bool)GetValue(ShowGroupSummariesProperty); set => SetValue(ShowGroupSummariesProperty, value); }
     /// <summary>True while a search or a column filter is active.</summary>
     public bool IsFiltered => (bool)GetValue(IsFilteredProperty);
     public string StatusText => (string)GetValue(StatusTextProperty);
@@ -169,14 +176,8 @@ public partial class UiTable : DataGrid
     private protected virtual string? StatusNote => null;
     private protected virtual void AddHeaderMenuItems(Action<string, bool, Action> add) { }
 
-    private protected virtual void SetSort(string path, ListSortDirection? direction)
-    {
-        using (Items.DeferRefresh())
-        {
-            Items.SortDescriptions.Clear();
-            if (direction is { } d) Items.SortDescriptions.Add(new SortDescription(path, d));
-        }
-    }
+    private protected virtual void SetSort(string path, ListSortDirection? direction) =>
+        SetSorts(direction is { } d ? [new TableLayout.Sort(path, d == ListSortDirection.Descending)] : []);
 
     private protected virtual (int Shown, int Total) CountRows()
     {
@@ -220,7 +221,7 @@ public partial class UiTable : DataGrid
             .Select(row => (Value: reader.Value(row), Text: reader.Text(row)))
             .GroupBy(cell => cell.Text)
             .Select(group => (group.First().Value, Text: group.Key, Count: group.Count()))
-            .OrderBy(cell => cell.Value, Comparer<object?>.Create(CompareValues))
+            .OrderBy(cell => reader.HasOwnText && cell.Value is not Enum ? cell.Text : cell.Value, Comparer<object?>.Create(CompareValues))
             .Select(cell => new FilterValue(cell.Text, cell.Count, active?.Contains(cell.Text) ?? true))
             .ToList();
     }
@@ -232,14 +233,6 @@ public partial class UiTable : DataGrid
         var hidden = AllRows.Where(row => row != CollectionView.NewItemPlaceholder && !others(row)).Select(reader.Text).ToHashSet();
         hidden.ExceptWith(AllRows.Where(row => row != CollectionView.NewItemPlaceholder && others(row)).Select(reader.Text));
         return hidden.ToDictionary(text => text, active.Contains);
-    }
-
-    private protected static int CompareValues(object? a, object? b)
-    {
-        if (a is null || b is null) return (a is null ? 0 : 1) - (b is null ? 0 : 1);
-        return a is IComparable comparable && a.GetType() == b.GetType()
-            ? comparable.CompareTo(b)
-            : string.Compare(a.ToString(), b.ToString(), StringComparison.CurrentCulture);
     }
 
     private Predicate<object>? BuildFilter(DataGridColumn? except = null)
@@ -333,6 +326,8 @@ public partial class UiTable : DataGrid
             Items.GroupDescriptions.Clear();
             foreach (var path in GroupPaths) Items.GroupDescriptions.Add(new PropertyGroupDescription(path));
         }
+        // The order of the rows has the groups in it.
+        if (SortableView?.CustomSort is RowOrder order) SetSorts(order.Sorts);
     }
 
     protected override void OnContextMenuOpening(ContextMenuEventArgs e)
@@ -361,7 +356,7 @@ public partial class UiTable : DataGrid
         var canSort = CanUserSortColumns && column.CanUserSort && !string.IsNullOrEmpty(path) && Items.CanSort;
         Add("Sort ascending", canSort, () => SortBy(column, ListSortDirection.Ascending));
         Add("Sort descending", canSort, () => SortBy(column, ListSortDirection.Descending));
-        Add("Clear sort", Items.SortDescriptions.Count > 0 || Columns.Any(c => c.SortDirection is not null), () => SortBy(column, null));
+        Add("Clear sort", CurrentSorts.Count > 0 || Columns.Any(c => c.SortDirection is not null), () => SortBy(column, null));
         if (AllowGrouping && CanGroupRows)
         {
             menu.Items.Add(new Separator());
@@ -442,13 +437,18 @@ public partial class UiTable : DataGrid
         if (HasFormats)
             foreach (var row in _liveRows) ShowFormat(row);
         UpdateStatus();
+        Finder.OnTableChanged();
         _refreshCost = Stopwatch.GetElapsedTime(started);
         _refreshedAt = Stopwatch.GetTimestamp();
     }
 
     private protected virtual List<SummaryCell> MakeSummaries()
     {
-        List<object> rows = Columns.Any(c => UiColumn.GetSummary(c) != SummaryKind.None) ? RowsToSummarize : [];
+        return SummarizeRows(Columns.Any(c => UiColumn.GetSummary(c) != SummaryKind.None) ? RowsToSummarize : []);
+    }
+
+    private List<SummaryCell> SummarizeRows(List<object> rows)
+    {
         var cells = new List<SummaryCell>();
         foreach (var column in Columns)
         {
@@ -457,6 +457,26 @@ public partial class UiTable : DataGrid
                 cells.Add(new SummaryCell(column, Caption(kind), Summarize(kind, rows, reader, UiColumn.GetSummaryFormat(column))));
         }
         return cells;
+    }
+
+    /// <summary>
+    /// The totals of a group. On paper a group can go on over several pages, so there they come from the table on screen.
+    /// </summary>
+    internal List<SummaryCell> SummariesOf(CollectionViewGroup group)
+    {
+        if (!ShowGroupSummaries) return [];
+        var rows = RowsIn(group);
+        if (FormatSource is { } source)
+        {
+            if (PathTo(Items.Groups, group) is not { } path) return [];
+            CollectionViewGroup? whole = null;
+            foreach (var step in path) whole = (whole?.Items ?? source.Items.Groups)?.OfType<CollectionViewGroup>().FirstOrDefault(g => Equals(g.Name, step.Name));
+            if (whole is not null) rows = RowsIn(whole);
+        }
+        return SummarizeRows(rows);
+
+        static List<object> RowsIn(CollectionViewGroup group) =>
+            [.. group.Items.SelectMany(i => i is CollectionViewGroup inner ? RowsIn(inner) : i == CollectionView.NewItemPlaceholder ? [] : (IEnumerable<object>)[i])];
     }
 
     private void UpdateStatus()
@@ -545,6 +565,7 @@ public partial class UiTable : DataGrid
         _filterPanel = GetTemplateChild("PART_FilterPanel") as UiTableFilterPanel;
         if (_filterPanel is not null) _filterPanel.Applied += OnFilterApplied;
         AttachViewPopup();
+        HookFindBar();
         _builderPopup = GetTemplateChild("PART_BuilderPopup") as Popup;
         if (_builder is not null) _builder.Applied -= OnBuilderApplied;
         _builder = GetTemplateChild("PART_Builder") as UiFilterBuilder;
@@ -670,7 +691,7 @@ public partial class UiTable : DataGrid
     {
         for (var node = source as DependencyObject; node is not null && node != this; node = ParentOf(node))
             // What is in the details of a row has keys, commands and menus of its own.
-            if (node is DataGridDetailsPresenter || node == _toolbar || node == _filterPanel || node == _builder || node == _viewPopup) return true;
+            if (node is DataGridDetailsPresenter || node == _toolbar || node == _findBar || node == _filterPanel || node == _builder || node == _viewPopup) return true;
         return false;
     }
 

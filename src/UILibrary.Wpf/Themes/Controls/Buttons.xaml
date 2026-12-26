@@ -226,6 +226,10 @@
               <Setter TargetName="Knob" Property="Fill" Value="{DynamicResource Ui.Brush.OnAccent}" />
               <Setter TargetName="Knob" Property="HorizontalAlignment" Value="Right" />
             </Trigger>
+            <!-- Neither on nor off, such as for several objects that differ -->
+            <Trigger Property="IsChecked" Value="{x:Null}">
+              <Setter TargetName="Knob" Property="HorizontalAlignment" Value="Center" />
+            </Trigger>
             <Trigger Property="IsEnabled" Value="False">
               <Setter TargetName="Root" Property="Opacity" Value="0.4" />
             </Trigger>

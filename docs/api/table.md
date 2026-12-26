@@ -24,7 +24,9 @@ Made from the code by `tools/ApiDocs`; do not edit. [All documentation](../READM
 | [`SummaryKind`](#summarykind) |  |
 | [`TableEditKind`](#tableeditkind) | What changed the cells of a `UiTable`. |
 | [`TableEditResult`](#tableeditresult) | What an edit of a `UiTable` did, and what it could not do. |
+| [`TableFinder`](#tablefinder) | Finds and replaces texts in the rows and columns that a `UiTable` shows. |
 | [`TableFormat`](#tableformat) | Colors cells or rows of a `UiTable` that meet a condition, such as a wire without a number. |
+| [`TableMatch`](#tablematch) | A cell that a `TableFinder` found. |
 | [`UiBarcodeColumn`](#uibarcodecolumn) | Read-only column that shows the value as a `UiBarcode`. |
 | [`UiButtonColumn`](#uibuttoncolumn) | Column with a button in each row, for a click or Space. |
 | [`UiChangeColumn`](#uichangecolumn) | Column of a `UiCompareTable` that says in words what happened to the row. |
@@ -49,6 +51,7 @@ Made from the code by `tools/ApiDocs`; do not edit. [All documentation](../READM
 | [`UiTable`](#uitable) | Data table: a DataGrid with a toolbar, search, per-column filters, grouping, a summary row and a status footer. |
 | [`UiTableBandRow`](#uitablebandrow) | Headings over neighboring columns with the same `UiColumn.Band`. |
 | [`UiTableFilterPanel`](#uitablefilterpanel) | Contents of the column filter drop-down: a condition, and a searchable checklist of the column's values. |
+| [`UiTableGroupSummaryRow`](#uitablegroupsummaryrow) | The totals of a group of a `UiTable`, in its heading. |
 | [`UiTableStrip`](#uitablestrip) | A row in the template of a `UiTable` whose parts line up with its columns. |
 | [`UiTableSummaryRow`](#uitablesummaryrow) | Summary cells lined up with the columns of the UiTable whose template contains this element. |
 | [`UiToggleColumn`](#uitogglecolumn) | Column with a switch for a yes or no. |
@@ -362,6 +365,10 @@ What changed the cells of a `UiTable`.
 | `MoveRows` |  |
 | `Undo` |  |
 | `Redo` |  |
+| `InsertRows` |  |
+| `DuplicateRows` |  |
+| `Replace` |  |
+| `Import` |  |
 
 
 ## TableEditResult
@@ -379,6 +386,37 @@ What an edit of a `UiTable` did, and what it could not do.
 | `MovedRows` | `IReadOnlyList<object>` |  |
 | `Rejected` | `IReadOnlyList<RejectedCell>` |  |
 | `RemovedRows` | `IReadOnlyList<object>` |  |
+| `UnknownHeaders` | `IReadOnlyList<string>` | Headings of an import for which the table has no column. |
+
+
+## TableFinder
+
+`sealed class TableFinder`
+
+Finds and replaces texts in the rows and columns that a `UiTable` shows. The bar above the table shows it.
+
+| Property | Type | About |
+|---|---|---|
+| `CanReplace` | `bool` | Whether the table lets the user replace: it needs AllowBlockEdit, which has undo. |
+| `Current` | `TableMatch?` | The match that is selected in the table. |
+| `IsOpen` | `bool` | Whether the bar shows. |
+| `MatchCase` | `bool` |  |
+| `Matches` | `IReadOnlyList<TableMatch>` | Row by row, in the order of the columns. |
+| `Message` | `string` | What the last search or replacement did, such as "2 of 5". |
+| `Replacement` | `string` |  |
+| `Text` | `string` | What to look for, in the texts as the cells show them. Setting it goes to the first match. |
+| `WholeCell` | `bool` | Finds only cells that have nothing but the text. |
+
+| Method | About |
+|---|---|
+| `void FindNext()` |  |
+| `void FindPrevious()` |  |
+| `void Replace()` | Replaces the text in the selected match, and goes to the next one. |
+| `TableEditResult ReplaceAll()` | Replaces the text in every match, as one step of undo. |
+
+| Event | About |
+|---|---|
+| `PropertyChanged` |  |
 
 
 ## TableFormat
@@ -405,6 +443,22 @@ Colors cells or rows of a `UiTable` that meet a condition, such as a wire withou
 |---|---|---|
 | `TableFormat.AppliedTone` | `Tone` | Set by the table on cells and rows, for the style. |
 | `TableFormat.IsRowSelected` | `bool` | Set by the style of the rows for the cells in them. Unlike a binding to the row, it also holds for a cell whose column is just being removed. |
+
+
+## TableMatch
+
+`sealed record TableMatch`
+
+A cell that a `TableFinder` found.
+
+| Constructor | About |
+|---|---|
+| `TableMatch(object Row, DataGridColumn Column)` | A cell that a `TableFinder` found. |
+
+| Property | Type | About |
+|---|---|---|
+| `Column` | `DataGridColumn` |  |
+| `Row` | `object` |  |
 
 
 ## UiBarcodeColumn
@@ -739,12 +793,18 @@ Filtering and grouping act on the source's collection view, like DataGrid sortin
 | `AllowBlockEdit` | `bool` | Lets the user work as in a spreadsheet: paste, fill, clear and undo. Selects cells instead of rows, unless SelectionUnit says otherwise. |
 | `AllowFiltering` | `bool` | Default: `True`. |
 | `AllowGrouping` | `bool` | Default: `True`. |
+| `AllowInsertRows` | `bool` | Lets the user insert and duplicate rows without the empty row at the end that CanUserAddRows shows. With CanUserAddRows they can do it anyway. |
+| `CanDeleteRows` | `bool` | Whether `UiTable.DeleteRows` can delete rows now. |
 | `CanEditCell` | `Func<object, DataGridColumn, bool>?` | Says whether a cell may be edited, by its row and column, for tables where that differs by row. Null allows all. |
+| `CanImportRows` | `bool` | Whether `UiTable.ImportRows` can add rows now. It needs a list that takes new rows, and does not ask for CanUserAddRows. |
+| `CanInsertRows` | `bool` | Whether `UiTable.InsertRows` and `UiTable.DuplicateRows` can add rows now. A tree list cannot, because only the app knows where its rows belong. |
 | `CanMoveRows` | `bool` | Whether rows can go to another place now: the table is not read-only, has no sorting and no groups, and its source is a list that tells of changes, such as an ObservableCollection. |
 | `CanRedo` | `bool` |  |
 | `CanUndo` | `bool` |  |
+| `CopyRow` | `Func<object, object>?` | Makes the copy of a row for `UiTable.DuplicateRows`. Without it, a new row gets the values of the columns that are not read-only, and nothing that no column shows. |
 | `CurrentView` | `string?` | The view that was last shown or saved. The user may have changed the table since. Null for none. |
 | `EmptyText` | `string` | Default: `"No rows to show"`. |
+| `Finder` | `TableFinder` | Finds and replaces texts in the table. With `UiTable.AllowBlockEdit`, Ctrl+F and Ctrl+H open its bar. |
 | `Formats` | `ObservableCollection<TableFormat>` | Colors for cells and rows that meet a condition. After changing one that is in here, call `UiTable.RefreshFormats`. |
 | `GroupBy` | `string?` | Property path to group by, or several separated by commas. |
 | `HasSummaries` | `bool` |  |
@@ -755,6 +815,8 @@ Filtering and grouping act on the source's collection view, like DataGrid sortin
 | `ShowExportButton` | `bool` | Shows a `UiExportButton` in the toolbar. |
 | `ShowFilterBuilderButton` | `bool` | Shows a button in the toolbar that opens a `UiFilterBuilder`. |
 | `ShowFooter` | `bool` | Default: `True`. |
+| `ShowGroupSummaries` | `bool` | Shows the totals of the columns with a `UiColumn.Summary` in the heading of each group too. |
+| `ShowImportButton` | `bool` | Shows a button in the toolbar that adds the rows of an Excel or CSV file. |
 | `ShowPrintButton` | `bool` | Shows a `UiPrintButton` in the toolbar. Its Printing event bubbles to here. |
 | `ShowToolbar` | `bool` | Default: `True`. |
 | `ShowViewsButton` | `bool` | Shows a button in the toolbar with the views, where the user can save, show and delete them. Keep them with `UiTable.SaveLayout`. |
@@ -771,15 +833,22 @@ Filtering and grouping act on the source's collection view, like DataGrid sortin
 | `void ClearUndo()` | Forgets all steps, for example after the app has loaded other values into the same rows. |
 | `void CloseAllDetails()` |  |
 | `void CloseDetails(object row)` |  |
+| `void CloseFinder()` |  |
+| `TableEditResult DeleteRows()` | Deletes the rows that are selected or have a selected cell. |
 | `bool DeleteView(string name)` | Forgets a view. The table stays as it is. False when there is no such view. |
+| `TableEditResult DuplicateRows()` | Puts copies of the selected rows below the last of them. |
 | `TableEditResult FillDown()` | Copies the first of the selected cells in each column into the others. With one row selected, copies the row above. |
 | `TableEditResult FillSeries(decimal? step = null)` | Continues each column of the selection from its first cell: W101 becomes W102, W103 and so on. Numbers and dates count too, other values repeat. When cells at the start are filled and the rest is empty, it continues the filled ones and takes the step from the last two. |
 | `FilterCondition? GetColumnCondition(DataGridColumn column)` | The condition of a column, or null. |
 | `bool HasOpenDetails(object row)` | Whether `UiTable.OpenDetails` or the arrow of a `UiDetailsColumn` opened a row. |
+| `TableEditResult ImportFile(string path)` | Adds the rows of a file at the end, as `UiTable.ImportRows`. Of a workbook with several sheets it takes the one whose headings suit the columns best. |
+| `TableEditResult ImportRows(ReportTable data, IReadOnlyDictionary<string, DataGridColumn>? columns = null)` | Adds rows at the end, as one step of undo. A heading belongs to the column with the same heading, the same band and heading as in "From: Device", or the same id. An empty cell leaves what a new row starts with, and so does a value that does not fit. Nothing happens when no heading has a column. |
+| `TableEditResult InsertRows(int count = 1, bool below = false)` | Inserts empty rows next to the selected ones, or at the end when nothing is selected. A source that does not tell of changes, such as a DataTable, gets them at the end. |
 | `void LoadLayout(string json)` | Brings back what `UiTable.SaveLayout` gave. A column that the text does not have stays at its place, and one that the table does not have is left out. Can come before the rows, and before generated columns. |
 | `TableEditResult MoveRows(IEnumerable<object> rows, object? before)` | Moves rows in the source, as one step of undo. |
 | `void OpenAllDetails()` | Opens every row that has details, before filters. |
 | `void OpenDetails(object row)` | Shows the RowDetailsTemplate below a row, until it is closed again. Does not need a `UiDetailsColumn`. |
+| `void OpenFinder()` | Opens the bar to find and replace, also in a table without `UiTable.AllowBlockEdit`. That one only finds. |
 | `TableEditResult Paste()` | Pastes the text on the clipboard, as Ctrl+V does. |
 | `TableEditResult PasteText(string text)` | Writes lines of text with tabs between the cells, as spreadsheets copy them, from the first selected cell on. One value goes into every selected cell, and a block repeats to fill a selection that is a multiple of it. Lines past the last row become new rows when CanUserAddRows is on. Read-only cells are passed over. |
 | `TableEditResult Redo()` | Does again what `UiTable.Undo` took back. |
@@ -809,7 +878,16 @@ Filtering and grouping act on the source's collection view, like DataGrid sortin
 | `OpenFilterBuilderCommand` | Opens the `UiFilterBuilder` of the table. |
 | `FillDownCommand` | Copies the first of the selected cells in each column into those below it. With one row selected, copies the row above. Ctrl+D. |
 | `FillSeriesCommand` | Continues the first of the selected cells in each column, as in W101, W102, W103. Ctrl+Shift+D. |
+| `FindNextCommand` |  |
+| `FindPreviousCommand` |  |
+| `ReplaceMatchCommand` |  |
+| `ReplaceAllCommand` |  |
+| `CloseFinderCommand` |  |
+| `ImportCommand` | Asks for a file and adds its rows. |
 | `OpenViewsCommand` | Opens the menu with the views of the table. |
+| `InsertRowsCommand` | Puts empty rows above the selected ones, as many as are selected. Ctrl and plus. |
+| `DuplicateRowsCommand` | Puts copies of the selected rows below them. Ctrl+J. |
+| `DeleteRowsCommand` | Deletes the rows that are selected or have a selected cell. Ctrl and minus. |
 
 
 ## UiTableBandRow
@@ -830,6 +908,17 @@ Contents of the column filter drop-down: a condition, and a searchable checklist
 | `AllSelected` | `bool?` | Default: `True`. |
 | `SearchText` | `string` |  |
 | `ValuesView` | `ICollectionView?` |  |
+
+
+## UiTableGroupSummaryRow
+
+`class UiTableGroupSummaryRow : UiTableSummaryRow`
+
+The totals of a group of a `UiTable`, in its heading. For a group style of your own: its data context is the group.
+
+| Property | Type | About |
+|---|---|---|
+| `CaptionWidth` | `double` | Width of the name of the group at the left, which the totals leave free. Default: `0`. |
 
 
 ## UiTableStrip

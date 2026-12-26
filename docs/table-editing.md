@@ -26,6 +26,10 @@ It selects cells instead of rows. With `SelectionUnit="FullRow"` set after it, r
 | Ctrl+D | Copies the first selected cell of each column into those below it. With one row selected, copies the row above |
 | Ctrl+Shift+D | Numbers on from the first selected cell |
 | Delete, Ctrl+X | Empties the selected cells. With whole rows selected, Delete removes them if `CanUserDeleteRows` is on |
+| Ctrl++ | Inserts empty rows above the selected ones, as many as are selected |
+| Ctrl+J | Puts copies of the selected rows below them |
+| Ctrl+- | Deletes the rows that are selected or have a selected cell |
+| Ctrl+F, Ctrl+H | Opens the bar to [find and replace](#find-and-replace). F3 and Shift+F3 go to the next and the previous match |
 | Alt+Up, Alt+Down | In a cell with a grip: [moves the row](table-rows.md#move-rows) |
 | Ctrl+Z, Ctrl+Y | Undo and redo, up to 100 steps |
 
@@ -35,6 +39,46 @@ A series continues the last number in a text, and keeps its zeros: W101, W102 or
 last two filled ones give the step, so W101, W103 goes on with W105. If all are filled, they are numbered again from the first.
 
 Pasted lines past the last row become new rows when `CanUserAddRows` is on.
+
+## Insert and duplicate rows
+
+Rows can be inserted and duplicated when `CanUserAddRows` or `AllowInsertRows` is on, and deleted when `CanUserDeleteRows` is on. `AllowInsertRows` does without the empty row at the end:
+
+```xml
+<ui:UiTable ItemsSource="{Binding Wires}" AllowBlockEdit="True" CanUserAddRows="False" AllowInsertRows="True" />
+```
+
+- The rows need a list that tells of changes, such as an `ObservableCollection`. Their type needs a constructor without parameters, or the app makes the row in the `AddingNewItem` event.
+- In a sorted table a new row stays where the user put it until the next sorting. In a group it gets the values of that group.
+- A copy has the values of the columns that are not read-only. For the rest, set `CopyRow`: `table.CopyRow = row => ((Wire)row).Clone();`
+- A [tree list](tree-list.md) cannot insert rows, because only the app knows where they belong.
+
+## Find and replace
+
+The bar finds texts as the cells show them, in the rows and columns on show. Replacing follows the rules below for edits, and **Replace all** is one step of undo.
+
+A table without `AllowBlockEdit` only finds, and opens the bar from code:
+
+```csharp
+ordersTable.OpenFinder();
+wiresTable.Finder.Text = "BK";                                   // goes to the first match
+wiresTable.Finder.Replacement = "BN";
+TableEditResult replaced = wiresTable.Finder.ReplaceAll();
+```
+
+## Import from Excel and CSV
+
+`ShowImportButton="True"` puts a button into the toolbar that adds the rows of a file at the end. It works without `AllowBlockEdit` too, but only with it the user can undo.
+
+```csharp
+TableEditResult added = wiresTable.ImportFile("wires.xlsx");     // added.UnknownHeaders has the headings without a column
+```
+
+- The first row that is not empty has the headings. A heading finds the column with the same heading, with the same band and heading such as `From: Device`, or with the same `UiColumn.Id`.
+- For other headings, read the file with `UiImport.Read` and tell `ImportRows` which column each one means.
+- Of a workbook, it takes the sheet whose headings suit the table best.
+- A value that does not fit is left out, and the new row keeps what it starts with. A message tells about those and about unknown headings.
+- It reads `.xlsx`, `.xlsm`, `.csv`, `.tsv` and `.txt`. Older `.xls` files have to be saved as `.xlsx` first.
 
 ## What an edit respects
 

@@ -57,26 +57,26 @@ internal static partial class CellSeries
 /// <summary>Reads the text that spreadsheets put on the clipboard: tabs between cells, and quotes around cells with tabs, quotes or line breaks in them.</summary>
 internal static class ClipboardTable
 {
-    public static List<List<string>> Parse(string text)
+    public static List<List<string>> Parse(string text, char separator = '\t')
     {
         var rows = new List<List<string>>();
         if (text.Length == 0) return rows;
         var row = new List<string>();
         for (var i = 0; ;)
         {
-            if (i < text.Length && text[i] == '"' && Quoted(text, i) is var (content, after))
+            if (i < text.Length && text[i] == '"' && Quoted(text, i, separator) is var (content, after))
             {
                 row.Add(content);
                 i = after;
             }
             else
             {
-                var end = text.IndexOfAny(['\t', '\r', '\n'], i);
+                var end = text.IndexOfAny([separator, '\r', '\n'], i);
                 if (end < 0) end = text.Length;
                 row.Add(text[i..end]);
                 i = end;
             }
-            if (i < text.Length && text[i] == '\t')
+            if (i < text.Length && text[i] == separator)
             {
                 i++;
                 continue;
@@ -90,14 +90,14 @@ internal static class ClipboardTable
     }
 
     /// <summary>A quoted cell and where it ends. Null for a cell that only starts with a quote, such as an inch mark: those come without quotes around them.</summary>
-    private static (string Content, int End)? Quoted(string text, int start)
+    private static (string Content, int End)? Quoted(string text, int start, char separator)
     {
         var content = new StringBuilder();
         for (var i = start + 1; i < text.Length; i++)
         {
             if (text[i] != '"') content.Append(text[i]);
             else if (i + 1 < text.Length && text[i + 1] == '"') content.Append(text[i++]);
-            else return i + 1 == text.Length || text[i + 1] is '\t' or '\r' or '\n' ? (content.ToString(), i + 1) : null;
+            else return i + 1 == text.Length || text[i + 1] == separator || text[i + 1] is '\r' or '\n' ? (content.ToString(), i + 1) : null;
         }
         return null;
     }

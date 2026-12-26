@@ -6,7 +6,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <!-- One version for the library and its packages. CHANGELOG.md has a part for each. -->
-    <Version>0.12.0</Version>
+    <Version>0.13.0</Version>
     <Authors>fredfeldman</Authors>
     <Copyright>Copyright (C) 2026 fredfeldman</Copyright>
     <PackageLicenseExpression>GPL-3.0-or-later</PackageLicenseExpression>

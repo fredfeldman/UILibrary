@@ -2,7 +2,9 @@
 
 This repository starts with version 0.4.0. Earlier versions are not in it.
 
-## Unreleased
+## 0.13.0
+
+Three instruments for quality and energy: is a process steady, does it keep what is wanted, and what was used on each day of a year.
 
 [Control charts, histograms and the energy calendar](docs/quality-and-energy.md):
 
@@ -14,7 +16,7 @@ Fixed:
 
 - `UiLoopTuning` without a `Unit` said "Gain 1 %" for a gain of 1 per %.
 
-Nothing to change in apps.
+Apps have nothing to change. An app with its own language files finds the new texts in [the list for translators](docs/texts.txt).
 
 ## 0.12.0
 

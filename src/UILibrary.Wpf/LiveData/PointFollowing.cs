@@ -75,6 +75,27 @@ public static class PointFollowing
         return On(source, [from], _ => channel.Value = from.Value);
     }
 
+    /// <summary>Sets a stage from the output in percent: 0 is off. For a stage that is only on or off, any other value is on. Without a signal the stage is not known.</summary>
+    public static IDisposable Follow(this CapacityStage stage, PointSource source, string point, bool isVariable = false)
+    {
+        var from = source[point];
+        Set();
+        return On(source, [from], _ => Set());
+
+        void Set()
+        {
+            stage.IsRunning = from.HasSignal ? from.Value != 0 : null;
+            stage.Output = isVariable && from.HasSignal ? from.Value : 100;
+        }
+    }
+
+    /// <summary>Collects a step test from the output of a controller and its measured value.</summary>
+    public static IDisposable Follow(this StepRecorder recorder, PointSource source, string output, string measured)
+    {
+        var (from, value) = (source[output], source[measured]);
+        return On(source, [from, value], e => recorder.Add(e.Time, from.Value, value.Value));
+    }
+
     // An alarm with a unit of its own has its own format too.
     private static void TakeUnit(AlarmItem alarm, DataPoint point)
     {

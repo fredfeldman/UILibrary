@@ -11,6 +11,12 @@ This repository starts with version 0.4.0. Earlier versions are not in it.
 - `UiMotorFaceplate` shows one motor: whether it runs, Off, Hand or Auto, its speed, its current against the rated one, and why it tripped.
 - `Follow` for conditions and channels, so that they take their values from live data.
 
+[Capacity stages, heat exchangers and loop tuning](docs/plant-instruments.md):
+
+- `UiCapacityStages` shows which stages of a compressor pack, a fan wall or a heater run, what they give together, and what is asked for.
+- `UiHeatExchangerProfile` shows the temperatures on both sides of a heat exchanger, also with condensing and boiling, where they come closest, and what the surface is worth.
+- `UiLoopTuning` finds the model of a process from a step test, and proposes PI and PID settings by four published rules, with what the loop would do.
+
 Nothing to change in apps.
 
 ## 0.11.0

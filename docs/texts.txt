@@ -15,6 +15,7 @@
 , above the limit of {0}
 , and the filter hides 
 , and {0} more
+, closer than {0}
 , command {0}
 , limit {0}
 , outside the normal range
@@ -113,6 +114,7 @@ Back
 Back to the start layout
 Back to where you were before a link (Alt+Left)
 Barcode: {0}
+Behavior
 Below 
 Below the limit
 Below {0}
@@ -131,6 +133,7 @@ By
 Bypassed
 COP {0}
 C_ollapse to the edge
+Calm
 Cancel
 Chart
 Checks
@@ -165,6 +168,7 @@ Close details
 Close others
 Close the search
 Closed
+Closest {0}, mean {1}
 Closing
 Collapse
 Collapse all
@@ -215,10 +219,12 @@ Delete row
 Delete selection (Del)
 Delete view
 Delete {0:N0} rows
+Derivative
 Description
 Devices
 Dew point
 Diagram
+Difference
 Digital inputs
 Digital outputs
 Discharge
@@ -281,6 +287,8 @@ From profile
 From setpoint
 From theme, or #C23B3B
 From {0}
+Gain
+Gain {0} {1}, time constant {2}, dead time {3}
 Gantt chart
 General symbols
 Go to definition
@@ -292,6 +300,7 @@ Grounded DC
 Group by this column
 Hand
 Has an error
+Heat
 Height
 Hidden
 Hide column
@@ -309,6 +318,7 @@ Insert row above
 Insert row below
 Insert {0:N0} rows above
 Insert {0:N0} rows below
+Integral
 Item
 Keep open
 Keep when renumbering
@@ -323,6 +333,8 @@ Length
 Limit
 Line number
 Liquid
+Lively
+Locked
 Longer lines wrap. You can also drag the handle at the right edge of the text.
 Looking back. Show live
 Low pressure liquid
@@ -343,6 +355,7 @@ Min
 Minimize
 Missing
 Mistake
+Model
 More than {0:N0}
 More water than the air can hold
 Move _down
@@ -356,6 +369,7 @@ Move {0} up
 Name
 Name of the view
 Name, part number, make or a common name such as VFD
+Nervous
 Neutral
 New
 New period
@@ -381,6 +395,8 @@ No rows to show
 No schedule
 No sheet
 No signal
+No stages
+No step test yet. Put the controller in manual, wait until the value stands still, and change the output by one step.
 No tasks
 No texts
 No trigger
@@ -416,6 +432,7 @@ Oil
 On
 On every symbol or wire that has the same tag or number
 On the project legend: text {0}.
+On, output not known
 One order
 Online
 Only a number above zero has a logarithm.
@@ -435,9 +452,11 @@ Order {0}
 Orientation
 Other
 Output
+Output not known
 Outside the envelope
 Outside the {0} sheet: 
 Over range
+Overshoot
 Own text
 Page
 Page width
@@ -543,6 +562,8 @@ Service due
 Service in {0} h
 Service overdue by {0} h
 Setpoint
+Settings
+Settled
 Several values
 Severity
 Share
@@ -579,6 +600,7 @@ Start
 Starting
 Starts before the end of {0}
 State
+Step test
 Still off
 Still on
 Stop
@@ -590,6 +612,7 @@ Suction
 Suggestions
 Sum
 Superheat
+Swings on and on
 Symbols used
 Tab _earlier
 Tab _later
@@ -617,6 +640,7 @@ The average of numbers.
 The closing bracket is missing.
 The closing quotation mark of this text is missing.
 The closing square bracket of this name is missing.
+The cold side is warmer than the hot one. Check the sensors and the flow
 The cosine of an angle in degrees.
 The digits have to be a whole number from {0} to 15.
 The expansion cable from {0} to {1} is longer than {2} m.
@@ -637,6 +661,7 @@ The line is longer than {0} letters
 The logarithm to base 10.
 The logo has no image.
 The logo is larger than {0} MB.
+The model does not fit well. Something else moved the value, or the process is of another kind. Repeat the test.
 The natural logarithm.
 The number as a text, with so many digits after the point.
 The number of characters.
@@ -657,6 +682,9 @@ The size of a text is {0} to {1}.
 The smallest number.
 The square root.
 The tangent of an angle in degrees.
+The test ended too early. Wait until the value stands still again.
+The test is good.
+The test shows no answer to a step of the output.
 The text in large letters.
 The text in small letters.
 The text is a regular expression
@@ -698,6 +726,7 @@ This text is not in the list
 This value is not valid.
 This wire was moved by hand. Lets it find its own way again.
 This year
+Time
 Time, s
 Times
 To
@@ -739,6 +768,7 @@ Unknown wire color '{0}'.
 Unsaved changes
 Until {0}
 Up and Down choose a task. Alt with Left and Right moves it, with Shift too its end.
+Use these settings
 Value
 Values
 Vapor
@@ -758,6 +788,7 @@ Watermark text
 Wet bulb
 What is left after a division. It has the sign of the divisor.
 What is made of {0}
+What the loop would do
 White
 White with blue stripe
 White with orange stripe
@@ -771,6 +802,7 @@ Wire
 Wire and pipe colors used
 Wire colors used
 Wire number
+With derivative
 Within {0}
 Write numbers with a point, such as 1.5.
 Written {0} here
@@ -820,6 +852,7 @@ does not equal
 e to the power of the number.
 ends with
 equals
+fit {0:0} %
 flow chart
 forced
 greater than
@@ -871,6 +904,8 @@ wire
 {0}   Page {1} of {2}
 {0} ({1}) is not connected to a controller.
 {0} and {1} are both {2}.
+{0} asked for
+{0} asked for, only {1} available
 {0} below
 {0} bypassed
 {0} conditions missing
@@ -882,6 +917,7 @@ wire
 {0} forced
 {0} found
 {0} from profile: {1}{2}
+{0} from {1} to {2}, {3} from {4} to {5}
 {0} gave a {1}, which is no value for a formula.
 {0} h {1} min
 {0} has no start
@@ -925,6 +961,7 @@ wire
 {0}, {1:N0} not taken: {2}
 {0}, {1} per division
 {0}, {1} to {2}, superheat {3}, 
+{0}: gain {1}, integral time {2}, derivative time {3}, overshoot {4}, settled after {5}, {6}
 “{0}” compares two numbers or two texts.
 “{0}” does not fit here
 “{0}” has no meaning in a formula.

@@ -33,6 +33,7 @@ internal sealed class FakeModbus : IDisposable
     public ConcurrentDictionary<int, bool> Coils { get; } = [];
     public ConcurrentQueue<byte[]> Requests { get; } = [];
     public HashSet<int> SilentUnits { get; } = [];
+    public HashSet<int> SilentFunctions { get; } = [];
     public volatile int DropNext;
     public volatile bool Damage;
     public TimeSpan Delay { get; set; }
@@ -75,7 +76,7 @@ internal sealed class FakeModbus : IDisposable
                     }
                     Requests.Enqueue([unit, .. pdu]);
                     if (DropNext > 0) { DropNext--; return; }
-                    if (SilentUnits.Contains(unit)) continue;
+                    if (SilentUnits.Contains(unit) || SilentFunctions.Contains(pdu[0])) continue;
                     if (Delay > TimeSpan.Zero) await Task.Delay(Delay);
                     var answer = Answer(unit, pdu);
                     byte[] frame;

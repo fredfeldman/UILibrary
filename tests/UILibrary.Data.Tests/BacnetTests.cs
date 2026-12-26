@@ -193,4 +193,112 @@ public class BacnetTests
         connection.Close();
         Assert.Throws<ArgumentException>(() => new BacnetIpSettings("b") { WritePriority = 1 }.CreateConnection());
     }
+
+    /// <summary>A controller with a list of objects. Its answers are limited as those of small ones are.</summary>
+    private static byte[]? Lister(byte[] request, int most, bool multiple, bool wholeList)
+    {
+        var (invoke, reader) = (request[2], new BacnetReader(request.AsMemory(4)));
+        uint device = 8u << 22 | 1001;
+        uint[] ids = [device, 1, 2, 5u << 22 | 7, 19u << 22 | 3, 17u << 22 | 1];
+        byte[] Text(string text, byte kind = 0) => [0x75, (byte)(Encoding(kind).GetByteCount(text) + 1), kind, .. Encoding(kind).GetBytes(text)];
+        static System.Text.Encoding Encoding(byte kind) => kind == 4 ? System.Text.Encoding.BigEndianUnicode : System.Text.Encoding.UTF8;
+        byte[]? Value(uint id, uint property) => (id, property) switch
+        {
+            (1, 77) => Text("Room temperature"), (1, 28) => Text("Hall Ä", 4), (1, 117) => [0x91, 62],
+            (2, 77) => Text("Strange"), (2, 117) => [0x91, 95],
+            (5u << 22 | 7, 77) => Text("Fan"), (5u << 22 | 7, 4) => Text("Run"), (5u << 22 | 7, 46) => Text("Stop"),
+            (19u << 22 | 3, 77) => Text("Mode"), (19u << 22 | 3, 110) => [.. Text("Off"), .. Text("Cooling"), .. Text("Defrost")],
+            (17u << 22 | 1, 77) => Text("Week plan"), _ when id == device && property == 77 => Text("AHU"), _ => null,
+        };
+        if (request[3] == 12)
+        {
+            var id = reader.Context(0);
+            var property = reader.Context(1);
+            var index = reader.Next(2) ? (int?)reader.Context(2) : null;
+            var head = new BacnetWriter().Raw(0x30, invoke, 12);
+            if (property == 76)
+            {
+                Assert.True(id == device || id == (8u << 22 | 0x3FFFFF));
+                if (index is null && !wholeList) return [0x71, invoke, 4];
+                head.ObjectId(0, device).Context(1, 76);
+                if (index is { } n) head.Context(2, (uint)n);
+                head.Open(3);
+                if (index == 0) head.Raw(0x21, (byte)ids.Length);
+                else foreach (var one in index is { } at ? [ids[at - 1]] : ids) head.Raw(0xC4, (byte)(one >> 24), (byte)(one >> 16), (byte)(one >> 8), (byte)one);
+                return head.End(3).ToArray();
+            }
+            return Value(id, property) is { } value ? head.ObjectId(0, id).Context(1, property).Open(3).Raw(value).End(3).ToArray() : [0x50, invoke, 12, 0x91, 2, 0x91, 32];
+        }
+        if (!multiple) return [0x60, invoke, 9];
+        var answer = new BacnetWriter().Raw(0x30, invoke, 14);
+        while (!reader.AtEnd)
+        {
+            var id = reader.Context(0);
+            answer.ObjectId(0, id).Open(1);
+            reader.Expect(1, true);
+            while (!reader.Next(1, closing: true))
+            {
+                var property = reader.Context(0);
+                answer.Context(2, property);
+                if (Value(id, property) is { } value) answer.Open(4).Raw(value).End(4); else answer.Open(5).Raw(0x91, 2, 0x91, 32).End(5);
+            }
+            answer.End(1);
+        }
+        return answer.ToArray() is { } all && all.Length <= most ? all : [0x71, invoke, 4];
+    }
+
+    [Theory]
+    [InlineData(1400, true, true)]
+    [InlineData(80, true, false)] // one object at a time
+    [InlineData(50, true, false)] // and some not even that
+    [InlineData(0, false, false)]
+    public async Task Lists_the_objects_of_a_device(int most, bool multiple, bool wholeList)
+    {
+        using var device = new FakeBacnet(r => Lister(r, most, multiple, wholeList));
+        var settings = new BacnetIpSettings("bms") { Host = device.Host, Devices = new Dictionary<int, string> { [1001] = device.Host }, TimeoutSeconds = 0.5 };
+        var connection = (BacnetConnection)settings.CreateConnection();
+        var objects = await connection.ListObjectsAsync();
+        Assert.Equal(["AHU", "Room temperature", "Strange", "Fan", "Mode", "Week plan"], objects.Select(o => o.Name));
+        Assert.Equal([false, true, true, true, true, false], objects.Select(o => o.HasValue));
+        Assert.Equal(["object 8 1001", "analog-input 1", "analog-input 2", "binary-value 7", "multi-state-value 3", "object 17 1"], objects.Select(o => o.Address.ToText()));
+        Assert.Equal(("Hall Ä", "°C", null), (objects[1].Description, objects[1].Unit, objects[1].States));
+        Assert.Equal((null, null), (objects[2].Description, objects[2].Unit));
+        Assert.Equal(["0 Stop", "1 Run"], objects[3].States!.Select(s => $"{s.Key} {s.Value}"));
+        Assert.Equal(["1 Off", "2 Cooling", "3 Defrost"], objects[4].States!.Select(s => $"{s.Key} {s.Value}"));
+
+        // By its number, straight into a source.
+        var numbered = await connection.ListObjectsAsync(1001);
+        await using var source = new PointSource();
+        source.AddConnection(connection);
+        foreach (var one in numbered.Where(o => o.HasValue)) source.AddPoint(one.ToPoint("bms"));
+        Assert.Equal("device 1001 multi-state-value 3", source["Mode"].Definition.Address);
+        Assert.Equal("Other", numbered[1].ToPoint("bms", "Other").Name);
+        await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() => connection.ListObjectsAsync(-1));
+        await Assert.ThrowsAsync<ArgumentException>(() => ((BacnetConnection)new BacnetIpSettings("x").CreateConnection()).ListObjectsAsync());
+        connection.Close();
+    }
+
+    [Fact]
+    public async Task Listing_a_silent_device_says_so()
+    {
+        using var silent = new FakeBacnet(_ => null);
+        var connection = (BacnetConnection)new BacnetIpSettings("bms") { Host = silent.Host, TimeoutSeconds = 0.05 }.CreateConnection();
+        await Assert.ThrowsAsync<TimeoutException>(() => connection.ListObjectsAsync());
+        connection.Close();
+    }
+
+    [Fact]
+    public void Broken_texts_are_noticed()
+    {
+        var good = Hex("0C00000010 1E 294D 4E 7506 00416C6C6F21 4F 296E 4E 7502 0041 7503 040041 4F 294C 4E C402000001 4F 1F");
+        Assert.Equal(["Allo!"], BacnetRequests.ParseMany(new BacnetReader(good), r => r.Contents(4), _ => [])[(16, 77)]);
+        var random = new Random(1);
+        for (var i = 0; i < 20_000; i++)
+        {
+            var bad = good.ToArray();
+            for (var n = random.Next(1, 4); n > 0; n--) bad[random.Next(bad.Length)] = (byte)random.Next(256);
+            try { BacnetRequests.ParseMany(new BacnetReader(bad.AsMemory(0, random.Next(bad.Length + 1))), r => r.Contents(4), _ => []); }
+            catch (InvalidDataException) { }
+        }
+    }
 }

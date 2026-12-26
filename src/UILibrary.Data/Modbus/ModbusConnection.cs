@@ -25,6 +25,8 @@ public sealed class ModbusConnection : PointConnection
 
     private readonly Func<CancellationToken, Task<Stream>> _open;
     private readonly bool _rtu;
+    private static readonly PointReading Waiting = PointReading.Failed("Not read yet");
+
     private readonly Silence<byte> _silence = new();
     private readonly HashSet<(byte Unit, ModbusAddress Address)> _alone = [];
     private Stream? _stream;
@@ -62,6 +64,7 @@ public sealed class ModbusConnection : PointConnection
                 foreach (var item in unit) readings[item.Index] = PointReading.Failed(known);
                 continue;
             }
+            foreach (var item in unit) readings[item.Index] = Waiting;
             try
             {
                 foreach (var block in Blocks(unit.Key, unit)) await ReadBlockAsync(unit.Key, block, readings, cancellation).ConfigureAwait(false);
@@ -73,7 +76,7 @@ public sealed class ModbusConnection : PointConnection
                 failure = e;
                 _silence.Add(unit.Key, e.Message);
                 // What was read before the unit fell silent is a moment old, and good.
-                foreach (var item in unit.Where(i => readings[i.Index] == default)) readings[item.Index] = PointReading.Failed(e.Message);
+                foreach (var item in unit.Where(i => readings[i.Index] == Waiting)) readings[item.Index] = PointReading.Failed(e.Message);
             }
         }
         if (!answered && failure is not null) throw failure;

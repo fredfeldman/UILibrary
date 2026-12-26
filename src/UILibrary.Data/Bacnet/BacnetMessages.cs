@@ -1,4 +1,5 @@
 using System.Buffers.Binary;
+using System.Text;
 
 namespace UILibrary.Data.Bacnet;
 
@@ -50,6 +51,8 @@ internal sealed class BacnetWriter
         }
     }
 }
+
+internal readonly record struct BacnetObjectId(uint Id);
 
 internal readonly record struct BacnetTag(int Number, bool IsContext, bool IsOpening, bool IsClosing, int Length);
 
@@ -145,6 +148,33 @@ internal sealed class BacnetReader(ReadOnlyMemory<byte> data)
         return result ?? PointReading.Failed("The value is empty");
     }
 
+    /// <summary>Everything up to a closing tag: texts, numbers and object identifiers. What is something else is left out.</summary>
+    public List<object> Contents(int closing)
+    {
+        var result = new List<object>();
+        while (!Next(closing, closing: true))
+        {
+            var tag = Tag();
+            if (tag.IsClosing) throw new InvalidDataException("The BACnet message has another form than expected.");
+            if (tag.IsOpening) { Skip(tag); continue; }
+            var content = tag is { IsContext: false, Number: 1 } ? default : Take(tag.Length);
+            if (tag.IsContext) continue;
+            switch (tag.Number, content.Length)
+            {
+                case (2 or 9, >= 1 and <= 4): result.Add(Unsigned(content)); break;
+                case (7, >= 1): result.Add(Text(content)); break;
+                case (12, 4): result.Add(new BacnetObjectId(Unsigned(content))); break;
+            }
+        }
+        return result;
+    }
+
+    // The first byte says how it is written.
+    private static string Text(ReadOnlySpan<byte> content) => (content[0] switch
+    {
+        0 => Encoding.UTF8, 4 => Encoding.BigEndianUnicode, _ => Encoding.Latin1,
+    }).GetString(content[1..]).Trim('\0', ' ');
+
     private void Skip(BacnetTag tag)
     {
         for (var depth = 1; depth > 0;)
@@ -187,6 +217,10 @@ internal static class BacnetRequests
     public static byte[] Read(byte invoke, uint objectId, int property) =>
         Confirmed(invoke, ReadProperty).ObjectId(0, objectId).Context(1, (uint)property).ToArray();
 
+    /// <param name="index">Of a property that is a list: 0 for its length, and from 1 for one of its values.</param>
+    public static byte[] ReadPart(byte invoke, uint objectId, int property, int index) =>
+        Confirmed(invoke, ReadProperty).ObjectId(0, objectId).Context(1, (uint)property).Context(2, (uint)index).ToArray();
+
     public static byte[] ReadMany(byte invoke, IEnumerable<(uint ObjectId, int[] Properties)> objects)
     {
         var writer = Confirmed(invoke, ReadMultiple);
@@ -209,9 +243,12 @@ internal static class BacnetRequests
     }
 
     /// <summary>The values in the answer to <see cref="ReadMany"/>.</summary>
-    public static Dictionary<(uint ObjectId, int Property), PointReading> ParseMany(BacnetReader reader)
+    public static Dictionary<(uint ObjectId, int Property), PointReading> ParseMany(BacnetReader reader) => ParseMany(reader, r => r.Value(4), PointReading.Failed);
+
+    /// <summary>What each property has. The function reads up to closing tag 4.</summary>
+    public static Dictionary<(uint ObjectId, int Property), T> ParseMany<T>(BacnetReader reader, Func<BacnetReader, T> value, Func<string, T> failed)
     {
-        var values = new Dictionary<(uint, int), PointReading>();
+        var values = new Dictionary<(uint, int), T>();
         while (!reader.AtEnd)
         {
             var id = reader.Context(0);
@@ -220,22 +257,25 @@ internal static class BacnetRequests
             {
                 var property = (int)reader.Context(2);
                 if (reader.Next(3)) reader.Context(3);
-                if (reader.Next(4, opening: true)) values[(id, property)] = reader.Value(4);
+                if (reader.Next(4, opening: true)) values[(id, property)] = value(reader);
                 else
                 {
                     reader.Expect(5, true);
-                    values[(id, property)] = PointReading.Failed(reader.Error(5));
+                    values[(id, property)] = failed(reader.Error(5));
                 }
             }
         }
         return values;
     }
 
-    public static PointReading ParseOne(BacnetReader reader, uint objectId, int property)
+    public static PointReading ParseOne(BacnetReader reader, uint objectId, int property) => Answer(reader, objectId, property).Value(3);
+
+    /// <summary>The answer to a question for one property, up to its value. Without an object any will do, for a device that was asked without its number.</summary>
+    public static BacnetReader Answer(BacnetReader reader, uint? objectId, int property)
     {
-        if (reader.Context(0) != objectId || reader.Context(1) != property) throw new InvalidDataException("The device answered another question.");
+        if (reader.Context(0) is var id && objectId is not null && id != objectId || reader.Context(1) != property) throw new InvalidDataException("The device answered another question.");
         if (reader.Next(2)) reader.Context(2);
         reader.Expect(3, true);
-        return reader.Value(3);
+        return reader;
     }
 }

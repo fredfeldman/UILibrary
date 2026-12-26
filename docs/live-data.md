@@ -52,6 +52,7 @@ points.Start();
 |---|---|
 | `scale`, `offset` | The value is what the device sends, times the scale, plus the offset |
 | `unit`, `format` | How it is shown. `"'On';'On';'Off'"` as a format writes words for a state |
+| `states` | Names for the numbers of a state: `{ "0": "Off", "1": "Cooling", "3": "Defrost" }`. Any other number shows as a number |
 | `device` | Tag of the symbol on a drawing that shows it |
 | `writable` | Allows writing. Off unless you set it |
 | `pollSeconds` | Time from one reading to the next, 0.05 to 86400. Left out, it is that of the connection |
@@ -87,14 +88,16 @@ A gauge takes its label, unit and format from the point, unless you set them. Ch
 
 ```csharp
 suction.Follow(source, "Suction pressure");                            // a TrendSeries, for trends and recorders
-high.Follow(source, "Discharge pressure", v => v > 25);                // an AlarmItem
+high.Follow(source, "Discharge pressure");                             // an AlarmItem with a Limit
+door.Follow(source, "Door open", v => v != 0);                         // or with a condition
+cooler.Follow(source, "Cooler mode");                                  // a StateTrack, for a timeline. It takes the names from "states"
 lost.FollowSignal(source, "Suction pressure");                         // an alarm while there is no signal
 Envelope.Follow(source, "Evaporating temp.", "Condensing temp.");      // temperatures, not pressures
 Diagram.ShowPoints(source);                                            // values next to the symbols, by "device"
 ```
 
 Each of these returns an `IDisposable` that ends it. For anything else, bind to a point: `source["Room temperature"]` is a `DataPoint` with `Value`,
-`ValueText`, `IsOn`, `HasSignal`, `Error` and `Time`. A `UiTable` can show `source.Points`.
+`ValueText`, `StateName`, `IsOn`, `HasSignal`, `Error` and `Time`. A `UiTable` can show `source.Points`.
 
 Values on a drawing appear beside symbols, not on devices drawn as a box. A print shows them as they are at that moment.
 
@@ -108,7 +111,7 @@ Values on a drawing appear beside symbols, not on devices drawn as a box. A prin
 
 ## Modbus addresses
 
-`[unit N] area number [type | bit N] [swapped]`
+`[unit N] area number [type | bit N] [swapped] [byteswapped]`
 
 | Part | Is |
 |---|---|
@@ -118,6 +121,8 @@ Values on a drawing appear beside symbols, not on devices drawn as a box. A prin
 | `int16`, `uint16`, `int32`, `uint32`, `int64`, `uint64`, `float32`, `float64` | How registers make a number. `uint16` when left out |
 | `bit 3` | One bit of a register, 0 to 15 |
 | `swapped` | The low register comes first. Try it when a value of two registers makes no sense |
+| `byteswapped` | The two bytes of each register are the other way round. Rare |
+| `abcd`, `cdab`, `badc`, `dcba` | The same in the letters of many manuals, for a value of two registers: as usual, `swapped`, `byteswapped`, or both |
 
 Is a value the one of its neighbor? Then the manual counts from 1, or from 0, other than you thought.
 
@@ -148,6 +153,17 @@ var network = (BacnetConnection)new BacnetIpSettings("building").CreateConnectio
 foreach (var found in await network.FindDevicesAsync(TimeSpan.FromSeconds(3))) Log($"{found.Instance} at {found.Address}");
 network.Close();
 ```
+
+A device also lists what it has, with names, units and the names of states, so that nobody has to type its points:
+
+```csharp
+var points = new List<PointDefinition>();
+foreach (var item in await network.ListObjectsAsync(1001))             // without a number, the connection's host
+    if (item.HasValue) points.Add(item.ToPoint("building"));
+new PointFile([new BacnetIpSettings("building")], points).Save("points.json");
+```
+
+This takes some seconds for a large device. Do it before a source reads the connection, not at the same time. A unit that the library does not know stays empty.
 
 ## Write
 

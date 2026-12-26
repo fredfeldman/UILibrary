@@ -10,6 +10,8 @@ public sealed record PointDefinition(string Name, string Connection, string Addr
     public string? Unit { get; init; }
     /// <summary>.NET number format of the value. "'On';'On';'Off'" writes words for a state.</summary>
     public string Format { get; init; } = "0.##";
+    /// <summary>Names of the numbers that a device sends for its states, such as 3 for "Defrost". A number that is not in it shows as a number.</summary>
+    public IReadOnlyDictionary<int, string>? States { get; init; }
     /// <summary>The value is what the device sends, times this, plus <see cref="Offset"/>.</summary>
     public double Scale { get; init; } = 1;
     public double Offset { get; init; }

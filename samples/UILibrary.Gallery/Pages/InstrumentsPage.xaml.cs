@@ -27,7 +27,7 @@ public partial class InstrumentsPage : UserControl
         // Two minutes of history, ending with one tile of each state. The last four alarms follow the simulation.
         var clock = new Clock(this);
         AlarmItem fault = new("Drive fault", clock: clock), filter = new("Filter service due", AlarmSeverity.Warning, clock);
-        (_pressure, _overload) = (new("High discharge pressure", clock: clock), new("Motor overload", clock: clock));
+        (_pressure, _overload) = (new("High discharge pressure", clock: clock) { Limit = 25, Unit = "bar", Format = "0.0" }, new("Motor overload", clock: clock));
         (_level, _load) = (new("Low receiver level", AlarmSeverity.Warning, clock), new("High motor load", AlarmSeverity.Warning, clock));
         foreach (var alarm in new[] { new AlarmItem("Emergency stop", clock: clock), fault, filter, new AlarmItem("Phase loss", clock: clock), _pressure, _overload, _level, _load }) Alarms.Alarms.Add(alarm);
         _log.Watch(Alarms.Alarms);
@@ -120,7 +120,7 @@ public partial class InstrumentsPage : UserControl
         Load.Value = 100 * load;
         Valve.Value = 50 + 35 * Math.Sin(t * 0.5);
         Alarm.IsOn = _discharge[^1].Value > 25;
-        _pressure.IsActive = Alarm.IsOn;
+        _pressure.Value = _discharge[^1].Value;
         _overload.IsActive = Load.Value > 92;
         _level.IsActive = Receiver.Value < 30;
         _load.IsActive = Load.Value > 85;

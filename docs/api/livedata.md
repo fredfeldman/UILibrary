@@ -30,8 +30,10 @@ Feeds charts, alarms, envelopes and drawings from a `PointSource`. Each call goe
 | Method | About |
 |---|---|
 | `IDisposable Follow(TrendSeries series, PointSource source, string point)` (static) | Adds a reading in every round, also when the value stays the same. Without a signal the line has a gap. |
+| `IDisposable Follow(StateTrack track, PointSource source, string point)` (static) | Records the states of a point: their names in `PointDefinition.States`, or else the value as it is written. Without a signal the state is not known. |
 | `IDisposable Follow(BarItem bar, PointSource source, string point)` (static) |  |
 | `IDisposable Follow(AlarmItem alarm, PointSource source, string point, Func<double, bool> isActive)` (static) | Raises and clears an alarm by a value, such as `v => v > 25`. Without a signal the alarm stays as it is, because nobody knows; add one with `PointFollowing.FollowSignal` for that. |
+| `IDisposable Follow(AlarmItem alarm, PointSource source, string point)` (static) | Raises and clears an alarm by its `AlarmItem.Limit`, with its deadband and delays. Without a signal the alarm stays as it is, because nobody knows. |
 | `IDisposable Follow(UiCompressorEnvelope envelope, PointSource source, string evaporating, string condensing)` (static) | Moves the operating point. Both points have to be saturated temperatures, not pressures. |
 | `IDisposable FollowSignal(AlarmItem alarm, PointSource source, string point)` (static) | Raises an alarm while a point has no signal. |
 | `IDisposable ShowPoints(UiWiringDiagram diagram, PointSource source)` (static) | Writes live values next to the symbols on a drawing: each point beside the device whose tag is its `PointDefinition.Device`. Devices drawn as a box have no room for it. The values are not part of the document. |

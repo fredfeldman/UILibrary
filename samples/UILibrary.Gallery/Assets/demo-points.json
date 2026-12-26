@@ -9,6 +9,7 @@
     { "name": "Discharge pressure", "connection": "Rack controller", "address": "sine 13 27 60", "unit": "bar", "format": "0.0", "device": "PI-1", "description": "After the oil separator" },
     { "name": "Compressor speed", "connection": "Rack controller", "address": "sine 2400 5600 50", "unit": "rpm", "format": "N0", "device": "C-1" },
     { "name": "Compressor running", "connection": "Rack controller", "address": "value 1", "format": "'On';'On';'Off'" },
+    { "name": "Cooler", "connection": "Rack controller", "address": "square 20", "states": { "0": "Cooling", "1": "Defrost" } },
     { "name": "Receiver level", "connection": "Rack controller", "address": "sine 35 70 90", "unit": "%", "format": "0" },
     { "name": "Room temperature", "connection": "Building controller", "address": "sine -21 -18 120", "unit": "°C", "format": "0.0" },
     { "name": "Door open", "connection": "Building controller", "address": "square 15", "format": "'Open';'Open';'Closed'" }

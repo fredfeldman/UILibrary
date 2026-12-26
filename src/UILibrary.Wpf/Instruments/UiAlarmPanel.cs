@@ -32,6 +32,7 @@ public class UiAlarmPanel : Control
     public static readonly DependencyProperty OperatorProperty = DependencyProperty.Register(nameof(Operator), typeof(string), typeof(UiAlarmPanel), new PropertyMetadata(null));
     public static readonly DependencyProperty AlarmsProperty = DependencyProperty.Register(nameof(Alarms), typeof(ObservableCollection<AlarmItem>), typeof(UiAlarmPanel),
         new PropertyMetadata(null, (d, e) => ((UiAlarmPanel)d).OnAlarmsReplaced((ObservableCollection<AlarmItem>?)e.OldValue)));
+    public static readonly DependencyProperty AllowShelveProperty = DependencyProperty.Register(nameof(AllowShelve), typeof(bool), typeof(UiAlarmPanel), new PropertyMetadata(false));
     private static readonly DependencyPropertyKey SummaryKey = DependencyProperty.RegisterReadOnly(nameof(Summary), typeof(string), typeof(UiAlarmPanel), new PropertyMetadata(""));
     public static readonly DependencyProperty SummaryProperty = SummaryKey.DependencyProperty;
     /// <summary>Strength of the flashing parts, 0 to 1. One value for the panel, so that its tiles flash together.</summary>
@@ -55,6 +56,7 @@ public class UiAlarmPanel : Control
         {
             if (e.OriginalSource is ButtonBase { DataContext: AlarmItem alarm }) Acknowledge(alarm);
         }));
+        ContextMenuOpening += OnMenuOpening;
         Loaded += (_, _) => Animate();
         Unloaded += (_, _) => Animate();
         IsVisibleChanged += (_, _) => Animate();
@@ -64,7 +66,11 @@ public class UiAlarmPanel : Control
     public int Columns { get => (int)GetValue(ColumnsProperty); set => SetValue(ColumnsProperty, value); }
     /// <summary>False hides the button, so that each alarm has to be acknowledged on its own.</summary>
     public bool AllowAcknowledgeAll { get => (bool)GetValue(AllowAcknowledgeAllProperty); set => SetValue(AllowAcknowledgeAllProperty, value); }
-    /// <summary>Who is at the panel. Recorded with each acknowledgement; the panel does not check it.</summary>
+    /// <summary>Lets the user shelve an alarm for some time, in the right-click menu of its tile. Off by default, as not every site allows it.</summary>
+    public bool AllowShelve { get => (bool)GetValue(AllowShelveProperty); set => SetValue(AllowShelveProperty, value); }
+    /// <summary>The times to choose from: 15 minutes, 1 hour and 8 hours to begin with.</summary>
+    public IList<TimeSpan> ShelveTimes { get; } = [TimeSpan.FromMinutes(15), TimeSpan.FromHours(1), TimeSpan.FromHours(8)];
+    /// <summary>Who is at the panel. Recorded with each acknowledgement and shelving; the panel does not check it.</summary>
     public string? Operator { get => (string?)GetValue(OperatorProperty); set => SetValue(OperatorProperty, value); }
     public ObservableCollection<AlarmItem> Alarms { get => (ObservableCollection<AlarmItem>)GetValue(AlarmsProperty); set => SetValue(AlarmsProperty, value); }
     public string Summary => (string)GetValue(SummaryProperty);
@@ -82,6 +88,35 @@ public class UiAlarmPanel : Control
     {
         var done = alarms.Where(a => a.Acknowledge(Operator)).ToArray();
         if (done.Length > 0) Acknowledged?.Invoke(this, new(done));
+    }
+
+    private void OnMenuOpening(object sender, ContextMenuEventArgs e)
+    {
+        if (!AllowShelve || e.OriginalSource is not FrameworkElement { DataContext: AlarmItem alarm } source) return;
+        var menu = MenuFor(alarm);
+        (menu.PlacementTarget, menu.Placement) = (source, e.CursorLeft < 0 ? PlacementMode.Bottom : PlacementMode.MousePoint); // -1 is from the keyboard
+        menu.IsOpen = true;
+        e.Handled = true;
+    }
+
+    internal ContextMenu MenuFor(AlarmItem alarm)
+    {
+        var menu = new ContextMenu();
+        if (alarm.NeedsAcknowledge) Add("Acknowledge", () => Acknowledge(alarm));
+        foreach (var time in ShelveTimes) Add("Shelve for " + Words(time), () => alarm.Shelve(time, Operator));
+        if (alarm.IsShelved) Add("End shelving", () => alarm.Unshelve(Operator));
+        return menu;
+
+        void Add(string header, Action action)
+        {
+            var item = new MenuItem { Header = header };
+            item.Click += (_, _) => action();
+            menu.Items.Add(item);
+        }
+
+        static string Words(TimeSpan time) => time.TotalDays >= 1 && time.Ticks % TimeSpan.TicksPerDay == 0 ? Count(time.Days, "day")
+            : time.TotalHours >= 1 && time.Ticks % TimeSpan.TicksPerHour == 0 ? Count((int)time.TotalHours, "hour") : Count((int)Math.Ceiling(time.TotalMinutes), "minute");
+        static string Count(int number, string what) => number == 1 ? $"1 {what}" : $"{number} {what}s";
     }
 
     private void OnAlarmsReplaced(ObservableCollection<AlarmItem>? old)
@@ -104,13 +139,18 @@ public class UiAlarmPanel : Control
         Update();
     }
 
-    private void OnAlarmChanged(object? sender, PropertyChangedEventArgs e) => Update();
+    private void OnAlarmChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        // A measured value changes all the time, and the state then tells everything.
+        if (string.IsNullOrEmpty(e.PropertyName)) Update();
+    }
 
     private void Update()
     {
         var waiting = Unacknowledged;
         var active = _watched.Count(a => a.IsActive);
-        SetValue(SummaryKey, waiting == 0 && active == 0 ? "All normal" : $"{waiting} to acknowledge, {active} active");
+        var shelved = _watched.Count(a => a.IsShelved);
+        SetValue(SummaryKey, (waiting == 0 && active == 0 ? "All normal" : $"{waiting} to acknowledge, {active} active") + (shelved > 0 ? $", {shelved} shelved" : ""));
         Animate();
         CommandManager.InvalidateRequerySuggested();
         // Screen readers announce more alarms, not each acknowledgement.

@@ -100,6 +100,7 @@ var kilowatts = 1.5 * (outside.Enthalpy - room.Enthalpy);                       
 ```
 
 - `MoistAir` knows the water, dew point, wet bulb, enthalpy and volume. It works from -60 to 90 °C and from 0.5 to 2 bar absolute.
+- `Units="UnitedStates"` shows °F, grains and Btu for each pound of dry air. What you give the chart stays in °C and g/kg. Enthalpy then counts from 0 °F, as in American tables.
 - High above the sea, set `Pressure` of the chart and of each point to `MoistAir.PressureAt(meters)`.
 - Water is in grams, and enthalpy and volume are for each kilogram of **dry** air.
 - It treats air as an ideal gas. Next to [CoolProp](https://github.com/CoolProp/CoolProp), the tests allow 1 % for the water and the enthalpy, or 0.3 kJ/kg where that is more, 0.05 K for the dew point and 0.1 K for the wet bulb, from -10 to 45 °C.

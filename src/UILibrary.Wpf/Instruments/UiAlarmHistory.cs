@@ -16,6 +16,8 @@ public class UiAlarmHistory : UiTable
 
     // A copy, kept up to date through a weak event: the log outlives its tables, and a view on it would hold on to them.
     private readonly ObservableCollection<AlarmRecord> _rows = [];
+    private readonly DataGridColumn[] _measured;
+    private bool _hasMeasured;
 
     public UiAlarmHistory()
     {
@@ -23,14 +25,17 @@ public class UiAlarmHistory : UiTable
         (AutoGenerateColumns, IsReadOnly, CanUserAddRows, CanUserDeleteRows) = (false, true, false, false);
 
         Columns.Add(new DataGridTextColumn { Header = "Alarm", Binding = Read(nameof(AlarmRecord.Name)), Width = new(1, DataGridLengthUnitType.Star), MinWidth = 175 });
-        Columns.Add(new UiStatusColumn { Header = "Severity", Binding = Read(nameof(AlarmRecord.Severity)), Width = 100, Rules = { new() { Value = "Alarm", Tone = Tone.Danger }, new() { Value = "Warning", Tone = Tone.Warning } } });
-        Columns.Add(new UiStatusColumn { Header = "State", Binding = Read(nameof(AlarmRecord.StateText)), Width = 225, Rules = { new() { Value = "New", Tone = Tone.Danger }, new() { Value = "Cleared, not acknowledged", Tone = Tone.Warning }, new() { Value = "Acknowledged", Tone = Tone.Accent } } });
+        Columns.Add(new UiStatusColumn { Header = "Severity", Binding = Read(nameof(AlarmRecord.Severity)), Width = 100, MinWidth = 100, Rules = { new() { Value = "Alarm", Tone = Tone.Danger }, new() { Value = "Warning", Tone = Tone.Warning } } });
+        Columns.Add(new UiStatusColumn { Header = "State", Binding = Read(nameof(AlarmRecord.StateText)), Width = 225, MinWidth = 190, Rules = { new() { Value = "New", Tone = Tone.Danger }, new() { Value = "Cleared, not acknowledged", Tone = Tone.Warning }, new() { Value = "Acknowledged", Tone = Tone.Accent } } });
         Columns.Add(Time("Raised", nameof(AlarmRecord.RaisedAt)));
+        // They come with the first alarm that has a value.
+        _measured = [Number("Value", nameof(AlarmRecord.ValueText), nameof(AlarmRecord.Value)), Number("Limit", nameof(AlarmRecord.LimitText), nameof(AlarmRecord.Limit))];
+        foreach (var column in _measured) Columns.Add(column);
         Columns.Add(Time("Acknowledged", nameof(AlarmRecord.AcknowledgedAt)));
-        Columns.Add(new DataGridTextColumn { Header = "By", Binding = Read(nameof(AlarmRecord.AcknowledgedBy)), Width = 95 });
+        Columns.Add(new DataGridTextColumn { Header = "By", Binding = Read(nameof(AlarmRecord.AcknowledgedBy)), Width = 95, MinWidth = 95 });
         Columns.Add(Time("Cleared", nameof(AlarmRecord.ClearedAt)));
-        var duration = new UiNumberColumn { Header = "Duration", Binding = Read(nameof(AlarmRecord.DurationText)), Width = 95, SortMemberPath = nameof(AlarmRecord.Duration) };
-        UiColumn.SetAllowFilter(duration, false);
+        var duration = Number("Duration", nameof(AlarmRecord.DurationText), nameof(AlarmRecord.Duration));
+        duration.Visibility = Visibility.Visible;
         Columns.Add(duration);
 
         // Rows change after they were added, so a filter such as "New" has to be checked again.
@@ -39,10 +44,16 @@ public class UiAlarmHistory : UiTable
             view.LiveFilteringProperties.Add(name);
         ItemsSource = view;
 
+        static UiNumberColumn Number(string header, string path, string sort)
+        {
+            var column = new UiNumberColumn { Header = header, Binding = Read(path), Width = 95, MinWidth = 80, SortMemberPath = sort, Visibility = Visibility.Collapsed };
+            UiColumn.SetAllowFilter(column, false);
+            return column;
+        }
         static Binding Read(string path, string? format = null) => new(path) { Mode = BindingMode.OneWay, StringFormat = format };
         static DataGridTextColumn Time(string header, string path)
         {
-            var column = new DataGridTextColumn { Header = header, Binding = Read(path, "G"), Width = 162 };
+            var column = new DataGridTextColumn { Header = header, Binding = Read(path, "G"), Width = 162, MinWidth = 162 };
             UiColumn.SetAllowFilter(column, false); // every time is different
             return column;
         }
@@ -65,11 +76,21 @@ public class UiAlarmHistory : UiTable
         else if (e is { Action: NotifyCollectionChangedAction.Remove, OldItems: { } removed } && e.OldStartingIndex >= 0)
             for (var i = 0; i < removed.Count; i++) _rows.RemoveAt(e.OldStartingIndex);
         else Reload();
+        ShowMeasured();
+    }
+
+    private void ShowMeasured()
+    {
+        // Once, so that the user can hide them again.
+        if (_hasMeasured || !_rows.Any(r => r.Value is not null || r.Limit is not null)) return;
+        _hasMeasured = true;
+        foreach (var column in _measured) column.Visibility = Visibility.Visible;
     }
 
     private void Reload()
     {
         _rows.Clear();
         foreach (var record in Records ?? []) _rows.Add(record);
+        ShowMeasured();
     }
 }

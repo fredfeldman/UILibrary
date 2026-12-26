@@ -30,8 +30,11 @@ public sealed class DataPoint : INotifyPropertyChanged
     /// <summary>Local time of the last good value, or null.</summary>
     public DateTime? Time { get; private set; }
 
-    /// <summary>The value with its unit, or "No signal".</summary>
-    public string ValueText => HasSignal ? $"{Value.ToString(Definition.Format, CultureInfo.CurrentCulture)} {Unit}".TrimEnd() : "No signal";
+    /// <summary>The name of the value among the <see cref="PointDefinition.States"/>. Null when it has none.</summary>
+    public string? StateName => Definition.States is { } states && Value == Math.Round(Value) && Math.Abs(Value) <= int.MaxValue ? states.GetValueOrDefault((int)Value) : null;
+
+    /// <summary>The value with its unit, the name of the state, or "No signal".</summary>
+    public string ValueText => StateName is { Length: > 0 } state ? state : HasSignal ? $"{Value.ToString(Definition.Format, CultureInfo.CurrentCulture)} {Unit}".TrimEnd() : "No signal";
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
@@ -45,7 +48,7 @@ public sealed class DataPoint : INotifyPropertyChanged
         var changed = !value.Equals(Value);
         var newError = error != Error;
         (Value, Error) = (value, error);
-        if (changed) foreach (var name in new[] { nameof(Value), nameof(ValueText), nameof(HasSignal), nameof(IsOn) }) Raise(name);
+        if (changed) foreach (var name in new[] { nameof(Value), nameof(StateName), nameof(ValueText), nameof(HasSignal), nameof(IsOn) }) Raise(name);
         if (newError) Raise(nameof(Error));
         if (error is not null) return;
         Time = time;

@@ -18,6 +18,16 @@ public static class PointFollowing
         });
     }
 
+    /// <summary>Records the states of a point: their names in <see cref="PointDefinition.States"/>, or else the value as it is written. Without a signal the state is not known.</summary>
+    public static IDisposable Follow(this StateTrack track, PointSource source, string point)
+    {
+        var from = source[point];
+        return On(source, [from], e =>
+        {
+            if (track.Until is null || e.Time >= track.Until) track.Add(e.Time, from.HasSignal ? from.ValueText : null);
+        });
+    }
+
     public static IDisposable Follow(this BarItem bar, PointSource source, string point)
     {
         var from = source[point];
@@ -29,14 +39,35 @@ public static class PointFollowing
     public static IDisposable Follow(this AlarmItem alarm, PointSource source, string point, Func<double, bool> isActive)
     {
         var from = source[point];
-        return On(source, [from], _ => { if (from.HasSignal) alarm.IsActive = isActive(from.Value); });
+        TakeUnit(alarm, from);
+        return On(source, [from], _ =>
+        {
+            alarm.Value = from.Value;
+            if (from.HasSignal) alarm.Condition = isActive(from.Value);
+        });
+    }
+
+    /// <summary>Raises and clears an alarm by its <see cref="AlarmItem.Limit"/>, with its deadband and delays. Without a signal the alarm stays as it is, because nobody knows.</summary>
+    /// <exception cref="ArgumentException">The alarm has no limit.</exception>
+    public static IDisposable Follow(this AlarmItem alarm, PointSource source, string point)
+    {
+        if (alarm.Limit is null) throw new ArgumentException($"The alarm \"{alarm.Name}\" has no limit. Set it, or give a condition such as v => v > 25.");
+        var from = source[point];
+        TakeUnit(alarm, from);
+        return On(source, [from], _ => alarm.Value = from.Value);
+    }
+
+    // An alarm with a unit of its own has its own format too.
+    private static void TakeUnit(AlarmItem alarm, DataPoint point)
+    {
+        if (alarm.Unit is null) (alarm.Unit, alarm.Format) = (point.Unit, point.Definition.Format);
     }
 
     /// <summary>Raises an alarm while a point has no signal.</summary>
     public static IDisposable FollowSignal(this AlarmItem alarm, PointSource source, string point)
     {
         var from = source[point];
-        return On(source, [from], _ => alarm.IsActive = !from.HasSignal);
+        return On(source, [from], _ => alarm.Condition = !from.HasSignal);
     }
 
     /// <summary>Moves the operating point. Both points have to be saturated temperatures, not pressures.</summary>

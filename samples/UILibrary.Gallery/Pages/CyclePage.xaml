@@ -12,6 +12,7 @@
         <ui:UiNumericField x:Name="Superheat" Label="Superheat" Suffix="K" Format="0.0" Value="8" Margin="0,8,0,0" ValueChanged="OnChanged" />
         <ui:UiNumericField x:Name="Liquid" Label="Temperature before the valve" Suffix="°C" Format="0.0" Margin="0,8,0,0" ValueChanged="OnChanged" />
         <ui:UiNumericField x:Name="Discharge" Label="Discharge temperature" Suffix="°C" Format="0.0" Margin="0,8,0,0" ValueChanged="OnChanged" />
+        <CheckBox x:Name="UsUnits" Content="US units in the diagram" Margin="0,14,0,0" Click="OnUnits" />
         <TextBlock x:Name="Result" Margin="0,16,0,0" TextWrapping="Wrap" />
       </StackPanel>
     </ui:UiCard>

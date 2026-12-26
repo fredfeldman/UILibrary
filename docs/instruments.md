@@ -73,6 +73,19 @@ has a fixed scale; a pen stops at the edge, and the tooltip still gives the true
 `ShowNext()`, or press Page Up and Page Down to look at earlier paper; End returns to the newest. Series hold their points in
 memory only, so the app stores the records.
 
+### Zoom and look back
+
+In a trend chart and a timeline, the user zooms with Ctrl and the mouse wheel, drags to look back, and double-clicks to return. The keys are + and −, Page Up and Page Down, Home and End, and 0 to return.
+A chart that looks back stays there while new readings come, and says so with a button that shows the newest again. `Zoom`, `ShowPrevious`, `ShowNext`, `ShowLive` and `ResetZoom` do the same from code, and `AllowZoom="False"` turns it off.
+The scale fits the time on show.
+
+Give charts that belong together one `ChartTimeView`. They zoom and move as one, the line of the mouse goes through all of them, and their left edges are in line:
+
+```csharp
+var view = new ChartTimeView { Span = TimeSpan.FromHours(4) };
+Pressures.TimeView = Temperatures.TimeView = Timeline.TimeView = view;    // their own Span and ViewTime do not count then
+```
+
 Limits are dashed lines with a name:
 
 ```xml
@@ -217,6 +230,7 @@ var wanted = r.DewPressure(-10);
 
 - Pressures are **absolute**, in bar. Most sensors and gauges show the pressure above that of the air: add 1.013.
 - There is data for R744, R717, R290, R600a, R134a, R1234yf, R1234ze, R32, R404A, R407C, R410A, R507A, R448A, R449A, R452A, R454C, R455A and R513A.
+- `Units="UnitedStates"` shows psia, °F and Btu/lb. What you give the diagram stays in bar, °C and kJ/kg.
 - Enthalpy is 200 kJ/kg and entropy 1 kJ/(kg·K) for boiling liquid at 0 °C. Tables with another start have other numbers, but the same differences.
 - Without a discharge temperature the compression has no losses. The COP is that of the refrigerant, without motor, fans and pumps.
 - `IsValid` is false when the numbers make no cycle, and then none is drawn.
@@ -282,6 +296,24 @@ An alarm is `New` until someone clicks its tile or **Acknowledge all**, then `Ac
 ends first stays as `Cleared` until acknowledged, so that nobody misses it. If the condition returns, it is `New` again.
 Acknowledging changes the panel only. The panel makes no sound and implements no annunciator standard.
 
+An alarm can also watch a value:
+
+```csharp
+var hot = new AlarmItem("Room too warm")
+{
+    Limit = -15, Deadband = 1, Unit = "°C",                 // raised above -15, and clears at -16. IsLowLimit turns it round
+    RaiseDelay = TimeSpan.FromMinutes(10),                  // a door that is open for a moment raises nothing
+};
+hot.Value = -14.2;                                          // from your data. The tile shows it
+```
+
+- The deadband keeps a value that wavers at the limit from raising the alarm again and again.
+- `Condition` is for an alarm without a limit: the delays count for it. `IsActive` acts at once.
+- The delays run in the app. When it is not running, no alarm is raised, so what matters belongs in the controller.
+
+With `AllowShelve="True"` the user can put an alarm aside for some time, in the right-click menu of its tile, such as while the cause is being repaired. `ShelveTimes` has the times to choose from, and `Shelve` does it from code.
+A shelved alarm asks for nothing, and its tile says until when. The history goes on, and `Occurred` tells who shelved it. When the time is over and the alarm is still active, it asks to be acknowledged as before.
+
 ```csharp
 var log = new AlarmLog(capacity: 5000);                     // keep one for as long as the app runs
 log.Watch(Panel.Alarms);
@@ -290,7 +322,7 @@ Panel.Operator = "J. Doe";                                  // recorded with eac
 log.RecordChanged += (_, e) => Store(e.Record);             // the log is in memory only
 ```
 
-Each occurrence gets its own row. When the log is full, the oldest closed record goes first. To show stored history, set `Records`
+Each occurrence gets its own row. The columns for the value and the limit come with the first alarm that has them. When the log is full, the oldest closed record goes first. To show stored history, set `Records`
 to your own list of `AlarmRecord`. The history is not tamper-proof, so it is no audit trail by itself.
 
 ## Good to know

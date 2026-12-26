@@ -59,8 +59,11 @@
           <ui:UiAlarmPanel x:Name="Alarms" Columns="3" />
         </ui:UiCard>
         <ui:UiWiringDiagram x:Name="Diagram" Title="Values on the drawing" Height="330" Margin="0,16,0,0" ShowDevices="False" ShowInspector="False" />
-        <ui:UiCard Header="Pressures" Margin="0,16,0,0">
-          <ui:UiTrendChart x:Name="Trend" Unit="bar" Height="200" />
+        <ui:UiCard Header="Pressures and states. Zoom with Ctrl and the wheel, and drag to look back" Margin="0,16,0,0">
+          <StackPanel>
+            <ui:UiTrendChart x:Name="Trend" Unit="bar" Height="200" />
+            <ui:UiStateTimeline x:Name="States" Height="70" />
+          </StackPanel>
         </ui:UiCard>
       </StackPanel>
       <ui:UiTable x:Name="Points" Title="Points" Margin="0,16,0,0" MaxHeight="420" AutoGenerateColumns="False" IsReadOnly="True" ShowExportButton="True">

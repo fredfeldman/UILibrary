@@ -2,7 +2,9 @@
 
 This repository starts with version 0.4.0. Earlier versions are not in it.
 
-## Unreleased
+## 0.12.0
+
+Six instruments for control panels and refrigeration plants. They show and ask; interlocks, motor protection and the stop belong in the controller and in real hardware.
 
 [Motors, interlocks, inputs and outputs](docs/motors-and-interlocks.md):
 
@@ -16,8 +18,9 @@ This repository starts with version 0.4.0. Earlier versions are not in it.
 - `UiCapacityStages` shows which stages of a compressor pack, a fan wall or a heater run, what they give together, and what is asked for.
 - `UiHeatExchangerProfile` shows the temperatures on both sides of a heat exchanger, also with condensing and boiling, where they come closest, and what the surface is worth.
 - `UiLoopTuning` finds the model of a process from a step test, and proposes PI and PID settings by four published rules, with what the loop would do.
+- `Follow` for stages, and for a `StepRecorder` that collects a step test from live data.
 
-Nothing to change in apps.
+Apps have nothing to change. An app with its own language files finds the new texts in [the list for translators](docs/texts.txt).
 
 ## 0.11.0
 

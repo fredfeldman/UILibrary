@@ -16,6 +16,7 @@
     <ResourceDictionary Source="/UILibrary.Wpf;component/Themes/Controls/Overview.xaml" />
     <ResourceDictionary Source="/UILibrary.Wpf;component/Themes/Controls/Feedback.xaml" />
     <ResourceDictionary Source="/UILibrary.Wpf;component/Themes/Controls/Printing.xaml" />
+    <ResourceDictionary Source="/UILibrary.Wpf;component/Themes/Controls/ControlPanel.xaml" />
     <ResourceDictionary Source="/UILibrary.Wpf;component/Themes/Controls/Table.xaml" />
     <ResourceDictionary Source="/UILibrary.Wpf;component/Themes/Controls/Diagram.xaml" />
     <ResourceDictionary Source="/UILibrary.Wpf;component/Themes/Controls/Planning.xaml" />

@@ -127,12 +127,15 @@ public class UiSetpointScale : UiLinearGauge
         if (takes && part != Part.None) Set(part, value);
     }
 
+    /// <summary>The smallest setpoint that can be chosen, when the scale starts lower. NaN for none.</summary>
+    internal double LeastSetpoint { get; set; } = double.NaN;
+
     /// <summary>On a step, on the scale, and with the setpoint between the limits.</summary>
     private double Allowed(Part part, double value)
     {
         value = (double)Math.Round((decimal)Math.Clamp(Math.Round(value / Step) * Step, -1e15, 1e15), 9); // 0.1 × 3 is not quite 0.3
         double low = Minimum, high = Maximum;
-        if (part == Part.Setpoint) (low, high) = (Math.Max(low, double.IsNaN(LowLimit) ? low : LowLimit), Math.Min(high, double.IsNaN(HighLimit) ? high : HighLimit));
+        if (part == Part.Setpoint) (low, high) = (new[] { low, LowLimit, LeastSetpoint }.Where(double.IsFinite).Max(), Math.Min(high, double.IsNaN(HighLimit) ? high : HighLimit));
         else if (part == Part.Low) high = new[] { high, Setpoint, HighLimit }.Where(double.IsFinite).Min();
         else low = new[] { low, Setpoint, LowLimit }.Where(double.IsFinite).Max();
         return Math.Max(low, Math.Min(high, value));

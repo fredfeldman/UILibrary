@@ -411,6 +411,15 @@ public class ThemeTests
     }
 
     [Fact]
+    public void Styles_only_ask_for_brushes_that_exist() => Wpf.Run(window =>
+    {
+        var asked = Directory.GetFiles(Path.Combine(DocsTests.Root, "src"), "*.xaml", SearchOption.AllDirectories).Where(f => !f.Contains(@"\obj\") && !f.Contains(@"\bin\"))
+            .SelectMany(f => System.Text.RegularExpressions.Regex.Matches(File.ReadAllText(f), @"Resource (Ui\.Brush\.[\w.]+)}").Select(m => (File: Path.GetFileName(f), Key: m.Groups[1].Value))).Distinct().ToList();
+        Assert.True(asked.Count > 100);
+        Assert.DoesNotContain(asked, a => window.TryFindResource(a.Key) is null);
+    });
+
+    [Fact]
     public void Every_custom_control_gets_a_template() => Wpf.Run(window =>
     {
         var panel = new StackPanel();

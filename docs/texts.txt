@@ -29,8 +29,10 @@
 . {0} above the limit
 . {0} without a value above zero
 1 1/8 in or DN 25
+1 condition missing
 1 day
 1 device
+1 fault
 1 hour
 1 minute
 1 pipe
@@ -56,6 +58,7 @@ A wire needs two different terminals.
 A {0}   B {1}   Between {2}
 Above the critical pressure
 Above the limit
+Above the rated current
 Acknowledge
 Acknowledge all
 Acknowledged
@@ -89,6 +92,8 @@ Amplitude
 An expansion connector joins one module only.
 An operator is missing before “{0}”.
 An operator or a closing bracket is missing before “{0}”.
+Analog inputs
+Analog outputs
 Angle
 Another app is using the clipboard. Try again
 Another program is using the clipboard. Try again.
@@ -123,6 +128,7 @@ Brown
 Browse
 Browse (F4)
 By
+Bypassed
 COP {0}
 C_ollapse to the edge
 Cancel
@@ -173,6 +179,7 @@ Comment
 Components
 Condensing, {0}
 Condition
+Conditions
 Confirmed
 Copy
 Copy day
@@ -212,9 +219,13 @@ Description
 Devices
 Dew point
 Diagram
+Digital inputs
+Digital outputs
 Discharge
 Dock
 Does not follow
+Does not start
+Does not stop
 Done
 Done again: 
 Drag onto the diagram, or double-click
@@ -228,6 +239,7 @@ Duration
 Earlier places
 Edit text
 End
+End forcing
 End shelving
 English
 Enter a color such as #C23B3B.
@@ -256,6 +268,10 @@ Find
 Find and replace
 Finish
 Fit
+Force off
+Force on
+Forced
+Forget what stopped it
 Format
 Frame
 Frequency in Hz
@@ -274,11 +290,13 @@ Green-yellow
 Grey
 Grounded DC
 Group by this column
+Hand
 Has an error
 Height
 Hidden
 Hide column
 Highest
+Hold at {0}
 Hot gas
 How the rules count
 Hue
@@ -319,6 +337,7 @@ Max
 Maximize
 Measured
 Messages
+Met
 Millimeters
 Min
 Minimize
@@ -378,6 +397,8 @@ Not found
 Not in the curve
 Not in the table
 Not known
+Not ready: a condition is not known
+Not ready: {0}
 Not specified
 Not used any more
 Not within {0}
@@ -390,11 +411,13 @@ Now
 Number
 OK
 Off
+Offline
 Oil
 On
 On every symbol or wire that has the same tag or number
 On the project legend: text {0}.
 One order
+Online
 Only a number above zero has a logarithm.
 Only a pipe has a pipe size.
 Only open ones
@@ -464,6 +487,7 @@ Project legend
 Protective earth
 Qty
 Raised
+Ready
 Ready-made text
 Recently used
 Red
@@ -482,6 +506,7 @@ Replace
 Replace all
 Replace by
 Report
+Reset the trip
 Restore
 Reverse flow
 Reverse phase order
@@ -496,6 +521,7 @@ Rounds to so many digits after the point. A half goes away from zero.
 Rounds toward zero.
 Route automatically
 Rows
+Running
 Saturation
 Save
 Save as a new view…
@@ -547,12 +573,18 @@ Sort ascending
 Sort descending
 Space evenly across
 Space evenly down
+Spare
+Speed
 Start
+Starting
 Starts before the end of {0}
 State
 Still off
 Still on
+Stop
 Stopped
+Stopped it at {0}
+Stopping
 Subcooling
 Suction
 Suggestions
@@ -682,6 +714,7 @@ Total {0}:
 Translated
 Translation
 Triggered
+Tripped: {0}
 True when all conditions are true.
 True when one of the conditions is true.
 True when the part is somewhere in the text. Large and small letters are the same.
@@ -788,6 +821,7 @@ e to the power of the number.
 ends with
 equals
 flow chart
+forced
 greater than
 high limit
 inlets
@@ -824,6 +858,7 @@ true or false
 unknown
 warning
 wire
+{0:0} % of the rated {1:0.##} A
 {0:0} min
 {0:N0} added  ·  {1:N0} removed  ·  {2:N0} changed
 {0:N0} found
@@ -837,10 +872,14 @@ wire
 {0} ({1}) is not connected to a controller.
 {0} and {1} are both {2}.
 {0} below
+{0} bypassed
+{0} conditions missing
 {0} days
 {0} devices
 {0} done
+{0} faults
 {0} for its service (not from a standard)
+{0} forced
 {0} found
 {0} from profile: {1}{2}
 {0} gave a {1}, which is no value for a formula.

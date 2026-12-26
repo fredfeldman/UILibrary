@@ -37,6 +37,7 @@
 
 The pie chart, the treemap and the bullet graph have [their own guide](numbers.md#charts-of-parts-and-targets).
 Trip curves, phasors, harmonics, the psychrometric chart, running hours, valve positions and week schedules are in [another one](panel-instruments.md).
+Motor faceplates, interlocks, and inputs and outputs are in [their own guide](motors-and-interlocks.md).
 
 Values can come from your own code, or from equipment over Modbus and BACnet: see [Live data](live-data.md).
 

@@ -40,6 +40,9 @@ public sealed class TextsTests : IDisposable
     {
         // The texts of properties and commands are made once. Now, so that the other tests get the English ones.
         foreach (var type in typeof(UiTexts).Assembly.GetTypes().Where(t => !t.ContainsGenericParameters)) RuntimeHelpers.RunClassConstructor(type.TypeHandle);
+        // And so are those in the default styles, which WPF keeps for all windows. An element without a parent finds these.
+        var alone = new System.Windows.FrameworkElement();
+        foreach (var type in typeof(UiTexts).Assembly.GetTypes().Where(t => t.IsSubclassOf(typeof(System.Windows.FrameworkElement)))) alone.TryFindResource(type);
         UiTexts.Translate = text => $"«{text}»";
         // The styles of a theme read their texts when they load.
         window.Resources.MergedDictionaries.Clear();

@@ -19,7 +19,7 @@ Status = UiTexts.Fill($"{running:N0} of {all:N0} pumps run"); // the same
 
 Each language has a file with its name, such as `Texts/de.json`, `Texts/fr.json` or `Texts/pt-BR.json`:
 
-```json
+```text
 {
   "Search": "Suchen",
   "Start the pump": "Pumpe starten",

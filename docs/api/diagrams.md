@@ -1802,6 +1802,7 @@ The devices, wires and texts of a diagram, with undo. Every edit goes through a 
 | `DeviceList` | `IReadOnlyList<DeviceListEntry>` | The devices as read-only rows, for a parts list. |
 | `Devices` | `IReadOnlyList<DiagramDevice>` |  |
 | `GridSize` | `double` | Snap spacing in diagram units. |
+| `KeepsDataOf` | `Func<string, bool>?` | Whether the app still keeps data for a deleted device with this id. A new device does not take it then. |
 | `Legend` | `ProjectLegend?` | A box with project details, symbols and wire colors, or null. Setting it is an edit, and can be undone. |
 | `NewWireSize` | `WireSize?` | Size given to wires made by `WiringDocument.Connect`. Null leaves it open. |
 | `OtherTags` | `Func<IEnumerable<string>>?` | Tags used outside this diagram, such as on other sheets of a project. New devices do not take them. |

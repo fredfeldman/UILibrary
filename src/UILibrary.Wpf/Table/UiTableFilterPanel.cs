@@ -37,6 +37,7 @@ public sealed class FilterValue(string text, int count, bool isSelected) : INoti
 [TemplatePart(Name = "PART_Clear", Type = typeof(ButtonBase))]
 public class UiTableFilterPanel : Control
 {
+    private IReadOnlyDictionary<string, bool> _hidden = new Dictionary<string, bool>();
     private IReadOnlyList<FilterValue> _values = [];
     private bool _updating;
     private TextBox? _search;
@@ -66,8 +67,9 @@ public class UiTableFilterPanel : Control
     /// <summary>Raised with the values to keep, or null for all, and with the condition.</summary>
     internal event Action<HashSet<string>?, FilterCondition?>? Applied;
 
-    internal void Load(IReadOnlyList<FilterValue> values, FilterValueKind kind, FilterCondition? condition, CultureInfo culture)
+    internal void Load(IReadOnlyList<FilterValue> values, FilterValueKind kind, FilterCondition? condition, CultureInfo culture, IReadOnlyDictionary<string, bool>? hidden = null)
     {
+        _hidden = hidden ?? new Dictionary<string, bool>();
         _condition = new FilterConditionEditor(isOptional: true, isStacked: true, culture);
         _condition.Load(kind, condition);
         if (_conditionHost is not null) _conditionHost.Child = _condition;
@@ -106,7 +108,14 @@ public class UiTableFilterPanel : Control
         var condition = _condition?.Read("");
         if (_condition is { HasError: true }) return; // shows at its field
         var kept = _values.Where(v => v.IsSelected && IsVisibleValue(v)).Select(v => v.Text).ToHashSet();
-        Applied?.Invoke(kept.Count == _values.Count ? null : kept, condition);
+        var isAll = kept.Count == _values.Count;
+        // A search is a new choice. Without one, what another filter hides from this list stays as it was.
+        if (string.IsNullOrWhiteSpace(SearchText))
+        {
+            kept.UnionWith(_hidden.Where(h => h.Value).Select(h => h.Key));
+            isAll &= _hidden.Values.All(isKept => isKept);
+        }
+        Applied?.Invoke(isAll ? null : kept, condition);
     }
 
     private bool IsVisibleValue(object item) => string.IsNullOrWhiteSpace(SearchText)

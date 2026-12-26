@@ -125,6 +125,7 @@ public sealed class WiringDocument : INotifyPropertyChanged
     private readonly Stack<DiagramState> _undo = new();
     private readonly Stack<DiagramState> _redo = new();
     private double _gridSize = 10;
+    private int _lastDevice;
     private IReadOnlyList<DeviceListEntry>? _deviceList;
     private IReadOnlyList<WireListEntry>? _wireList;
     private IReadOnlyList<TerminalListEntry>? _terminalList;
@@ -132,7 +133,18 @@ public sealed class WiringDocument : INotifyPropertyChanged
     private IReadOnlyList<PipeListEntry>? _pipeList;
 
     public WiringDocument() { }
-    internal WiringDocument(DiagramState state) => State = state;
+    /// <param name="lastDevice">See <see cref="LastDevice"/>.</param>
+    internal WiringDocument(DiagramState state, int lastDevice = 0) => (State, _lastDevice) = (state, Math.Max(lastDevice, HighestDevice(state)));
+
+    /// <summary>
+    /// The highest number that the id of a device ever had here, also one that is deleted. Data that an app keeps by id must not go to another device,
+    /// so ids are never used again. Null when the devices of the drawing say it themselves.
+    /// </summary>
+    internal int? LastDevice => _lastDevice > HighestDevice(State) ? _lastDevice : null;
+    internal const int MaxDevice = 1_000_000_000;
+
+    private static int HighestDevice(DiagramState state) => state.Devices
+        .Select(d => d.Id.StartsWith('d') && int.TryParse(d.Id.AsSpan(1), NumberStyles.None, CultureInfo.InvariantCulture, out var n) && n <= MaxDevice ? n : 0).DefaultIfEmpty().Max();
 
     public DiagramState State { get; private set; } = DiagramState.Empty;
     public IReadOnlyList<DiagramDevice> Devices => State.Devices;
@@ -170,6 +182,8 @@ public sealed class WiringDocument : INotifyPropertyChanged
     public Func<IEnumerable<string>>? OtherTags { get; set; }
     /// <summary>Wire numbers used outside this diagram. New wires do not take them.</summary>
     public Func<IEnumerable<string>>? OtherWireNumbers { get; set; }
+    /// <summary>Whether the app still keeps data for a deleted device with this id. A new device does not take it then.</summary>
+    public Func<string, bool>? KeepsDataOf { get; set; }
     /// <summary>Makes the n-th tag of a device kind. Null gives -K1, -K2. The result must differ for each n.</summary>
     public Func<DeviceDefinition, int, string>? TagFormat { get; set; }
 
@@ -289,7 +303,7 @@ public sealed class WiringDocument : INotifyPropertyChanged
     /// <summary>Places a device. Without a tag it gets the next free one, such as -K2.</summary>
     public DiagramDevice AddDevice(DeviceDefinition definition, Point position, string? tag = null)
     {
-        var device = new DiagramDevice(NewId("d", State.Devices.Select(d => d.Id)), definition, Snap(position),
+        var device = new DiagramDevice(NewDeviceId(), definition, Snap(position),
             tag ?? NextTag(definition));
         Commit(State with { Devices = State.Devices.Add(device) });
         return device;
@@ -579,6 +593,15 @@ public sealed class WiringDocument : INotifyPropertyChanged
         _redo.Clear();
         State = next;
         RaiseChanged();
+    }
+
+    private string NewDeviceId()
+    {
+        var taken = State.Devices.Select(d => d.Id).ToHashSet();
+        string id;
+        do id = "d" + ++_lastDevice;
+        while (taken.Contains(id) || KeepsDataOf?.Invoke(id) == true);
+        return id;
     }
 
     private static string NewId(string prefix, IEnumerable<string> used)

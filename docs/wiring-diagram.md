@@ -91,8 +91,8 @@ loading needs a library that has the same devices: add your own before you load,
 ```
 
 For an app with several sheets, the diagram has `Zones` (column or line numbers at the frame), `DeviceNote` (text under a tag,
-such as a cross-reference), `DiagramPrinter.CreatePage`, and on `WiringDocument` the hooks `TagFormat`, `OtherTags` and
-`OtherWireNumbers`, plus `SetTags` and `UpdateWires` for many changes in one undo step.
+such as a cross-reference), `DiagramPrinter.CreatePage`, and on `WiringDocument` the hooks `TagFormat`, `OtherTags`,
+`OtherWireNumbers` and `KeepsDataOf` (an id for which the app still has data), plus `SetTags` and `UpdateWires` for many changes in one undo step.
 
 To show a diagram without editing tools, take the panels away. The drawing itself can still be edited.
 

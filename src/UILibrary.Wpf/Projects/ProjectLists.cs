@@ -79,7 +79,9 @@ public static class ProjectLists
     /// The real wires. One that is drawn in two parts, with an off-page reference between them, is one row. Where a reference
     /// has more than two places, the first one feeds all others; another order of the same connections is just as right.
     /// </summary>
-    public static IReadOnlyList<WireRow> Wires(ProjectIndex index)
+    public static IReadOnlyList<WireRow> Wires(ProjectIndex index) => [.. Drawn(index).Select(w => Row(index, w))];
+
+    internal static List<DrawnWire> Drawn(ProjectIndex index)
     {
         var placed = index.Project.Sheets.SelectMany(s => s.Document.Wires.Select(w => (Sheet: s, Wire: w))).ToList();
         (TerminalRef Far, string? Link) Split(ProjectSheet sheet, DiagramWire wire)
@@ -93,7 +95,7 @@ public static class ProjectLists
         var first = placed.Where(p => Split(p.Sheet, p.Wire).Link is not null).GroupBy(p => Split(p.Sheet, p.Wire).Link!, StringComparer.OrdinalIgnoreCase)
             .Where(g => g.Count() > 1).ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
 
-        var rows = new List<WireRow>();
+        var drawn = new List<DrawnWire>();
         foreach (var (sheet, wire) in placed)
         {
             var (far, link) = Split(sheet, wire);
@@ -101,24 +103,40 @@ public static class ProjectLists
             {
                 if (origin.Wire == wire && origin.Sheet == sheet) continue; // part of the rows of the others
                 var start = Split(origin.Sheet, origin.Wire).Far;
-                double? length = origin.Wire.Length is { } a && wire.Length is { } b ? a + b : null;
-                rows.Add(Row(index, origin.Sheet, start, sheet, far, sheet, wire, length));
+                drawn.Add(new(link, origin.Sheet, origin.Wire, start, sheet, wire, far));
             }
-            else rows.Add(Row(index, sheet, wire.From, sheet, wire.To, sheet, wire, wire.Length));
+            else drawn.Add(new(null, sheet, wire, wire.From, sheet, wire, wire.To));
         }
-        return rows;
+        return drawn;
     }
 
-    private static WireRow Row(ProjectIndex index, ProjectSheet fromSheet, TerminalRef from, ProjectSheet toSheet, TerminalRef to, ProjectSheet sheet, DiagramWire wire, double? length)
+    /// <summary>A real wire: its first half with the far end, and its second half. Both are the same when it is drawn in one piece, without a reference.</summary>
+    internal sealed record DrawnWire(string? Reference, ProjectSheet FromSheet, DiagramWire First, TerminalRef From, ProjectSheet ToSheet, DiagramWire Second, TerminalRef To)
     {
+        // What a half does not say is empty, so that the other one counts.
+        public (string First, string Second) Sizes => (First.Size?.ToString() ?? "", Second.Size?.ToString() ?? "");
+        public (string First, string Second) Colors => (ColorOf(FromSheet, First), ColorOf(ToSheet, Second));
+        public (string First, string Second) Circuits => (NameOf(First.Circuit), NameOf(Second.Circuit));
+
+        private static string ColorOf(ProjectSheet sheet, DiagramWire wire) => wire.ColorOverride is null && wire.Circuit == CircuitType.Unspecified ? "" : sheet.Document.State.ColorOf(wire);
+        private static string NameOf(CircuitType type) => type == CircuitType.Unspecified ? "" : CircuitTypes.All.First(c => c.Type == type).Name;
+    }
+
+    internal static bool Differ((string First, string Second) halves) => halves.First != "" && halves.Second != "" && halves.First != halves.Second;
+    private static string Both((string First, string Second) halves) => Differ(halves) ? $"{halves.First} / {halves.Second}" : halves.First == "" ? halves.Second : halves.First;
+
+    private static WireRow Row(ProjectIndex index, DrawnWire drawn)
+    {
+        var (fromSheet, first, from, sheet, wire, to) = (drawn.FromSheet, drawn.First, drawn.From, drawn.ToSheet, drawn.Second, drawn.To);
+        var length = drawn.Reference is null ? wire.Length : first.Length + wire.Length; // null when a half has none
         var state = sheet.Document.State;
         var bus = wire.From.TerminalId.StartsWith("BUS-") && state.FindTerminal(wire.From)?.Signal == SignalType.ExpansionBus;
-        var ends = new[] { index.ComponentOf(fromSheet, from.DeviceId), index.ComponentOf(toSheet, to.DeviceId) };
+        var ends = new[] { index.ComponentOf(fromSheet, from.DeviceId), index.ComponentOf(sheet, to.DeviceId) };
         var estimate = length is null && !bus && ends is [{ } a, { } b] ? EstimateLength(index, a, b) : null;
         var known = ends.OfType<Component>().Select(index.IsOnPlate).ToList();
-        return new WireRow(sheet.Id, wire.Id, index.Project.NumberOf(sheet), wire.Number, NameOf(index, fromSheet, from), NameOf(index, toSheet, to),
-            bus ? "Module connector" : CircuitTypes.All.First(c => c.Type == wire.Circuit).Name, wire.Voltage, wire.Size?.ToString() ?? "",
-            bus ? "" : state.ColorOf(wire), length ?? estimate, estimate is not null, known.Count == 0 ? "" : known.All(p => p) ? "Panel" : "Field");
+        return new WireRow(sheet.Id, wire.Id, index.Project.NumberOf(sheet), wire.Number == "" ? first.Number : wire.Number, NameOf(index, fromSheet, from), NameOf(index, sheet, to),
+            bus ? "Module connector" : Both(drawn.Circuits) is { Length: > 0 } circuit ? circuit : CircuitTypes.All.First(c => c.Type == wire.Circuit).Name, wire.Voltage ?? first.Voltage, Both(drawn.Sizes),
+            bus ? "" : Both(drawn.Colors) is { Length: > 0 } color ? color : state.ColorOf(wire), length ?? estimate, estimate is not null, known.Count == 0 ? "" : known.All(p => p) ? "Panel" : "Field");
     }
 
     // A reference is not where a wire ends, so the list says where it goes on.

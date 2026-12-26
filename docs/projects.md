@@ -32,7 +32,7 @@ Diagram.DeviceNote = device => project.Index.NoteOf(power, device);
 | Call | Gives |
 |---|---|
 | `ProjectLists.Bom(index)` | Parts, with what the user entered in `project.SetPart`. Give it a piping drawing too, and its components are in the list |
-| `ProjectLists.Wires(index)` | Every real wire. One drawn in two parts is one row |
+| `ProjectLists.Wires(index)` | Every real wire. One drawn in two parts is one row. Where the parts differ in size, color or circuit it has both, such as "1.5 mm² / 2.5 mm²", and the checks warn |
 | `ProjectLists.Terminals(index)`, `Io(index)`, `References(index)` | Terminal strips, controller inputs and outputs, cross-references |
 | `ProjectReports.All(index)` | All of them as plain tables |
 | `ProjectChecks.Run(project)` | Slips in the drawings, and what `Check` of your project adds |

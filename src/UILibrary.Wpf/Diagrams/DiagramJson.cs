@@ -29,7 +29,7 @@ public static class DiagramJson
             m.Text is { } t ? new MarkTextDto(t.Text, t.IsOn, t.Opacity, t.Angle, t.Size, t.Color) : null,
             m.Logo is { } o ? new MarkLogoDto(o.Image.Data.ToArray(), o.IsOn, o.Opacity, o.Angle, o.Size) : null, m.Layout) : null,
         document.Legend is { } l ? new LegendDto([.. l.Details], l.ShowDetails, l.ShowSymbols, l.ShowWireColors, l.Corner) : null,
-        document.Texts.Count == 0 ? null : [.. document.Texts.Select(t => new TextDto(t.Id, t.Text, t.Position.X, t.Position.Y, t.FontSize, t.Width, t.IsBold, t.HasFrame))]), Options);
+        document.Texts.Count == 0 ? null : [.. document.Texts.Select(t => new TextDto(t.Id, t.Text, t.Position.X, t.Position.Y, t.FontSize, t.Width, t.IsBold, t.HasFrame))], document.LastDevice), Options);
 
     /// <exception cref="InvalidDataException">The text is not a diagram, or refers to a device or terminal the library does not have.</exception>
     public static WiringDocument Load(string json, DeviceLibrary library)
@@ -77,7 +77,7 @@ public static class DiagramJson
                 throw new InvalidDataException($"Wire '{wire.Id}': pipes join pipe ports, and wires join terminals.");
             if (WiringDocument.WhyInvalid(wire) is { } reason) throw new InvalidDataException($"Wire '{wire.Id}': {reason}");
         }
-        return new WiringDocument(state) { GridSize = file.GridSize };
+        return new WiringDocument(state, file.LastDevice is > 0 and <= WiringDocument.MaxDevice and var last ? last : 0) { GridSize = file.GridSize };
     }
 
     private static DiagramText ReadText(TextDto dto)
@@ -130,7 +130,7 @@ public static class DiagramJson
     }
 
     private sealed record FileDto(int Version, double GridSize, DeviceDto[] Devices, WireDto[] Wires,
-        SymbolStyle SymbolStyle, ProfileDto? ColorProfile, SheetDto? Sheet, WatermarkDto? Watermark, LegendDto? Legend, TextDto[]? Texts = null);
+        SymbolStyle SymbolStyle, ProfileDto? ColorProfile, SheetDto? Sheet, WatermarkDto? Watermark, LegendDto? Legend, TextDto[]? Texts = null, int? LastDevice = null);
     private sealed record TextDto(string Id, string Text, double X, double Y, double FontSize = 12, double? Width = null, bool IsBold = false, bool HasFrame = false);
     private sealed record WatermarkDto(MarkTextDto? Text, MarkLogoDto? Logo, WatermarkLayout Layout);
     private sealed record MarkTextDto(string? Text, bool IsOn, double Opacity, double? Angle, double? Size, string? Color);

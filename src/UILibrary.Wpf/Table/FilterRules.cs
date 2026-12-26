@@ -1,4 +1,5 @@
 using System.Globalization;
+using UILibrary.Wpf.Controls;
 
 namespace UILibrary.Wpf.Table;
 
@@ -97,7 +98,7 @@ internal static class FilterCompiler
         public Operand(object? value, CultureInfo culture)
         {
             _text = Convert.ToString(value, culture) ?? "";
-            _number = ToNumber(value) ?? (value is string typed && double.TryParse(typed, NumberStyles.Any, culture, out var number) ? number : null);
+            _number = ToNumber(value) ?? (value is string typed && NumberText.TryParse(typed, NumberStyles.Any, culture, out double number) ? number : null);
             _date = ToDate(value) ?? (value is string text && DateTime.TryParse(text, culture, out var date) ? date : null);
         }
 

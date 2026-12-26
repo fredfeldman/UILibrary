@@ -5,6 +5,7 @@ using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
+using UILibrary.Wpf.Controls;
 
 namespace UILibrary.Wpf.Table;
 
@@ -191,13 +192,13 @@ internal sealed class CellEditor
         else percent = false;
         if (Type.GetTypeCode(type) is TypeCode.Double or TypeCode.Single)
         {
-            if (!double.TryParse(text, NumberStyles.Any, culture, out var real) || !double.IsFinite(real)) return false;
+            if (!NumberText.TryParse(text, NumberStyles.Any, culture, out double real) || !double.IsFinite(real)) return false;
             if (percent) real /= 100;
             if (type == typeof(float) && Math.Abs(real) > float.MaxValue) return false;
             value = type == typeof(float) ? (float)real : real;
             return true;
         }
-        return decimal.TryParse(text, NumberStyles.Any, culture, out var number) && TryFit(percent ? number / 100 : number, type, out value);
+        return NumberText.TryParse(text, NumberStyles.Any, culture, out decimal number) && TryFit(percent ? number / 100 : number, type, out value);
     }
 
     /// <summary>Puts a number into a type, unless that would change it.</summary>

@@ -145,7 +145,7 @@ public class UiNumericField : TextBox
         value?.ToString("0.############################", CultureInfo.CurrentCulture) ?? "";
 
     internal static bool TryParse(string text, out decimal value) =>
-        decimal.TryParse(text, NumberStyles.Number | NumberStyles.AllowCurrencySymbol | NumberStyles.AllowParentheses,
+        NumberText.TryParse(text, NumberStyles.Number | NumberStyles.AllowCurrencySymbol | NumberStyles.AllowParentheses,
             CultureInfo.CurrentCulture, out value);
 
     internal void Spin(int steps)

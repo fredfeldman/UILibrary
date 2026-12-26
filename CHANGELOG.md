@@ -2,6 +2,19 @@
 
 This repository starts with version 0.4.0. Earlier versions are not in it.
 
+## Unreleased
+
+Fixed, where something wrong was stored or shown without a word:
+
+- A new device on a drawing could get the id of a deleted one, and with it its part number, rated current, comments and place on the mounting plate. Ids are no longer used again, for sheets too.
+  An app that keeps data by device id outside a `WiringProject` can set `WiringDocument.KeepsDataOf`.
+- Number fields, table cells and filters skipped thousands separators wherever they were, so 1,5 became 15 in American English, and 1.5 became 15 in German or Danish. That is no number now.
+  A field goes back to its last value, and a table says which cells it did not take.
+- A wire that goes on at an off-page reference could have another size, color or circuit on each sheet, and the wire list showed one of them. The list shows both now, and the checks give a warning.
+  What only one half says goes for the whole wire.
+- Applying a column filter dropped values that the filter of another column was hiding.
+- A `UiScope` could stop the app for many seconds when an input had nothing but a little noise around the trigger level.
+
 ## 0.10.0
 
 Seven more instruments, with [a guide](docs/panel-instruments.md):

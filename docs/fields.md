@@ -30,7 +30,7 @@ binding validation errors appear under the field.
 ## Numbers
 
 `UiNumericField` shows the formatted value, and the plain number while it is edited. What is typed counts from Enter or when the focus
-leaves. Text that is no number goes back to the last value. An empty field is null, so bind `Value` to a `decimal?` where that may happen.
+leaves. Text that is no number goes back to the last value. So does one with a separator in the wrong place, such as 1,5 where the comma separates thousands. An empty field is null, so bind `Value` to a `decimal?` where that may happen.
 The up and down keys step, and Page Up and Page Down step by ten. Escape drops what was typed.
 
 ## Times

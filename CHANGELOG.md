@@ -2,6 +2,19 @@
 
 This repository starts with version 0.4.0. Earlier versions are not in it.
 
+## Unreleased
+
+Four parts for commissioning a panel. See the [guide](docs/commissioning.md):
+
+- `UiSignalConverter` converts between a signal, its value, its percent and the number of the input. `SignalScale` does it in code, for 4 to 20 mA with its failure limits, other linear signals, platinum sensors and eight types of thermocouples.
+- `UiLoopCheck` is the sheet for the test of an input or output. `LoopRecords` prints the tests, or makes a Word or Excel file.
+- `UiCauseEffect` shows which cause leads to which effect, what was tested, and which effect did not come.
+- `UiLogicAnalyzer` shows many on/off signals over milliseconds or seconds, with a trigger and two cursors.
+
+Fixed:
+
+- A report that went to the printer without a preview could lose the rows of its first table, when no column had an automatic width. The preview and Word documents were not affected.
+
 ## 0.13.0
 
 Three instruments for quality and energy: is a process steady, does it keep what is wanted, and what was used on each day of a year.

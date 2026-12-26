@@ -198,6 +198,34 @@ public class ReportTests
         Assert.Equal(Colors.Black, ((SolidColorBrush)Tables(pages[0])[0].Foreground).Color);
     });
 
+    [Theory]
+    [InlineData(1, true)]
+    [InlineData(4, true)]
+    [InlineData(1, false)]
+    [InlineData(4, false)]
+    public void Every_row_is_printed_without_a_preview(int tables, bool hasFixedWidths) => Wpf.Run(_ =>
+    {
+        var report = new UiReport { Title = "Parts" };
+        for (var i = 0; i < tables; i++)
+        {
+            var table = Table(Parts(5));
+            // Without a column that is as wide as its content, the first table made its rows again after the pages were done.
+            if (hasFixedWidths) table.Columns.RemoveAt(0);
+            report.AddText("Table " + i).Add(table);
+        }
+        var document = report.CreateDocument();
+        // Straight to the printer, before anything else can happen.
+        var path = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName() + ".xps");
+        try
+        {
+            using (var xps = new XpsDocument(path, FileAccess.ReadWrite)) XpsDocument.CreateXpsDocumentWriter(xps).Write(document.DocumentPaginator);
+            using var zip = System.IO.Compression.ZipFile.OpenRead(path);
+            var pages = string.Concat(zip.Entries.Where(e => e.FullName.EndsWith(".fpage", StringComparison.Ordinal)).Select(e => { using var reader = new StreamReader(e.Open()); return reader.ReadToEnd(); }));
+            foreach (var part in Parts(5)) Assert.Equal(tables, System.Text.RegularExpressions.Regex.Count(pages, $"UnicodeString=\"{part.Name}\""));
+        }
+        finally { File.Delete(path); }
+    });
+
     // What a printer driver gets: the pages written out by the print system.
     [Fact]
     public void The_print_system_accepts_the_document() => Wpf.Run(window =>

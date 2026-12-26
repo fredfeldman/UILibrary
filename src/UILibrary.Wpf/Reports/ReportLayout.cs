@@ -66,6 +66,8 @@ internal sealed class ReportLayout
             page.UpdateLayout();
             document.Pages.Add(new PageContent { Child = page });
         }
+        // In the document some tables make their rows again. A printer gets the pages at once, and would not see them.
+        foreach (var (page, _, _) in _pages) page.UpdateLayout();
         return document;
     }
 

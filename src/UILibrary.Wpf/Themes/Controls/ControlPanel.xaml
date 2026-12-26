@@ -371,4 +371,144 @@
       </Setter.Value>
     </Setter>
   </Style>
+
+  <Style TargetType="instruments:UiSignalConverter">
+    <Setter Property="Foreground" Value="{DynamicResource Ui.Brush.Text}" />
+    <Setter Property="FontFamily" Value="{DynamicResource Ui.FontFamily}" />
+    <Setter Property="FontSize" Value="{DynamicResource Ui.FontSize}" />
+    <Setter Property="AutomationProperties.Name" Value="{Binding Label, RelativeSource={RelativeSource Self}, TargetNullValue=''}" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="instruments:UiSignalConverter">
+          <StackPanel Background="{TemplateBinding Background}">
+            <TextBlock x:Name="Label" Text="{TemplateBinding Label}" FontSize="{DynamicResource Ui.FontSize.Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Margin="0,0,0,8" />
+            <controls:UiComboField x:Name="Kinds" Label="{t:Text 'Signal or sensor'}" ItemsSource="{TemplateBinding Scales}" DisplayMemberPath="Name" SelectedIndex="{Binding Choice, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}" Margin="0,0,0,8" />
+            <Grid x:Name="Range" Margin="0,0,0,8">
+              <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="8" /><ColumnDefinition /></Grid.ColumnDefinitions>
+              <controls:UiNumericField x:Name="PART_Low" Label="{t:Text 'Range from'}" ShowSpinButtons="False" />
+              <controls:UiNumericField x:Name="PART_High" Grid.Column="2" Label="{t:Text 'Range to'}" ShowSpinButtons="False" />
+            </Grid>
+            <Grid>
+              <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="8" /><ColumnDefinition /></Grid.ColumnDefinitions>
+              <controls:UiNumericField x:Name="PART_Signal" Label="{t:Text 'Signal'}" Format="0.###" ShowSpinButtons="False" IsReadOnly="{TemplateBinding IsReadOnly}" />
+              <controls:UiNumericField x:Name="PART_Value" Grid.Column="2" Label="{t:Text 'Value'}" Format="0.###" ShowSpinButtons="False" IsReadOnly="{TemplateBinding IsReadOnly}" />
+            </Grid>
+            <Grid Margin="0,8,0,0">
+              <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="8" /><ColumnDefinition /></Grid.ColumnDefinitions>
+              <controls:UiNumericField x:Name="PART_Percent" Label="{t:Text 'Of the signal'}" Format="0.##" ShowSpinButtons="False" IsReadOnly="{TemplateBinding IsReadOnly}" />
+              <controls:UiNumericField x:Name="PART_Raw" Grid.Column="2" Label="{t:Text 'Number of the input'}" Format="0" ShowSpinButtons="False" IsReadOnly="{TemplateBinding IsReadOnly}" />
+            </Grid>
+            <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+              <Control Tag="{TemplateBinding StateTone}" Style="{StaticResource Ui.ToneMark}" Margin="0,0,8,0" />
+              <TextBlock Text="{TemplateBinding StateText}" AutomationProperties.LiveSetting="Polite" />
+            </StackPanel>
+          </StackPanel>
+          <ControlTemplate.Triggers>
+            <Trigger Property="Label" Value="{x:Null}"><Setter TargetName="Label" Property="Visibility" Value="Collapsed" /></Trigger>
+            <DataTrigger Binding="{Binding Scale.IsLinear, RelativeSource={RelativeSource Self}, FallbackValue=False}" Value="False"><Setter TargetName="Range" Property="Visibility" Value="Collapsed" /></DataTrigger>
+            <DataTrigger Binding="{Binding Scale.HasRaw, RelativeSource={RelativeSource Self}, FallbackValue=False}" Value="False"><Setter TargetName="PART_Raw" Property="Visibility" Value="Collapsed" /></DataTrigger>
+            <DataTrigger Binding="{Binding Scales.Count, RelativeSource={RelativeSource Self}, FallbackValue=0}" Value="1"><Setter TargetName="Kinds" Property="Visibility" Value="Collapsed" /></DataTrigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <Style TargetType="instruments:UiLoopCheck">
+    <Setter Property="Foreground" Value="{DynamicResource Ui.Brush.Text}" />
+    <Setter Property="FontFamily" Value="{DynamicResource Ui.FontFamily}" />
+    <Setter Property="FontSize" Value="{DynamicResource Ui.FontSize}" />
+    <Setter Property="AutomationProperties.Name" Value="{Binding Test.Name, RelativeSource={RelativeSource Self}, TargetNullValue='', FallbackValue=''}" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="instruments:UiLoopCheck">
+          <Grid Background="{TemplateBinding Background}">
+            <TextBlock x:Name="Nothing" Text="{t:Text 'No test'}" Foreground="{DynamicResource Ui.Brush.TextSecondary}" Visibility="Collapsed" />
+            <DockPanel x:Name="Sheet" DataContext="{TemplateBinding Test}">
+              <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top" Margin="12,3,0,0">
+                  <Control Tag="{Binding Tone}" Style="{StaticResource Ui.ToneMark}" Margin="0,0,6,0" />
+                  <TextBlock Text="{Binding ResultText}" FontWeight="SemiBold" AutomationProperties.LiveSetting="Polite" />
+                </StackPanel>
+                <StackPanel>
+                  <TextBlock Text="{Binding Name}" FontSize="{DynamicResource Ui.FontSize.Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                  <TextBlock Text="{Binding Detail}" Foreground="{DynamicResource Ui.Brush.TextSecondary}" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+              </DockPanel>
+              <StackPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
+                <DockPanel x:Name="Now" Margin="0,0,0,10">
+                  <Button DockPanel.Dock="Right" Content="{t:Text 'Take'}" ToolTip="{t:Text 'Use this reading for the next point'}" Command="{x:Static instruments:UiLoopCheck.TakeCommand}" Style="{DynamicResource Ui.Button.Primary}" />
+                  <TextBlock VerticalAlignment="Center"><Run Text="{t:Text 'Now'}" Foreground="{DynamicResource Ui.Brush.TextSecondary}" /><Run Text="  " /><Run Text="{Binding ReadingText, Mode=OneWay}" FontWeight="SemiBold" /></TextBlock>
+                </DockPanel>
+                <controls:UiTextField Label="{t:Text 'Note'}" Text="{Binding Note}" IsReadOnly="{TemplateBinding IsReadOnly}" />
+                <DockPanel Margin="0,10,0,0">
+                  <Button DockPanel.Dock="Right" VerticalAlignment="Bottom" Margin="8,0,0,0" Content="{t:Text 'Sign'}" Command="{x:Static instruments:UiLoopCheck.FinishCommand}" />
+                  <Button DockPanel.Dock="Right" VerticalAlignment="Bottom" Margin="8,0,0,0" Content="{t:Text 'Clear'}" ToolTip="{t:Text 'Forget all readings'}" Command="{x:Static instruments:UiLoopCheck.ClearCommand}" Style="{DynamicResource Ui.Button.Ghost}" />
+                  <Grid>
+                    <controls:UiTextField x:Name="Tester" Label="{t:Text 'Tested by'}" Text="{Binding Tester, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsReadOnly="{TemplateBinding IsReadOnly}" />
+                    <TextBlock x:Name="Signed" Text="{Binding FinishedText}" TextWrapping="Wrap" VerticalAlignment="Center" Visibility="Collapsed" />
+                  </Grid>
+                </DockPanel>
+              </StackPanel>
+              <Grid DockPanel.Dock="Top" Margin="8,0,8,4" TextElement.FontSize="{DynamicResource Ui.FontSize.Small}" TextElement.Foreground="{DynamicResource Ui.Brush.TextSecondary}">
+                <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition /><ColumnDefinition Width="1.5*" /><ColumnDefinition /><ColumnDefinition Width="1.2*" /></Grid.ColumnDefinitions>
+                <TextBlock Text="{t:Text 'Applied'}" TextTrimming="CharacterEllipsis" />
+                <TextBlock Grid.Column="1" Text="{t:Text 'Wanted'}" TextTrimming="CharacterEllipsis" />
+                <TextBlock Grid.Column="2" Text="{t:Text 'Measured'}" TextTrimming="CharacterEllipsis" />
+                <TextBlock x:Name="ErrorHead" Grid.Column="3" Text="{t:Text 'Error'}" TextTrimming="CharacterEllipsis" Margin="8,0,0,0" />
+                <TextBlock Grid.Column="4" Text="{t:Text 'Result'}" TextTrimming="CharacterEllipsis" />
+              </Grid>
+              <ScrollViewer Style="{DynamicResource {x:Type ScrollViewer}}" VerticalScrollBarVisibility="Auto" Focusable="False">
+                <ItemsControl ItemsSource="{Binding Points}" Focusable="False">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                      <Border x:Name="Row" Padding="8,3" CornerRadius="4">
+                        <Grid>
+                          <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition /><ColumnDefinition Width="1.5*" /><ColumnDefinition /><ColumnDefinition Width="1.2*" /></Grid.ColumnDefinitions>
+                          <TextBlock Text="{Binding AppliedText}" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                          <TextBlock Grid.Column="1" Text="{Binding ExpectedText}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                          <controls:UiNumericField x:Name="Number" Grid.Column="2" Value="{Binding MeasuredNumber}" Suffix="{Binding Unit}" Format="0.####" ShowSpinButtons="False" AutomationProperties.Name="{Binding AppliedText}"
+                                                   IsReadOnly="{Binding IsReadOnly, RelativeSource={RelativeSource AncestorType={x:Type instruments:UiLoopCheck}}}" />
+                          <ComboBox x:Name="Choice" Grid.Column="2" SelectedIndex="{Binding MeasuredChoice}" AutomationProperties.Name="{Binding AppliedText}" Visibility="Collapsed">
+                            <ComboBoxItem Content="–" />
+                            <ComboBoxItem Content="{t:Text 'Off'}" />
+                            <ComboBoxItem Content="{t:Text 'On'}" />
+                          </ComboBox>
+                          <TextBlock Grid.Column="3" Text="{Binding ErrorText}" VerticalAlignment="Center" Margin="8,0,0,0" TextTrimming="CharacterEllipsis" />
+                          <DockPanel Grid.Column="4">
+                            <Control Tag="{Binding Tone}" Style="{StaticResource Ui.ToneMark}" Margin="0,0,6,0" />
+                            <TextBlock Text="{Binding ResultText}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                          </DockPanel>
+                        </Grid>
+                      </Border>
+                      <DataTemplate.Triggers>
+                        <DataTrigger Binding="{Binding IsNext}" Value="True"><Setter TargetName="Row" Property="Background" Value="{DynamicResource Ui.Brush.AccentSubtle}" /></DataTrigger>
+                        <DataTrigger Binding="{Binding IsDigital}" Value="True">
+                          <Setter TargetName="Number" Property="Visibility" Value="Collapsed" />
+                          <Setter TargetName="Choice" Property="Visibility" Value="Visible" />
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding IsReadOnly, RelativeSource={RelativeSource AncestorType={x:Type instruments:UiLoopCheck}}}" Value="True"><Setter TargetName="Choice" Property="IsEnabled" Value="False" /></DataTrigger>
+                      </DataTemplate.Triggers>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </ScrollViewer>
+            </DockPanel>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="Test" Value="{x:Null}">
+              <Setter TargetName="Nothing" Property="Visibility" Value="Visible" />
+              <Setter TargetName="Sheet" Property="Visibility" Value="Collapsed" />
+            </Trigger>
+            <DataTrigger Binding="{Binding Test.HasReading, RelativeSource={RelativeSource Self}, FallbackValue=False}" Value="False"><Setter TargetName="Now" Property="Visibility" Value="Collapsed" /></DataTrigger>
+            <DataTrigger Binding="{Binding Test.IsDigital, RelativeSource={RelativeSource Self}, FallbackValue=False}" Value="True"><Setter TargetName="ErrorHead" Property="Visibility" Value="Hidden" /></DataTrigger>
+            <DataTrigger Binding="{Binding Test.IsFinished, RelativeSource={RelativeSource Self}, FallbackValue=False}" Value="True">
+              <Setter TargetName="Tester" Property="Visibility" Value="Collapsed" />
+              <Setter TargetName="Signed" Property="Visibility" Value="Visible" />
+            </DataTrigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
 </ResourceDictionary>

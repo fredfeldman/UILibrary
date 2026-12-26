@@ -33,8 +33,10 @@
 1 condition missing
 1 day
 1 device
+1 effect did not come
 1 fault
 1 hour
+1 link
 1 minute
 1 pipe
 1 port
@@ -59,6 +61,7 @@ A wire needs two different terminals.
 A {0}   B {1}   Between {2}
 Above the critical pressure
 Above the limit
+Above the range
 Above the rated current
 Acknowledge
 Acknowledge all
@@ -66,6 +69,7 @@ Acknowledged
 Add a text or comment (T): click on the drawing, or drag to set its width
 Add detail
 Add group
+Add link
 Add rule
 Add text here
 Add to favorites
@@ -93,13 +97,16 @@ Amplitude
 An expansion connector joins one module only.
 An operator is missing before “{0}”.
 An operator or a closing bracket is missing before “{0}”.
+Analog input
 Analog inputs
+Analog output
 Analog outputs
 Angle
 Another app is using the clipboard. Try again
 Another program is using the clipboard. Try again.
 Any of these is true
 Any value
+Applied
 Apply
 Argument {0} has to be a number.
 Argument {0} has to be true or false, such as Load > 16.
@@ -117,6 +124,7 @@ Barcode: {0}
 Behavior
 Below 
 Below the limit
+Below the range
 Below {0}
 Black
 Blanks at the end of the line
@@ -126,6 +134,7 @@ Bottom left
 Bottom right
 Breadcrumb
 Brightness
+Broken wire
 Brown
 Browse
 Browse (F4)
@@ -135,6 +144,8 @@ COP {0}
 C_ollapse to the edge
 Calm
 Cancel
+Cause
+Causes and effects
 Chart
 Checks
 Choose PNG or JPEG…
@@ -210,6 +221,7 @@ Cut
 D_ock
 Data from 
 Data. 
+Date
 Day
 Decision. 
 Decrease
@@ -222,11 +234,14 @@ Delete view
 Delete {0:N0} rows
 Derivative
 Description
+Detail
 Devices
 Dew point
 Diagram
 Difference
+Digital input
 Digital inputs
+Digital output
 Digital outputs
 Discharge
 Dock
@@ -253,6 +268,8 @@ Enter a color such as #C23B3B.
 Enthalpy
 Enthalpy, {0}
 Entropy
+Error
+Error in %
 Evaporating {0}, condensing {1}, 
 Evaporating, {0}
 Example colors, not from a standard.
@@ -265,6 +282,9 @@ Export to Excel or CSV
 Externally powered
 Externally powered DC
 Externally powered, grounded
+Failed
+Failure, or a broken wire
+Failure, or a short circuit
 Favorites
 Fill down
 Fill series
@@ -278,6 +298,7 @@ Fit
 Force off
 Force on
 Forced
+Forget all readings
 Forget what stopped it
 Format
 Four of five away from the middle
@@ -314,6 +335,7 @@ Hue
 Import
 Import from Excel or CSV
 In place
+In the range
 Inches
 Increase
 Insert row above
@@ -340,6 +362,8 @@ Lively
 Locked
 Longer lines wrap. You can also drag the handle at the right edge of the text.
 Looking back. Show live
+Loop
+Loop check
 Low pressure liquid
 Lower limit
 Lowest
@@ -397,6 +421,7 @@ No data
 No devices on the drawing
 No document
 No heading in the file is one of this table. It has {0}.
+No link
 No points
 No refrigerant
 No rows to show
@@ -406,6 +431,7 @@ No signal
 No stages
 No step test yet. Put the controller in manual, wait until the value stands still, and change the output by one step.
 No tasks
+No test
 No texts
 No trigger
 No zones
@@ -425,16 +451,20 @@ Not known
 Not ready: a condition is not known
 Not ready: {0}
 Not specified
+Not tested
 Not used any more
 Not within {0}
 Note
+Note: {0}
 Nothing changed
 Nothing follows
 Nothing found. Try fewer words, or choose All makes.
 Nothing selected
 Now
 Number
+Number of the input
 OK
+Of the signal
 Off
 Offline
 Oil
@@ -463,6 +493,7 @@ Orientation
 Other
 Output
 Output not known
+Outside of what the sensor can have
 Outside the envelope
 Outside the limits
 Outside the {0} sheet: 
@@ -478,6 +509,7 @@ Paper
 Part number
 Parts list
 Parts list: 
+Passed
 Password
 Paste
 Paste day
@@ -517,6 +549,8 @@ Project legend
 Protective earth
 Qty
 Raised
+Range from
+Range to
 Ready
 Ready-made text
 Recently used
@@ -528,6 +562,7 @@ Relief
 Remove
 Remove from favorites
 Remove group
+Remove link
 Remove rule
 Remove {0}
 Removed
@@ -538,6 +573,7 @@ Replace by
 Report
 Reset the trip
 Restore
+Result
 Reverse flow
 Reverse phase order
 Reverse: {0}, {1}, {2}
@@ -596,6 +632,9 @@ Show the whole ribbon
 Show the whole ribbon (Ctrl+F1)
 Show what is before this
 Shown after the next start of the program
+Sign
+Signal
+Signal or sensor
 Six or more in one direction
 Size
 Size of the open pane
@@ -635,12 +674,15 @@ Table of contents
 Tag
 Tag, wire number or text
 Tags
+Take
 Takes one of two values.
 Takes too long
 Task
 Temperature
 Temperature, {0}
 Terminals from 
+Tested by
+Tested by {0}
 Text
 Text and logo
 Text color
@@ -775,6 +817,7 @@ Turns true into false.
 Turquoise
 Two of three near a limit
 Type the text  ·  Enter for a new line  ·  Click elsewhere or Ctrl+Enter when done  ·  Esc cancels
+Type {0}
 Unbalance of the currents
 Unbalance of the voltages
 Under range
@@ -790,6 +833,7 @@ Up and Down choose a task. Alt with Left and Right moves it, with Shift too its 
 Up and down in turn
 Upper limit
 Use these settings
+Use this reading for the next point
 Value
 Values
 Vapor
@@ -798,6 +842,7 @@ Violet
 Voltage
 Waiting
 Waiting for the trigger
+Wanted
 Was empty
 Was {0}
 Water
@@ -852,6 +897,7 @@ a number
 a text
 after
 after in the alphabet
+after {0} s
 alarm
 all day {0}
 all of them
@@ -875,6 +921,7 @@ ends with
 equals
 fit {0:0} %
 flow chart
+for {0}
 forced
 greater than
 high limit
@@ -885,6 +932,7 @@ is not
 is not blank
 less than
 low limit
+measured {0}
 no column to fill for 
 no signal
 of {0}
@@ -910,6 +958,7 @@ tasks
 the text “{0}”
 true or false
 unknown
+wanted {0}
 warning
 wire
 {0:0} % of the rated {1:0.##} A
@@ -930,10 +979,13 @@ wire
 {0} asked for, only {1} available
 {0} below
 {0} bypassed
+{0} channels, {1}
 {0} conditions missing
 {0} days
 {0} devices
 {0} done
+{0} effects did not come
+{0} failed
 {0} faults
 {0} for its service (not from a standard)
 {0} forced
@@ -952,6 +1004,8 @@ wire
 {0} is for {1}, but its pipe is marked {2}.
 {0} is missing
 {0} is not in the English text
+{0} links
+{0} loops: {1} passed, {2} failed, {3} open
 {0} min {1} s
 {0} minutes
 {0} more
@@ -959,8 +1013,10 @@ wire
 {0} needs {1} {2} for its {3} I/O modules. {4} connected.
 {0} not taken: {1}
 {0} of {1}
+{0} of {1} tested
 {0} open, 
 {0} orders
+{0} passed
 {0} per division
 {0} pipes
 {0} ports
@@ -982,6 +1038,7 @@ wire
 {0}, no cycle
 {0}, {1:N0} cannot be changed
 {0}, {1:N0} not taken: {2}
+{0}, {1} % of the range allowed
 {0}, {1} per division
 {0}, {1} to {2}, superheat {3}, 
 {0}: gain {1}, integral time {2}, derivative time {3}, overshoot {4}, settled after {5}, {6}

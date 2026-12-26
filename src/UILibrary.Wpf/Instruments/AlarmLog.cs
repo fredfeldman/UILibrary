@@ -70,16 +70,23 @@ public sealed class AlarmLog
     private readonly ObservableCollection<AlarmRecord> _records = [];
     private readonly Dictionary<AlarmItem, List<AlarmRecord>> _open = [];
 
-    public AlarmLog(int capacity = 1000)
+    private readonly TimeProvider _clock;
+
+    public AlarmLog(int capacity = 1000, TimeProvider? clock = null)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(capacity, 1);
         Capacity = capacity;
         Records = new(_records);
+        _clock = clock ?? TimeProvider.System;
+        CompleteSince = _clock.GetLocalNow().DateTime;
     }
 
     /// <summary>When full, the oldest closed record goes first.</summary>
     public int Capacity { get; }
     public ReadOnlyObservableCollection<AlarmRecord> Records { get; }
+
+    /// <summary>Every alarm raised after this time has a record here. It moves on when the log is full and drops the oldest. Statistics over a longer time would count too few.</summary>
+    public DateTime CompleteSince { get; private set; }
 
     /// <summary>A record was added, acknowledged or cleared.</summary>
     public event EventHandler<AlarmRecordEventArgs>? RecordChanged;
@@ -133,6 +140,7 @@ public sealed class AlarmLog
             if (last == 0) last = _records.Count - 1; // all open
             var gone = _records[last];
             _records.RemoveAt(last);
+            if (gone.RaisedAt >= CompleteSince) CompleteSince = gone.RaisedAt.AddTicks(1);
             foreach (var open in _open.Values) open.Remove(gone);
         }
         RecordChanged?.Invoke(this, new(record));

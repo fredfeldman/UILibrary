@@ -6,14 +6,19 @@ Made from the code by `tools/ApiDocs`; do not edit. [All documentation](../READM
 |---|---|
 | [`ActuatorKind`](#actuatorkind) |  |
 | [`AirPoint`](#airpoint) | A state of the air with its name, such as "After the cooler". |
+| [`AlarmCount`](#alarmcount) | One alarm in the statistics. |
 | [`AlarmEventArgs`](#alarmeventargs) |  |
 | [`AlarmEventKind`](#alarmeventkind) |  |
+| [`AlarmFigure`](#alarmfigure) | One number with what is wanted, and whether it is good. |
+| [`AlarmFlood`](#alarmflood) |  |
+| [`AlarmGoals`](#alarmgoals) | What `AlarmStatistics` counts as too much, for one operator. |
 | [`AlarmItem`](#alarmitem) | One alarm of a `UiAlarmPanel`. |
 | [`AlarmLog`](#alarmlog) | Writes down every occurrence of the alarms it watches, newest first. |
 | [`AlarmRecord`](#alarmrecord) | One occurrence of an alarm. |
 | [`AlarmRecordEventArgs`](#alarmrecordeventargs) |  |
 | [`AlarmSeverity`](#alarmseverity) |  |
 | [`AlarmState`](#alarmstate) |  |
+| [`AlarmStatistics`](#alarmstatistics) | How well the alarms of a plant serve its operator: how many come, how often too many come at once, and which ones make most of them. |
 | [`AlarmsAcknowledgedEventArgs`](#alarmsacknowledgedeventargs) |  |
 | [`BarItem`](#baritem) | A named value of a `UiBarChart`. |
 | [`CapacityStage`](#capacitystage) | One step of a machine that works in steps: a compressor, a fan or a heater. |
@@ -37,6 +42,7 @@ Made from the code by `tools/ApiDocs`; do not edit. [All documentation](../READM
 | [`EnergyDay`](#energyday) | What was used on one day. |
 | [`EnergyUse`](#energyuse) | Sorts the use of energy, or of water or gas, into hours and days. |
 | [`EnvelopeZone`](#envelopezone) | An area of a compressor's operating envelope. |
+| [`EventSequence`](#eventsequence) | Events in the order in which they happened, also when they arrive late or from controllers with different clocks. |
 | [`HarmonicLimit`](#harmoniclimit) | The highest share of one harmonic, in percent of the reference. |
 | [`Harmonics`](#harmonics) | Works out harmonics. |
 | [`HeatExchange`](#heatexchange) | What the two sides of a heat exchanger do together. |
@@ -66,6 +72,9 @@ Made from the code by `tools/ApiDocs`; do not edit. [All documentation](../READM
 | [`MoistAir`](#moistair) | Air with water vapor in it, from -60 to 90 °C. |
 | [`MotorMode`](#motormode) |  |
 | [`MotorState`](#motorstate) |  |
+| [`ParetoAnalysis`](#paretoanalysis) | Sorts things by their size and says how much the largest make together. |
+| [`ParetoColumn`](#paretocolumn) |  |
+| [`ParetoItem`](#paretoitem) | One thing that is compared in a `UiParetoChart`, such as a reason and how often it came. |
 | [`PhaseOrder`](#phaseorder) | Which phase comes after the first one. |
 | [`Phasor`](#phasor) | A voltage or a current as an arrow: its size, and its angle in degrees, counterclockwise from the right. |
 | [`PidSettings`](#pidsettings) | The settings of a PI or PID controller in the standard form: output = gain × (off + the sum of off over the integral time + the derivative time × the speed of the measured value). |
@@ -82,6 +91,9 @@ Made from the code by `tools/ApiDocs`; do not edit. [All documentation](../READM
 | [`SchedulePeriod`](#scheduleperiod) | A time of a day in which something is on, or has another value than usual. |
 | [`ScopeChannel`](#scopechannel) | One input of a `UiScope`. |
 | [`ScopeState`](#scopestate) |  |
+| [`SequenceEvent`](#sequenceevent) | Something that happened at a time. |
+| [`SequenceRow`](#sequencerow) | One line of a `UiEventSequence`. |
+| [`SequenceSource`](#sequencesource) | Where events come from, such as a controller with a clock of its own. |
 | [`SignalReading`](#signalreading) |  |
 | [`SignalScale`](#signalscale) | What an electrical signal means, such as 4 to 20 mA for 0 to 10 bar, or the resistance of a Pt100 for a temperature. |
 | [`SignalState`](#signalstate) |  |
@@ -109,6 +121,7 @@ Made from the code by `tools/ApiDocs`; do not edit. [All documentation](../READM
 | [`TuningSample`](#tuningsample) | One moment of a step test. |
 | [`UiAlarmHistory`](#uialarmhistory) | Table of alarm records: when each was raised, acknowledged and cleared. |
 | [`UiAlarmPanel`](#uialarmpanel) | Alarm tiles in fixed places. |
+| [`UiAlarmStatistics`](#uialarmstatistics) | How well the alarms serve the operator: the numbers of `AlarmStatistics` with their goals, and how many alarms came in each 10 minutes, with the floods marked. |
 | [`UiBarChart`](#uibarchart) | Compares one measure across items, as columns from zero. |
 | [`UiBulletGraph`](#uibulletgraph) | A bar for the value on shaded ranges, such as poor, fair and good, with a line across at the target. |
 | [`UiCapacityStages`](#uicapacitystages) | The stages of a compressor pack, a fan wall or a heater: which ones run, how much they give together, and how much is asked for. |
@@ -118,6 +131,7 @@ Made from the code by `tools/ApiDocs`; do not edit. [All documentation](../READM
 | [`UiCompressorEnvelope`](#uicompressorenvelope) | Compressor operating envelope: condensing over evaporating temperature, with up to 15 zones that each have their own limitations, and the operating point. |
 | [`UiControlChart`](#uicontrolchart) | Tells whether a process is steady: its values one after another, with the limits that chance alone hardly ever goes over. |
 | [`UiEnergyCalendar`](#uienergycalendar) | The energy use of a year as colors. |
+| [`UiEventSequence`](#uieventsequence) | The table of what happened, to the millisecond, such as after a trip: how long after the first trip each event came, and how long after the one before it. |
 | [`UiFaceplate`](#uifaceplate) | Front of one control loop: measured value with setpoint, output, and Auto or Manual. |
 | [`UiFrequencyReadout`](#uifrequencyreadout) | A frequency in Hz as large digits. |
 | [`UiGauge`](#uigauge) | Base of the instruments that show one value on a scale. |
@@ -137,6 +151,7 @@ Made from the code by `tools/ApiDocs`; do not edit. [All documentation](../READM
 | [`UiLoopTuning`](#uilooptuning) | Settings for a PI or PID controller from a step test: the test with the model found from it, the settings that known rules give, and what the loop would do with each. |
 | [`UiMotorFaceplate`](#uimotorfaceplate) | Front of one motor, pump or fan: whether it runs, Off, Hand or Auto, its speed, its current against the rated one, and why it tripped. |
 | [`UiOperatorControl`](#uioperatorcontrol) | Base of the switches and buttons that ask a machine for something, and check that it did it. |
+| [`UiParetoChart`](#uiparetochart) | What matters most: columns from the largest to the smallest, and a line that adds them up to 100 %. |
 | [`UiPhasorDiagram`](#uiphasordiagram) | Voltages and currents as arrows, such as those of three phases. |
 | [`UiPieChart`](#uipiechart) | Parts of a whole, as slices of a pie or a ring, with their names and shares beside it. |
 | [`UiPositionIndicator`](#uipositionindicator) | A control valve or damper with the position it is told to take and the one it has, in percent open. |
@@ -195,6 +210,27 @@ A state of the air with its name, such as "After the cooler".
 | `Name` | `string` |  |
 
 
+## AlarmCount
+
+`sealed record AlarmCount`
+
+One alarm in the statistics.
+
+| Constructor | About |
+|---|---|
+| `AlarmCount(string Name, AlarmSeverity Severity, int Count, double Share, TimeSpan ActiveTime, int ChatterCount, bool IsStale)` | One alarm in the statistics. |
+
+| Property | Type | About |
+|---|---|---|
+| `ActiveTime` | `TimeSpan` | How long it was active in the period, in all. |
+| `ChatterCount` | `int` | How many of its alarms belong to chattering. |
+| `Count` | `int` | Times it was raised in the period. |
+| `IsStale` | `bool` |  |
+| `Name` | `string` |  |
+| `Severity` | `AlarmSeverity` |  |
+| `Share` | `double` | Of all alarms, from 0 to 1. |
+
+
 ## AlarmEventArgs
 
 `sealed class AlarmEventArgs : EventArgs`
@@ -221,6 +257,58 @@ A state of the air with its name, such as "After the cooler".
 | `Cleared` |  |
 | `Shelved` |  |
 | `Unshelved` |  |
+
+
+## AlarmFigure
+
+`sealed record AlarmFigure`
+
+One number with what is wanted, and whether it is good.
+
+| Constructor | About |
+|---|---|
+| `AlarmFigure(string Name, string Value, string Goal, Tone Tone)` | One number with what is wanted, and whether it is good. |
+
+| Property | Type | About |
+|---|---|---|
+| `Goal` | `string` |  |
+| `Name` | `string` |  |
+| `Tone` | `Tone` |  |
+| `Value` | `string` |  |
+
+
+## AlarmFlood
+
+`sealed record AlarmFlood`
+
+| Constructor | About |
+|---|---|
+| `AlarmFlood(DateTime From, DateTime To, int Count)` | `Count`: Alarms raised during the flood. |
+
+| Property | Type | About |
+|---|---|---|
+| `Count` | `int` | Alarms raised during the flood. |
+| `From` | `DateTime` |  |
+| `To` | `DateTime` |  |
+
+
+## AlarmGoals
+
+`sealed record AlarmGoals`
+
+What `AlarmStatistics` counts as too much, for one operator. The numbers to begin with are those that descriptions of EEMUA 191, ISA-18.2 and IEC 62682 give, except those for chattering, which are a common choice. Use what your own rules for alarms say.
+
+| Property | Type | About |
+|---|---|---|
+| `ChatterCount` | `int` | An alarm chatters when it comes this often within `AlarmGoals.ChatterTime`. 3 to begin with. |
+| `ChatterTime` | `TimeSpan` | One minute to begin with. |
+| `FloodEnd` | `int` | A flood ends before 10 minutes with fewer alarms than this. 5 to begin with. |
+| `FloodShare` | `double` | Good while less than this share of the time is flooded. 0.01 to begin with. |
+| `FloodStart` | `int` | A flood begins with more than this many alarms in 10 minutes. 10 to begin with. |
+| `Good` | `double` | Good up to this many alarms in 10 minutes, as a mean. 1 to begin with. |
+| `Most` | `double` | Too much above this many alarms in 10 minutes, as a mean. 2 to begin with. |
+| `Stale` | `int` | Good while there are fewer stale alarms than this. 5 to begin with. |
+| `StaleAfter` | `TimeSpan` | An alarm that is active for longer than this is stale. One day to begin with. |
 
 
 ## AlarmItem
@@ -283,11 +371,12 @@ Writes down every occurrence of the alarms it watches, newest first. In memory o
 
 | Constructor | About |
 |---|---|
-| `AlarmLog(int capacity = 1000)` |  |
+| `AlarmLog(int capacity = 1000, TimeProvider? clock = null)` |  |
 
 | Property | Type | About |
 |---|---|---|
 | `Capacity` | `int` | When full, the oldest closed record goes first. |
+| `CompleteSince` | `DateTime` | Every alarm raised after this time has a record here. It moves on when the log is full and drops the oldest. Statistics over a longer time would count too few. |
 | `Records` | `ReadOnlyObservableCollection<AlarmRecord>` |  |
 
 | Method | About |
@@ -368,6 +457,44 @@ One occurrence of an alarm. Create one yourself to show stored history.
 | `Acknowledged` | Active and acknowledged. |
 | `Cleared` | No longer active, but nobody acknowledged it. Stays until someone does. |
 | `Shelved` | Put aside for some time by the operator. It may be active or not, and asks for nothing. |
+
+
+## AlarmStatistics
+
+`sealed class AlarmStatistics`
+
+How well the alarms of a plant serve its operator: how many come, how often too many come at once, and which ones make most of them. The numbers of the goals are for one operator, so give it the alarms of one place of work. The larger the period, the more they say: 30 days are often asked for.
+
+| Constructor | About |
+|---|---|
+| `AlarmStatistics(IEnumerable<AlarmRecord> records, DateTime from, DateTime to, AlarmGoals? goals = null)` | `records`: In any order. Also those that were raised before the period, as they may still be active in it. Alarms with the same name are one. |
+
+| Property | Type | About |
+|---|---|---|
+| `Alarms` | `IReadOnlyList<AlarmCount>` | The most frequent first. An alarm that was raised before the period and was active in it has the count 0. |
+| `Average` | `double` | The mean of 10 minutes. NaN for a shorter period. |
+| `Busiest` | `int` | The most in any 10 minutes. |
+| `ChatteringCount` | `int` | Different alarms that chattered. |
+| `Count` | `int` | Alarms raised in the period. |
+| `Figures` | `IReadOnlyList<AlarmFigure>` | The numbers in short, with their goals. |
+| `FloodShare` | `double` | Of the time, from 0 to 1. |
+| `Floods` | `IReadOnlyList<AlarmFlood>` |  |
+| `From` | `DateTime` |  |
+| `Goals` | `AlarmGoals` |  |
+| `MiddleAnswer` | `TimeSpan?` | From an alarm to its acknowledgement: half of them took longer. Null when none was acknowledged. |
+| `Pareto` | `IReadOnlyList<ParetoItem>` | For a `UiParetoChart`. |
+| `StaleCount` | `int` | Different alarms that were active for too long. |
+| `Steps` | `IReadOnlyList<int>` | How many came in each 10 minutes, from `AlarmStatistics.From` on. The last ones can be fewer minutes. |
+| `To` | `DateTime` |  |
+| `TopTenShare` | `double` | What the ten most frequent alarms make of all, from 0 to 1. |
+
+| Method | About |
+|---|---|
+| `IReadOnlyList<ReportTable> ToTables()` | The numbers and the alarms, for Excel or `ReportPages.Of`. |
+
+| Constant or field | About |
+|---|---|
+| `Step` | The time in which alarms are counted together. |
 
 
 ## AlarmsAcknowledgedEventArgs
@@ -797,6 +924,36 @@ An area of a compressor's operating envelope. To change a zone that is shown, pu
 | Method | About |
 |---|---|
 | `bool Contains(double evaporating, double condensing)` | True inside and on the edge. |
+
+
+## EventSequence
+
+`sealed class EventSequence`
+
+Events in the order in which they happened, also when they arrive late or from controllers with different clocks. It says which trip came first, and when that is not certain. Use it on the UI thread.
+
+| Constructor | About |
+|---|---|
+| `EventSequence(int capacity = 10000)` | `capacity`: When full, the oldest events go first. |
+
+| Property | Type | About |
+|---|---|---|
+| `Capacity` | `int` |  |
+| `Events` | `IReadOnlyList<SequenceEvent>` | The oldest first. |
+| `FirstTrip` | `SequenceEvent?` | The first trip by its time. Null when there is none. |
+| `PossibleFirstTrips` | `IReadOnlyList<SequenceEvent>` | All trips that may have been the first, as the clocks are not exact enough to tell. One when it is certain. |
+| `Summary` | `string` | In a sentence, which trip came first. |
+
+| Method | About |
+|---|---|
+| `void Add(params IEnumerable<SequenceEvent> events)` |  |
+| `void Clear()` |  |
+| `void Unwatch(AlarmItem alarm)` |  |
+| `void Watch(params IEnumerable<AlarmItem> alarms)` | Writes down when these alarms are raised and cleared, with the clock of this computer. That is as exact as the app sees them, and not more. |
+
+| Event | About |
+|---|---|
+| `Changed` |  |
 
 
 ## HarmonicLimit
@@ -1372,6 +1529,64 @@ Air with water vapor in it, from -60 to 90 °C. It treats both as ideal gases, w
 | `Tripped` |  |
 
 
+## ParetoAnalysis
+
+`sealed class ParetoAnalysis`
+
+Sorts things by their size and says how much the largest make together. What is not above zero is left out.
+
+| Constructor | About |
+|---|---|
+| `ParetoAnalysis(IEnumerable<ParetoItem> items, int maximumColumns = 2147483647)` | `maximumColumns`: With more things than this, the last column is the sum of the smallest. |
+
+| Property | Type | About |
+|---|---|---|
+| `Columns` | `IReadOnlyList<ParetoColumn>` | The largest first. The rest is always last, also when it is larger. |
+| `Count` | `int` | How many things there are, also those without a column of their own. |
+| `Total` | `double` |  |
+
+| Method | About |
+|---|---|
+| `int CountFor(double share)` | How many of the largest things it takes to make this share of all, from 0 to 1. |
+
+
+## ParetoColumn
+
+`sealed record ParetoColumn`
+
+| Constructor | About |
+|---|---|
+| `ParetoColumn(string Name, double Value, double Share, double RunningShare, bool IsRest)` | `Share`: Of all, from 0 to 1. `RunningShare`: Of this column and all before it, from 0 to 1. `IsRest`: Whether it stands for all that had no column of their own. |
+
+| Property | Type | About |
+|---|---|---|
+| `IsRest` | `bool` | Whether it stands for all that had no column of their own. |
+| `Name` | `string` |  |
+| `RunningShare` | `double` | Of this column and all before it, from 0 to 1. |
+| `Share` | `double` | Of all, from 0 to 1. |
+| `Value` | `double` |  |
+
+
+## ParetoItem
+
+`sealed record ParetoItem`
+
+One thing that is compared in a `UiParetoChart`, such as a reason and how often it came.
+
+| Constructor | About |
+|---|---|
+| `ParetoItem(string Name, double Value)` | One thing that is compared in a `UiParetoChart`, such as a reason and how often it came. |
+
+| Property | Type | About |
+|---|---|---|
+| `Name` | `string` |  |
+| `Value` | `double` |  |
+
+| Method | About |
+|---|---|
+| `IReadOnlyList<ParetoItem> Count(IEnumerable<string> names)` (static) | How often each name comes in a list. |
+
+
 ## PhaseOrder
 
 `enum PhaseOrder`
@@ -1668,6 +1883,72 @@ One input of a `UiScope`. It keeps the newest samples. All channels of a scope s
 | `Waiting` |  |
 | `Triggered` |  |
 | `FreeRunning` |  |
+
+
+## SequenceEvent
+
+`sealed class SequenceEvent`
+
+Something that happened at a time.
+
+| Constructor | About |
+|---|---|
+| `SequenceEvent(DateTime recordedAt, string name, string? state = null, SequenceSource? source = null)` | Something that happened at a time. |
+
+| Property | Type | About |
+|---|---|---|
+| `IsTrip` | `bool` | Whether it stops something, so that it can be the reason of what follows. |
+| `Name` | `string` |  |
+| `RecordedAt` | `DateTime` |  |
+| `Source` | `SequenceSource?` |  |
+| `State` | `string?` |  |
+| `Tag` | `string?` | The device, such as "-B1". |
+| `Time` | `DateTime` | With the clock of its source put right. |
+| `Title` | `string` |  |
+
+| Method | About |
+|---|---|
+| `bool IsSurelyBefore(SequenceEvent other)` | Whether it surely came before the other one. |
+
+
+## SequenceRow
+
+`sealed class SequenceRow`
+
+One line of a `UiEventSequence`.
+
+| Property | Type | About |
+|---|---|---|
+| `After` | `TimeSpan` | From the event that the table counts from. Negative before it. |
+| `AfterText` | `string` |  |
+| `Event` | `SequenceEvent` |  |
+| `Gap` | `TimeSpan?` | From the event before it. Null for the first. |
+| `GapText` | `string` | With "≈" when the order is not certain. |
+| `IsSure` | `bool` | Whether it surely came after the event before it. |
+| `Mark` | `string?` | "First trip", or "Perhaps first". |
+| `SourceName` | `string?` |  |
+| `TimeText` | `string` |  |
+
+| Event | About |
+|---|---|
+| `PropertyChanged` |  |
+
+
+## SequenceSource
+
+`sealed class SequenceSource`
+
+Where events come from, such as a controller with a clock of its own. Events without a source count as from one clock.
+
+| Constructor | About |
+|---|---|
+| `SequenceSource(string name)` | Where events come from, such as a controller with a clock of its own. Events without a source count as from one clock. |
+
+| Property | Type | About |
+|---|---|---|
+| `ClockAhead` | `TimeSpan` | How much its clock is ahead of the others. It is taken off the times. Negative for one that is behind. |
+| `Name` | `string` |  |
+| `Uncertainty` | `TimeSpan` | How far its times can be off, either way. Events of different sources that are closer than both can be off have no certain order. |
 
 
 ## SignalReading
@@ -2182,6 +2463,31 @@ Alarm tiles in fixed places. An alarm flashes until it is acknowledged, by its t
 | `AcknowledgeAllCommand` | Acknowledges every alarm that needs it. |
 
 
+## UiAlarmStatistics
+
+`class UiAlarmStatistics : UiChart`
+
+How well the alarms serve the operator: the numbers of `AlarmStatistics` with their goals, and how many alarms came in each 10 minutes, with the floods marked. Give it a `UiAlarmStatistics.Log` or stored `UiAlarmStatistics.Records`.
+
+| Property | Type | About |
+|---|---|---|
+| `Description` | `string` |  |
+| `End` | `DateTime?` | The end of the period. Null, the default, for now. |
+| `Goals` | `AlarmGoals?` | Null for the numbers to begin with. |
+| `Log` | `AlarmLog?` | Follows a log. When the log does not reach back over the whole `UiAlarmStatistics.Period`, the statistics begin with `AlarmLog.CompleteSince`. |
+| `Period` | `TimeSpan` | How far back. One day to begin with, and at least 10 minutes. Default: `1.00:00:00`. |
+| `Records` | `IEnumerable<AlarmRecord>?` | Stored history, when there is no `UiAlarmStatistics.Log`. It has to reach back over the whole `UiAlarmStatistics.Period`, or the mean is too low. |
+| `Statistics` | `AlarmStatistics?` | As last worked out. Null without a log and records. |
+
+| Method | About |
+|---|---|
+| `void Refresh()` | Works it out again at once. It does so by itself every 10 seconds and when alarms come. |
+
+| Event | About |
+|---|---|
+| `StatisticsChanged` | After `UiAlarmStatistics.Statistics` was worked out again, such as to fill a `UiParetoChart`. |
+
+
 ## UiBarChart
 
 `class UiBarChart : UiChart`
@@ -2367,6 +2673,24 @@ The energy use of a year as colors.
 | `Use` | `EnergyUse?` |  |
 | `View` | `EnergyCalendarView` | Default: `Days`. |
 | `Year` | `int` | 0, the default, is the last year that something is known of. Default: `0`. |
+
+
+## UiEventSequence
+
+`class UiEventSequence : UiTable`
+
+The table of what happened, to the millisecond, such as after a trip: how long after the first trip each event came, and how long after the one before it. Search, filters and export work as in any `UiTable`.
+
+| Property | Type | About |
+|---|---|---|
+| `ChosenEvent` | `SequenceEvent?` | The event of the selected row. |
+| `Sequence` | `EventSequence?` |  |
+| `Summary` | `string` | Which trip came first, in a sentence. |
+| `Zero` | `SequenceEvent?` | The event that the times count from. Null, the default, for the first trip, or the first event when there is no trip. |
+
+| Method | About |
+|---|---|
+| `void CountFromSelected()` | Counts the times from the selected event. When they already do, from the first trip again. |
 
 
 ## UiFaceplate
@@ -2757,6 +3081,22 @@ Base of the switches and buttons that ask a machine for something, and check tha
 | Event | About |
 |---|---|
 | `StateChanged` |  |
+
+
+## UiParetoChart
+
+`class UiParetoChart : UiChart`
+
+What matters most: columns from the largest to the smallest, and a line that adds them up to 100 %. The columns and the line have the same scale. The few that make most of it have the strong color.
+
+| Property | Type | About |
+|---|---|---|
+| `Analysis` | `ParetoAnalysis` |  |
+| `Description` | `string` |  |
+| `Items` | `IEnumerable<ParetoItem>?` | In any order. Set a new list to show new values. |
+| `MarkedShare` | `double` | The columns that make this share together have the strong color. 0.8 to begin with, 0 for none. Default: `0.8`. |
+| `MaximumColumns` | `int` | With more things than this, the last column is the sum of the smallest. Default: `10`. |
+| `SelectedName` | `string?` | What the user clicked, such as to filter a table by it. A click on the same column takes it back. The sum of the smallest cannot be selected. |
 
 
 ## UiPhasorDiagram

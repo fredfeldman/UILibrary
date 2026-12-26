@@ -11,9 +11,20 @@ Four parts for commissioning a panel. See the [guide](docs/commissioning.md):
 - `UiCauseEffect` shows which cause leads to which effect, what was tested, and which effect did not come.
 - `UiLogicAnalyzer` shows many on/off signals over milliseconds or seconds, with a trigger and two cursors.
 
+Three parts to look back on alarms and trips. See the [guide](docs/alarm-analysis.md):
+
+- `UiAlarmStatistics` shows how well alarms serve the operator: the mean, floods, chattering and stale alarms, with goals. `AlarmStatistics` does it in code.
+- `UiParetoChart` shows which few things make most of it, such as the most frequent alarms or reasons for a stop.
+- `UiEventSequence` is the table of what happened around a trip, to the millisecond. `EventSequence` puts the clocks of different controllers right, and says when it is not certain which trip came first.
+
+Also new:
+
+- `AlarmLog.CompleteSince` says how far back a log has every alarm.
+
 Fixed:
 
 - A report that went to the printer without a preview could lose the rows of its first table, when no column had an automatic width. The preview and Word documents were not affected.
+- A `UiStatusColumn` showed a small empty badge in cells without a value.
 
 ## 0.13.0
 

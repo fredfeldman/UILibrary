@@ -37,6 +37,7 @@
 | [Capacity stages, heat exchangers and loop tuning](plant-instruments.md) | What a pack gives; how close the two sides of a heat exchanger come; PI and PID settings from a step test |
 | [Control charts, histograms and the energy calendar](quality-and-energy.md) | Whether a process is steady, how well it keeps what is wanted, and what was used on each day of a year |
 | [Commissioning](commissioning.md) | What a signal or a sensor means; loop checks with a record; the table of causes and effects; a logic analyzer |
+| [Alarm analysis](alarm-analysis.md) | How well alarms serve the operator, which ones come most, and what happened first in a trip |
 | [Live data](live-data.md) | One source of values for all components, read over Modbus and BACnet |
 | [Speed](speed.md) | What large tables and diagrams cost |
 | [Ribbon](ribbon.md) | Commands in tabs and groups, and a button with a menu |

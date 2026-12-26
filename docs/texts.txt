@@ -30,11 +30,14 @@
 . {0} above the limit
 . {0} without a value above zero
 1 1/8 in or DN 25
+1 alarm
 1 condition missing
 1 day
 1 device
 1 effect did not come
+1 event, no trip
 1 fault
+1 flood
 1 hour
 1 link
 1 minute
@@ -75,10 +78,12 @@ Add text here
 Add to favorites
 Added
 Adds numbers up.
+After
 After 
 Air
 Alarm
 Alarm history
+Alarm statistics
 Alarms
 Align bottom
 Align centers
@@ -138,6 +143,7 @@ Broken wire
 Brown
 Browse
 Browse (F4)
+Busiest 10 minutes
 By
 Bypassed
 COP {0}
@@ -147,6 +153,8 @@ Cancel
 Cause
 Causes and effects
 Chart
+Chattering
+Chattering alarms
 Checks
 Choose PNG or JPEG…
 Choose a color
@@ -201,6 +209,8 @@ Copy day
 Copy day to the whole week
 Corner
 Count
+Count from here
+Count the times from the selected event
 Ctrl++
 Ctrl+-
 Ctrl+C
@@ -272,6 +282,7 @@ Error
 Error in %
 Evaporating {0}, condensing {1}, 
 Evaporating, {0}
+Event
 Example colors, not from a standard.
 Excel workbook (*.xlsx)|*.xlsx|Word document (*.docx)|*.docx|CSV text (*.csv)|*.csv
 Expand
@@ -294,6 +305,8 @@ Filter column
 Find
 Find and replace
 Finish
+First trip
+First trip: {0}, {1}
 Fit
 Force off
 Force on
@@ -315,6 +328,7 @@ Gain {0}, time constant {1}, dead time {2}
 Gantt chart
 General symbols
 Go to definition
+Goal
 Goes into {0} {1}
 Green
 Green-yellow
@@ -330,11 +344,14 @@ Hide column
 Highest
 Hold at {0}
 Hot gas
+Hours active
 How the rules count
 Hue
 Import
 Import from Excel or CSV
+In 10 minutes, mean
 In place
+In the flood
 In the range
 Inches
 Increase
@@ -389,6 +406,7 @@ Mistake
 Model
 More than {0:N0}
 More water than the air can hold
+Most in 10 minutes
 Move _down
 Move _right
 Move _up
@@ -420,6 +438,7 @@ No curves
 No data
 No devices on the drawing
 No document
+No events
 No heading in the file is one of this table. It has {0}.
 No link
 No points
@@ -515,6 +534,7 @@ Paste
 Paste day
 Paste here
 Pattern
+Perhaps first
 Phase order
 Picture (*.png)|*.png
 Picture (*.png)|*.png|Scalable picture (*.svg)|*.svg|CAD drawing (*.dxf)|*.dxf
@@ -604,6 +624,7 @@ Search values
 Searching…
 Second value
 Select all
+Sequence of events
 Service
 Service due
 Service in {0} h
@@ -614,6 +635,7 @@ Settled
 Several values
 Severity
 Share
+Share in %
 Sheet
 Shelve for 
 Shelved until 
@@ -635,6 +657,7 @@ Shown after the next start of the program
 Sign
 Signal
 Signal or sensor
+Since the last
 Six or more in one direction
 Size
 Size of the open pane
@@ -644,11 +667,14 @@ Smallest
 Snap
 Sort ascending
 Sort descending
+Source
 Space evenly across
 Space evenly down
 Spare
 Speed
 Spread evenly over a time without readings
+Stale
+Stale alarms
 Start
 Starting
 Starts before the end of {0}
@@ -680,6 +706,7 @@ Takes too long
 Task
 Temperature
 Temperature, {0}
+Ten most frequent
 Terminals from 
 Tested by
 Tested by {0}
@@ -785,12 +812,14 @@ This value is not valid.
 This wire was moved by hand. Lets it find its own way again.
 This year
 Time
+Time in floods
 Time, s
 Times
 To
 To 
 To do
 Today
+Too close to tell which came first: {0}
 Too close to the middle
 Too few values
 Too many empty lines
@@ -803,6 +832,7 @@ Total {0}:
 Translated
 Translation
 Triggered
+Trip
 Tripped: {0}
 True when all conditions are true.
 True when one of the conditions is true.
@@ -843,6 +873,7 @@ Voltage
 Waiting
 Waiting for the trigger
 Wanted
+Warning
 Was empty
 Was {0}
 Water
@@ -868,6 +899,7 @@ Wire
 Wire and pipe colors used
 Wire colors used
 Wire number
+With all before
 With derivative
 Within {0}
 Write numbers with a point, such as 1.5.
@@ -904,6 +936,7 @@ all of them
 and {0} more
 at least
 at most
+at most {0}
 before
 before in the alphabet
 between
@@ -919,6 +952,7 @@ does not equal
 e to the power of the number.
 ends with
 equals
+fewer than {0}
 fit {0:0} %
 flow chart
 for {0}
@@ -931,10 +965,13 @@ is blank
 is not
 is not blank
 less than
+less than {0}
 low limit
 measured {0}
 no column to fill for 
 no signal
+none
+of all alarms
 of {0}
 on or after
 on or before
@@ -958,6 +995,7 @@ tasks
 the text “{0}”
 true or false
 unknown
+up to {0}, at most {1}
 wanted {0}
 warning
 wire
@@ -972,8 +1010,10 @@ wire
 {0:N0} replaced
 {0:N0} rows
 {0}   Page {1} of {2}
+{0} %
 {0} % not good
 {0} ({1}) is not connected to a controller.
+{0} alarms
 {0} and {1} are both {2}.
 {0} asked for
 {0} asked for, only {1} available
@@ -985,8 +1025,10 @@ wire
 {0} devices
 {0} done
 {0} effects did not come
+{0} events, no trip
 {0} failed
 {0} faults
+{0} floods
 {0} for its service (not from a standard)
 {0} forced
 {0} found
@@ -1013,14 +1055,17 @@ wire
 {0} needs {1} {2} for its {3} I/O modules. {4} connected.
 {0} not taken: {1}
 {0} of {1}
+{0} of {1} make {2}
 {0} of {1} tested
 {0} open, 
 {0} orders
+{0} others
 {0} passed
 {0} per division
 {0} pipes
 {0} ports
 {0} replaced
+{0} s
 {0} shares its expansion chain with another controller.
 {0} signs of a change, the last: {1}, {2}
 {0} starts

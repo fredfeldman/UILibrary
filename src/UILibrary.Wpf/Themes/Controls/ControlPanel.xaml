@@ -291,4 +291,84 @@
       </Setter.Value>
     </Setter>
   </Style>
+
+  <Style TargetType="instruments:UiLoopTuning">
+    <Setter Property="Foreground" Value="{DynamicResource Ui.Brush.Text}" />
+    <Setter Property="FontFamily" Value="{DynamicResource Ui.FontFamily}" />
+    <Setter Property="FontSize" Value="{DynamicResource Ui.FontSize}" />
+    <Setter Property="AutomationProperties.Name" Value="{Binding Label, RelativeSource={RelativeSource Self}, TargetNullValue=''}" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="instruments:UiLoopTuning">
+          <DockPanel Background="{TemplateBinding Background}">
+            <StackPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+              <TextBlock x:Name="Label" Text="{TemplateBinding Label}" FontSize="{DynamicResource Ui.FontSize.Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+              <DockPanel x:Name="Advice" Margin="0,4,0,0">
+                <Control Tag="{TemplateBinding AdviceTone}" Style="{StaticResource Ui.ToneMark}" Margin="0,3,8,0" VerticalAlignment="Top" />
+                <TextBlock Text="{TemplateBinding Advice}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+              </DockPanel>
+              <TextBlock x:Name="Model" Text="{TemplateBinding ModelText}" Margin="0,4,0,0" TextWrapping="Wrap" Foreground="{DynamicResource Ui.Brush.TextSecondary}" />
+            </StackPanel>
+            <DockPanel x:Name="Results" DockPanel.Dock="Bottom" Margin="0,12,0,0">
+              <DockPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
+                <Button DockPanel.Dock="Right" Content="{t:Text 'Use these settings'}" Command="{x:Static instruments:UiLoopTuning.UseCommand}" />
+                <CheckBox Content="{t:Text 'With derivative'}" VerticalAlignment="Center" IsChecked="{Binding WithDerivative, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}" />
+              </DockPanel>
+              <Grid DockPanel.Dock="Top" Margin="10,0,10,4" TextElement.FontSize="{DynamicResource Ui.FontSize.Small}" TextElement.Foreground="{DynamicResource Ui.Brush.TextSecondary}">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="2.2*" /><ColumnDefinition /><ColumnDefinition /><ColumnDefinition /><ColumnDefinition /><ColumnDefinition /><ColumnDefinition Width="1.7*" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="{t:Text 'Settings'}" TextTrimming="CharacterEllipsis" />
+                <TextBlock Grid.Column="1" Text="{t:Text 'Gain'}" TextTrimming="CharacterEllipsis" />
+                <TextBlock Grid.Column="2" Text="{t:Text 'Integral'}" TextTrimming="CharacterEllipsis" />
+                <TextBlock Grid.Column="3" Text="{t:Text 'Derivative'}" TextTrimming="CharacterEllipsis" />
+                <TextBlock Grid.Column="4" Text="{t:Text 'Overshoot'}" TextTrimming="CharacterEllipsis" />
+                <TextBlock Grid.Column="5" Text="{t:Text 'Settled'}" TextTrimming="CharacterEllipsis" />
+                <TextBlock Grid.Column="6" Text="{t:Text 'Behavior'}" TextTrimming="CharacterEllipsis" />
+              </Grid>
+              <ListBox ItemsSource="{TemplateBinding Proposals}" ItemContainerStyle="{DynamicResource {x:Type ListBoxItem}}" SelectedItem="{Binding Selected, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}" BorderThickness="0" Background="Transparent"
+                       HorizontalContentAlignment="Stretch" ScrollViewer.HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="{t:Text 'Settings'}">
+                <ListBox.ItemTemplate>
+                  <DataTemplate>
+                    <Grid>
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="2.2*" /><ColumnDefinition /><ColumnDefinition /><ColumnDefinition /><ColumnDefinition /><ColumnDefinition /><ColumnDefinition Width="1.7*" />
+                      </Grid.ColumnDefinitions>
+                      <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                      <TextBlock Grid.Column="1" Text="{Binding GainText}" TextTrimming="CharacterEllipsis" />
+                      <TextBlock Grid.Column="2" Text="{Binding IntegralText}" TextTrimming="CharacterEllipsis" />
+                      <TextBlock Grid.Column="3" Text="{Binding DerivativeText}" TextTrimming="CharacterEllipsis" />
+                      <TextBlock Grid.Column="4" Text="{Binding OvershootText}" TextTrimming="CharacterEllipsis" />
+                      <TextBlock Grid.Column="5" Text="{Binding SettlingText}" TextTrimming="CharacterEllipsis" />
+                      <DockPanel Grid.Column="6">
+                        <Control Tag="{Binding Tone}" Style="{StaticResource Ui.ToneMark}" Margin="0,0,6,0" />
+                        <TextBlock Text="{Binding BehaviorText}" TextTrimming="CharacterEllipsis" />
+                      </DockPanel>
+                    </Grid>
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+            </DockPanel>
+            <Grid MinHeight="180">
+              <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="16" /><ColumnDefinition /></Grid.ColumnDefinitions>
+              <instruments:UiXYChart x:Name="PART_Test" Label="{t:Text 'Step test'}" Unit="{TemplateBinding Unit}" XLabel="{t:Text 'Time'}" XUnit="s" XFormat="0" Background="Transparent" />
+              <instruments:UiXYChart x:Name="PART_Response" Grid.Column="2" Label="{t:Text 'What the loop would do'}" Unit="%" Format="0" XLabel="{t:Text 'Time'}" XUnit="s" XFormat="0" Minimum="0" Maximum="160" Background="Transparent">
+                <instruments:UiXYChart.Limits>
+                  <instruments:ChartLimit Value="100" Name="{t:Text 'Setpoint'}" />
+                </instruments:UiXYChart.Limits>
+              </instruments:UiXYChart>
+            </Grid>
+          </DockPanel>
+          <ControlTemplate.Triggers>
+            <Trigger Property="Label" Value="{x:Null}"><Setter TargetName="Label" Property="Visibility" Value="Collapsed" /></Trigger>
+            <Trigger Property="Advice" Value=""><Setter TargetName="Advice" Property="Visibility" Value="Collapsed" /></Trigger>
+            <Trigger Property="ModelText" Value="">
+              <Setter TargetName="Model" Property="Visibility" Value="Collapsed" />
+              <Setter TargetName="Results" Property="Visibility" Value="Collapsed" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
 </ResourceDictionary>

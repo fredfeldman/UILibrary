@@ -16,6 +16,7 @@ Made from the code by `tools/ApiDocs`; do not edit. [All documentation](../READM
 | [`AlarmState`](#alarmstate) |  |
 | [`AlarmsAcknowledgedEventArgs`](#alarmsacknowledgedeventargs) |  |
 | [`BarItem`](#baritem) | A named value of a `UiBarChart`. |
+| [`CapacityStage`](#capacitystage) | One step of a machine that works in steps: a compressor, a fan or a heater. |
 | [`ChartLimit`](#chartlimit) | A dashed line across a chart, such as an alarm limit, with its name and number. |
 | [`ChartTimeView`](#charttimeview) | The time that several charts show together, such as trends above each other. |
 | [`ChartUnits`](#chartunits) | The units that a refrigeration or air chart shows. |
@@ -26,6 +27,10 @@ Made from the code by `tools/ApiDocs`; do not edit. [All documentation](../READM
 | [`EnvelopeZone`](#envelopezone) | An area of a compressor's operating envelope. |
 | [`HarmonicLimit`](#harmoniclimit) | The highest share of one harmonic, in percent of the reference. |
 | [`Harmonics`](#harmonics) | Works out harmonics. |
+| [`HeatExchange`](#heatexchange) | What the two sides of a heat exchanger do together. |
+| [`HeatFlow`](#heatflow) |  |
+| [`HeatPoint`](#heatpoint) | A place in a heat exchanger. |
+| [`HeatStream`](#heatstream) | The temperature of one side of a heat exchanger on its way through, over the share of the heat, from 0 at its own inlet to 1 at its outlet. |
 | [`InstrumentRange`](#instrumentrange) | A named part of a gauge's scale, such as "High" from 80 to 100. |
 | [`InterlockEventArgs`](#interlockeventargs) |  |
 | [`InterlockItem`](#interlockitem) | One condition that a machine needs, such as "High pressure switch". |
@@ -38,12 +43,16 @@ Made from the code by `tools/ApiDocs`; do not edit. [All documentation](../READM
 | [`LedShape`](#ledshape) |  |
 | [`LoadCurve`](#loadcurve) | The current of a load from the moment it is switched on, such as a motor that starts. |
 | [`LoadStep`](#loadstep) | A current that lasts until a time after the start, in seconds. |
+| [`LoopResponse`](#loopresponse) | What a loop would do, worked out from its model: the setpoint takes a step, and halfway the load does. |
+| [`LoopTuning`](#looptuning) | Works out settings for a controller. |
 | [`MoistAir`](#moistair) | Air with water vapor in it, from -60 to 90 °C. |
 | [`MotorMode`](#motormode) |  |
 | [`MotorState`](#motorstate) |  |
 | [`PhaseOrder`](#phaseorder) | Which phase comes after the first one. |
 | [`Phasor`](#phasor) | A voltage or a current as an arrow: its size, and its angle in degrees, counterclockwise from the right. |
+| [`PidSettings`](#pidsettings) | The settings of a PI or PID controller in the standard form: output = gain × (off + the sum of off over the integral time + the derivative time × the speed of the measured value). |
 | [`PositionState`](#positionstate) | How far the position is from the command. |
+| [`ProcessModel`](#processmodel) | How a process answers: after the dead time it goes to its new value, fast at first and then slower. |
 | [`PushButtonAction`](#pushbuttonaction) |  |
 | [`RecorderPaper`](#recorderpaper) |  |
 | [`Refrigerant`](#refrigerant) | The properties of a refrigerant, from tables. |
@@ -59,6 +68,8 @@ Made from the code by `tools/ApiDocs`; do not edit. [All documentation](../READM
 | [`SpectrumMarker`](#spectrummarker) | A named frequency on a spectrum, such as a station. |
 | [`SpectrumSweep`](#spectrumsweep) | The levels of one measurement over a range of frequencies. |
 | [`StateTrack`](#statetrack) | The states of one motor or valve over time, for a `UiStateTimeline`. |
+| [`StepRecorder`](#steprecorder) | Collects the samples of a step test while it runs. |
+| [`StepTest`](#steptest) | A test in which the controller is in manual, everything stands still, and the output takes one step. |
 | [`ThreePhase`](#threephase) | What three phasors of a three-phase supply say together. |
 | [`TimelineState`](#timelinestate) | How a `UiStateTimeline` shows a state. |
 | [`TreemapItem`](#treemapitem) | A part of a `UiTreemap`. |
@@ -67,10 +78,15 @@ Made from the code by `tools/ApiDocs`; do not edit. [All documentation](../READM
 | [`TriggerMode`](#triggermode) |  |
 | [`TriggerSlope`](#triggerslope) |  |
 | [`TripCurve`](#tripcurve) | When a breaker, fuse or relay trips: points of current in amperes and time in seconds, from its data sheet. |
+| [`TuningEventArgs`](#tuningeventargs) |  |
+| [`TuningProposal`](#tuningproposal) | Settings from one rule, or those the controller has now, with what the loop would do with them. |
+| [`TuningRule`](#tuningrule) | The published ways to get settings from a `ProcessModel`. |
+| [`TuningSample`](#tuningsample) | One moment of a step test. |
 | [`UiAlarmHistory`](#uialarmhistory) | Table of alarm records: when each was raised, acknowledged and cleared. |
 | [`UiAlarmPanel`](#uialarmpanel) | Alarm tiles in fixed places. |
 | [`UiBarChart`](#uibarchart) | Compares one measure across items, as columns from zero. |
 | [`UiBulletGraph`](#uibulletgraph) | A bar for the value on shaded ranges, such as poor, fair and good, with a line across at the target. |
+| [`UiCapacityStages`](#uicapacitystages) | The stages of a compressor pack, a fan wall or a heater: which ones run, how much they give together, and how much is asked for. |
 | [`UiChart`](#uichart) | Base of the charts: one value axis, limits, and a tooltip that follows the mouse or the arrow keys. |
 | [`UiChartRecorder`](#uichartrecorder) | Paper chart recorder with up to four pens that share one scale. |
 | [`UiCompressorEnvelope`](#uicompressorenvelope) | Compressor operating envelope: condensing over evaporating temperature, with up to 15 zones that each have their own limitations, and the operating point. |
@@ -78,6 +94,7 @@ Made from the code by `tools/ApiDocs`; do not edit. [All documentation](../READM
 | [`UiFrequencyReadout`](#uifrequencyreadout) | A frequency in Hz as large digits. |
 | [`UiGauge`](#uigauge) | Base of the instruments that show one value on a scale. |
 | [`UiHarmonicsChart`](#uiharmonicschart) | The harmonics of a current or voltage in percent, against limits that the app sets. |
+| [`UiHeatExchangerProfile`](#uiheatexchangerprofile) | The temperatures of both sides of a heat exchanger along its way, over the heat, with the place where they come closest. |
 | [`UiHeatMap`](#uiheatmap) | A grid of values as colors, with the numbers in the fields when there is room, such as the temperatures at the shelves of a cold room. |
 | [`UiInstrument`](#uiinstrument) | Base of the gauges, indicators and charts. |
 | [`UiInterlockList`](#uiinterlocklist) | Shows why a machine does not start: every condition it needs, with those that are missing, and the one that stopped it. |
@@ -86,6 +103,7 @@ Made from the code by `tools/ApiDocs`; do not edit. [All documentation](../READM
 | [`UiLed`](#uiled) | Single status lamp with a label. |
 | [`UiLedBar`](#uiledbar) | Row of lamps that light up to the value. |
 | [`UiLinearGauge`](#uilineargauge) | Bar on a straight scale. |
+| [`UiLoopTuning`](#uilooptuning) | Settings for a PI or PID controller from a step test: the test with the model found from it, the settings that known rules give, and what the loop would do with each. |
 | [`UiMotorFaceplate`](#uimotorfaceplate) | Front of one motor, pump or fan: whether it runs, Off, Hand or Auto, its speed, its current against the rated one, and why it tripped. |
 | [`UiOperatorControl`](#uioperatorcontrol) | Base of the switches and buttons that ask a machine for something, and check that it did it. |
 | [`UiPhasorDiagram`](#uiphasordiagram) | Voltages and currents as arrows, such as those of three phases. |
@@ -353,6 +371,35 @@ A named value of a `UiBarChart`. `Double.NaN` means no signal.
 | `PropertyChanged` |  |
 
 
+## CapacityStage
+
+`sealed class CapacityStage`
+
+One step of a machine that works in steps: a compressor, a fan or a heater. The app sets it from its data, on the UI thread.
+
+| Constructor | About |
+|---|---|
+| `CapacityStage(string name, double size)` | `size`: What it gives at full output, such as 30 kW. |
+
+| Property | Type | About |
+|---|---|---|
+| `Available` | `double` | What it can give: nothing with a fault, or when it is locked and stands still. |
+| `Fault` | `string?` | What is wrong with it, such as "Overload". Null or empty when all is well. |
+| `HasFault` | `bool` |  |
+| `IsLocked` | `bool` | It is well, but may not start now, such as in the pause after a stop, or because somebody switched it off. |
+| `IsRunning` | `bool?` | Null, the default, when nobody knows. |
+| `Name` | `string` |  |
+| `Output` | `double` | While it runs, in percent of its size. 100 by default; a stage with a variable speed has other values. NaN has no signal. |
+| `Running` | `double` | What it gives now, in the unit of its size. NaN when that is not known. |
+| `Size` | `double` |  |
+| `StateText` | `string` |  |
+| `Tone` | `Tone` |  |
+
+| Event | About |
+|---|---|
+| `PropertyChanged` |  |
+
+
 ## ChartLimit
 
 `class ChartLimit : Freezable`
@@ -505,6 +552,89 @@ Works out harmonics.
 |---|---|
 | `double Distortion(IReadOnlyList<double> amplitudes, double reference = NaN)` (static) | The total distortion in percent: all orders from the second on, over the fundamental or another reference. NaN when that is zero. |
 | `double[] FromSamples(IReadOnlyList<double> samples, int periods, int orders = 25)` (static) | The amplitudes of the first orders, from samples at equal distances. They have to be of whole periods, because half a period more shows up as harmonics that are not there. |
+
+
+## HeatExchange
+
+`sealed class HeatExchange`
+
+What the two sides of a heat exchanger do together.
+
+| Constructor | About |
+|---|---|
+| `HeatExchange(HeatStream hot, HeatStream cold, HeatFlow flow = Counter)` |  |
+
+| Property | Type | About |
+|---|---|---|
+| `Cold` | `HeatStream` |  |
+| `Flow` | `HeatFlow` |  |
+| `HasSignal` | `bool` |  |
+| `Hot` | `HeatStream` |  |
+| `IsPossible` | `bool` | False when the cold side would be as warm as the hot one somewhere. Then a sensor is wrong, or the flow goes the other way. |
+| `MeanDifference` | `double` | The mean temperature difference in kelvin, for a surface that is equally good everywhere. For two straight lines it is the logarithmic mean. With boiling or condensing it is right too, because it is worked out part by part. |
+| `Pinch` | `HeatPoint` | Where the two come closest. |
+| `Points` | `IReadOnlyList<HeatPoint>` | The corners of both sides, from the inlet of the hot side to its outlet. Between them the lines are straight. |
+
+| Method | About |
+|---|---|
+| `HeatPoint At(double share)` |  |
+| `double Conductance(double heat)` | What the surface is worth in kW/K, for the heat in kW that goes over. When it falls over the months at a like load, the surface may be dirty. |
+| `double LogMean(double a, double b)` (static) | The logarithmic mean of two differences above zero. |
+
+
+## HeatFlow
+
+`enum HeatFlow`
+
+| Value | About |
+|---|---|
+| `Counter` | The two sides go against each other. The best use of the surface. |
+| `Parallel` | Both go in at the same end. |
+
+
+## HeatPoint
+
+`record struct HeatPoint`
+
+A place in a heat exchanger. The share of the heat counts from the inlet of the hot side.
+
+| Constructor | About |
+|---|---|
+| `HeatPoint(double Share, double Hot, double Cold)` | A place in a heat exchanger. The share of the heat counts from the inlet of the hot side. |
+
+| Property | Type | About |
+|---|---|---|
+| `Cold` | `double` |  |
+| `Difference` | `double` | In kelvin. Heat only goes over where it is above zero. |
+| `Hot` | `double` |  |
+| `Share` | `double` |  |
+
+
+## HeatStream
+
+`sealed class HeatStream`
+
+The temperature of one side of a heat exchanger on its way through, over the share of the heat, from 0 at its own inlet to 1 at its outlet. It assumes that the pressure stays the same.
+
+| Constructor | About |
+|---|---|
+| `HeatStream(string name, IEnumerable<Point> points)` | `points`: X is the share of the heat, from 0 to 1, each one larger than the last. Y is the temperature in °C. |
+| `HeatStream(string name, double inlet, double outlet)` | A side that neither boils nor condenses, such as water, brine or dry air. An outlet like the inlet is a steady temperature. |
+
+| Property | Type | About |
+|---|---|---|
+| `HasSignal` | `bool` |  |
+| `Inlet` | `double` |  |
+| `Name` | `string` |  |
+| `Outlet` | `double` |  |
+| `Points` | `IReadOnlyList<Point>` |  |
+
+| Method | About |
+|---|---|
+| `double At(double share)` | The temperature at a share of the heat. |
+| `HeatStream Condensing(string name, RefrigerationCycle cycle)` (static) | The refrigerant in the condenser or gas cooler, from a cycle. |
+| `HeatStream Evaporating(string name, RefrigerationCycle cycle)` (static) | The refrigerant in the evaporator, with the suction line, from a cycle. |
+| `HeatStream OfRefrigerant(string name, Refrigerant refrigerant, double pressure, double inletEnthalpy, double outletEnthalpy)` (static) | A refrigerant between two enthalpies in kJ/kg, at an absolute pressure in bar. It takes the steady or gliding temperature of boiling and condensing from the tables. |
 
 
 ## InstrumentRange
@@ -727,6 +857,38 @@ A current that lasts until a time after the start, in seconds. The last one of a
 | `Until` | `double` |  |
 
 
+## LoopResponse
+
+`sealed class LoopResponse`
+
+What a loop would do, worked out from its model: the setpoint takes a step, and halfway the load does. Limits of the output, friction in the valve and noise are not in it, so a real loop does worse.
+
+| Constructor | About |
+|---|---|
+| `LoopResponse(ProcessModel model, PidSettings settings, double seconds = NaN)` | `seconds`: How long. NaN takes a time that suits the model, the same for all settings, so that they can be compared. |
+
+| Property | Type | About |
+|---|---|---|
+| `IsStable` | `bool` |  |
+| `Overshoot` | `double` | How far it goes over the new setpoint, in percent of the step. |
+| `Points` | `IReadOnlyList<Point>` | The time in seconds, and the measured value in percent of the step. The load comes at half the time. |
+| `Seconds` | `double` |  |
+| `Sensitivity` | `double` | The maximum sensitivity Ms: how near the loop is to swinging on and on. From 1.2 to 2 is usual, and lower is calmer. The more of it, the less the process may change before the loop swings. |
+| `SettlingTime` | `double` | Until the value stays within 5 % of the step, in seconds. NaN when it takes too long. |
+
+
+## LoopTuning
+
+`static class LoopTuning`
+
+Works out settings for a controller.
+
+| Method | About |
+|---|---|
+| `string NameOf(TuningRule rule)` (static) |  |
+| `PidSettings? Propose(TuningRule rule, ProcessModel model, bool withDerivative = false, double closedLoopTime = NaN)` (static) | The settings that a rule gives, or null when it has none: `TuningRule.Simc` with a derivative time, or the two old rules without a dead time. |
+
+
 ## MoistAir
 
 `sealed record MoistAir`
@@ -827,6 +989,25 @@ A voltage or a current as an arrow: its size, and its angle in degrees, counterc
 | `PropertyChanged` |  |
 
 
+## PidSettings
+
+`sealed record PidSettings`
+
+The settings of a PI or PID controller in the standard form: output = gain × (off + the sum of off over the integral time + the derivative time × the speed of the measured value). A controller with another form needs other numbers.
+
+| Constructor | About |
+|---|---|
+| `PidSettings(double Gain, double IntegralTime, double DerivativeTime = 0, bool IsDirect = false)` | The settings of a PI or PID controller in the standard form: output = gain × (off + the sum of off over the integral time + the derivative time × the speed of the measured value). A controller with another form needs other numbers. |
+
+| Property | Type | About |
+|---|---|---|
+| `DerivativeTime` | `double` | In seconds. 0 for a PI controller. |
+| `Gain` | `double` | Above zero, in units of the output for each unit measured. |
+| `IntegralTime` | `double` | In seconds. |
+| `IsDirect` | `bool` | More output when the measured value is too high, as for cooling. Otherwise more output when it is too low, as for heating. |
+| `IsValid` | `bool` |  |
+
+
 ## PositionState
 
 `enum PositionState`
@@ -839,6 +1020,24 @@ How far the position is from the command.
 | `InPlace` |  |
 | `Moving` | On its way, or still within the `UiPositionIndicator.ResponseTime`. |
 | `Stuck` | It did not move in that time, and it is not where it should be. |
+
+
+## ProcessModel
+
+`sealed record ProcessModel`
+
+How a process answers: after the dead time it goes to its new value, fast at first and then slower. Many heating, cooling, flow and pressure loops are close to this. A tank level that rises on and on is not.
+
+| Constructor | About |
+|---|---|
+| `ProcessModel(double Gain, double TimeConstant, double DeadTime)` | How a process answers: after the dead time it goes to its new value, fast at first and then slower. Many heating, cooling, flow and pressure loops are close to this. A tank level that rises on and on is not. |
+
+| Property | Type | About |
+|---|---|---|
+| `DeadTime` | `double` | In seconds, before anything happens. |
+| `Gain` | `double` | How much the measured value changes in the end, for each unit of the output. Below zero for cooling: more output, less temperature. |
+| `IsValid` | `bool` |  |
+| `TimeConstant` | `double` | In seconds: after it, 63 % of the change is done. |
 
 
 ## PushButtonAction
@@ -1134,6 +1333,47 @@ The states of one motor or valve over time, for a `UiStateTimeline`. It keeps th
 | `Changed` |  |
 
 
+## StepRecorder
+
+`sealed class StepRecorder`
+
+Collects the samples of a step test while it runs. Use it on the UI thread.
+
+| Property | Type | About |
+|---|---|---|
+| `Samples` | `IReadOnlyList<TuningSample>` |  |
+
+| Method | About |
+|---|---|
+| `void Add(DateTime time, double output, double measured)` | Values without a signal, and a time that goes back, are left out. |
+| `void Clear()` |  |
+| `StepTest ToTest()` | What is known so far. |
+
+
+## StepTest
+
+`sealed class StepTest`
+
+A test in which the controller is in manual, everything stands still, and the output takes one step. It finds the `ProcessModel` that comes closest to what was measured, by least squares.
+
+| Constructor | About |
+|---|---|
+| `StepTest(IEnumerable<TuningSample> samples)` | `samples`: In the order of their time, from a little before the step until the value stands still again. Those without a signal are left out. |
+
+| Property | Type | About |
+|---|---|---|
+| `Fit` | `double` | From 0 to 1: how much of what happened the model explains. Below 0.9 the test is not good enough: something else moved the value, or the process is of another kind. |
+| `IsGood` | `bool` | Whether proposals from this test are worth trying. |
+| `IsLongEnough` | `bool` | Whether the test went on until the value had nearly reached its end. Before that, the gain and the time constant are guesses. |
+| `Model` | `ProcessModel?` | Null when the output did not change, or nothing came of it. |
+| `Samples` | `IReadOnlyList<TuningSample>` |  |
+| `StartValue` | `double` | The measured value before the step. |
+
+| Method | About |
+|---|---|
+| `IReadOnlyList<double> Modelled()` | What the model says at the time of each sample. |
+
+
 ## ThreePhase
 
 `static class ThreePhase`
@@ -1272,6 +1512,76 @@ When a breaker, fuse or relay trips: points of current in amperes and time in se
 | `(double, double) TimesAt(double current)` | The earliest and the latest time to trip at a current that stays the same. Infinite below the first point of the curve, where it is not known to trip, and NaN above the last one, where the curve says nothing. |
 
 
+## TuningEventArgs
+
+`sealed class TuningEventArgs : EventArgs`
+
+| Constructor | About |
+|---|---|
+| `TuningEventArgs(TuningProposal proposal)` |  |
+
+| Property | Type | About |
+|---|---|---|
+| `Proposal` | `TuningProposal` |  |
+
+
+## TuningProposal
+
+`sealed record TuningProposal`
+
+Settings from one rule, or those the controller has now, with what the loop would do with them.
+
+| Constructor | About |
+|---|---|
+| `TuningProposal(string Name, PidSettings Settings, LoopResponse Response, TuningRule? Rule = null)` | Settings from one rule, or those the controller has now, with what the loop would do with them. |
+
+| Property | Type | About |
+|---|---|---|
+| `BehaviorText` | `string` |  |
+| `DerivativeText` | `string` |  |
+| `Description` | `string` |  |
+| `GainText` | `string` |  |
+| `IntegralText` | `string` |  |
+| `Name` | `string` |  |
+| `OvershootText` | `string` |  |
+| `Response` | `LoopResponse` |  |
+| `Rule` | `TuningRule?` |  |
+| `Settings` | `PidSettings` |  |
+| `SettlingText` | `string` |  |
+| `Tone` | `Tone` |  |
+
+
+## TuningRule
+
+`enum TuningRule`
+
+The published ways to get settings from a `ProcessModel`.
+
+| Value | About |
+|---|---|
+| `Simc` | S. Skogestad, "Simple analytic rules for model reduction and PID controller tuning", Journal of Process Control 13, 2003. Calm, and quick enough for most loops. Gives no derivative time for these processes. |
+| `Lambda` | Lambda tuning, also called IMC: D. E. Rivera, M. Morari and S. Skogestad, "Internal Model Control. 4. PID Controller Design", Industrial and Engineering Chemistry Process Design and Development 25, 1986. You choose how fast it is. |
+| `CohenCoon` | G. H. Cohen and G. A. Coon, "Theoretical Consideration of Retarded Control", Transactions of the ASME 75, 1953. Quick, and swings. |
+| `ZieglerNichols` | The reaction curve of J. G. Ziegler and N. B. Nichols, "Optimum Settings for Automatic Controllers", Transactions of the ASME 64, 1942. Quick, and swings. |
+
+
+## TuningSample
+
+`record struct TuningSample`
+
+One moment of a step test.
+
+| Constructor | About |
+|---|---|
+| `TuningSample(double Seconds, double Output, double Measured)` | One moment of a step test. |
+
+| Property | Type | About |
+|---|---|---|
+| `Measured` | `double` | Such as the room temperature. |
+| `Output` | `double` | Of the controller, such as the valve in percent. It keeps this value until the next sample. |
+| `Seconds` | `double` | From any start. |
+
+
 ## UiAlarmHistory
 
 `class UiAlarmHistory : UiTable`
@@ -1337,6 +1647,25 @@ A bar for the value on shaded ranges, such as poor, fair and good, with a line a
 | Property | Type | About |
 |---|---|---|
 | `Description` | `string` |  |
+
+
+## UiCapacityStages
+
+`class UiCapacityStages : UiInstrument`
+
+The stages of a compressor pack, a fan wall or a heater: which ones run, how much they give together, and how much is asked for. It switches nothing.
+
+| Property | Type | About |
+|---|---|---|
+| `Available` | `double` | What the stages without a fault or a lock can give. |
+| `Description` | `string` |  |
+| `Format` | `string` | .NET number format of the capacity. Default: `"0.#"`. |
+| `IsShort` | `bool` | More is asked for than the stages can give now. |
+| `Requested` | `double` | What the controller asks for, in the unit of the sizes. NaN, the default, when it is not known. Default: `NaN`. |
+| `Running` | `double` | What the stages give now. NaN while one of them is not known. |
+| `Stages` | `ObservableCollection<CapacityStage>` |  |
+| `Total` | `double` | All sizes together. |
+| `Unit` | `string?` | Of the sizes. Give the sizes in percent when the real ones are not known. Default: `"kW"`. |
 
 
 ## UiChart
@@ -1494,6 +1823,20 @@ The harmonics of a current or voltage in percent, against limits that the app se
 | `Reference` | `double` | What 100 % is. NaN, the default, takes the fundamental. Some limits are for the highest load current instead. Default: `NaN`. |
 
 
+## UiHeatExchangerProfile
+
+`class UiHeatExchangerProfile : UiChart`
+
+The temperatures of both sides of a heat exchanger along its way, over the heat, with the place where they come closest.
+
+| Property | Type | About |
+|---|---|---|
+| `Description` | `string` |  |
+| `Exchange` | `HeatExchange?` | Set a new one to show new values. |
+| `Heat` | `double` | What goes over, in kW. NaN, the default, shows the heat in percent. Default: `NaN`. |
+| `SmallestDifference` | `double` | Warns when the two sides come closer than this, in kelvin. NaN, the default, for none. Default: `NaN`. |
+
+
 ## UiHeatMap
 
 `class UiHeatMap : UiChart`
@@ -1629,6 +1972,39 @@ Row of lamps that light up to the value. Each lamp has the color of its own rang
 `class UiLinearGauge : UiStraightGauge`
 
 Bar on a straight scale.
+
+
+## UiLoopTuning
+
+`class UiLoopTuning : Control`
+
+Settings for a PI or PID controller from a step test: the test with the model found from it, the settings that known rules give, and what the loop would do with each. It writes nothing to a controller.
+
+| Property | Type | About |
+|---|---|---|
+| `Advice` | `string` | What to think of the test, in words. |
+| `AdviceTone` | `Tone` | Default: `Neutral`. |
+| `CanUse` | `bool` | Whether the user may ask for settings to be used. Default: `True`. |
+| `ClosedLoopTime` | `double` | In seconds, how fast the loop has to be. See `LoopTuning.Propose`. NaN, the default, leaves it to the rules. Default: `NaN`. |
+| `Current` | `PidSettings?` | What the controller has now, to compare with. |
+| `KnownModel` | `ProcessModel?` | Used instead of the model from the test. |
+| `Label` | `string?` |  |
+| `Model` | `ProcessModel?` |  |
+| `ModelText` | `string` |  |
+| `OutputUnit` | `string?` | Default: `"%"`. |
+| `Proposals` | `IReadOnlyList<TuningProposal>` | Those of the rules, and the current settings first when there are any. |
+| `Selected` | `TuningProposal?` |  |
+| `Test` | `StepTest?` |  |
+| `Unit` | `string?` | Of the measured value. |
+| `WithDerivative` | `bool` | PID instead of PI. Noise in the measured value makes the output of a PID controller restless. |
+
+| Event | About |
+|---|---|
+| `UseRequested` | The user wants the controller to have these settings. Ask first, and write them to the controller. |
+
+| Constant or field | About |
+|---|---|
+| `UseCommand` | Raises `UiLoopTuning.UseRequested` for the selected proposal. |
 
 
 ## UiMotorFaceplate

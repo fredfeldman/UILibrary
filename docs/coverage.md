@@ -15,8 +15,8 @@ names are this library's own, and nothing here is compatible with those products
 | Fields | Text, number, list, date, password, `UiTimeField`, `UiPathField`, `UiSuggestField`, `UiMaskedField`, `UiMultiSelectField`, `UiDateRangeField`, `UiColorField`, `UiRangeSlider`, `UiToggleSwitch`, `UiFormulaField`, `UiCodeEditor` | Rating, spreadsheet |
 | Layout | `UiDockHost`, `UiDocumentTabs`, `UiCard`, `UiAccordion`, `UiWindow`, `UiWizard`, `UiTileBoard` | Nothing of note |
 | Navigation | `UiRibbon`, `UiMenuButton`, `UiBreadcrumb`, `UiNavigationPane`, themed menu, tabs and tree of WPF | Radial menu |
-| Charts | `UiBarChart`, `UiPieChart`, `UiTreemap`, `UiTrendChart`, `UiSparkline`, `UiChartRecorder`, `UiCompressorEnvelope`, `UiXYChart`, `UiHeatMap`, `UiStateTimeline`, `UiScope`, `UiPressureEnthalpyDiagram`, `UiPsychrometricChart`, `UiTripCurveChart`, `UiPhasorDiagram`, `UiHarmonicsChart` | Financial, 3D, maps |
-| Gauges | `UiRadialGauge`, `UiLinearGauge`, `UiBulletGraph`, `UiLed`, `UiSetpointScale`, `UiFaceplate`, `UiSignalMeter`, `UiKnob`, `UiRunCounter`, `UiPositionIndicator`, `UiMotorFaceplate`, `UiInterlockList`, `UiIoModule` | Nothing of note |
+| Charts | `UiBarChart`, `UiPieChart`, `UiTreemap`, `UiTrendChart`, `UiSparkline`, `UiChartRecorder`, `UiCompressorEnvelope`, `UiXYChart`, `UiHeatMap`, `UiStateTimeline`, `UiScope`, `UiPressureEnthalpyDiagram`, `UiPsychrometricChart`, `UiTripCurveChart`, `UiPhasorDiagram`, `UiHarmonicsChart`, `UiHeatExchangerProfile`, `UiLoopTuning` | Financial, 3D, maps |
+| Gauges | `UiRadialGauge`, `UiLinearGauge`, `UiBulletGraph`, `UiLed`, `UiSetpointScale`, `UiFaceplate`, `UiSignalMeter`, `UiKnob`, `UiRunCounter`, `UiPositionIndicator`, `UiMotorFaceplate`, `UiInterlockList`, `UiIoModule`, `UiCapacityStages` | Nothing of note |
 | Diagrams | `UiWiringDiagram`, for wiring and piping; `UiFlowChart`; `UiOrganizationChart` | An editor for flow charts |
 | Documents | `UiReport`, print preview, Excel, Word and CSV export, Excel and CSV import, `UiPdfViewer`, `UiBarcode` | Nothing of note |
 | Scheduling | `UiGantt`, `UiWeekSchedule`, themed `Calendar` | Appointments |

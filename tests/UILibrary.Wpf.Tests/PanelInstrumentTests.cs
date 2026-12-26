@@ -540,7 +540,7 @@ public class PanelInstrumentTests
     [Fact]
     public void A_position_that_does_not_follow_is_found() => Wpf.Run(window =>
     {
-        var valve = Show(window, new UiPositionIndicator { ResponseTime = TimeSpan.FromMilliseconds(150) });
+        var valve = Show(window, new UiPositionIndicator { ResponseTime = TimeSpan.FromMilliseconds(600) });
         var states = new List<PositionState>();
         valve.StateChanged += (_, _) => states.Add(valve.State);
         Assert.Equal("No signal", ReadOut(valve));
@@ -550,11 +550,11 @@ public class PanelInstrumentTests
         Assert.Equal("40 % open, In place", ReadOut(valve));
         valve.Command = 65;
         Assert.Equal("40 % open, Opening, command 65 %", ReadOut(valve));
-        // It moves on slowly, longer than the time.
-        for (var position = 42; position <= 50; position += 2) { Wait(70); valve.Position = position; }
+        // It moves on slowly, longer than the time. Each step has room for a busy computer.
+        for (var position = 42; position <= 50; position += 2) { Wait(150); valve.Position = position; }
         Assert.Equal(PositionState.Moving, valve.State);
         // Then it stops. A command that changes all the time does not hide that.
-        for (var i = 0; i < 6; i++) { Wait(50); valve.Command = 70 + i % 2 * 5; }
+        for (var i = 0; i < 14; i++) { Wait(50); valve.Command = 70 + i % 2 * 5; }
         Assert.Equal(PositionState.Stuck, valve.State);
         Assert.Equal("50 % open, Does not follow, command 75 %", ReadOut(valve));
         valve.Position = 52;

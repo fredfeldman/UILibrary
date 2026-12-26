@@ -2,10 +2,13 @@ using System.Windows;
 using System.Windows.Automation.Peers;
 using System.Windows.Automation.Provider;
 using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using UILibrary.Data;
 using UILibrary.Wpf.Instruments;
 using UILibrary.Wpf.LiveData;
+using UILibrary.Wpf.Theming;
 
 namespace UILibrary.Wpf.Tests;
 
@@ -305,6 +308,33 @@ public class QualityTests
         {
             calendar.View = view;
             foreach (var size in new[] { (760.0, 220.0), (40.0, 30.0), (200.0, 90.0), (9.0, 300.0) }) Show(window, calendar, size.Item1, size.Item2);
+        }
+    });
+
+    [Theory]
+    [InlineData(ThemeManager.ModernLight)]
+    [InlineData(ThemeManager.ModernDark)]
+    public void Days_are_seen_in_any_color(string theme) => Wpf.Run(window =>
+    {
+        ThemeManager.Apply(window, theme);
+        var use = Year();
+        // The highest use is white, the lowest is black. Both can be the color behind the calendar.
+        var calendar = Show(window, new UiEnergyCalendar { Use = use, Minimum = 0, Maximum = 1 }, 760, 220);
+        foreach (var (low, high, color) in new[] { (0.0, 1.0, 255), (1000.0, 1001.0, 0) })
+        {
+            (calendar.Minimum, calendar.Maximum) = (low, high);
+            Wpf.Settle();
+            var bitmap = new RenderTargetBitmap(760, 220, 96, 96, PixelFormats.Pbgra32);
+            // Without its place in the window.
+            var visual = new DrawingVisual();
+            using (var context = visual.RenderOpen()) context.DrawRectangle(new VisualBrush(calendar) { Stretch = Stretch.None }, null, new Rect(0, 0, 760, 220));
+            bitmap.Render(visual);
+            var field = calendar.FieldOf(Day);
+            var row = new byte[(int)field.Width * 4];
+            bitmap.CopyPixels(new Int32Rect((int)field.X, (int)(field.Y + field.Height / 2), (int)field.Width, 1), row, row.Length, 0);
+            var greens = row.Where((_, i) => i % 4 == 1).ToArray();
+            Assert.Equal(color, greens[greens.Length / 2]);
+            Assert.Contains(greens.Take(4), g => Math.Abs(g - color) > 60); // the outline
         }
     });
 

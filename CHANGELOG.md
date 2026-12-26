@@ -2,7 +2,7 @@
 
 This repository starts with version 0.4.0. Earlier versions are not in it.
 
-## Unreleased
+## 0.10.0
 
 Seven more instruments, with [a guide](docs/panel-instruments.md):
 
@@ -15,6 +15,8 @@ Seven more instruments, with [a guide](docs/panel-instruments.md):
 - `UiWeekSchedule` shows and changes when something is on in a week, or its setpoint, with exceptions for holidays.
 
 `UiXYChart` can have logarithmic scales, with `IsLogarithmic` and `XIsLogarithmic`.
+
+Apps that use 0.9.0 need no changes.
 
 ## 0.9.0
 

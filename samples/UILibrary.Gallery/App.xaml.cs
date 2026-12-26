@@ -4,6 +4,9 @@ namespace UILibrary.Gallery;
 
 public partial class App : Application
 {
+    // Before the first control. The pictures for the documentation are always in English.
+    public App() => UILibrary.Wpf.UiTexts.Load("Texts", Environment.GetCommandLineArgs().Contains("--snapshot") ? "en" : null);
+
     protected override async void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);

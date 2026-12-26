@@ -65,6 +65,8 @@ Added to the PDF viewer:
 Added for the whole app:
 
 - The built-in texts can be [translated](docs/languages-and-windows.md), with `UiTexts`. The names of toolbar buttons and so on stay English until the app gives others.
+- Translations in files, one for each language, for the texts of the library and those of the app. `UiTexts.Load` takes the language of the user or of Windows, `UiLanguageField` lets the user choose,
+  and `UiTranslationEditor` edits the files, with export and import for a translator. `TextScanner`, `TextTable` and the tool in `tools/Texts` find new, unused, missing and faulty texts.
 - `LightTheme` and `DarkTheme` on `ThemeResources`, or `ThemeManager.FollowWindows`, [follow the setting of Windows](docs/themes.md#follow-windows).
 - `ui:WindowMemory.Name` opens a window where the user left it.
 

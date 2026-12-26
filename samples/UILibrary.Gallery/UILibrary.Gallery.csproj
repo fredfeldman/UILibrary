@@ -6,6 +6,7 @@
     <Resource Include="Assets\sample-logo.png" />
     <Resource Include="Assets\demo-points.json" />
     <Resource Include="Assets\sample.pdf" />
+    <Content Include="Texts\*.json" CopyToOutputDirectory="PreserveNewest" />
     <ProjectReference Include="..\..\src\UILibrary.Pdf\UILibrary.Pdf.csproj" />
     <ProjectReference Include="..\..\src\UILibrary.Wpf\UILibrary.Wpf.csproj" />
   </ItemGroup>

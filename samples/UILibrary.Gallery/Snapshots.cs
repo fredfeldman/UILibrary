@@ -35,6 +35,10 @@ internal static class Snapshots
             Save((FrameworkElement)VisualTreeHelper.GetChild(window, 0), Path.Combine(folder, names[i] + ".png"));
         }
 
+        window.Nav.SelectedIndex = 31;
+        await Settle(window);
+        Save((FrameworkElement)VisualTreeHelper.GetChild(window, 0), Path.Combine(folder, "translations.png"));
+
         window.Nav.SelectedIndex = 18;
         await Settle(window);
         var receiver = Descendants(window).OfType<Pages.ReceiverPage>().First();

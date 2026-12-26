@@ -7,7 +7,7 @@
 | [Getting started](getting-started.md) | Add the library to an app, and show a first window |
 | [Developer guide](DeveloperGuide.md) | Build an app with the library, from an empty project to one you can give to others, with pictures |
 | [Themes](themes.md) | Choose, switch and make themes; styles for the standard controls |
-| [Translate the texts, and remember windows](languages-and-windows.md) | The built-in texts in another language; windows that open where the user left them |
+| [Translate the texts, and remember windows](languages-and-windows.md) | Language files, a choice for the user, an editor for translations; windows that open where the user left them |
 | [Fields](fields.md) | Text, number, date, list and password fields, with validation |
 | [Formulas](formulas.md) | A field for formulas that the user writes, with names, functions and the result; work out formulas in code |
 | [Code editor](code-editor.md) | Programs and other long texts: colors, folding, search and replace, checks and formatting, suggestions |

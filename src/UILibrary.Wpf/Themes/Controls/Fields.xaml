@@ -405,4 +405,5 @@
   <Style TargetType="ui:UiComboField" BasedOn="{StaticResource {x:Type ComboBox}}">
     <Setter Property="VerticalAlignment" Value="Top" />
   </Style>
+  <Style TargetType="ui:UiLanguageField" BasedOn="{StaticResource {x:Type ui:UiComboField}}" />
 </ResourceDictionary>

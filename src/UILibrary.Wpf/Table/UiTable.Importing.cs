@@ -21,7 +21,7 @@ public partial class UiTable
     public bool ShowImportButton { get => (bool)GetValue(ShowImportButtonProperty); set => SetValue(ShowImportButtonProperty, value); }
 
     /// <summary>Whether <see cref="ImportRows"/> can add rows now. It needs a list that takes new rows, and does not ask for CanUserAddRows.</summary>
-    public bool CanImportRows => !IsReadOnly && TakesRows;
+    public virtual bool CanImportRows => !IsReadOnly && TakesRows;
 
     /// <summary>Adds the rows of a file at the end, as <see cref="ImportRows"/>. Of a workbook with several sheets it takes the one whose headings suit the columns best.</summary>
     /// <exception cref="InvalidDataException">The file is damaged or of another kind.</exception>
@@ -37,7 +37,7 @@ public partial class UiTable
     /// </summary>
     /// <param name="data">For example from <see cref="UiImport"/>.</param>
     /// <param name="columns">The columns for headings that say it in another way. The others are looked up.</param>
-    public TableEditResult ImportRows(ReportTable data, IReadOnlyDictionary<string, DataGridColumn>? columns = null)
+    public virtual TableEditResult ImportRows(ReportTable data, IReadOnlyDictionary<string, DataGridColumn>? columns = null)
     {
         ArgumentNullException.ThrowIfNull(data);
         var edit = new Edit(TableEditKind.Import);
@@ -89,7 +89,7 @@ public partial class UiTable
         try
         {
             var result = ImportFile(path);
-            if (!result.HasChanges) message = result.UnknownHeaders.Count == 0 ? UiTexts.Get("The file has no rows.") : UiTexts.Fill($"No heading in the file is one of this table. It has {string.Join(", ", result.UnknownHeaders.Take(8))}.");
+            if (!result.HasChanges && (result.UnknownHeaders.Count > 0 || result.Rejected.Count == 0)) message = result.UnknownHeaders.Count == 0 ? NothingImported : UiTexts.Fill($"No heading in the file is one of this table. It has {string.Join(", ", result.UnknownHeaders.Take(8))}.");
             else if (result.Rejected.Count + result.UnknownHeaders.Count > 0)
             {
                 var problems = result.Rejected.Take(8).Select(r => $"{(r.Column is null ? "" : TableData.TitleOf(r.Column) + ": ")}{(r.Text == "" ? "" : $"“{r.Text}”. ")}{r.Reason}");
@@ -99,6 +99,26 @@ public partial class UiTable
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidDataException) { message = e.Message; }
         finally { Mouse.OverrideCursor = cursor; }
         if (message is not null) ShowImportMessage(message);
+    }
+
+    private protected virtual string NothingImported => UiTexts.Get("The file has no rows.");
+
+    /// <summary>Writes one column of many rows as one step of undo.</summary>
+    private protected TableEditResult WriteValues(TableEditKind kind, DataGridColumn column, IEnumerable<(object Row, object? Value)> values, IEnumerable<RejectedCell> rejected)
+    {
+        var edit = new Edit(kind);
+        if (EndEdits() && EditorOf(column) is { } cell)
+        {
+            edit.Rejected.AddRange(rejected);
+            foreach (var (row, value) in values)
+            {
+                if (!MayWrite(row, cell)) continue;
+                var text = Convert.ToString(value, Culture) ?? "";
+                var (accepted, error) = cell.Check(value, text);
+                Write(edit, row, [new CellWrite(cell, accepted, text, error)]);
+            }
+        }
+        return FinishWithNote(edit);
     }
 
     // Tests replace these two, which need a user.

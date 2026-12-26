@@ -525,6 +525,7 @@
   <Style TargetType="table:UiTreeList" BasedOn="{StaticResource {x:Type table:UiTable}}" />
   <Style TargetType="table:UiCompareTable" BasedOn="{StaticResource {x:Type table:UiTable}}" />
   <Style TargetType="table:UiPivotTable" BasedOn="{StaticResource {x:Type table:UiTable}}" />
+  <Style TargetType="ui:UiTranslationEditor" BasedOn="{StaticResource {x:Type table:UiTable}}" />
 
   <Style TargetType="table:UiPivotFields">
     <Setter Property="Foreground" Value="{DynamicResource Ui.Brush.Text}" />

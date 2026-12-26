@@ -38,6 +38,7 @@
 1 terminal
 1 text
 1 wire
+A brace is missing or has no number
 A comma is only for the arguments of a function.
 A division by zero has no result.
 A module cannot be joined to itself.
@@ -97,6 +98,7 @@ Apply
 Argument {0} has to be a number.
 Argument {0} has to be true or false, such as Load > 16.
 Arrange
+As in Windows ({0})
 As wide as the text
 Auto
 Automatic
@@ -227,6 +229,7 @@ Earlier places
 Edit text
 End
 End shelving
+English
 Enter a color such as #C23B3B.
 Enthalpy
 Enthalpy, {0}
@@ -292,6 +295,7 @@ Item
 Keep open
 Keep when renumbering
 Landscape
+Language
 Last 30 days
 Last 7 days
 Last month
@@ -318,6 +322,8 @@ Messages
 Millimeters
 Min
 Minimize
+Missing
+Mistake
 More than {0:N0}
 More water than the air can hold
 Move _down
@@ -357,6 +363,7 @@ No schedule
 No sheet
 No signal
 No tasks
+No texts
 No trigger
 No zones
 None
@@ -372,7 +379,9 @@ Not in the curve
 Not in the table
 Not known
 Not specified
+Not used any more
 Not within {0}
+Note
 Nothing changed
 Nothing follows
 Nothing found. Try fewer words, or choose All makes.
@@ -388,6 +397,7 @@ On the project legend: text {0}.
 One order
 Only a number above zero has a logarithm.
 Only a pipe has a pipe size.
+Only open ones
 Opacity
 Open
 Open all groups
@@ -527,6 +537,7 @@ Show the whole diagram
 Show the whole ribbon
 Show the whole ribbon (Ctrl+F1)
 Show what is before this
+Shown after the next start of the program
 Size
 Size of the open pane
 Size of the {0} side
@@ -565,6 +576,8 @@ Text and logo
 Text color
 Text on the drawing
 Text size
+Texts that are missing or have a mistake
+The English text has no place for a value
 The active checks found nothing.
 The angle must be from -360 to 360 degrees.
 The arrow from {0} to {1} goes against the flow. Reverse the pipe.
@@ -576,6 +589,7 @@ The cosine of an angle in degrees.
 The digits have to be a whole number from {0} to 15.
 The expansion cable from {0} to {1} is longer than {2} m.
 The expansion connector only joins another expansion connector.
+The file has no other translations than those that are here.
 The file has no rows.
 The first {0:N0} of {1:N0} columns
 The formula has too many parts inside each other.
@@ -604,6 +618,7 @@ The project legend does not fit on the sheet. Missing: {0}.
 The result has to be {0}.
 The result is too large, or no number.
 The series has no more values
+The signs | and the endings after them have to stay as they are
 The sine of an angle in degrees.
 The size must be above 0 and at most 1.
 The size of a text is {0} to {1}.
@@ -647,6 +662,7 @@ This part of the wire is too short to move. Drag a longer one.
 This pipe was moved by hand. Lets it find its own way again.
 This prints {0:N0} rows and can take a while. Search or filter first to print fewer.
 This text has no end
+This text is not in the list
 This value is not valid.
 This wire was moved by hand. Lets it find its own way again.
 This year
@@ -663,6 +679,8 @@ Total
 Total distortion {0}
 Total {0}
 Total {0}: 
+Translated
+Translation
 Triggered
 True when all conditions are true.
 True when one of the conditions is true.
@@ -812,6 +830,7 @@ wire
 {0:N0} of them
 {0:N0} of {1:N0}
 {0:N0} of {1:N0} rows
+{0:N0} of {1:N0} translated
 {0:N0} replaced
 {0:N0} rows
 {0}   Page {1} of {2}
@@ -834,6 +853,8 @@ wire
 {0} hours
 {0} in all
 {0} is for {1}, but its pipe is marked {2}.
+{0} is missing
+{0} is not in the English text
 {0} min {1} s
 {0} minutes
 {0} more

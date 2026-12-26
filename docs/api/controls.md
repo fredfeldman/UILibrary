@@ -10,6 +10,7 @@ Made from the code by `tools/ApiDocs`; do not edit. [All documentation](../READM
 | [`Field`](#field) | Field metadata. |
 | [`FieldChrome`](#fieldchrome) | The shared look of every field: label, box, icon, prefix/suffix, placeholder, helper text and error. |
 | [`Glyphs`](#glyphs) | Glyphs available in both Segoe Fluent Icons (Windows 11) and Segoe MDL2 Assets (Windows 10). |
+| [`LanguageChoice`](#languagechoice) | A language in a list. |
 | [`MenuArrow`](#menuarrow) | What the arrow of a button does. |
 | [`Notification`](#notification) | A message to the user. |
 | [`NotificationList`](#notificationlist) | The messages of a `UiNotifications`, oldest first. |
@@ -37,6 +38,7 @@ Made from the code by `tools/ApiDocs`; do not edit. [All documentation](../READM
 | [`UiDocumentTabs`](#uidocumenttabs) | Tabs for open documents, which the user can close. |
 | [`UiDropDownField`](#uidropdownfield) | Base of the fields with a drop-down that is not a plain list. |
 | [`UiIcon`](#uiicon) | Attaches an icon-font glyph to a button, toggle button or field. |
+| [`UiLanguageField`](#uilanguagefield) | Lets the user choose the language of the app from those that have a file in `UiLanguageField.Folder`. |
 | [`UiMaskedField`](#uimaskedfield) | Text field that only takes what fits a mask, such as `000-0000`. |
 | [`UiMenuButton`](#uimenubutton) | Button that opens a menu. |
 | [`UiMessage`](#uimessage) | Messages and questions in a window with the theme of the app, instead of the message box of Windows. |
@@ -68,6 +70,7 @@ Made from the code by `tools/ApiDocs`; do not edit. [All documentation](../READM
 | [`UiTileBoard`](#uitileboard) | Tiles in columns that fill the width, for a first page with numbers, charts and ways on. |
 | [`UiTimeField`](#uitimefield) | Field for a time of day. |
 | [`UiToggleSwitch`](#uitoggleswitch) | On/off switch. |
+| [`UiTranslationEditor`](#uitranslationeditor) | A table to translate the texts of an app: the English text, the translation, and whether it is missing or has a mistake. |
 | [`UiWindow`](#uiwindow) | Window with a themed title bar. |
 | [`UiWizard`](#uiwizard) | Leads the user through some pages, with Back, Next and Finish. |
 | [`UiWizardLeavingEventArgs`](#uiwizardleavingeventargs) | The user is about to leave a page of a `UiWizard`. |
@@ -232,6 +235,22 @@ Glyphs available in both Segoe Fluent Icons (Windows 11) and Segoe MDL2 Assets (
 | `WindowRestore` | Value: `U+E923`. |
 | `ZoomIn` | Value: `U+E8A3`. |
 | `ZoomOut` | Value: `U+E71F`. |
+
+
+## LanguageChoice
+
+`sealed record LanguageChoice`
+
+A language in a list.
+
+| Constructor | About |
+|---|---|
+| `LanguageChoice(string? Name, string Title)` | A language in a list. |
+
+| Property | Type | About |
+|---|---|---|
+| `Name` | `string?` | Such as `de`, or null for the one that Windows shows. |
+| `Title` | `string` | The name in its own language, so that everybody finds theirs. |
 
 
 ## MenuArrow
@@ -649,6 +668,26 @@ Attaches an icon-font glyph to a button, toggle button or field.
 | Attached property | Type | About |
 |---|---|---|
 | `UiIcon.Glyph` | `string` |  |
+
+
+## UiLanguageField
+
+`class UiLanguageField : UiComboField`
+
+Lets the user choose the language of the app from those that have a file in `UiLanguageField.Folder`. The choice goes to `UiTexts.ChosenLanguage`, and `UiTexts.Load` takes it at the next start of the app. The field tells so below.
+
+| Property | Type | About |
+|---|---|---|
+| `Folder` | `string` | The folder with the files, as for `UiTexts.Load`. Default: `"Texts"`. |
+| `NeedsRestart` | `bool` | True when the app shows another language than it will after its next start. |
+
+| Method | About |
+|---|---|
+| `void Reload()` | Looks for the files again. |
+
+| Event | About |
+|---|---|
+| `LanguageChosen` | After the user chose a language and it was stored. The app can offer to start again. |
 
 
 ## UiMaskedField
@@ -1231,6 +1270,35 @@ Field for a time of day. Takes short forms such as "930" and "9 pm", and has a l
 `class UiToggleSwitch : ToggleButton`
 
 On/off switch. Content is the caption.
+
+
+## UiTranslationEditor
+
+`class UiTranslationEditor : UiTable`
+
+A table to translate the texts of an app: the English text, the translation, and whether it is missing or has a mistake. It reads and writes the files of `UiTranslationEditor.Folder`. Export and import send the texts to a translator as an Excel or CSV file and bring them back.
+
+The app shows the new texts after its next start.
+
+| Property | Type | About |
+|---|---|---|
+| `CanImportRows` | `bool` |  |
+| `Current` | `TextTable?` | The texts on screen, or null when there is no language. |
+| `Folder` | `string?` | The folder with one file for each language, as for `TextTable`. Take the one in your source code, so that the translations get into the next version. |
+| `IsModified` | `bool` | Whether a language has changes that are not saved. |
+| `OnlyOpen` | `bool` | Shows only the texts that are missing or have a mistake. A row that gets its translation stays until the list is filled again. |
+| `TextLanguage` | `string?` | The language to translate into, such as `de`. The first of the folder when it is not set. |
+| `Texts` | `IEnumerable<string>?` | The texts of the app, such as those from `TextScanner`. Those that are not in the files yet are shown too. Null shows what is in the files, and the texts of the library. |
+
+| Method | About |
+|---|---|
+| `void AddLanguage(string language)` | Starts a new language and shows it. Its file is made by `UiTranslationEditor.Save`. One that is there already is shown. |
+| `void Reload()` | Reads the files again. Changes that are not saved are lost. |
+| `bool Save()` | Writes the files of all languages that were changed. False when a cell is being edited and does not close. |
+
+| Event | About |
+|---|---|
+| `Saved` | After the files were written. |
 
 
 ## UiWindow

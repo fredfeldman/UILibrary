@@ -2,7 +2,9 @@
 
 This repository starts with version 0.4.0. Earlier versions are not in it.
 
-## Unreleased
+## 0.14.0
+
+Seven parts for commissioning a panel and for looking back on its alarms, and a fix for printed reports. They show and record; the interlocks themselves belong in the controller and in real hardware.
 
 Four parts for commissioning a panel. See the [guide](docs/commissioning.md):
 
@@ -25,6 +27,8 @@ Fixed:
 
 - A report that went to the printer without a preview could lose the rows of its first table, when no column had an automatic width. The preview and Word documents were not affected.
 - A `UiStatusColumn` showed a small empty badge in cells without a value.
+
+Apps have nothing to change. An app with its own language files finds the new texts in [the list for translators](docs/texts.txt).
 
 ## 0.13.0
 

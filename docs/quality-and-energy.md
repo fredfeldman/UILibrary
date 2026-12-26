@@ -112,7 +112,7 @@ It works for water and gas too. For live data, take the point with the **reading
 
 - What was used without a signal is not lost. It is spread evenly over that time. When that time was longer than `LongestGap` and went past midnight, the tooltip of the day says so.
 - A smaller reading than the last one is taken as a new meter. What was used in between is not known.
-- Days and hours without readings are crossed out. Of a day that is not over, only a part of the field has a color.
+- Each known day has an outline, as the ends of the color scale are black and white. Days and hours without readings are crossed out. Of a day that is not over, only a part of the field has a color.
 - A day that is not over counts in the total, but not as the day with the least use.
 - Times are local. At the end of summer time one hour holds two.
 - `EnergyUse` keeps its numbers in memory only. Save the readings in your app, and add them again at the start.

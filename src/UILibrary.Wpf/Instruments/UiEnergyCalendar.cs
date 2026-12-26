@@ -202,6 +202,8 @@ public class UiEnergyCalendar : UiChart
             // Only as much of the field as is known of the day.
             if (!some.IsComplete) field.Height *= Math.Clamp(some.Covered / TimeSpan.FromDays(1), 0, 1);
             context.DrawRectangle(new SolidColorBrush(ColorOf(Colors, some.Energy)), null, field);
+            // The ends of the scale can be the color of the card behind it.
+            if (some.IsComplete) context.DrawRectangle(null, border, Rect.Inflate(field, -0.5, -0.5));
         }
         // Steps between the months.
         var geometry = new StreamGeometry();

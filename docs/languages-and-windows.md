@@ -2,35 +2,122 @@
 
 [All documentation](README.md)
 
-## Translate the built-in texts
+## Translate the texts of an app
 
-The controls bring texts of their own, such as the tooltips of their buttons, menus and messages. They are in English until the app gives others. The English text is the key:
+The controls bring texts of their own, such as the tooltips of their buttons, menus and messages. They are in English until the app gives others. Your own texts can use the same way. The English text is the key, so
+there are no names to invent:
+
+```xml
+<Button xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:ui="urn:uilibrary:wpf" Content="{ui:Text 'Start the pump'}" />
+```
+
+```csharp
+Title = UiTexts.Get("Pump panel");
+Status = UiTexts.Format("{0:N0} of {1:N0} pumps run", running, all);
+Status = UiTexts.Fill($"{running:N0} of {all:N0} pumps run"); // the same
+```
+
+Each language has a file with its name, such as `Texts/de.json`, `Texts/fr.json` or `Texts/pt-BR.json`:
+
+```json
+{
+  "Search": "Suchen",
+  "Start the pump": "Pumpe starten",
+  "{0:N0} of {1:N0} pumps run": "{0:N0} von {1:N0} Pumpen laufen"
+}
+```
+
+Put the files next to the program, with this line in the project file of the app:
+
+```text
+<Content Include="Texts\*.json" CopyToOutputDirectory="PreserveNewest" />
+```
+
+And load them in the constructor of the app, before the first window:
 
 ```csharp
 public partial class App : Application
 {
-    public App() => UiTexts.Use(new Dictionary<string, string>
-    {
-        ["Search"] = "Suchen",
-        ["Next page"] = "Nächste Seite",
-        ["{0} of {1}"] = "{0} von {1}",
-        ["{0:N0} rows"] = "{0:N0} Zeilen",
-    });
+    public App() => UiTexts.Load("Texts");
 }
 ```
 
-- Do it in the constructor of the app, before the first window. What was made before stays English, so a change of the language needs a new start of the app.
-- [texts.txt](texts.txt) has all of the texts, one in each line. Some begin or end with a blank, which belongs to them.
-- `{0}` and `{1}` are places for values. A translation can put them in another order. When it has a mistake there, the control shows the English text.
-- A text without a translation stays English, so you can begin with a few. New versions can have other texts: compare the list after an update.
+- `Load` takes the language that the user chose, or else the one of Windows. A text that is not in `de-AT.json` comes from `de.json`, and one that is not there stays English.
+- What was made before stays as it is, so a change of the language needs a new start of the app.
+- `{0}` and `{1}` are places for values. A translation can put them in another order. One with a mistake there is left out, and the English text is shown.
+- A damaged file does not stop the app. `UiTexts.LoadProblem` says what is wrong with it.
 
-When your texts are in resource files, look them up yourself. Null leaves the English one:
+## Let the user choose the language
+
+```xml
+<ui:UiLanguageField xmlns:ui="urn:uilibrary:wpf" Folder="Texts" Width="280" />
+```
+
+The field lists the languages that have a file, by their own names. It stores the choice for the next start, and says so below. `NeedsRestart` and the event `LanguageChosen` help when you want to offer a button
+that starts the app again. With a field of your own, set `UiTexts.ChosenLanguage`. The choice is in a small file in `%LocalAppData%`, in a folder with the name of the app. `UiTexts.ChoiceFile` sets another place.
+
+## Keep the files up to date
+
+You do not write the English texts into the files yourself. This tool in the source code of the library reads the source code of your app, and adds what is new to each file with an empty translation. It adds the texts
+of the library too. Translations stay:
+
+```text
+dotnet run --project tools/Texts -- update C:\work\MyApp C:\work\MyApp\Texts de fr
+```
+
+- It needs the languages only the first time, to make their files.
+- It tells which texts have no translation or a mistake, and which are not used any more. `--remove-unused` takes those out.
+- It also tells where a text is only known while the app runs, such as in `UiTexts.Get(name)`. Add those yourself. `UiTexts.RecordsMissing` finds them: turn it on, use the app, and look at `UiTexts.GetMissing()`.
+- `check` in place of `update` writes nothing, and ends with code 1 when something is missing or wrong.
+
+With the package you do not have the tool. A test of your app can do the same, and also fail when a translation is missing:
+
+```csharp
+[Fact]
+public void TheTranslationsAreComplete()
+{
+    var texts = TextScanner.Find(@"..\..\..\..\MyApp").Texts;
+    foreach (var file in TextTable.UpdateFolder(@"..\..\..\..\MyApp\Texts", texts, ["de", "fr"]))
+    {
+        Assert.Empty(file.Problems);
+        Assert.Equal(0, file.Missing);
+    }
+}
+```
+
+`TextTable.CheckFolder` does it without writing.
+
+## Edit the translations
+
+![A table with English texts, their translations, and whether each is translated, missing or has a mistake](images/translations.png)
+
+```xml
+<ui:UiTranslationEditor xmlns:ui="urn:uilibrary:wpf" Title="Translations" />
+```
+
+```csharp
+Editor.Texts = TextScanner.Find(@"C:\work\MyApp").Texts;
+Editor.Folder = @"C:\work\MyApp\Texts";
+```
+
+- The texts of your app come first, then those of the library. **Only open ones** leaves those that are missing or have a mistake.
+- **Save**, or Ctrl+S, writes all languages that were changed.
+- For a translator without the app, use the buttons for export and import. They make an Excel or CSV file and read it again. The rows are found by the English text, so their order does not matter, and an empty
+  translation changes nothing.
+- `AddLanguage("sv")` starts a new language.
+- It is a [table](table.md), so search, filters, paste and undo work.
+
+Show it to those who translate, for example in a window for developers. An app that users have installed often cannot write to its own folder.
+
+## Texts from somewhere else
+
+`UiTexts.Use` takes the texts from a dictionary. When yours are in resource files, look them up yourself. Null leaves the English one:
 
 ```csharp
 UiTexts.Translate = text => Strings.ResourceManager.GetString(text);
 ```
 
-You can use the same texts in your own windows, with `{ui:Text Search}` in XAML and `UiTexts.Get("Search")` in code.
+`UiTexts.BuiltIn` and [texts.txt](texts.txt) have all texts of the library. Some begin or end with a blank, which belongs to them.
 
 These stay English: names and notes of devices, the lists, checks and reports of a [project](projects.md) and what they cite from standards, names of themes, errors of a [data connection](live-data.md), and exceptions for programmers.
 Numbers and dates follow the culture of the thread, and in XAML the `Language` of the element.

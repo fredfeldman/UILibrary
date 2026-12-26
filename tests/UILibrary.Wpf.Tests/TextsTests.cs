@@ -1,7 +1,5 @@
 using System.IO;
 using System.Runtime.CompilerServices;
-using System.Text;
-using System.Text.RegularExpressions;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using UILibrary.Wpf.Controls;
@@ -64,69 +62,14 @@ public sealed class TextsTests : IDisposable
     public void TheListForTranslatorsIsComplete()
     {
         var root = DocsTests.Root;
-        var texts = new SortedSet<string>(StringComparer.Ordinal);
-        foreach (var file in Directory.EnumerateFiles(Path.Combine(root, "src"), "*.*", SearchOption.AllDirectories))
-        {
-            var parts = Path.GetRelativePath(root, file).Split(Path.DirectorySeparatorChar);
-            if (parts.Contains("obj") || parts.Contains("bin") || parts[^1] == "UiTexts.cs") continue;
-            if (file.EndsWith(".cs", StringComparison.Ordinal)) texts.UnionWith(InCode(File.ReadAllText(file)));
-            else if (file.EndsWith(".xaml", StringComparison.Ordinal))
-                texts.UnionWith(Regex.Matches(File.ReadAllText(file), @"\{(?:t|ui):Text '((?:\\.|[^'\\])*)'\}").Select(m => System.Net.WebUtility.HtmlDecode(Regex.Replace(m.Groups[1].Value, @"\\(.)", "$1"))));
-        }
+        var found = TextScanner.Find(Path.Combine(root, "src"));
+        // Any other call has a key that the list cannot know. Those are the ones of UiTexts itself.
+        Assert.All(found.Unclear, u => Assert.EndsWith("UiTexts.cs", u.Path, StringComparison.Ordinal));
+        var texts = found.Texts;
         Assert.True(texts.Count > 700);
 
         var list = Path.Combine(root, "docs", "texts.txt");
         if (Environment.GetEnvironmentVariable("UILIBRARY_WRITE_TEXTS") == "1") File.WriteAllLines(list, texts);
         Assert.Equal(texts, File.ReadAllLines(list));
-    }
-
-    /// <summary>The keys in calls of Get, Format and Fill, also of those inside the values of another.</summary>
-    private static IEnumerable<string> InCode(string code)
-    {
-        // Any other call has a key that the list cannot know.
-        Assert.DoesNotMatch(@"UiTexts\.(?:Get|Format|Fill)\([^""$]", code);
-        foreach (Match call in Regex.Matches(code, @"UiTexts\.(?:Get|Format|Fill)\((\$?)"""))
-        {
-            var (key, values) = (new StringBuilder(), 0);
-            for (var i = call.Index + call.Length; code[i] != '"'; i++)
-            {
-                if (code[i] == '\\') key.Append(code[++i] switch { 'n' => '\n', var c => c });
-                else if (code[i] != '{' || call.Groups[1].Length == 0) key.Append(code[i]);
-                else
-                {
-                    // A value: only its format, after a colon outside of brackets, is a part of the key.
-                    var (depth, format) = (0, -1);
-                    for (i++; depth > 0 || code[i] != '}'; i++)
-                    {
-                        if (code[i] == '"') i = EndOfText(code, i);
-                        else if (code[i] is '(' or '[' or '{') depth++;
-                        else if (code[i] is ')' or ']' or '}') depth--;
-                        else if (code[i] == ':' && depth == 0 && format < 0) format = i;
-                    }
-                    key.Append('{').Append(values++).Append(format < 0 ? "" : code[format..i]).Append('}');
-                }
-            }
-            yield return key.ToString();
-        }
-    }
-
-    /// <param name="start">The opening quote.</param>
-    private static int EndOfText(string code, int start)
-    {
-        var isFilled = code[start - 1] == '$';
-        var i = start + 1;
-        for (; code[i] != '"'; i++)
-        {
-            if (code[i] == '\\') i++;
-            else if (isFilled && code[i] == '{')
-                for (var depth = 1; depth > 0;)
-                {
-                    i++;
-                    if (code[i] == '"') i = EndOfText(code, i);
-                    else if (code[i] == '{') depth++;
-                    else if (code[i] == '}') depth--;
-                }
-        }
-        return i;
     }
 }

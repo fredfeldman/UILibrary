@@ -8,7 +8,7 @@ namespace UILibrary.Wpf;
 /// The English text is the key: <c>UiTexts.Use(new Dictionary&lt;string, string&gt; { ["Search"] = "Suchen" })</c>.
 /// </summary>
 /// <remarks>Do this before the first window opens, best in the constructor of the app. What is on the screen already stays as it is.</remarks>
-public static class UiTexts
+public static partial class UiTexts
 {
     private static volatile Func<string, string?>? _translate;
 
@@ -23,7 +23,12 @@ public static class UiTexts
     }
 
     /// <summary>The text that the user sees for an English one.</summary>
-    public static string Get(string text) => _translate?.Invoke(text) is { Length: > 0 } other ? other : text;
+    public static string Get(string text)
+    {
+        if (_translate?.Invoke(text) is { Length: > 0 } other) return other;
+        if (RecordsMissing) Untranslated.TryAdd(text, true);
+        return text;
+    }
 
     /// <summary>The same for a text with its values in it: <c>UiTexts.Fill($"{at} of {count}")</c> has the key <c>{0} of {1}</c>.</summary>
     public static string Fill(FormattableString text)

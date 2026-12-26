@@ -1,0 +1,57 @@
+<UserControl x:Class="UILibrary.Gallery.Pages.CommissioningPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="urn:uilibrary:wpf">
+  <TabControl x:Name="Views">
+    <TabItem Header="Loop check">
+      <Grid Margin="0,12,0,0">
+        <Grid.ColumnDefinitions><ColumnDefinition Width="190" /><ColumnDefinition Width="12" /><ColumnDefinition /><ColumnDefinition Width="12" /><ColumnDefinition Width="300" /></Grid.ColumnDefinitions>
+        <ui:UiCard>
+          <DockPanel>
+            <Button x:Name="Record" DockPanel.Dock="Bottom" Content="Record of all loops" Margin="0,10,0,0" />
+            <ListBox x:Name="Loops" BorderThickness="0" Background="Transparent" AutomationProperties.Name="Loops">
+              <ListBox.ItemTemplate>
+                <DataTemplate>
+                  <StackPanel>
+                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                    <TextBlock Text="{Binding ResultText}" Foreground="{DynamicResource Ui.Brush.TextSecondary}" />
+                  </StackPanel>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+          </DockPanel>
+        </ui:UiCard>
+        <ui:UiCard Grid.Column="2"><ui:UiLoopCheck x:Name="Sheet" Test="{Binding SelectedItem, ElementName=Loops}" Tester="A. Miller" /></ui:UiCard>
+        <StackPanel Grid.Column="4">
+          <ui:UiCard><ui:UiSignalConverter x:Name="Converter" Label="Signal converter" /></ui:UiCard>
+          <ui:UiCard Margin="0,12,0,0"><ui:UiSignalConverter x:Name="Sensor" Label="Sensor" /></ui:UiCard>
+        </StackPanel>
+      </Grid>
+    </TabItem>
+    <TabItem Header="Causes and effects">
+      <Grid Margin="0,12,0,0">
+        <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="12" /><ColumnDefinition Width="260" /></Grid.ColumnDefinitions>
+        <ui:UiCard>
+          <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+            <ui:UiCauseEffect x:Name="Trips" Label="Trips of the compressor pack" AllowEdit="True" AllowTest="True" Tester="A. Miller" HorizontalAlignment="Left" VerticalAlignment="Top" />
+          </ScrollViewer>
+        </ui:UiCard>
+        <ui:UiCard Grid.Column="2">
+          <StackPanel>
+            <TextBlock Text="Make it happen" FontWeight="SemiBold" Margin="0,0,0,8" />
+            <StackPanel x:Name="Switches" />
+            <CheckBox x:Name="Stuck" Content="The solenoid valve is stuck" IsChecked="True" Margin="0,14,0,4" />
+            <TextBlock Text="S stops, C closes, A gives an alarm. A dot in the corner means that there is a delay. Right-click a field to note a test." TextWrapping="Wrap" Foreground="{DynamicResource Ui.Brush.TextSecondary}" Margin="0,14,0,0" />
+          </StackPanel>
+        </ui:UiCard>
+      </Grid>
+    </TabItem>
+    <TabItem Header="Logic analyzer">
+      <Grid Margin="0,12,0,0">
+        <Grid.RowDefinitions><RowDefinition /><RowDefinition Height="12" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+        <ui:UiCard><ui:UiLogicAnalyzer x:Name="Analyzer" Label="Star-delta start" Seconds="6" ShowCursors="True" IsRunning="False" Background="Transparent" /></ui:UiCard>
+        <TextBlock Grid.Row="2" Text="Drag the cursors or the picture. Ctrl and the wheel zoom. The arrow keys go from change to change." Foreground="{DynamicResource Ui.Brush.TextSecondary}" />
+      </Grid>
+    </TabItem>
+  </TabControl>
+</UserControl>

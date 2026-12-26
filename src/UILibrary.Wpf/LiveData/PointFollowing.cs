@@ -146,6 +146,24 @@ public static class PointFollowing
             .ToDictionary(d => d.Key, d => string.Join(", ", d.Select(p => p.ValueText)));
     }
 
+    /// <summary>Shows a point as the present reading of a loop test. Its unit has to be that of the test.</summary>
+    public static IDisposable Follow(this LoopTest test, PointSource source, string point)
+    {
+        var from = source[point];
+        test.Reading = from.Value;
+        return On(source, [from], _ => test.Reading = from.Value);
+    }
+
+    /// <summary>Sets a cause or an effect by a value, such as <c>v => v > 25</c>. Without a function, a value other than 0 means that it is active. Without a signal it is not known.</summary>
+    public static IDisposable Follow(this CauseEffectItem item, PointSource source, string point, Func<double, bool>? isActive = null)
+    {
+        var from = source[point];
+        Set();
+        return On(source, [from], _ => Set());
+
+        void Set() => item.IsActive = !from.HasSignal ? null : isActive is null ? from.IsOn : isActive(from.Value);
+    }
+
     /// <summary>Counts what a meter reads. The point is the reading of the meter, which only goes up, and not the power.</summary>
     public static IDisposable Follow(this EnergyUse use, PointSource source, string point)
     {

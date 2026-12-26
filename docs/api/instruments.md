@@ -17,6 +17,10 @@ Made from the code by `tools/ApiDocs`; do not edit. [All documentation](../READM
 | [`AlarmsAcknowledgedEventArgs`](#alarmsacknowledgedeventargs) |  |
 | [`BarItem`](#baritem) | A named value of a `UiBarChart`. |
 | [`CapacityStage`](#capacitystage) | One step of a machine that works in steps: a compressor, a fan or a heater. |
+| [`CauseEffectEventArgs`](#causeeffecteventargs) |  |
+| [`CauseEffectItem`](#causeeffectitem) | A cause or an effect of a `CauseEffectMatrix`, such as "High pressure switch open" or "Compressor stopped". |
+| [`CauseEffectLink`](#causeeffectlink) | Says that a cause leads to an effect. |
+| [`CauseEffectMatrix`](#causeeffectmatrix) | Which causes lead to which effects, as planned, as tested, and as it is now. |
 | [`ChartLimit`](#chartlimit) | A dashed line across a chart, such as an alarm limit, with its name and number. |
 | [`ChartTimeView`](#charttimeview) | The time that several charts show together, such as trends above each other. |
 | [`ChartUnits`](#chartunits) | The units that a refrigeration or air chart shows. |
@@ -51,7 +55,13 @@ Made from the code by `tools/ApiDocs`; do not edit. [All documentation](../READM
 | [`LedShape`](#ledshape) |  |
 | [`LoadCurve`](#loadcurve) | The current of a load from the moment it is switched on, such as a motor that starts. |
 | [`LoadStep`](#loadstep) | A current that lasts until a time after the start, in seconds. |
+| [`LogicChannel`](#logicchannel) | One on/off signal of a `LogicRecording`. |
+| [`LogicRecording`](#logicrecording) | On/off signals that were recorded with one clock, for a `UiLogicAnalyzer`. |
+| [`LoopPoint`](#looppoint) | One step of a `LoopTest`: what is put in, what should come out, and what came out. |
+| [`LoopRecords`](#looprecords) | Loop tests on paper, in Word and in Excel. |
 | [`LoopResponse`](#loopresponse) | What a loop would do, worked out from its model: the setpoint takes a step, and halfway the load does. |
+| [`LoopTest`](#looptest) | The test of one input or output from the terminal to the screen: known signals go in at a few points, and what is read is compared. |
+| [`LoopTestEventArgs`](#looptesteventargs) |  |
 | [`LoopTuning`](#looptuning) | Works out settings for a controller. |
 | [`MoistAir`](#moistair) | Air with water vapor in it, from -60 to 90 °C. |
 | [`MotorMode`](#motormode) |  |
@@ -72,6 +82,9 @@ Made from the code by `tools/ApiDocs`; do not edit. [All documentation](../READM
 | [`SchedulePeriod`](#scheduleperiod) | A time of a day in which something is on, or has another value than usual. |
 | [`ScopeChannel`](#scopechannel) | One input of a `UiScope`. |
 | [`ScopeState`](#scopestate) |  |
+| [`SignalReading`](#signalreading) |  |
+| [`SignalScale`](#signalscale) | What an electrical signal means, such as 4 to 20 mA for 0 to 10 bar, or the resistance of a Pt100 for a temperature. |
+| [`SignalState`](#signalstate) |  |
 | [`SparklineKind`](#sparklinekind) |  |
 | [`SpectrumBand`](#spectrumband) | What a receiver screen shares: the range in view, the tuned frequency, the filter and the sweeps. |
 | [`SpectrumMarker`](#spectrummarker) | A named frequency on a spectrum, such as a station. |
@@ -79,6 +92,9 @@ Made from the code by `tools/ApiDocs`; do not edit. [All documentation](../READM
 | [`StateTrack`](#statetrack) | The states of one motor or valve over time, for a `UiStateTimeline`. |
 | [`StepRecorder`](#steprecorder) | Collects the samples of a step test while it runs. |
 | [`StepTest`](#steptest) | A test in which the controller is in manual, everything stands still, and the output takes one step. |
+| [`TestResult`](#testresult) |  |
+| [`Thermocouple`](#thermocouple) | Voltage and temperature of thermocouples. |
+| [`ThermocoupleType`](#thermocoupletype) |  |
 | [`ThreePhase`](#threephase) | What three phasors of a three-phase supply say together. |
 | [`TimelineState`](#timelinestate) | How a `UiStateTimeline` shows a state. |
 | [`TreemapItem`](#treemapitem) | A part of a `UiTreemap`. |
@@ -96,6 +112,7 @@ Made from the code by `tools/ApiDocs`; do not edit. [All documentation](../READM
 | [`UiBarChart`](#uibarchart) | Compares one measure across items, as columns from zero. |
 | [`UiBulletGraph`](#uibulletgraph) | A bar for the value on shaded ranges, such as poor, fair and good, with a line across at the target. |
 | [`UiCapacityStages`](#uicapacitystages) | The stages of a compressor pack, a fan wall or a heater: which ones run, how much they give together, and how much is asked for. |
+| [`UiCauseEffect`](#uicauseeffect) | The table of causes and effects of a plant: causes in rows, effects in columns, and a letter where one leads to the other. |
 | [`UiChart`](#uichart) | Base of the charts: one value axis, limits, and a tooltip that follows the mouse or the arrow keys. |
 | [`UiChartRecorder`](#uichartrecorder) | Paper chart recorder with up to four pens that share one scale. |
 | [`UiCompressorEnvelope`](#uicompressorenvelope) | Compressor operating envelope: condensing over evaporating temperature, with up to 15 zones that each have their own limitations, and the operating point. |
@@ -115,6 +132,8 @@ Made from the code by `tools/ApiDocs`; do not edit. [All documentation](../READM
 | [`UiLed`](#uiled) | Single status lamp with a label. |
 | [`UiLedBar`](#uiledbar) | Row of lamps that light up to the value. |
 | [`UiLinearGauge`](#uilineargauge) | Bar on a straight scale. |
+| [`UiLogicAnalyzer`](#uilogicanalyzer) | Many on/off signals over the same time, to see which one came first and how long each one lasted. |
+| [`UiLoopCheck`](#uiloopcheck) | The sheet for the test of one input or output: what to put in at each point, what should be read, what is read, the error, and whether it is good enough. |
 | [`UiLoopTuning`](#uilooptuning) | Settings for a PI or PID controller from a step test: the test with the model found from it, the settings that known rules give, and what the loop would do with each. |
 | [`UiMotorFaceplate`](#uimotorfaceplate) | Front of one motor, pump or fan: whether it runs, Off, Hand or Auto, its speed, its current against the rated one, and why it tripped. |
 | [`UiOperatorControl`](#uioperatorcontrol) | Base of the switches and buttons that ask a machine for something, and check that it did it. |
@@ -130,6 +149,7 @@ Made from the code by `tools/ApiDocs`; do not edit. [All documentation](../READM
 | [`UiScope`](#uiscope) | Oscilloscope for up to four fast signals: ten divisions wide and eight high, with a trigger and two cursors. |
 | [`UiSelectorSwitch`](#uiselectorswitch) | A turning switch with two to five positions, such as Hand, Off and Auto. |
 | [`UiSetpointScale`](#uisetpointscale) | A straight gauge on which the setpoint and two limits can be dragged. |
+| [`UiSignalConverter`](#uisignalconverter) | Converts between an electrical signal and what it means: type the current, voltage or resistance, the value, the percent, or the number of the analog input, and the others follow. |
 | [`UiSignalMeter`](#uisignalmeter) | A needle meter for the strength of a received signal in dBm. |
 | [`UiSparkline`](#uisparkline) | A small chart without axes, for a table row or beside a number. |
 | [`UiSpectrum`](#uispectrum) | Live spectrum of a receiver: the level at each frequency, with an average, held peaks, markers and the filter. |
@@ -410,6 +430,102 @@ One step of a machine that works in steps: a compressor, a fan or a heater. The 
 | Event | About |
 |---|---|
 | `PropertyChanged` |  |
+
+
+## CauseEffectEventArgs
+
+`sealed class CauseEffectEventArgs : EventArgs`
+
+| Constructor | About |
+|---|---|
+| `CauseEffectEventArgs(CauseEffectItem cause, CauseEffectItem effect, CauseEffectLink? link)` | `link`: Null for an empty field. |
+
+| Property | Type | About |
+|---|---|---|
+| `Cause` | `CauseEffectItem` |  |
+| `Effect` | `CauseEffectItem` |  |
+| `Link` | `CauseEffectLink?` |  |
+
+
+## CauseEffectItem
+
+`sealed class CauseEffectItem`
+
+A cause or an effect of a `CauseEffectMatrix`, such as "High pressure switch open" or "Compressor stopped". Use it on the UI thread.
+
+| Constructor | About |
+|---|---|
+| `CauseEffectItem(string name, string? tag = null)` | `name`: Said as it is when it has happened. `tag`: The device, such as "-B1". |
+
+| Property | Type | About |
+|---|---|---|
+| `IsActive` | `bool?` | Whether it is so now. Null, the default, when nobody knows, or for a table without live values. |
+| `Name` | `string` |  |
+| `Tag` | `string?` |  |
+| `Title` | `string` |  |
+
+| Event | About |
+|---|---|
+| `PropertyChanged` |  |
+
+
+## CauseEffectLink
+
+`sealed class CauseEffectLink`
+
+Says that a cause leads to an effect.
+
+| Property | Type | About |
+|---|---|---|
+| `Action` | `string` | One to three letters for the field, such as "X" or "S" for stop. Explain them next to the table. |
+| `Cause` | `CauseEffectItem` |  |
+| `Delay` | `TimeSpan` | How long after the cause the effect comes. |
+| `Description` | `string` |  |
+| `Effect` | `CauseEffectItem` |  |
+| `Result` | `TestResult` |  |
+| `TestedAt` | `DateTime?` |  |
+| `TestedBy` | `string?` |  |
+
+| Method | About |
+|---|---|
+| `void SetResult(TestResult result, string? by = null, DateTime? at = null)` | Notes what a test showed. `TestResult.Open` forgets it. |
+
+| Event | About |
+|---|---|
+| `PropertyChanged` |  |
+
+
+## CauseEffectMatrix
+
+`sealed class CauseEffectMatrix`
+
+Which causes lead to which effects, as planned, as tested, and as it is now. One cause is enough for an effect. For "two of three" make the vote a cause of its own.
+
+| Constructor | About |
+|---|---|
+| `CauseEffectMatrix(TimeProvider? clock)` |  |
+
+| Property | Type | About |
+|---|---|---|
+| `Causes` | `ObservableCollection<CauseEffectItem>` |  |
+| `Effects` | `ObservableCollection<CauseEffectItem>` |  |
+| `Grace` | `TimeSpan` | How much later than planned an effect may be seen, as values from a controller arrive in rounds. 2 seconds by default. |
+| `Item` | `CauseEffectLink?` |  |
+| `Links` | `IReadOnlyCollection<CauseEffectLink>` |  |
+| `Missing` | `IReadOnlyList<CauseEffectLink>` | The links that should have worked by now: their cause is active for longer than the delay, but their effect did not come. |
+| `Summary` | `string` | One line, such as "12 links, 5 passed, 1 failed". |
+
+| Method | About |
+|---|---|
+| `CauseEffectItem AddCause(string name, string? tag = null)` |  |
+| `CauseEffectItem AddEffect(string name, string? tag = null)` |  |
+| `CauseEffectLink Link(CauseEffectItem cause, CauseEffectItem effect, string action = "X", TimeSpan delay = default)` | Links a cause to an effect. A link that was there before is replaced, and its test with it. |
+| `ReportTable ToTable(string? name = null)` | The table for Excel or `ReportPages.Of`: a row for each cause and a column for each effect. A passed test is a "+" and a failed one a "-" after the letters. |
+| `bool Unlink(CauseEffectItem cause, CauseEffectItem effect)` | False when there was no link. |
+
+| Event | About |
+|---|---|
+| `Changed` | After any change of the table, its tests or its live values. |
 
 
 ## ChartLimit
@@ -1014,6 +1130,98 @@ A current that lasts until a time after the start, in seconds. The last one of a
 | `Until` | `double` |  |
 
 
+## LogicChannel
+
+`sealed class LogicChannel`
+
+One on/off signal of a `LogicRecording`.
+
+| Constructor | About |
+|---|---|
+| `LogicChannel(string name, string? detail = null)` | `detail`: Such as what is wired to it. |
+
+| Property | Type | About |
+|---|---|---|
+| `Detail` | `string?` |  |
+| `Name` | `string` |  |
+
+| Method | About |
+|---|---|
+| `bool? StateAt(double seconds)` | Whether it was on at a time. Null when that is not known. |
+
+
+## LogicRecording
+
+`sealed class LogicRecording`
+
+On/off signals that were recorded with one clock, for a `UiLogicAnalyzer`. It keeps only the changes, so that a long quiet time takes no memory. Times are in seconds from any start. Use it on the UI thread.
+
+| Constructor | About |
+|---|---|
+| `LogicRecording(IEnumerable<LogicChannel> channels, int capacity = 100000)` | `capacity`: How many changes are kept for each channel, at least. |
+| `LogicRecording(params string[] names)` |  |
+
+| Property | Type | About |
+|---|---|---|
+| `Channels` | `IReadOnlyList<LogicChannel>` |  |
+| `End` | `double` | Until when all channels are known. |
+| `IsEmpty` | `bool` |  |
+
+| Method | About |
+|---|---|
+| `void Add(LogicChannel channel, double seconds, bool? isOn)` | Notes the state of a channel from a time on. All others are taken to stay as they are until then, so add in order of time. |
+| `void AddSamples(double start, double samplesPerSecond, ReadOnlySpan<UInt32> samples)` | Adds samples that were taken at a fixed pace, as from the trace of a controller. The lowest bit of each is the first channel. |
+| `void Advance(double seconds)` | Says that nothing changed until a time. |
+| `void Clear()` |  |
+
+| Event | About |
+|---|---|
+| `Changed` |  |
+
+
+## LoopPoint
+
+`sealed class LoopPoint`
+
+One step of a `LoopTest`: what is put in, what should come out, and what came out.
+
+| Property | Type | About |
+|---|---|---|
+| `Applied` | `double` | What the tester sets: the signal of an input, or the value of an output. 0 or 1 for a digital one. |
+| `AppliedText` | `string` |  |
+| `Error` | `double` | In percent of the range of what is read. NaN for a digital one, and while nothing was read. |
+| `ErrorText` | `string` |  |
+| `Expected` | `double` | What should be read then: the value of an input, or the signal of an output. |
+| `ExpectedText` | `string` |  |
+| `IsDigital` | `bool` |  |
+| `IsNext` | `bool` | The next one to be measured. |
+| `Measured` | `double` | What was read, in the unit of `LoopPoint.Expected`. NaN, the default, for not yet. A change takes away who signed the test. |
+| `MeasuredChoice` | `int` | For a list of nothing, Off and On: 0, 1 or 2. |
+| `MeasuredNumber` | `decimal?` | For a number field: empty while nothing was read. |
+| `MeasuredText` | `string` |  |
+| `Percent` | `double` | Of the range of the value. |
+| `Result` | `TestResult` |  |
+| `ResultText` | `string` |  |
+| `Tone` | `Tone` |  |
+| `Unit` | `string` |  |
+
+| Event | About |
+|---|---|
+| `PropertyChanged` |  |
+
+
+## LoopRecords
+
+`static class LoopRecords`
+
+Loop tests on paper, in Word and in Excel.
+
+| Method | About |
+|---|---|
+| `UiReport CreateReport(IEnumerable<LoopTest> tests, string? title = null)` (static) | A record to print and sign: a summary, and each loop with its points. `UiReport.SaveWord` makes a Word document of it. |
+| `ReportTable ToTable(IEnumerable<LoopTest> tests, string? name = null)` (static) | A row for each point, for Excel or `ReportPages.Of`. |
+
+
 ## LoopResponse
 
 `sealed class LoopResponse`
@@ -1032,6 +1240,63 @@ What a loop would do, worked out from its model: the setpoint takes a step, and 
 | `Seconds` | `double` |  |
 | `Sensitivity` | `double` | The maximum sensitivity Ms: how near the loop is to swinging on and on. From 1.2 to 2 is usual, and lower is calmer. The more of it, the less the process may change before the loop swings. |
 | `SettlingTime` | `double` | Until the value stays within 5 % of the step, in seconds. NaN when it takes too long. |
+
+
+## LoopTest
+
+`sealed class LoopTest`
+
+The test of one input or output from the terminal to the screen: known signals go in at a few points, and what is read is compared. Use it on the UI thread.
+
+| Constructor | About |
+|---|---|
+| `LoopTest(IoKind kind, string name, SignalScale? scale = null, IEnumerable<double>? percents = null)` | `name`: The tag of the loop, such as "PT-101". `scale`: For an analog one. Not for a digital one. `percents`: Where to test. 0, 25, 50, 75 and 100 when left out. For hysteresis go down again too: 0, 50, 100, 50, 0. |
+
+| Property | Type | About |
+|---|---|---|
+| `Detail` | `string?` | More about it, such as "Suction pressure, -A1 AI3". |
+| `FinishedText` | `string` |  |
+| `HasReading` | `bool` |  |
+| `IsDigital` | `bool` |  |
+| `IsFinished` | `bool` |  |
+| `IsOutput` | `bool` |  |
+| `Kind` | `IoKind` |  |
+| `Name` | `string` |  |
+| `Next` | `LoopPoint?` | The first point without a reading. Null when all have one. |
+| `Note` | `string?` |  |
+| `Points` | `IReadOnlyList<LoopPoint>` |  |
+| `Reading` | `double` | What is read now, for `LoopTest.Take`. NaN, the default, when the app does not know: the tester types it then. |
+| `ReadingText` | `string` |  |
+| `Result` | `TestResult` | Failed as soon as one point failed. Passed when all did. |
+| `ResultText` | `string` |  |
+| `Scale` | `SignalScale?` |  |
+| `TestedAt` | `DateTime?` |  |
+| `TestedBy` | `string?` | Who signed the test. Null while nobody did. |
+| `Tolerance` | `double` | How far a reading may be off, in percent of the range. 0.5 by default. Use what the maker of the sensor and the module promise together. |
+| `Tone` | `Tone` |  |
+
+| Method | About |
+|---|---|
+| `void Clear()` | Forgets all readings, to test again. |
+| `void Finish(string by, DateTime? at = null)` | Signs the test. Every point has to have a reading; a failed test can be signed too. |
+| `bool Take()` | Takes `LoopTest.Reading` for the next point. False without a reading, or when all points have one. |
+
+| Event | About |
+|---|---|
+| `PropertyChanged` |  |
+
+
+## LoopTestEventArgs
+
+`sealed class LoopTestEventArgs : EventArgs`
+
+| Constructor | About |
+|---|---|
+| `LoopTestEventArgs(LoopTest test)` |  |
+
+| Property | Type | About |
+|---|---|---|
+| `Test` | `LoopTest` |  |
 
 
 ## LoopTuning
@@ -1405,6 +1670,74 @@ One input of a `UiScope`. It keeps the newest samples. All channels of a scope s
 | `FreeRunning` |  |
 
 
+## SignalReading
+
+`record struct SignalReading`
+
+| Constructor | About |
+|---|---|
+| `SignalReading(double Value, SignalState State)` | `Value`: In the unit of the value. NaN when the signal says nothing about it. |
+
+| Property | Type | About |
+|---|---|---|
+| `HasValue` | `bool` |  |
+| `State` | `SignalState` |  |
+| `Value` | `double` | In the unit of the value. NaN when the signal says nothing about it. |
+
+
+## SignalScale
+
+`abstract class SignalScale`
+
+What an electrical signal means, such as 4 to 20 mA for 0 to 10 bar, or the resistance of a Pt100 for a temperature. It works both ways, and does not change.
+
+| Property | Type | About |
+|---|---|---|
+| `Format` | `string` | .NET number format of the value. |
+| `HasRaw` | `bool` |  |
+| `IsLinear` | `bool` | Whether the range can be any, as for a transmitter. A sensor has its own curve. |
+| `Name` | `string` | For the user, such as "4–20 mA" or "Pt100". |
+| `RawHigh` | `double` | What an analog input makes of `SignalScale.SignalHigh`, such as 27648. |
+| `RawLow` | `double` | What an analog input makes of `SignalScale.SignalLow`, such as 0. NaN, the default, for no such number. |
+| `SignalFormat` | `string` |  |
+| `SignalHigh` | `double` |  |
+| `SignalLow` | `double` |  |
+| `SignalUnit` | `string` |  |
+| `Unit` | `string?` |  |
+| `ValueHigh` | `double` |  |
+| `ValueLow` | `double` | The value at `SignalScale.SignalLow`. It can be the larger one, for a signal that falls when the value rises. |
+
+| Method | About |
+|---|---|
+| `SignalScale FourToTwenty(double low = 0, double high = 100, string? unit = "%", double rawLow = NaN, double rawHigh = NaN)` (static) | 4 to 20 mA. From 3.8 to 20.5 mA it is a measured value, and at 3.6 mA and below or 21 mA and above it is a failure, as in NAMUR NE 43. |
+| `SignalScale Linear(string signalUnit, double signalLow, double signalHigh, double low = 0, double high = 100, string? unit = "%", double rawLow = NaN, double rawHigh = NaN)` (static) |  |
+| `double PercentOf(double signal)` | Where a signal lies between its ends, in percent. |
+| `SignalScale Platinum(double ohmsAtZero = 100, double low = NaN, double high = NaN, bool fahrenheit = false)` (static) | A platinum sensor by the equation of IEC 60751, from -200 to 850 °C. |
+| `double RawFor(double signal)` | What the analog input makes of a signal. NaN without `SignalScale.RawLow` and `SignalScale.RawHigh`. |
+| `SignalReading Read(double signal)` |  |
+| `double SignalFor(double value)` | The signal for a value. NaN for one that a sensor cannot have. |
+| `double SignalForRaw(double raw)` |  |
+| `string SignalText(double signal)` |  |
+| `string StateText(SignalState state)` | The state in words, such as "Broken wire". |
+| `SignalScale Thermocouple(ThermocoupleType type, double low = NaN, double high = NaN, double coldEnd = NaN, bool fahrenheit = false)` (static) | A thermocouple of the given type. See `Thermocouple`. |
+| `string ValueText(double value)` |  |
+| `SignalScale WithValues(double low, double high, string? unit)` | The same signal for another range. Only for a linear scale. |
+
+
+## SignalState
+
+`enum SignalState`
+
+| Value | About |
+|---|---|
+| `None` |  |
+| `Good` |  |
+| `Below` | A little below the range, but still a measured value. |
+| `Above` | A little above the range, but still a measured value. |
+| `FailedLow` | So low that it says nothing about the value, such as 0 mA of a 4 to 20 mA signal. |
+| `FailedHigh` | So high that it says nothing about the value. |
+
+
 ## SparklineKind
 
 `enum SparklineKind`
@@ -1554,6 +1887,47 @@ A test in which the controller is in manual, everything stands still, and the ou
 | Method | About |
 |---|---|
 | `IReadOnlyList<double> Modelled()` | What the model says at the time of each sample. |
+
+
+## TestResult
+
+`enum TestResult`
+
+| Value | About |
+|---|---|
+| `Open` |  |
+| `Passed` |  |
+| `Failed` |  |
+
+
+## Thermocouple
+
+`static class Thermocouple`
+
+Voltage and temperature of thermocouples. The numbers are the reference functions on ITS-90 from NIST Standard Reference Database 60, which is NIST Monograph 175.
+
+| Method | About |
+|---|---|
+| `double Celsius(ThermocoupleType type, double millivolts, double coldEnd = 0)` (static) | The temperature of the hot end in °C, for a voltage in mV and the temperature of the cold end. NaN outside of the range. |
+| `double Maximum(ThermocoupleType type)` (static) |  |
+| `double Millivolts(ThermocoupleType type, double celsius)` (static) | The voltage in mV with the cold end at 0 °C. NaN outside of the range. |
+| `double Minimum(ThermocoupleType type)` (static) | In degrees Celsius, the lowest temperature for which the voltage is given. |
+
+
+## ThermocoupleType
+
+`enum ThermocoupleType`
+
+| Value | About |
+|---|---|
+| `B` |  |
+| `E` |  |
+| `J` |  |
+| `K` |  |
+| `N` |  |
+| `R` |  |
+| `S` |  |
+| `T` |  |
 
 
 ## ThreePhase
@@ -1848,6 +2222,32 @@ The stages of a compressor pack, a fan wall or a heater: which ones run, how muc
 | `Stages` | `ObservableCollection<CapacityStage>` |  |
 | `Total` | `double` | All sizes together. |
 | `Unit` | `string?` | Of the sizes. Give the sizes in percent when the real ones are not known. Default: `"kW"`. |
+
+
+## UiCauseEffect
+
+`class UiCauseEffect : UiInstrument`
+
+The table of causes and effects of a plant: causes in rows, effects in columns, and a letter where one leads to the other. It shows what was tested, what is active now, and which effect did not come. For display only: the interlocks themselves belong in the controller. In a ScrollViewer the names stay in view.
+
+| Property | Type | About |
+|---|---|---|
+| `AllowEdit` | `bool` | Lets the user add and remove links, with Space or the right-click menu. |
+| `AllowTest` | `bool` | Lets the user note what a test showed, with + and - or the right-click menu. |
+| `CauseWidth` | `double` | The room for the names of the causes. Default: `240`. |
+| `CellHeight` | `double` | Default: `28`. |
+| `CellWidth` | `double` | Default: `40`. |
+| `Description` | `string` |  |
+| `EffectHeight` | `double` | The room for the names of the effects, which stand upright. Default: `190`. |
+| `Matrix` | `CauseEffectMatrix?` |  |
+| `SelectedCause` | `CauseEffectItem?` |  |
+| `SelectedEffect` | `CauseEffectItem?` |  |
+| `SelectedLink` | `CauseEffectLink?` |  |
+| `Tester` | `string?` | The name that is noted with a test. |
+
+| Event | About |
+|---|---|
+| `FieldActivated` | After a double click on a field, or Enter. The app can ask for the letters and the delay there. |
 
 
 ## UiChart
@@ -2217,6 +2617,55 @@ Row of lamps that light up to the value. Each lamp has the color of its own rang
 Bar on a straight scale.
 
 
+## UiLogicAnalyzer
+
+`class UiLogicAnalyzer : UiInstrument`
+
+Many on/off signals over the same time, to see which one came first and how long each one lasted. It has a trigger and two cursors. For the slow states of a machine take `UiStateTimeline`, and for voltages `UiScope`.
+
+| Property | Type | About |
+|---|---|---|
+| `CursorA` | `double` | In seconds from the trigger. Default: `0`. |
+| `CursorB` | `double` | Default: `0.01`. |
+| `Description` | `string` |  |
+| `DisplayBrush` | `Brush?` | Default: `#FF000000`. |
+| `IsRunning` | `bool` | False keeps the picture. The user can still zoom and move in all that was recorded. Default: `True`. |
+| `Offset` | `double` | How far the user moved the picture away from the trigger, in seconds. Default: `0`. |
+| `Recording` | `LogicRecording?` |  |
+| `Seconds` | `double` | How much time the picture shows. Default: `0.1`. |
+| `SelectedChannel` | `LogicChannel?` | The one that the left and right keys walk along. |
+| `ShowCursors` | `bool` |  |
+| `State` | `ScopeState` |  |
+| `TriggerChannel` | `LogicChannel?` | The channel whose change starts the picture. Null for the first. |
+| `TriggerMode` | `TriggerMode` | Default: `Auto`. |
+| `TriggerPlace` | `double` | Where the trigger is in the picture, from 0 at the left to 1. Default: `0.2`. |
+| `TriggerSlope` | `TriggerSlope` | Rising for off to on. Default: `Rising`. |
+| `TriggerTime` | `double` | When the trigger of the picture came, by the clock of the recording. NaN without a picture. |
+
+
+## UiLoopCheck
+
+`class UiLoopCheck : Control`
+
+The sheet for the test of one input or output: what to put in at each point, what should be read, what is read, the error, and whether it is good enough. It ends with a name and a date.
+
+| Property | Type | About |
+|---|---|---|
+| `IsReadOnly` | `bool` |  |
+| `Test` | `LoopTest?` |  |
+| `Tester` | `string?` | The name to sign with. It stays for the next test. |
+
+| Event | About |
+|---|---|
+| `Finished` | After the user signed. The app can store the test and show the next one. |
+
+| Constant or field | About |
+|---|---|
+| `TakeCommand` | Takes the present reading for the next point. |
+| `FinishCommand` | Signs the test with `UiLoopCheck.Tester`. |
+| `ClearCommand` | Forgets all readings. |
+
+
 ## UiLoopTuning
 
 `class UiLoopTuning : Control`
@@ -2506,6 +2955,25 @@ A straight gauge on which the setpoint and two limits can be dragged. A drag giv
 | `IsReadOnly` | `bool` | True shows the setpoint and the limits, but nobody can change them. |
 | `LowLimit` | `double` | The value should not go below this. The setpoint cannot. NaN for none. Default: `NaN`. |
 | `Step` | `double` | What a drag rounds to and an arrow key adds. Default: `1`. |
+
+
+## UiSignalConverter
+
+`class UiSignalConverter : Control`
+
+Converts between an electrical signal and what it means: type the current, voltage or resistance, the value, the percent, or the number of the analog input, and the others follow. For commissioning, next to a multimeter.
+
+| Property | Type | About |
+|---|---|---|
+| `IsReadOnly` | `bool` | For a signal that the app measures. |
+| `Label` | `string?` |  |
+| `Reading` | `SignalReading` |  |
+| `Scale` | `SignalScale?` | The range that the user sets for a linear signal is in here too. |
+| `Scales` | `IReadOnlyList<SignalScale>` | What the user can choose from. `UiSignalConverter.Usual` to begin with. With only one the choice is not shown. |
+| `Signal` | `double` | In the unit of the signal. NaN, the default, for none. All other numbers follow from it. Default: `NaN`. |
+| `StateText` | `string` |  |
+| `StateTone` | `Tone` | Default: `Neutral`. |
+| `Usual` (static) | `IReadOnlyList<SignalScale>` | Common signals and sensors, with 0 to 100 % where the range is open. |
 
 
 ## UiSignalMeter

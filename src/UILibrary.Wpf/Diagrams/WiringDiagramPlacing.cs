@@ -10,8 +10,9 @@ public partial class WiringDiagramSurface
     private DeviceDefinition? _ghost; // what is shown at the pointer: the device being placed, or one dragged in
     private Point? _ghostAt; // null while the pointer is elsewhere
     private int _ghostTurn;
+    private string? _ghostInto; // the wire it would go into
 
-    internal DiagramDevice? Ghost => _ghost is { } definition && _ghostAt is { } at ? GhostAt(definition, at) : null;
+    internal DiagramDevice? Ghost => _ghost is { } definition && _ghostAt is { } at ? InsertionFor(GhostAt(definition, at)).Device : null;
 
     private DiagramDevice GhostAt(DeviceDefinition definition, Point center)
     {
@@ -25,6 +26,19 @@ public partial class WiringDiagramSurface
         _ghost = definition;
         _ghostAt = definition is not null && view is { } v ? ToDiagram(v) : null;
         if (definition is null) Cursor = null;
+        else if (_ghostAt is { } at)
+        {
+            var into = InsertionFor(GhostAt(definition, at)).Into;
+            // Only when it changes, so that a message about something else can stay.
+            if (into?.WireId != _ghostInto)
+            {
+                if (into is { } i && State.Wires.Find(w => w.Id == i.WireId) is { } wire) _owner?.SetStatus($"Goes into {(wire.IsPipe ? "pipe" : "wire")} {wire.Number}".TrimEnd());
+                else if (_owner?.Placing is not null) _owner.ShowPlacingHelp();
+                else _owner?.SetStatus(null);
+            }
+            _ghostInto = into?.WireId;
+        }
+        if (_ghostAt is null) _ghostInto = null;
         InvalidateVisual();
     }
 
@@ -37,8 +51,8 @@ public partial class WiringDiagramSurface
     internal void PlaceGhost(Point view, bool again)
     {
         if (_owner is null || _ghost is not { } definition) return;
-        var place = GhostAt(definition, ToDiagram(view));
-        _owner.AddDevice(definition, place.Position, place.Rotation);
+        var (place, into) = InsertionFor(GhostAt(definition, ToDiagram(view)));
+        _owner.AddDevice(definition, place.Position, place.Rotation, into);
         if (again) _owner.ShowPlacingHelp();
         else
         {
@@ -60,6 +74,7 @@ public partial class WiringDiagramSurface
     private void DrawGhost(DrawingContext context)
     {
         if (Ghost is not { } device) return;
+        if (_ghostInto is { } into && _routes.TryGetValue(into, out var route)) DrawLine(context, route, new Pen(SelectionBrush, 5));
         context.PushOpacity(0.75);
         DrawDevice(context, device, true);
         context.Pop();

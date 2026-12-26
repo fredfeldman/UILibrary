@@ -112,6 +112,22 @@
     <Setter Property="CommandTarget" Value="{Binding Diagram, RelativeSource={RelativeSource AncestorType=diagrams:UiDiagramInspector}}" />
   </Style>
 
+  <!-- A check. A click shows its place; one without a place looks the same and does nothing -->
+  <Style x:Key="Ui.Diagram.Issue" TargetType="Button">
+    <Setter Property="Command" Value="{x:Static diagrams:UiWiringDiagram.GoToIssueCommand}" />
+    <Setter Property="CommandTarget" Value="{Binding Diagram, RelativeSource={RelativeSource AncestorType=diagrams:UiDiagramInspector}}" />
+    <Setter Property="ToolTip" Value="Show on the drawing" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="FocusVisualStyle" Value="{DynamicResource Ui.FocusVisual}" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Button">
+          <ContentPresenter />
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
   <Style TargetType="diagrams:UiDiagramInspector">
     <Setter Property="Foreground" Value="{DynamicResource Ui.Brush.Text}" />
     <Setter Property="BorderBrush" Value="{DynamicResource Ui.Brush.BorderSubtle}" />
@@ -121,20 +137,20 @@
           <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">
           <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
             <StackPanel Margin="14">
-              <StackPanel DataContext="{Binding Diagram.Selection, RelativeSource={RelativeSource TemplatedParent}}">
+              <StackPanel x:Name="Settings" DataContext="{Binding Diagram.Selection, RelativeSource={RelativeSource TemplatedParent}}">
                 <TextBlock FontWeight="SemiBold" TextWrapping="Wrap" Text="{Binding Title}" x:Name="SelectionTitle" />
                 <StackPanel>
                   <StackPanel.Style>
                     <Style TargetType="StackPanel">
                       <Setter Property="Visibility" Value="Collapsed" />
                       <Style.Triggers>
-                        <DataTrigger Binding="{Binding HasDevice}" Value="True"><Setter Property="Visibility" Value="Visible" /></DataTrigger>
+                        <DataTrigger Binding="{Binding HasDevices}" Value="True"><Setter Property="Visibility" Value="Visible" /></DataTrigger>
                       </Style.Triggers>
                     </Style>
                   </StackPanel.Style>
                   <TextBlock Style="{StaticResource Ui.Diagram.Note}" Text="{Binding PartText, TargetNullValue=''}" />
-                  <ui:UiTextField Margin="0,12,0,0" Label="Tag" Text="{Binding Tag}" />
-                  <ui:UiComboField Margin="0,12,0,0" Label="Rotation" ItemsSource="{x:Static diagrams:DiagramSelection.Rotations}" ItemStringFormat="{}{0}°"
+                  <ui:UiTextField Margin="0,12,0,0" Label="Tag" Placeholder="{Binding Hints.Tag}" Text="{Binding Tag}" />
+                  <ui:UiComboField Margin="0,12,0,0" Label="Rotation" Placeholder="{Binding Hints.Rotation}" ItemsSource="{x:Static diagrams:DiagramSelection.Rotations}" ItemStringFormat="{}{0}°"
                                    SelectedItem="{Binding Rotation}" ToolTip="Clockwise. R turns by 90°, Shift+R turns back." />
                   <TextBlock Style="{StaticResource Ui.Diagram.Note}" Text="{Binding Notes, TargetNullValue=''}" />
                   <TextBlock Style="{StaticResource Ui.Diagram.Note}" Text="{Binding Source, TargetNullValue=''}" />
@@ -144,7 +160,7 @@
                     <Style TargetType="StackPanel">
                       <Setter Property="Visibility" Value="Collapsed" />
                       <Style.Triggers>
-                        <DataTrigger Binding="{Binding HasWire}" Value="True"><Setter Property="Visibility" Value="Visible" /></DataTrigger>
+                        <DataTrigger Binding="{Binding HasWires}" Value="True"><Setter Property="Visibility" Value="Visible" /></DataTrigger>
                       </Style.Triggers>
                     </Style>
                   </StackPanel.Style>
@@ -160,12 +176,12 @@
                       </Style>
                     </Button.Style>
                   </Button>
-                  <ui:UiTextField Margin="0,12,0,0" Label="Wire number" Text="{Binding WireNumber}" />
-                  <ui:UiComboField Margin="0,12,0,0" Label="Circuit" ItemsSource="{x:Static diagrams:CircuitTypes.All}" DisplayMemberPath="Name"
+                  <ui:UiTextField Margin="0,12,0,0" Label="Wire number" Placeholder="{Binding Hints.Number}" Text="{Binding WireNumber}" />
+                  <ui:UiComboField Margin="0,12,0,0" Label="Circuit" Placeholder="{Binding Hints.Circuit}" ItemsSource="{x:Static diagrams:CircuitTypes.All}" DisplayMemberPath="Name"
                                    SelectedValuePath="Type" SelectedValue="{Binding Circuit}" />
-                  <ui:UiNumericField Margin="0,12,0,0" Label="Voltage" Suffix="V" Minimum="0" Value="{Binding Voltage}" />
-                  <ui:UiTextField Margin="0,12,0,0" Label="Size" Placeholder="1.5 mm² or 14 AWG" Text="{Binding Size, ValidatesOnExceptions=True}" />
-                  <ui:UiComboField x:Name="WireColor" Margin="0,12,0,0" Label="Color" ItemsSource="{x:Static diagrams:WireColors.OverrideChoices}"
+                  <ui:UiNumericField Margin="0,12,0,0" Label="Voltage" Placeholder="{Binding Hints.Voltage}" Suffix="V" Minimum="0" Value="{Binding Voltage}" />
+                  <ui:UiTextField Margin="0,12,0,0" Label="Size" Placeholder="{Binding Hints.Size}" Text="{Binding Size, ValidatesOnExceptions=True}" />
+                  <ui:UiComboField x:Name="WireColor" Margin="0,12,0,0" Label="Color" Placeholder="{Binding Hints.Color}" ItemsSource="{x:Static diagrams:WireColors.OverrideChoices}"
                                    SelectedValuePath="Code" SelectedValue="{Binding ColorOverride}">
                     <ui:UiComboField.ItemTemplate>
                       <DataTemplate>
@@ -178,14 +194,14 @@
                     </ui:UiComboField.ItemTemplate>
                   </ui:UiComboField>
                   <TextBlock Style="{StaticResource Ui.Diagram.Note}" Margin="0,4,0,0" Text="{Binding ColorText, TargetNullValue=''}" />
-                  <ui:UiNumericField Margin="0,12,0,0" Label="Length" Suffix="m" Minimum="0" Step="0.5" Value="{Binding WireLength}" />
+                  <ui:UiNumericField Margin="0,12,0,0" Label="Length" Placeholder="{Binding Hints.Length}" Suffix="m" Minimum="0" Step="0.5" Value="{Binding WireLength}" />
                 </StackPanel>
                 <StackPanel>
                   <StackPanel.Style>
                     <Style TargetType="StackPanel">
                       <Setter Property="Visibility" Value="Collapsed" />
                       <Style.Triggers>
-                        <DataTrigger Binding="{Binding HasPipe}" Value="True"><Setter Property="Visibility" Value="Visible" /></DataTrigger>
+                        <DataTrigger Binding="{Binding HasPipes}" Value="True"><Setter Property="Visibility" Value="Visible" /></DataTrigger>
                       </Style.Triggers>
                     </Style>
                   </StackPanel.Style>
@@ -203,11 +219,11 @@
                       </Style>
                     </Button.Style>
                   </Button>
-                  <ui:UiTextField Margin="0,12,0,0" Label="Line number" Text="{Binding WireNumber}" />
-                  <ui:UiComboField Margin="0,12,0,0" Label="Service" ItemsSource="{x:Static diagrams:PipeServices.All}" DisplayMemberPath="Name"
+                  <ui:UiTextField Margin="0,12,0,0" Label="Line number" Placeholder="{Binding Hints.Number}" Text="{Binding WireNumber}" />
+                  <ui:UiComboField Margin="0,12,0,0" Label="Service" Placeholder="{Binding Hints.Service}" ItemsSource="{x:Static diagrams:PipeServices.All}" DisplayMemberPath="Name"
                                    SelectedValuePath="Service" SelectedValue="{Binding Service}" />
-                  <ui:UiTextField Margin="0,12,0,0" Label="Pipe size" Placeholder="1 1/8 in or DN 25" Text="{Binding PipeSize, ValidatesOnExceptions=True}" />
-                  <ui:UiComboField Margin="0,12,0,0" Label="Pipe color" ItemsSource="{x:Static diagrams:WireColors.OverrideChoices}"
+                  <ui:UiTextField Margin="0,12,0,0" Label="Pipe size" Placeholder="{Binding Hints.PipeSize}" Text="{Binding PipeSize, ValidatesOnExceptions=True}" />
+                  <ui:UiComboField Margin="0,12,0,0" Label="Pipe color" Placeholder="{Binding Hints.Color}" ItemsSource="{x:Static diagrams:WireColors.OverrideChoices}"
                                    SelectedValuePath="Code" SelectedValue="{Binding ColorOverride}">
                     <ui:UiComboField.ItemTemplate>
                       <DataTemplate>
@@ -220,21 +236,21 @@
                     </ui:UiComboField.ItemTemplate>
                   </ui:UiComboField>
                   <TextBlock Style="{StaticResource Ui.Diagram.Note}" Margin="0,4,0,0" Text="{Binding ColorText, TargetNullValue=''}" />
-                  <ui:UiNumericField Margin="0,12,0,0" Label="Pipe length" Suffix="m" Minimum="0" Step="0.5" Value="{Binding WireLength}" />
+                  <ui:UiNumericField Margin="0,12,0,0" Label="Pipe length" Placeholder="{Binding Hints.Length}" Suffix="m" Minimum="0" Step="0.5" Value="{Binding WireLength}" />
                 </StackPanel>
                 <StackPanel>
                   <StackPanel.Style>
                     <Style TargetType="StackPanel">
                       <Setter Property="Visibility" Value="Collapsed" />
                       <Style.Triggers>
-                        <DataTrigger Binding="{Binding HasText}" Value="True"><Setter Property="Visibility" Value="Visible" /></DataTrigger>
+                        <DataTrigger Binding="{Binding HasTexts}" Value="True"><Setter Property="Visibility" Value="Visible" /></DataTrigger>
                       </Style.Triggers>
                     </Style>
                   </StackPanel.Style>
-                  <ui:UiTextField Margin="0,12,0,0" Label="Text" AcceptsReturn="True" TextWrapping="Wrap" MinLines="3" MaxLines="12" VerticalScrollBarVisibility="Auto"
+                  <ui:UiTextField Margin="0,12,0,0" Label="Text" Visibility="{Binding HasText, Converter={StaticResource Ui.Diagram.Visible}}" AcceptsReturn="True" TextWrapping="Wrap" MinLines="3" MaxLines="12" VerticalScrollBarVisibility="Auto"
                                   Text="{Binding TextContent, ValidatesOnExceptions=True}" />
-                  <ui:UiNumericField Margin="0,12,0,0" Label="Text size" Minimum="4" Maximum="200" Value="{Binding TextFontSize}" />
-                  <ui:UiNumericField Margin="0,12,0,0" Label="Width" Placeholder="As wide as the text" Minimum="20" Maximum="5000"
+                  <ui:UiNumericField Margin="0,12,0,0" Label="Text size" Placeholder="{Binding Hints.FontSize}" Minimum="4" Maximum="200" Value="{Binding TextFontSize}" />
+                  <ui:UiNumericField Margin="0,12,0,0" Label="Width" Placeholder="{Binding Hints.Width}" Minimum="20" Maximum="5000"
                                      Step="10" Value="{Binding TextWidth}" ToolTip="Longer lines wrap. You can also drag the handle at the right edge of the text." />
                   <CheckBox Margin="0,14,0,0" Content="Bold" IsChecked="{Binding IsTextBold}" />
                   <CheckBox Margin="0,8,0,0" Content="Frame" IsChecked="{Binding HasTextFrame}" />
@@ -246,13 +262,15 @@
               <ItemsControl ItemsSource="{Binding Diagram.Issues, RelativeSource={RelativeSource TemplatedParent}}" Focusable="False">
                 <ItemsControl.ItemTemplate>
                   <DataTemplate>
-                    <Border x:Name="Issue" Margin="0,8,0,0" Padding="9,7" CornerRadius="{DynamicResource Ui.CornerRadius}" Background="{DynamicResource Ui.Brush.WarningSubtle}">
-                      <StackPanel>
-                        <TextBlock x:Name="Message" TextWrapping="Wrap" FontSize="{DynamicResource Ui.FontSize.Small}" Foreground="{DynamicResource Ui.Brush.Warning}" Text="{Binding Message}" />
-                        <TextBlock x:Name="Reference" Margin="0,3,0,0" TextWrapping="Wrap" FontSize="{DynamicResource Ui.FontSize.Small}"
-                                   Foreground="{DynamicResource Ui.Brush.TextMuted}" Text="{Binding Reference}" />
-                      </StackPanel>
-                    </Border>
+                    <Button Style="{StaticResource Ui.Diagram.Issue}" CommandParameter="{Binding}" AutomationProperties.Name="{Binding Message}">
+                      <Border x:Name="Issue" Margin="0,8,0,0" Padding="9,7" CornerRadius="{DynamicResource Ui.CornerRadius}" Background="{DynamicResource Ui.Brush.WarningSubtle}">
+                        <StackPanel>
+                          <TextBlock x:Name="Message" TextWrapping="Wrap" FontSize="{DynamicResource Ui.FontSize.Small}" Foreground="{DynamicResource Ui.Brush.Warning}" Text="{Binding Message}" />
+                          <TextBlock x:Name="Reference" Margin="0,3,0,0" TextWrapping="Wrap" FontSize="{DynamicResource Ui.FontSize.Small}"
+                                     Foreground="{DynamicResource Ui.Brush.TextMuted}" Text="{Binding Reference}" />
+                        </StackPanel>
+                      </Border>
+                    </Button>
                     <DataTemplate.Triggers>
                       <DataTrigger Binding="{Binding Reference}" Value="{x:Null}">
                         <Setter TargetName="Reference" Property="Visibility" Value="Collapsed" />
@@ -270,7 +288,7 @@
                 </ItemsControl.ItemTemplate>
               </ItemsControl>
 
-              <StackPanel DataContext="{Binding Diagram.SheetEditor, RelativeSource={RelativeSource TemplatedParent}}"
+              <StackPanel x:Name="Sheet" DataContext="{Binding Diagram.SheetEditor, RelativeSource={RelativeSource TemplatedParent}}"
                           Visibility="{Binding Diagram.Selection.IsEmpty, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource Ui.Diagram.Visible}}">
                 <TextBlock Margin="0,20,0,0" FontWeight="SemiBold" Text="Sheet" />
                 <ui:UiComboField Margin="0,8,0,0" Label="Paper" ItemsSource="{Binding Papers}" DisplayMemberPath="Name" SelectedItem="{Binding Paper}" />
@@ -353,6 +371,10 @@
             <DataTrigger Binding="{Binding Diagram.Issues.Count, RelativeSource={RelativeSource Self}}" Value="0">
               <Setter TargetName="NoIssues" Property="Visibility" Value="Visible" />
             </DataTrigger>
+            <DataTrigger Binding="{Binding Diagram.IsReadOnly, RelativeSource={RelativeSource Self}}" Value="True">
+              <Setter TargetName="Settings" Property="IsEnabled" Value="False" />
+              <Setter TargetName="Sheet" Property="IsEnabled" Value="False" />
+            </DataTrigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>
       </Setter.Value>
@@ -376,6 +398,7 @@
                   <TextBlock x:Name="Title" Margin="0,0,16,0" VerticalAlignment="Center" FontWeight="SemiBold"
                              FontSize="{DynamicResource Ui.FontSize.Title}" Text="{TemplateBinding Title}" />
                   <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <StackPanel x:Name="EditTools" Orientation="Horizontal">
                     <Button Style="{StaticResource Ui.Diagram.Tool}" Content="Undo" Command="Undo" ToolTip="Undo (Ctrl+Z)" />
                     <Button Style="{StaticResource Ui.Diagram.Tool}" Content="Redo" Command="Redo" ToolTip="Redo (Ctrl+Y)" />
                     <Button Style="{StaticResource Ui.Diagram.Tool}" Content="Text" Command="{x:Static diagrams:UiWiringDiagram.AddTextCommand}"
@@ -384,6 +407,7 @@
                     <Button Style="{StaticResource Ui.Diagram.Tool}" Content="Delete" Command="Delete" ToolTip="Delete selection (Del)" />
                     <CheckBox Margin="10,0" VerticalAlignment="Center" Focusable="False" Content="Snap"
                               IsChecked="{Binding SnapToGrid, RelativeSource={RelativeSource TemplatedParent}}" />
+                    </StackPanel>
                     <CheckBox x:Name="Pan" Margin="0,0,10,0" VerticalAlignment="Center" Focusable="False" Content="Pan"
                               ToolTip="Drag to move the view (Esc to stop). Without it: drag with the right button, or hold Space"
                               IsChecked="{Binding PanMode, RelativeSource={RelativeSource TemplatedParent}}" />
@@ -399,7 +423,7 @@
                     <reports:UiPrintButton x:Name="Print" Style="{StaticResource Ui.Diagram.Tool}" Visibility="Collapsed"
                                            Target="{Binding RelativeSource={RelativeSource TemplatedParent}}" ToolTip="Print the drawing" />
                     <reports:UiExportButton x:Name="Export" Style="{StaticResource Ui.Diagram.Tool}" Visibility="Collapsed"
-                                            Target="{Binding RelativeSource={RelativeSource TemplatedParent}}" ToolTip="Save the drawing as a picture" />
+                                            Target="{Binding RelativeSource={RelativeSource TemplatedParent}}" ToolTip="Save the drawing as a picture, or for a CAD program" />
                   </StackPanel>
                   <ContentPresenter VerticalAlignment="Center" Content="{TemplateBinding ToolbarContent}" />
                 </DockPanel>
@@ -444,6 +468,29 @@
               <diagrams:UiDiagramInspector x:Name="Inspector" DockPanel.Dock="Right" Width="230" BorderThickness="1,0,0,0"
                                             Diagram="{Binding RelativeSource={RelativeSource TemplatedParent}}" />
 
+              <Border x:Name="PART_FindBar" DockPanel.Dock="Top" Visibility="Collapsed" Padding="10,8" BorderBrush="{DynamicResource Ui.Brush.BorderSubtle}" BorderThickness="0,0,0,1"
+                      DataContext="{Binding Finder, RelativeSource={RelativeSource TemplatedParent}}">
+                <WrapPanel>
+                  <ui:UiTextField x:Name="PART_FindText" Width="180" Margin="0,2,4,2" Placeholder="Tag, wire number or text" Icon="{x:Static ui:Glyphs.Search}" AutomationProperties.Name="Find"
+                                  Text="{Binding Text, UpdateSourceTrigger=PropertyChanged}" />
+                  <Button Style="{DynamicResource Ui.Button.Icon}" ui:UiIcon.Glyph="{x:Static ui:Glyphs.ChevronUp}" Command="{x:Static diagrams:UiWiringDiagram.FindPreviousCommand}"
+                          CommandTarget="{Binding RelativeSource={RelativeSource TemplatedParent}}" ToolTip="Previous (Shift+F3)" AutomationProperties.Name="Previous" />
+                  <Button Style="{DynamicResource Ui.Button.Icon}" ui:UiIcon.Glyph="{x:Static ui:Glyphs.ChevronDown}" Command="{x:Static diagrams:UiWiringDiagram.FindNextCommand}"
+                          CommandTarget="{Binding RelativeSource={RelativeSource TemplatedParent}}" ToolTip="Next (F3)" AutomationProperties.Name="Next" />
+                  <StackPanel x:Name="ReplaceTools" Orientation="Horizontal">
+                    <ui:UiTextField Width="140" Margin="8,2,4,2" Placeholder="Replace by" AutomationProperties.Name="Replace by" Text="{Binding Replacement, UpdateSourceTrigger=PropertyChanged}" />
+                    <Button Style="{DynamicResource Ui.Button.Ghost}" Content="Replace" Command="{x:Static diagrams:UiWiringDiagram.ReplaceMatchCommand}"
+                            CommandTarget="{Binding RelativeSource={RelativeSource TemplatedParent}}" ToolTip="On every symbol or wire that has the same tag or number" />
+                    <Button Style="{DynamicResource Ui.Button.Ghost}" Content="All" Command="{x:Static diagrams:UiWiringDiagram.ReplaceAllCommand}"
+                            CommandTarget="{Binding RelativeSource={RelativeSource TemplatedParent}}" AutomationProperties.Name="Replace all" />
+                  </StackPanel>
+                  <CheckBox Margin="8,0" VerticalAlignment="Center" Content="Match case" IsChecked="{Binding MatchCase}" />
+                  <Button Style="{DynamicResource Ui.Button.Icon}" ui:UiIcon.Glyph="{x:Static ui:Glyphs.Clear}" Command="{x:Static diagrams:UiWiringDiagram.CloseFinderCommand}"
+                          CommandTarget="{Binding RelativeSource={RelativeSource TemplatedParent}}" ToolTip="Close (Escape)" AutomationProperties.Name="Close the search" />
+                  <TextBlock Margin="8,0,0,0" VerticalAlignment="Center" Foreground="{DynamicResource Ui.Brush.TextSecondary}" Text="{Binding Message, Mode=OneWay}" AutomationProperties.LiveSetting="Polite" />
+                </WrapPanel>
+              </Border>
+
               <diagrams:WiringDiagramSurface x:Name="PART_Surface" Style="{StaticResource Ui.Diagram.Surface}" AutomationProperties.Name="Diagram" />
             </DockPanel>
           </Border>
@@ -454,6 +501,14 @@
             <Trigger Property="ShowDevices" Value="False">
               <Setter TargetName="Devices" Property="Visibility" Value="Collapsed" />
             </Trigger>
+            <Trigger Property="IsReadOnly" Value="True">
+              <Setter TargetName="Devices" Property="Visibility" Value="Collapsed" />
+              <Setter TargetName="EditTools" Property="Visibility" Value="Collapsed" />
+              <Setter TargetName="ReplaceTools" Property="Visibility" Value="Collapsed" />
+            </Trigger>
+            <DataTrigger Binding="{Binding Finder.IsOpen, RelativeSource={RelativeSource Self}}" Value="True">
+              <Setter TargetName="PART_FindBar" Property="Visibility" Value="Visible" />
+            </DataTrigger>
             <Trigger Property="ShowPartsListButton" Value="True">
               <Setter TargetName="PartsList" Property="Visibility" Value="Visible" />
             </Trigger>

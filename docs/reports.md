@@ -20,7 +20,7 @@ There are three ways, from least to most work: a [button](#buttons) on a table o
 | Target | Print | Export |
 |---|---|---|
 | `UiTable` | The rows shown, as in `UiReport` | Excel (`.xlsx`), Word (`.docx`) or CSV |
-| `UiWiringDiagram` | At true size on its sheet. Without a sheet it shrinks to fit | Picture (`.png`) |
+| `UiWiringDiagram` | At true size on its sheet. Without a sheet it shrinks to fit | Picture (`.png`), scalable picture (`.svg`) or [CAD drawing (`.dxf`)](wiring-diagram.md#print-and-export) |
 | Charts, gauges, LEDs | In the colors for paper, as large as on screen | Picture (`.png`) |
 | [`UiGantt`](planning.md) | The tasks shown with all their days, on as many pages as they need | Picture (`.png`). For Excel, take its `Table` |
 | [`UiFlowChart`, `UiOrganizationChart`](planning.md) | The whole chart on one page | Picture (`.png`) |

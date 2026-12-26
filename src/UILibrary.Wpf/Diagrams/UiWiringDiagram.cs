@@ -14,11 +14,11 @@ namespace UILibrary.Wpf.Diagrams;
 /// </summary>
 /// <remarks>
 /// Drag from a terminal to another to wire them. The wheel scrolls, Ctrl+wheel zooms and the middle button pans.
-/// Double-click a text to edit it. Delete, Ctrl+Z, Ctrl+Y, Ctrl+A and the arrow keys work while the drawing has focus.
+/// Double-click a text to edit it. Delete, Ctrl+Z, Ctrl+Y, Ctrl+A, Ctrl+X, Ctrl+C, Ctrl+V, Ctrl+D, Ctrl+H and the arrow keys work while the drawing has focus.
 /// </remarks>
 [TemplatePart(Name = "PART_Surface", Type = typeof(WiringDiagramSurface))]
 [TemplatePart(Name = "PART_Devices", Type = typeof(ListBox))]
-public class UiWiringDiagram : Control
+public partial class UiWiringDiagram : Control
 {
     public const double MinZoom = 0.02, MaxZoom = 4;
 
@@ -53,22 +53,24 @@ public class UiWiringDiagram : Control
         PaperSizes = new(Diagrams.PaperSizes.All);
         WatermarkTexts = new(Diagrams.WatermarkTexts.All);
         SheetEditor = new DiagramSheetEditor(this);
-        Bind(ApplicationCommands.Undo, () => Document.Undo(), () => Document.CanUndo);
-        Bind(ApplicationCommands.Redo, () => Document.Redo(), () => Document.CanRedo);
-        Bind(ResetWirePathCommand, () => Document.ResetWirePaths(Selection.Ids), () => Document.Wires.Any(w => w.Path is not null && Selection.Ids.Contains(w.Id)));
-        Bind(RotateCommand, () => RotateSelection(), () => Document.Devices.Any(d => Selection.Ids.Contains(d.Id)));
-        Bind(ApplicationCommands.Delete, DeleteSelection, () => Selection.Count > 0);
+        Finder = new DiagramFinder(this);
+        BindEdit(ApplicationCommands.Undo, () => Document.Undo(), () => Document.CanUndo);
+        BindEdit(ApplicationCommands.Redo, () => Document.Redo(), () => Document.CanRedo);
+        BindEdit(ResetWirePathCommand, () => Document.ResetWirePaths(Selection.Ids), () => Document.Wires.Any(w => w.Path is not null && Selection.Ids.Contains(w.Id)));
+        BindEdit(RotateCommand, () => RotateSelection(), () => Document.Devices.Any(d => Selection.Ids.Contains(d.Id)));
+        BindEdit(ApplicationCommands.Delete, DeleteSelection, () => Selection.Count > 0);
         Bind(ApplicationCommands.SelectAll, SelectAll, () => Document.Devices.Count + Document.Texts.Count > 0);
-        Bind(AddTextCommand, StartPlacingText, () => _surface is not null);
-        Bind(ReversePipeCommand, () => Document.ReversePipes(Selection.Ids), () => Document.Wires.Any(w => w.IsPipe && Selection.Ids.Contains(w.Id)));
+        BindEdit(AddTextCommand, StartPlacingText, () => _surface is not null);
+        BindEdit(ReversePipeCommand, () => Document.ReversePipes(Selection.Ids), () => Document.Wires.Any(w => w.IsPipe && Selection.Ids.Contains(w.Id)));
         Bind(ShowPartsListCommand, () => ShowPartsList(), () => Document.Devices.Count > 0);
         Bind(ZoomToFitCommand, ZoomToFit, () => Document.Devices.Count + Document.Texts.Count > 0 || Document.Sheet is not null);
         Bind(ZoomInCommand, () => ZoomBy(1.25), () => Zoom < MaxZoom);
         Bind(ZoomOutCommand, () => ZoomBy(0.8), () => Zoom > MinZoom);
-        Bind(ChooseLogoCommand, ChooseLogo, () => Document.Sheet is not null);
-        Bind(AddLegendDetailCommand, () => SheetEditor.AddDetail(), () => Document.Legend is not null);
+        BindEdit(ChooseLogoCommand, ChooseLogo, () => Document.Sheet is not null);
+        BindEdit(AddLegendDetailCommand, () => SheetEditor.AddDetail(), () => Document.Legend is not null);
         Bind(RemoveLegendDetailCommand, row => SheetEditor.RemoveDetail(row), _ => true);
         Bind(MoveLegendDetailUpCommand, row => SheetEditor.MoveDetailUp(row), row => row > 0);
+        BindEditing();
         Rules.CollectionChanged += (_, _) => RunRules();
         SetCurrentValue(LibraryProperty, DeviceLibrary.CreateDefault());
         SetCurrentValue(DocumentProperty, new WiringDocument());
@@ -81,8 +83,8 @@ public class UiWiringDiagram : Control
         (_, e) => { if (IsOurs(e)) { e.CanExecute = canExecute(); e.Handled = true; } }));
 
     private void Bind(ICommand command, Action<int> execute, Func<int, bool> canExecute) => CommandBindings.Add(new CommandBinding(command,
-        (_, e) => { if (e.Parameter is LegendDetailEditor row) { execute(row.Index); e.Handled = true; } },
-        (_, e) => { if (e.Parameter is LegendDetailEditor row) { e.CanExecute = canExecute(row.Index); e.Handled = true; } }));
+        (_, e) => { if (e.Parameter is LegendDetailEditor row && !IsReadOnly) { execute(row.Index); e.Handled = true; } },
+        (_, e) => { if (e.Parameter is LegendDetailEditor row) { e.CanExecute = !IsReadOnly && canExecute(row.Index); e.Handled = true; } }));
 
     private bool IsOurs(RoutedEventArgs e) => e.OriginalSource == this || (_surface is not null && e.OriginalSource == _surface);
 
@@ -205,17 +207,20 @@ public class UiWiringDiagram : Control
         return AddDevice(definition, spot.TopLeft);
     }
 
-    internal DiagramDevice AddDevice(DeviceDefinition definition, Point position, int rotation = 0)
+    internal DiagramDevice AddDevice(DeviceDefinition definition, Point position, int rotation = 0, WiringDiagramSurface.Insertion? into = null)
     {
         DiagramDevice device = null!;
         Document.AsOneStep(() =>
         {
             device = Document.AddDevice(definition, position);
-            if (rotation == 0) return;
-            Document.Rotate([device.Id], rotation);
-            // Turning keeps the middle; the place is meant for the turned device.
-            Document.MoveDevices([device.Id], position - Document.State.FindDevice(device.Id)!.Position);
-            device = Document.State.FindDevice(device.Id)!;
+            if (rotation != 0)
+            {
+                Document.Rotate([device.Id], rotation);
+                // Turning keeps the middle; the place is meant for the turned device.
+                Document.MoveDevices([device.Id], position - Document.State.FindDevice(device.Id)!.Position);
+                device = Document.State.FindDevice(device.Id)!;
+            }
+            if (into is { } i) Document.InsertInWire(i.WireId, new(device.Id, i.From), new(device.Id, i.To));
         });
         Select(device.Id);
         DeviceAdded?.Invoke(this, device);
@@ -232,6 +237,7 @@ public class UiWiringDiagram : Control
     /// <summary>Lets the next click on the drawing place this device. With Shift held down, more follow; Escape and the right button stop.</summary>
     public void StartPlacing(DeviceDefinition definition)
     {
+        if (IsReadOnly) return;
         (Placing, IsPlacingText) = (definition, false);
         _surface?.EndTextEdit();
         _surface?.ShowGhost(definition);
@@ -249,6 +255,7 @@ public class UiWiringDiagram : Control
     /// </summary>
     public void StartPlacingText()
     {
+        if (IsReadOnly) return;
         StopPlacing();
         _surface?.EndTextEdit();
         IsPlacingText = true;
@@ -261,6 +268,7 @@ public class UiWiringDiagram : Control
     public void EditText(string id)
     {
         if (Document.Texts.FirstOrDefault(t => t.Id == id) is not { } text) throw new ArgumentException($"There is no text '{id}'.", nameof(id));
+        if (IsReadOnly) return;
         StopPlacing();
         Select(id);
         _surface?.EditText(text);
@@ -345,7 +353,7 @@ public class UiWiringDiagram : Control
         diagram._surface?.EndTextEdit();
         diagram.Selection.Set(document, []);
         diagram.OnEdited(document, EventArgs.Empty);
-        diagram.Dispatcher.BeginInvoke(DispatcherPriority.Loaded, diagram.ZoomToFit);
+        diagram.FitSoon();
     }
 
     private void OnEdited(object? sender, EventArgs e)
@@ -354,6 +362,7 @@ public class UiWiringDiagram : Control
         RunRules();
         Select([.. Selection.Ids]);
         SheetEditor.Refresh();
+        if (Finder.IsOpen) Finder.Refresh();
     }
 
     /// <summary>Runs the checks again, for when a rule's own settings changed.</summary>
@@ -387,6 +396,7 @@ public class UiWiringDiagram : Control
         _surface = GetTemplateChild("PART_Surface") as WiringDiagramSurface;
         _devices = GetTemplateChild("PART_Devices") as ListBox;
         if (_surface is not null) _surface.Owner = this;
+        HookFindBar();
         if (_devices is null) return;
         _devices.MouseDoubleClick += OnDeviceDoubleClick;
         _devices.KeyDown += OnDeviceKey;
@@ -399,12 +409,12 @@ public class UiWiringDiagram : Control
 
     private void OnDeviceDoubleClick(object sender, MouseButtonEventArgs e)
     {
-        if (e.ChangedButton == MouseButton.Left && DefinitionAt(e.OriginalSource) is { } definition) AddDevice(definition);
+        if (!IsReadOnly && e.ChangedButton == MouseButton.Left && DefinitionAt(e.OriginalSource) is { } definition) AddDevice(definition);
     }
 
     private void OnDeviceKey(object sender, KeyEventArgs e)
     {
-        if (e.Key != Key.Enter || _devices?.SelectedItem is not DeviceDefinition definition) return;
+        if (IsReadOnly || e.Key != Key.Enter || _devices?.SelectedItem is not DeviceDefinition definition) return;
         AddDevice(definition);
         e.Handled = true;
     }

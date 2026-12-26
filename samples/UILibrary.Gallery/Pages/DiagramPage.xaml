@@ -7,7 +7,8 @@
       <StackPanel Orientation="Horizontal">
         <Button Content="Open" Click="OnOpen" />
         <Button Content="Save" Margin="8,0,0,0" ui:UiIcon.Glyph="{x:Static ui:Glyphs.Save}" Click="OnSave" />
-        <Button Content="IEC / North American" Margin="8,0,0,0" Click="OnSymbols" ToolTip="Switch symbols that have both drawings" />
+        <Button Content="IEC / NA" Margin="8,0,0,0" Click="OnSymbols" ToolTip="Switch symbols that have both drawings" />
+        <CheckBox Content="Lock" ToolTip="Look, but do not change" Margin="14,0,0,0" VerticalAlignment="Center" IsChecked="{Binding IsReadOnly, ElementName=Diagram}" />
       </StackPanel>
     </ui:UiWiringDiagram.ToolbarContent>
   </ui:UiWiringDiagram>

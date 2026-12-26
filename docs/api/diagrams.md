@@ -19,9 +19,15 @@ Made from the code by `tools/ApiDocs`; do not edit. [All documentation](../READM
 | [`DevicePickerItem`](#devicepickeritem) | A device in a `UiDevicePicker`. |
 | [`DevicePickerMemory`](#devicepickermemory) | What a `UiDevicePicker` remembers, by device id and group name. |
 | [`DeviceSearch`](#devicesearch) | Finds devices by words from their name, category, manufacturer and part number, by `DeviceDefinition.SearchWords`, and by other names people use for them. |
+| [`DiagramAlignment`](#diagramalignment) | The line that `WiringDocument.Align` puts things on. |
 | [`DiagramDevice`](#diagramdevice) | A device placed on the diagram. |
+| [`DiagramFinder`](#diagramfinder) | Finds and replaces tags, wire numbers and texts on the drawing of a `UiWiringDiagram`. |
+| [`DiagramHints`](#diagramhints) | Shown in the empty fields of the inspector: what to type, or that the selected things differ. |
 | [`DiagramIssue`](#diagramissue) | A finding on a diagram. |
+| [`DiagramItemEventArgs`](#diagramitemeventargs) | What the user opened with a double-click or Enter. |
 | [`DiagramJson`](#diagramjson) | Saves diagrams as JSON. |
+| [`DiagramMatch`](#diagrammatch) | Something that `WiringDocument.Find` found. |
+| [`DiagramMatchKind`](#diagrammatchkind) |  |
 | [`DiagramPrinter`](#diagramprinter) | Draws a diagram for paper: dark lines on white, at the true size of its sheet. |
 | [`DiagramSelection`](#diagramselection) | What the inspector shows and edits. |
 | [`DiagramSheet`](#diagramsheet) | The page a diagram is drawn on. |
@@ -374,6 +380,22 @@ Finds devices by words from their name, category, manufacturer and part number, 
 | `int? Score(DeviceDefinition device, string? search)` (static) | How well a device matches, 0 being best. Null when a word is nowhere to be found. |
 
 
+## DiagramAlignment
+
+`enum DiagramAlignment`
+
+The line that `WiringDocument.Align` puts things on.
+
+| Value | About |
+|---|---|
+| `Left` |  |
+| `Center` |  |
+| `Right` |  |
+| `Top` |  |
+| `Middle` |  |
+| `Bottom` |  |
+
+
 ## DiagramDevice
 
 `sealed record DiagramDevice`
@@ -400,6 +422,60 @@ A device placed on the diagram.
 | `TerminalSide SideOf(TerminalDefinition terminal)` | The side a terminal is on as it is seen. |
 
 
+## DiagramFinder
+
+`sealed class DiagramFinder`
+
+Finds and replaces tags, wire numbers and texts on the drawing of a `UiWiringDiagram`. The bar above the drawing shows it.
+
+| Property | Type | About |
+|---|---|---|
+| `Current` | `DiagramMatch?` | The match that is selected on the drawing. |
+| `IsOpen` | `bool` | Whether the bar shows. |
+| `MatchCase` | `bool` |  |
+| `Matches` | `IReadOnlyList<DiagramMatch>` |  |
+| `Message` | `string` | What the last search or replacement did, such as "2 of 5". |
+| `Replacement` | `string` |  |
+| `Text` | `string` | What to look for. Setting it shows the first match. |
+
+| Method | About |
+|---|---|
+| `void FindNext()` |  |
+| `void FindPrevious()` |  |
+| `void Replace()` | Replaces the match that is selected, and goes to the next one. A tag changes on every symbol that has it, such as the coil and contacts of a relay, and a number on every wire that has it. |
+| `void ReplaceAll()` |  |
+
+| Event | About |
+|---|---|
+| `PropertyChanged` |  |
+
+
+## DiagramHints
+
+`sealed record DiagramHints`
+
+Shown in the empty fields of the inspector: what to type, or that the selected things differ.
+
+| Constructor | About |
+|---|---|
+| `DiagramHints(string? Tag, string? Rotation, string? Number, string? Circuit, string? Voltage, string? Size, string? Color, string? Length, string? Service, string? PipeSize, string? FontSize, string? Width)` | Shown in the empty fields of the inspector: what to type, or that the selected things differ. |
+
+| Property | Type | About |
+|---|---|---|
+| `Circuit` | `string?` |  |
+| `Color` | `string?` |  |
+| `FontSize` | `string?` |  |
+| `Length` | `string?` |  |
+| `Number` | `string?` |  |
+| `PipeSize` | `string?` |  |
+| `Rotation` | `string?` |  |
+| `Service` | `string?` |  |
+| `Size` | `string?` |  |
+| `Tag` | `string?` |  |
+| `Voltage` | `string?` |  |
+| `Width` | `string?` |  |
+
+
 ## DiagramIssue
 
 `sealed record DiagramIssue`
@@ -418,6 +494,24 @@ A finding on a diagram.
 | `Severity` | `IssueSeverity` |  |
 
 
+## DiagramItemEventArgs
+
+`sealed class DiagramItemEventArgs : EventArgs`
+
+What the user opened with a double-click or Enter. One of the three is set.
+
+| Constructor | About |
+|---|---|
+| `DiagramItemEventArgs(string id, DiagramState state)` | What the user opened with a double-click or Enter. One of the three is set. |
+
+| Property | Type | About |
+|---|---|---|
+| `Device` | `DiagramDevice?` |  |
+| `Id` | `string` |  |
+| `Text` | `DiagramText?` |  |
+| `Wire` | `DiagramWire?` | A wire or a pipe. |
+
+
 ## DiagramJson
 
 `static class DiagramJson`
@@ -430,6 +524,34 @@ Saves diagrams as JSON. Devices are stored by the id of their definition, so loa
 | `string Save(WiringDocument document)` (static) |  |
 
 
+## DiagramMatch
+
+`sealed record DiagramMatch`
+
+Something that `WiringDocument.Find` found.
+
+| Constructor | About |
+|---|---|
+| `DiagramMatch(string Id, DiagramMatchKind Kind, string Value)` | Something that `WiringDocument.Find` found. |
+
+| Property | Type | About |
+|---|---|---|
+| `Id` | `string` | Id of the device, wire or text. |
+| `Kind` | `DiagramMatchKind` |  |
+| `Value` | `string` | The whole tag, number or text. |
+
+
+## DiagramMatchKind
+
+`enum DiagramMatchKind`
+
+| Value | About |
+|---|---|
+| `Tag` |  |
+| `WireNumber` |  |
+| `Text` |  |
+
+
 ## DiagramPrinter
 
 `static class DiagramPrinter`
@@ -439,13 +561,15 @@ Draws a diagram for paper: dark lines on white, at the true size of its sheet.
 | Method | About |
 |---|---|
 | `FrameworkElement CreatePage(WiringDocument document, SheetZones? zones = null, Func<DiagramDevice, string?>? deviceNote = null)` (static) | A page to add to a document that is printed. A diagram without a sheet gets a page around everything on it. Call it on a user interface thread; the page does not follow later edits. |
+| `void WriteDxf(WiringDocument document, Stream target, SheetZones? zones = null, Func<DiagramDevice, string?>? deviceNote = null)` (static) | Writes the drawing for a CAD program, as DXF of version R12. One unit is 1 mm. Wires, devices, wire numbers and so on are on layers of their own. Fills, line widths and a logo are left out, a striped wire has its first color, and all colors are the nearest numbered ones. Call it on a user interface thread. |
+| `void WriteSvg(WiringDocument document, Stream target, SheetZones? zones = null, Func<DiagramDevice, string?>? deviceNote = null)` (static) | Writes the drawing as an SVG picture at its true size, which stays sharp at any scale and can be edited. Texts stay texts, and wires, devices and so on are groups of their own. Call it on a user interface thread. |
 
 
 ## DiagramSelection
 
 `sealed class DiagramSelection`
 
-What the inspector shows and edits. Each change made through it is one undo step.
+What the inspector shows and edits. With several things of one kind selected, a property has the value that they share, and setting it changes all of them. Each change made through it is one undo step.
 
 | Property | Type | About |
 |---|---|---|
@@ -454,20 +578,26 @@ What the inspector shows and edits. Each change made through it is one undo step
 | `ColorText` | `string?` | The resulting color, and the profile when that decides it. |
 | `Count` | `int` |  |
 | `Device` | `DiagramDevice?` | The selected device, when it is the only thing selected. |
+| `Devices` | `IReadOnlyList<DiagramDevice>` | All selected devices. |
 | `EndsText` | `string?` |  |
 | `HasDevice` | `bool` |  |
-| `HasPath` | `bool` | Whether part of the selected wire was moved by hand. |
+| `HasDevices` | `bool` |  |
+| `HasPath` | `bool` | Whether part of a selected wire was moved by hand. |
 | `HasPipe` | `bool` |  |
+| `HasPipes` | `bool` | Whether pipes are selected, and no wire. |
 | `HasText` | `bool` |  |
 | `HasTextFrame` | `bool` |  |
+| `HasTexts` | `bool` |  |
 | `HasWire` | `bool` |  |
+| `HasWires` | `bool` | Whether wires are selected, and no pipe. |
+| `Hints` | `DiagramHints` |  |
 | `Ids` | `IReadOnlySet<string>` | Ids of the selected devices, wires and texts. |
 | `IsEmpty` | `bool` |  |
 | `IsTextBold` | `bool` |  |
 | `Notes` | `string?` |  |
 | `PartText` | `string?` |  |
 | `PipeSize` | `string` | Free text such as "1 1/8 in". Empty means not known. |
-| `Rotation` | `int?` | Of the selected device, in degrees clockwise. |
+| `Rotation` | `int?` | In degrees clockwise. |
 | `Rotations` (static) | `IReadOnlyList<int>` | The choices for `DiagramSelection.Rotation`. |
 | `Service` | `PipeService?` |  |
 | `Size` | `string` | Text such as "1.5 mm²" or "14 AWG". Empty means not known. |
@@ -477,11 +607,13 @@ What the inspector shows and edits. Each change made through it is one undo step
 | `TextContent` | `string` |  |
 | `TextFontSize` | `decimal?` |  |
 | `TextWidth` | `decimal?` | Null when the text is as wide as its longest line. |
+| `Texts` | `IReadOnlyList<DiagramText>` | All selected texts. |
 | `Title` | `string` |  |
 | `Voltage` | `decimal?` |  |
 | `Wire` | `DiagramWire?` | The selected wire, when it is the only thing selected. |
 | `WireLength` | `decimal?` |  |
 | `WireNumber` | `string` |  |
+| `Wires` | `IReadOnlyList<DiagramWire>` | All selected wires and pipes. |
 
 | Event | About |
 |---|---|
@@ -1486,7 +1618,7 @@ Table with the parts of a drawing (BOM). It follows the drawing, and has print a
 
 Wiring-diagram editor: a device list, a drawing surface and an inspector. The diagram itself is the `UiWiringDiagram.Document`, which can be built, checked and saved without the control.
 
-Drag from a terminal to another to wire them. The wheel scrolls, Ctrl+wheel zooms and the middle button pans. Double-click a text to edit it. Delete, Ctrl+Z, Ctrl+Y, Ctrl+A and the arrow keys work while the drawing has focus.
+Drag from a terminal to another to wire them. The wheel scrolls, Ctrl+wheel zooms and the middle button pans. Double-click a text to edit it. Delete, Ctrl+Z, Ctrl+Y, Ctrl+A, Ctrl+X, Ctrl+C, Ctrl+V, Ctrl+D, Ctrl+H and the arrow keys work while the drawing has focus.
 
 | Property | Type | About |
 |---|---|---|
@@ -1495,7 +1627,9 @@ Drag from a terminal to another to wire them. The wheel scrolls, Ctrl+wheel zoom
 | `DeviceNote` | `Func<DiagramDevice, string?>?` | A short text shown under a symbol's tag, such as where the device continues. Not part of the document. Call `UiWiringDiagram.RefreshNotes` when its result changes without an edit here. |
 | `DeviceSearch` | `string` |  |
 | `Document` | `WiringDocument` |  |
+| `Finder` | `DiagramFinder` | Finds and replaces tags, wire numbers and texts. Ctrl+H opens its bar. |
 | `IsPlacingText` | `bool` | True while the next click on the drawing opens a new text. |
+| `IsReadOnly` | `bool` | The user can look, select, copy and print, but not change the drawing. The app still can. |
 | `Issues` | `IReadOnlyList<DiagramIssue>` | What `UiWiringDiagram.Rules` found, kept up to date. |
 | `Library` | `DeviceLibrary?` | The devices offered in the list. |
 | `PanMode` | `bool` | The left button moves the view, instead of selecting and wiring. Escape ends it. |
@@ -1520,9 +1654,15 @@ Drag from a terminal to another to wire them. The wheel scrolls, Ctrl+wheel zoom
 | Method | About |
 |---|---|
 | `DiagramDevice AddDevice(DeviceDefinition definition)` | Adds a device in the middle of the view, beside any device already there, and selects it. |
+| `void CloseFinder()` |  |
+| `bool CopySelection()` | Puts the selected devices and texts on the clipboard, with the wires between the devices. False when there are none, or another program holds the clipboard. |
 | `void DeleteSelection()` |  |
+| `void DuplicateSelection()` | Copies the selected devices and texts, with the wires between the devices, to a place beside them, and selects the copy. The clipboard stays as it is. |
 | `void EditText(string id)` | Opens a text of the drawing for typing. |
 | `void EndTextEdit()` | Takes over a text that the user is still typing. That happens by itself when the user clicks elsewhere; call this before saving or printing with a shortcut key, which leaves the focus in the text. |
+| `void GoTo(params IEnumerable<string> ids)` | Selects devices, wires and texts, and moves the view there when they are out of it or too small to read. |
+| `void OpenFinder()` | Opens the bar to find and replace tags, wire numbers and texts. |
+| `bool Paste(Point? at = null)` | Adds what was copied, also from another drawing or program that uses this control, and selects it. It goes where it was copied from, or a little beside that when something is there. Out of view, it goes to the middle of the view. |
 | `void RefreshNotes()` |  |
 | `void RotateSelection(int degrees = 90)` | Turns each selected device around its own middle, clockwise for a positive multiple of 90 degrees. |
 | `void RunRules()` | Runs the checks again, for when a rule's own settings changed. |
@@ -1537,6 +1677,7 @@ Drag from a terminal to another to wire them. The wheel scrolls, Ctrl+wheel zoom
 | Event | About |
 |---|---|
 | `DeviceAdded` | A device was added by the user or with `UiWiringDiagram.AddDevice`, but not one added to the document in code. |
+| `ItemActivated` | The user double-clicked a device or wire, or pressed Enter with one selected, such as to open its data sheet. A text opens for typing instead, unless the drawing is read-only. |
 | `PlacingChanged` |  |
 
 | Constant or field | About |
@@ -1553,6 +1694,15 @@ Drag from a terminal to another to wire them. The wheel scrolls, Ctrl+wheel zoom
 | `AddLegendDetailCommand` |  |
 | `RemoveLegendDetailCommand` |  |
 | `MoveLegendDetailUpCommand` |  |
+| `DuplicateCommand` |  |
+| `AlignCommand` | Puts the selected devices and texts on one line. The parameter is a `DiagramAlignment`. |
+| `DistributeCommand` | Makes the gaps between the selected devices and texts equal. The parameter is an `Orientation`. |
+| `GoToIssueCommand` | Shows what a check is about. The parameter is a `DiagramIssue`. |
+| `FindNextCommand` |  |
+| `FindPreviousCommand` |  |
+| `ReplaceMatchCommand` |  |
+| `ReplaceAllCommand` |  |
+| `CloseFinderCommand` |  |
 | `MinZoom` | Value: `0.02`. |
 | `MaxZoom` | Value: `4`. |
 
@@ -1824,13 +1974,22 @@ The devices, wires and texts of a diagram, with undo. Every edit goes through a 
 |---|---|
 | `DiagramDevice AddDevice(DeviceDefinition definition, Point position, string? tag = null)` | Places a device. Without a tag it gets the next free one, such as -K2. |
 | `DiagramText AddText(string text, Point position, double? width = null)` | Puts a block of text on the drawing, such as a comment. `WiringDocument.UpdateText` changes its size, frame and so on. |
+| `void Align(IEnumerable<string> ids, DiagramAlignment alignment)` | Puts devices and texts on one line. Left, right, top and bottom are the outermost of them. With fewer than two there is nothing to do. |
 | `void AsOneStep(Action edits)` | Makes all edits of an action one undo step. |
 | `void ClearHistory()` | Forgets earlier states, so that a diagram built in code opens with nothing to undo. |
 | `DiagramWire Connect(TerminalRef from, TerminalRef to)` | Joins two terminals. The wire takes the number, circuit type and voltage of a wire already on either terminal, or else of one elsewhere on the same potential, such as the far side of a feed-through terminal. Without one it gets the next free number. |
+| `string? Copy(IEnumerable<string> ids)` | The devices and texts with these ids and the wires between those devices, as text for `WiringDocument.Paste` in this or another document. Null when there is no device or text among them. |
 | `void Delete(IEnumerable<string> ids)` | Removes devices, wires and texts. Wires on a removed device go with it. |
+| `void Distribute(IEnumerable<string> ids, Orientation direction)` | Makes the gaps between devices and texts equal. The first and the last stay. With fewer than three there is nothing to do. |
+| `IReadOnlyList<string> Duplicate(IEnumerable<string> ids, Vector offset)` | Copies devices and texts, with the wires between the devices, to another place on this drawing. See `WiringDocument.Paste`. |
+| `IReadOnlyList<DiagramMatch> Find(string text, bool matchCase = false)` | The tags, wire and line numbers, and texts that contain a text. |
+| `void InsertInWire(string wireId, TerminalRef from, TerminalRef to)` | Cuts a wire or pipe and joins the ends to two terminals, such as those of a fuse. Both halves keep the size, color and circuit. When the terminals are not joined inside the device, the wires beyond it are another potential and get the next free number. |
 | `void MoveDevices(IEnumerable<string> ids, Vector delta)` | Moves devices and texts. Wires follow. |
 | `void MoveWirePart(string wireId, int part, double offset)` | Moves one straight part of a wire sideways, to make a drawing easier to read. The part stays there; the rest of the wire follows, and the other wires make way. See `DiagramWire.Path`. |
+| `IReadOnlyList<string> Paste(string text, DeviceLibrary library, Vector offset = default)` | Adds what `WiringDocument.Copy` gave, in one undo step, and returns the new ids. A tag that is in use becomes the next free one, the same for all symbols that shared it. A wire number that is in use gets a new one too. Off-page references keep their name, so that they still join. |
+| `void Reconnect(string wireId, TerminalRef from, TerminalRef to)` | Gives a wire or pipe other ends. It keeps its number, size, color and the rest, and finds a new way. |
 | `void Redo()` |  |
+| `int Replace(string text, string replacement, bool matchCase = false, IEnumerable<string>? ids = null)` | Replaces a text in tags, wire and line numbers, and texts, in one undo step. A text block that would end up empty or too long stays as it is. |
 | `void ReplaceColorProfile(WireColorProfile colors)` | Sets the `WiringDocument.ColorProfile` for an app that keeps it itself, such as the wire colors of a project. It is no step to undo, and changes the earlier and later states too, so that undo and redo never bring old colors back. |
 | `void ReplaceDevice(string deviceId, DeviceDefinition definition, IReadOnlyDictionary<string, string>? terminals = null)` | Makes a device another kind, such as another model of the same controller. It keeps its id, tag, place and the wires on terminals that both have, by terminal id. Wires on other terminals are removed. |
 | `void ReplaceLegendDetails(IEnumerable<LegendDetail> details)` | Writes other details in the `WiringDocument.Legend`, for an app that keeps them itself, such as the title block of a project. It is no step to undo, and changes the earlier and later states too, so that undo and redo never bring old details back. A state without a legend stays without one. |
@@ -1848,6 +2007,7 @@ The devices, wires and texts of a diagram, with undo. Every edit goes through a 
 | `void UpdateWire(string id, Func<DiagramWire, DiagramWire> change)` | Changes anything about a wire but its ends: `UpdateWire(id, w => w with { Circuit = CircuitType.Power })`. |
 | `void UpdateWires(Func<DiagramWire, DiagramWire> change)` | Changes any number of wires, but not their ends, in one undo step. Return a wire as it is to leave it alone. |
 | `string? WhyNotConnect(TerminalRef from, TerminalRef to)` | Null when a wire can join these terminals, otherwise the reason it cannot. |
+| `string? WhyNotReconnect(string wireId, TerminalRef from, TerminalRef to)` | Null when `WiringDocument.Reconnect` can give the wire these ends, otherwise the reason it cannot. |
 
 | Event | About |
 |---|---|

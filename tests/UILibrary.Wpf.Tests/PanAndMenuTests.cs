@@ -181,7 +181,7 @@ public class PanAndMenuTests
         var (diagram, surface, first, _) = Show(window);
         diagram.Select(first);
         var menu = surface.MenuAt(surface.ToView(new Point(-500, -500)));
-        Assert.Equal(["Add text here", "Zoom in", "Zoom out", "Show the whole diagram"], menu.Items.OfType<MenuItem>().Select(i => (string)i.Header));
+        Assert.Equal(["Add text here", "Find and replace", "Zoom in", "Zoom out", "Show the whole diagram"], menu.Items.OfType<MenuItem>().Select(i => (string)i.Header));
         Assert.Equal(0, diagram.Selection.Count);
         diagram.Zoom = UiWiringDiagram.MaxZoom;
         Assert.False(surface.MenuAt(new Point(1, 1)).Items.OfType<MenuItem>().Single(i => (string)i.Header == "Zoom in").IsEnabled);

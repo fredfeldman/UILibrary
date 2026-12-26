@@ -9,7 +9,7 @@ Made from the code by `tools/ApiDocs`; do not edit. [All documentation](../READM
 | [`ReportPages`](#reportpages) | Pages of any size for one print job, such as drawings on A3 and lists on A4. |
 | [`ReportTable`](#reporttable) | A table without a control, for lists that are not on screen. |
 | [`UiExport`](#uiexport) | Writes tables to Excel, Word and CSV files, and diagrams, plans, charts, gauges and barcodes to pictures. |
-| [`UiExportButton`](#uiexportbutton) | Saves its `UiExportButton.Target` to a file the user chooses: a table as Excel, Word or CSV, a diagram, chart, gauge or barcode as a picture. |
+| [`UiExportButton`](#uiexportbutton) | Saves its `UiExportButton.Target` to a file the user chooses: a table as Excel, Word or CSV, a wiring diagram as a picture or for a CAD program, and a chart, gauge or barcode as a picture. |
 | [`UiPageViewer`](#uipageviewer) | A DocumentViewer with the theme's look. |
 | [`UiPrintButton`](#uiprintbutton) | Prints its `UiPrintButton.Target`: a table with the rows shown, a diagram at true size, a plan or a program on as many pages as it needs, or a chart or gauge. |
 | [`UiPrintPreview`](#uiprintpreview) | Window that shows pages before they are printed, with a print button, zoom and page buttons. |
@@ -72,7 +72,7 @@ Writes tables to Excel, Word and CSV files, and diagrams, plans, charts, gauges 
 
 | Method | About |
 |---|---|
-| `void Save(FrameworkElement source, string path)` (static) | Writes a file of the kind its extension names: .xlsx, .docx or .csv for a table, .png for anything else. |
+| `void Save(FrameworkElement source, string path)` (static) | Writes a file of the kind its extension names: .xlsx, .docx or .csv for a table, .png, .svg or .dxf for a wiring or piping diagram, and .png for anything else. |
 | `void SaveExcel(IReadOnlyList<ReportTable> tables, string path)` (static) | Writes a workbook with a sheet for each table to an .xlsx file. A problem leaves a file that is already there as it is. |
 | `void SaveWord(IReadOnlyList<ReportTable> tables, string path, string? title = null)` (static) | Writes all tables to a .docx file. A problem leaves a file that is already there as it is. |
 | `void WriteCsv(UiTable table, Stream target)` (static) | The rows and columns shown, in UTF-8 with the separators of the user's region, as Excel expects them. Numbers have no currency or thousands signs. A program that opens the file decides what text means: Excel reads "-K1" as a formula. |
@@ -87,7 +87,7 @@ Writes tables to Excel, Word and CSV files, and diagrams, plans, charts, gauges 
 
 `class UiExportButton : Button`
 
-Saves its `UiExportButton.Target` to a file the user chooses: a table as Excel, Word or CSV, a diagram, chart, gauge or barcode as a picture.
+Saves its `UiExportButton.Target` to a file the user chooses: a table as Excel, Word or CSV, a wiring diagram as a picture or for a CAD program, and a chart, gauge or barcode as a picture.
 
 | Property | Type | About |
 |---|---|---|

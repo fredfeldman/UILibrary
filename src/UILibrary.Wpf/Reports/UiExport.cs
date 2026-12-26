@@ -11,7 +11,7 @@ namespace UILibrary.Wpf.Reports;
 /// <summary>Writes tables to Excel, Word and CSV files, and diagrams, plans, charts, gauges and barcodes to pictures.</summary>
 public static class UiExport
 {
-    /// <summary>Writes a file of the kind its extension names: .xlsx, .docx or .csv for a table, .png for anything else.</summary>
+    /// <summary>Writes a file of the kind its extension names: .xlsx, .docx or .csv for a table, .png, .svg or .dxf for a wiring or piping diagram, and .png for anything else.</summary>
     public static void Save(FrameworkElement source, string path)
     {
         ArgumentNullException.ThrowIfNull(source);
@@ -22,8 +22,10 @@ public static class UiExport
             case (".xlsx", UiTable table): WriteExcel(table, content); break;
             case (".docx", UiTable table): WriteWord(table, content); break;
             case (".csv", UiTable table): WriteCsv(table, content); break;
+            case (".svg", UiWiringDiagram diagram): DiagramPrinter.WriteSvg(diagram.Document, content, diagram.Zones, diagram.DeviceNote); break;
+            case (".dxf", UiWiringDiagram diagram): DiagramPrinter.WriteDxf(diagram.Document, content, diagram.Zones, diagram.DeviceNote); break;
             case (".png", not UiTable): WritePng(source, content); break;
-            default: throw new ArgumentException($"A {source.GetType().Name} cannot be saved as \"{Path.GetFileName(path)}\". Use .xlsx, .docx or .csv for a table, and .png for a drawing or chart.", nameof(path));
+            default: throw new ArgumentException($"A {source.GetType().Name} cannot be saved as \"{Path.GetFileName(path)}\". Use .xlsx, .docx or .csv for a table, .png, .svg or .dxf for a wiring diagram, and .png for a chart or other drawing.", nameof(path));
         }
         File.WriteAllBytes(path, content.ToArray());
     }

@@ -9,8 +9,9 @@ namespace UILibrary.Wpf.Diagrams;
 /// <summary>Draws the diagram of a <see cref="UiWiringDiagram"/> and turns mouse and keyboard input into edits.</summary>
 public partial class WiringDiagramSurface : FrameworkElement
 {
-    private enum DragKind { None, Pan, Move, Band, Wire, Part, Width, Text }
+    private enum DragKind { None, Pan, Move, Band, Wire, End, Part, Width, Text }
     private (string Wire, int Part) _part;
+    private (string Wire, bool IsFrom) _end; // the end of a wire that is being moved
 
     private const double TerminalReach = 9, WireReach = 5;
 
@@ -150,6 +151,7 @@ public partial class WiringDiagramSurface : FrameworkElement
         if (IsPrint) return;
         if (_fitWhenSized || _isFitted) ZoomToFit();
         else ScaleToSize();
+        if (IsSized) _owner?.OnSurfaceSized();
     }
 
     // Zoomed or panned by the user: what is in the middle stays there, and as much of the drawing stays in view.
@@ -214,8 +216,8 @@ public partial class WiringDiagramSurface : FrameworkElement
         e.Handled = true;
         var at = ToDiagram(e.GetPosition(this));
         if (e is { ChangedButton: MouseButton.Left, ClickCount: 2 } && !IsPanReady && _owner is { Placing: null, IsPlacingText: false }
-            && TerminalAt(at) is null && TextAt(at) is { } text) EditText(text);
-        else Press(e.ChangedButton, e.GetPosition(this));
+            && Activate(at)) return;
+        Press(e.ChangedButton, e.GetPosition(this));
     }
 
     private bool IsPanReady => _owner is { PanMode: true } || (IsKeyboardFocused && Keyboard.IsKeyDown(Key.Space));
@@ -234,6 +236,11 @@ public partial class WiringDiagramSurface : FrameworkElement
             return;
         }
         if (button != MouseButton.Left) return;
+        if (IsReadOnly)
+        {
+            SelectOrBand(ToDiagram(_dragFrom));
+            return;
+        }
         if (_owner!.Placing is not null)
         {
             PlaceGhost(position, again: Keyboard.Modifiers is ModifierKeys.Shift or ModifierKeys.Control);
@@ -246,20 +253,32 @@ public partial class WiringDiagramSurface : FrameworkElement
         }
 
         var point = ToDiagram(_dragFrom);
-        var toggle = Keyboard.Modifiers.HasFlag(ModifierKeys.Control);
         if (IsOnWidthHandle(point)) Begin(DragKind.Width);
+        else if (EndHandleAt(point) is { } end)
+        {
+            _end = (end.Wire.Id, end.IsFrom);
+            _wireFrom = end.IsFrom ? end.Wire.To : end.Wire.From;
+            Begin(DragKind.End);
+        }
         else if (TerminalAt(point) is { } terminal)
         {
             _wireFrom = terminal;
             Begin(DragKind.Wire);
         }
-        else if (ItemAt(point) is { } id)
+        else SelectOrBand(point);
+    }
+
+    private void SelectOrBand(Point point)
+    {
+        var toggle = Keyboard.Modifiers.HasFlag(ModifierKeys.Control);
+        if (ItemAt(point) is { } id)
         {
             var selected = _owner!.Selection.Ids.Contains(id);
             if (toggle) _owner!.Select(selected ? _owner.Selection.Ids.Where(i => i != id) : _owner.Selection.Ids.Append(id));
             else
             {
                 if (!selected) _owner!.Select(id);
+                if (IsReadOnly) return;
                 if (State.FindDevice(id) is not null || State.Texts.Exists(t => t.Id == id)) Begin(DragKind.Move);
                 else if (State.Wires.Find(w => w.Id == id) is { } wire)
                 {
@@ -337,12 +356,12 @@ public partial class WiringDiagramSurface : FrameworkElement
         }
         var isPanReady = _drag == DragKind.None && IsPanReady;
         var hover = isPanReady ? null : TerminalAt(ToDiagram(position));
-        if (_drag == DragKind.Wire) InvalidateVisual();
+        if (_drag is DragKind.Wire or DragKind.End) InvalidateVisual();
         if (_drag == DragKind.None)
         {
             var point = ToDiagram(position);
             var wire = !isPanReady && hover is null && DeviceAt(point) is null && TextAt(point) is null ? WireAt(point) : null;
-            Cursor = isPanReady ? Cursors.Hand : IsOnWidthHandle(point) ? Cursors.SizeWE : hover is not null ? Cursors.Cross : wire is null ? null : IsHorizontal(_routes[wire.Id], PartAt(wire, point)) ? Cursors.SizeNS : Cursors.SizeWE;
+            Cursor = isPanReady ? Cursors.Hand : IsReadOnly ? null : EndHandleAt(point) is not null ? Cursors.SizeAll : IsOnWidthHandle(point) ? Cursors.SizeWE : hover is not null ? Cursors.Cross : wire is null ? null : IsHorizontal(_routes[wire.Id], PartAt(wire, point)) ? Cursors.SizeNS : Cursors.SizeWE;
         }
         if (hover == _hover) return;
         _hover = hover;
@@ -374,6 +393,7 @@ public partial class WiringDiagramSurface : FrameworkElement
     private string Describe(TerminalRef end)
     {
         if (_drag == DragKind.Wire && _wireFrom is { } from && end != from && _owner!.Document.WhyNotConnect(from, end) is { } reason) return reason;
+        if (_drag == DragKind.End && WhyNotMoveEnd(end) is { } other) return other;
         var terminal = State.FindTerminal(end)!;
         var parts = new[] { State.NameOf(end), terminal.Label == terminal.Id ? "" : terminal.Label, terminal.Description };
         return string.Join("  ·  ", parts.Where(p => !string.IsNullOrEmpty(p)));
@@ -425,6 +445,7 @@ public partial class WiringDiagramSurface : FrameworkElement
         }
         else if (kind == DragKind.Move) _owner!.Document.MoveDevices(_owner.Selection.Ids, delta);
         else if (kind == DragKind.Part) _owner!.Document.MoveWirePart(_part.Wire, _part.Part, Sideways(_part.Wire, _part.Part, delta));
+        else if (kind == DragKind.End && target is { } end) MoveEnd(end);
         else if (kind == DragKind.Wire && from is { } a && target is { } b && a != b) TryConnect(a, b);
         return null;
     }
@@ -433,6 +454,11 @@ public partial class WiringDiagramSurface : FrameworkElement
     {
         if (_owner!.Document.WhyNotConnect(from, to) is { } reason) _owner.SetStatus(reason);
         else _owner.Select(_owner.Document.Connect(from, to).Id);
+    }
+
+    internal void StopDrag()
+    {
+        if (_drag != DragKind.None) CancelDrag();
     }
 
     /// <summary>Ends a drag without applying it.</summary>
@@ -467,7 +493,7 @@ public partial class WiringDiagramSurface : FrameworkElement
     {
         base.OnMouseWheel(e);
         e.Handled = true;
-        if (_drag is DragKind.Pan or DragKind.Move or DragKind.Band or DragKind.Part or DragKind.Width or DragKind.Text) return;
+        if (_drag is DragKind.Pan or DragKind.Move or DragKind.Band or DragKind.Part or DragKind.End or DragKind.Width or DragKind.Text) return;
         if (Keyboard.Modifiers.HasFlag(ModifierKeys.Control)) ZoomAt(e.GetPosition(this), Math.Pow(1.1, e.Delta / 120.0));
         else
         {
@@ -480,7 +506,7 @@ public partial class WiringDiagramSurface : FrameworkElement
     protected override void OnDragOver(DragEventArgs e)
     {
         base.OnDragOver(e);
-        var definition = _owner is null ? null : e.Data.GetData(typeof(DeviceDefinition)) as DeviceDefinition;
+        var definition = _owner is null || IsReadOnly ? null : e.Data.GetData(typeof(DeviceDefinition)) as DeviceDefinition;
         e.Effects = definition is null ? DragDropEffects.None : DragDropEffects.Copy;
         if (definition is not null) ShowGhost(definition, e.GetPosition(this));
         e.Handled = true;
@@ -495,7 +521,7 @@ public partial class WiringDiagramSurface : FrameworkElement
     protected override void OnDrop(DragEventArgs e)
     {
         base.OnDrop(e);
-        if (_owner is null || e.Data.GetData(typeof(DeviceDefinition)) is not DeviceDefinition definition) return;
+        if (_owner is null || IsReadOnly || e.Data.GetData(typeof(DeviceDefinition)) is not DeviceDefinition definition) return;
         ShowGhost(definition);
         PlaceGhost(e.GetPosition(this), again: false);
         Focus();
@@ -517,8 +543,9 @@ public partial class WiringDiagramSurface : FrameworkElement
         if (PlacingKey(e.Key)) { }
         else if (e.Key == Key.Escape && _drag != DragKind.None) CancelDrag();
         else if (e.Key == Key.Escape && _owner.IsPlacingText) _owner.StopPlacing();
-        else if (e.Key == Key.T && Keyboard.Modifiers == ModifierKeys.None && _drag == DragKind.None) _owner.StartPlacingText();
-        else if (e.Key is Key.F2 or Key.Enter && _drag == DragKind.None && SelectedText is { } text) EditText(text);
+        else if (e.Key == Key.T && !IsReadOnly && Keyboard.Modifiers == ModifierKeys.None && _drag == DragKind.None) _owner.StartPlacingText();
+        else if (e.Key is Key.F2 or Key.Enter && !IsReadOnly && _drag == DragKind.None && SelectedText is { } text) EditText(text);
+        else if (e.Key == Key.Enter && _drag == DragKind.None && _owner.Selection is { Count: 1 } only && _owner.Activate(only.Ids.Single())) { }
         else if (e.Key == Key.Escape && _owner.PanMode)
         {
             _owner.SetCurrentValue(UiWiringDiagram.PanModeProperty, false);
@@ -529,9 +556,9 @@ public partial class WiringDiagramSurface : FrameworkElement
             if (_drag == DragKind.None) Cursor = Cursors.Hand;
         }
         else if (_drag == DragKind.None && (e.Key == Key.Apps || (e.Key == Key.System && e.SystemKey == Key.F10 && Keyboard.Modifiers == ModifierKeys.Shift))) OpenMenuFromKeyboard();
-        else if (e.Key == Key.R && Keyboard.Modifiers is ModifierKeys.None or ModifierKeys.Shift && _drag == DragKind.None && _owner.Selection.Count > 0)
+        else if (e.Key == Key.R && !IsReadOnly && Keyboard.Modifiers is ModifierKeys.None or ModifierKeys.Shift && _drag == DragKind.None && _owner.Selection.Count > 0)
             _owner.RotateSelection(Keyboard.Modifiers == ModifierKeys.Shift ? -90 : 90);
-        else if (nudge is { } delta && _drag == DragKind.None && _owner.Selection.Count > 0) _owner.Document.MoveDevices(_owner.Selection.Ids, delta);
+        else if (nudge is { } delta && !IsReadOnly && _drag == DragKind.None && _owner.Selection.Count > 0) _owner.Document.MoveDevices(_owner.Selection.Ids, delta);
         else return;
         e.Handled = true;
     }
@@ -611,7 +638,8 @@ public partial class WiringDiagramSurface : FrameworkElement
         // Not kept with the drawing: that would lock the logo to this thread, and another window may show the same logo.
         if (state is { Sheet: { } page, Watermark: { } watermark }) DrawWatermark(context, page, watermark);
 
-        if (_drag == DragKind.Wire && _wireFrom is { } from)
+        DrawEndHandles(context);
+        if (_drag is DragKind.Wire or DragKind.End && _wireFrom is { } from)
             DrawLine(context, WireRouter.Preview(state, from, ToDiagram(_dragTo)), new Pen(SelectionBrush, 2) { DashStyle = DashStyles.Dash });
         foreach (var end in new[] { _hover, _wireFrom })
             if (end is { } e && state.FindDevice(e.DeviceId) is { } device && device.Definition.FindTerminal(e.TerminalId) is { } terminal)
@@ -646,7 +674,30 @@ public partial class WiringDiagramSurface : FrameworkElement
     {
         if (state.Sheet is not null) DrawLegend(context, LegendLayout.Of(state));
         var selected = _owner!.Selection.Ids;
+        DrawWires(context, state, selected);
+        DrawDevices(context, state, selected);
+        DrawWireLabels(context, state);
+        DrawTexts(context, state, selected);
+    }
+
+    private void DrawWires(DrawingContext context, DiagramState state, IReadOnlySet<string> selected)
+    {
         foreach (var wire in state.Wires) DrawWire(context, wire, selected.Contains(wire.Id));
+    }
+
+    private void DrawTexts(DrawingContext context, DiagramState state, IReadOnlySet<string> selected)
+    {
+        foreach (var text in state.Texts) DrawText(context, text, selected.Contains(text.Id));
+    }
+
+    // Above every line, so that numbers stay readable at crossings.
+    private void DrawWireLabels(DrawingContext context, DiagramState state)
+    {
+        foreach (var wire in state.Wires) DrawWireLabel(context, wire);
+    }
+
+    private void DrawDevices(DrawingContext context, DiagramState state, IReadOnlySet<string> selected)
+    {
         // The first pipe on a component colors the pipe inside it, such as that of a tee.
         var pipes = new Dictionary<string, DiagramWire>();
         var used = new HashSet<TerminalRef>();
@@ -664,9 +715,38 @@ public partial class WiringDiagramSurface : FrameworkElement
             foreach (var port in device.Definition.Terminals.Where(t => t.Signal == SignalType.Pipe && !used.Contains(new(device.Id, t.Id))))
                 context.DrawEllipse(Background, new Pen(MutedBrush, 1), device.PositionOf(port), 2.5, 2.5);
         }
-        // Above every line, so that numbers stay readable at crossings.
-        foreach (var wire in state.Wires) DrawWireLabel(context, wire);
-        foreach (var text in state.Texts) DrawText(context, text, selected.Contains(text.Id));
+    }
+
+    /// <summary>The drawing in parts, for a file that keeps them apart.</summary>
+    internal IReadOnlyList<DrawnLayer> MakeLayers()
+    {
+        PrepareTexts();
+        var state = State;
+        var none = new HashSet<string>();
+        DrawnLayer Layer(string name, Action<DrawingContext> draw, bool isScaled = true)
+        {
+            var drawing = new DrawingGroup();
+            using (var context = drawing.Open())
+            {
+                if (isScaled) context.PushTransform(new MatrixTransform(Zoom, 0, 0, Zoom, _offset.X, _offset.Y));
+                draw(context);
+                if (isScaled) context.Pop();
+            }
+            return new(name, drawing);
+        }
+        List<DrawnLayer> layers = [];
+        if (state.Sheet is { } sheet)
+        {
+            layers.Add(Layer("Frame", context => DrawPage(context, sheet, default), isScaled: false));
+            if (_owner!.Zones is { } zones) layers.Add(Layer("Zones", context => DrawZones(context, sheet, zones)));
+            layers.Add(Layer("Legend", context => DrawLegend(context, LegendLayout.Of(state))));
+        }
+        layers.Add(Layer("Wires", context => DrawWires(context, state, none)));
+        layers.Add(Layer("Devices", context => DrawDevices(context, state, none)));
+        layers.Add(Layer("Numbers", context => DrawWireLabels(context, state)));
+        layers.Add(Layer("Texts", context => DrawTexts(context, state, none)));
+        if (state is { Sheet: { } page, Watermark: { } watermark }) layers.Add(Layer("Watermark", context => DrawWatermark(context, page, watermark)));
+        return layers;
     }
 
     // In view coordinates, so that the lines stay visible when zoomed out.
@@ -923,6 +1003,8 @@ public partial class WiringDiagramSurface : FrameworkElement
         else if (length < text.Width + 6) return;
         var middle = a + (b - a) / 2;
         if (vertical) context.PushTransform(new RotateTransform(-90, middle.X, middle.Y));
+        // A program for CAD drawings has no white boxes, so there the text stands beside the line.
+        if (HasLabelsBeside) middle -= new Vector(0, text.Height / 2 + 2);
         var box = new Rect(middle.X - text.Width / 2 - 2, middle.Y - text.Height / 2, text.Width + 4, text.Height);
         context.DrawRectangle(Background, null, box);
         context.DrawText(text, new Point(box.X + 2, box.Y));

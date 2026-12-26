@@ -9,7 +9,7 @@ using UILibrary.Wpf.Table;
 
 namespace UILibrary.Wpf.Reports;
 
-/// <summary>Saves its <see cref="Target"/> to a file the user chooses: a table as Excel, Word or CSV, a diagram, chart, gauge or barcode as a picture.</summary>
+/// <summary>Saves its <see cref="Target"/> to a file the user chooses: a table as Excel, Word or CSV, a wiring diagram as a picture or for a CAD program, and a chart, gauge or barcode as a picture.</summary>
 public class UiExportButton : Button
 {
     static UiExportButton() => DefaultStyleKeyProperty.OverrideMetadata(typeof(UiExportButton), new FrameworkPropertyMetadata(typeof(UiExportButton)));
@@ -28,7 +28,8 @@ public class UiExportButton : Button
         if (Target is null) return;
         Printer.FinishEdit(Target);
         var name = string.Join("_", (FileName ?? Printer.NameOf(Target) ?? "Export").Split(Path.GetInvalidFileNameChars())).Trim();
-        if (AskForFile(name == "" ? "Export" : name, Target is UiTable ? "Excel workbook (*.xlsx)|*.xlsx|Word document (*.docx)|*.docx|CSV text (*.csv)|*.csv" : "Picture (*.png)|*.png") is not { } path) return;
+        if (AskForFile(name == "" ? "Export" : name, Target is UiTable ? "Excel workbook (*.xlsx)|*.xlsx|Word document (*.docx)|*.docx|CSV text (*.csv)|*.csv"
+            : Target is UiWiringDiagram ? "Picture (*.png)|*.png|Scalable picture (*.svg)|*.svg|CAD drawing (*.dxf)|*.dxf" : "Picture (*.png)|*.png") is not { } path) return;
         var cursor = Mouse.OverrideCursor;
         Mouse.OverrideCursor = Cursors.Wait;
         string? problem = null;

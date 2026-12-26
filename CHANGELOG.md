@@ -4,6 +4,17 @@ This repository starts with version 0.4.0. Earlier versions are not in it.
 
 ## Unreleased
 
+Added to the wiring diagram:
+
+- Copy, cut, paste and duplicate, also between drawings, projects and programs. Copies get free tags and wire numbers.
+- The end of a selected wire can be dragged to another terminal, and a device that is placed on a wire goes into it.
+- The inspector edits everything that is selected at once.
+- Align and space evenly, in the right-click menu.
+- Find and replace in tags, wire numbers and texts, with Ctrl+H.
+- A click on a check shows its place. `UiWiringDiagram.GoTo` does it from code.
+- `IsReadOnly`, and the event `ItemActivated` for a double-click or Enter.
+- Export as SVG, and as DXF for CAD programs.
+
 Fixed, where something wrong was stored or shown without a word:
 
 - A new device on a drawing could get the id of a deleted one, and with it its part number, rated current, comments and place on the mounting plate. Ids are no longer used again, for sheets too.

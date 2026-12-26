@@ -105,8 +105,9 @@ public class UiLoopTuning : Control
             foreach (var rule in Enum.GetValues<TuningRule>())
                 if (LoopTuning.Propose(rule, model, WithDerivative, ClosedLoopTime) is { } settings) proposals.Add(new(LoopTuning.NameOf(rule), settings, new(model, settings), rule));
             string Number(double value) => value.ToString("G3", CultureInfo.CurrentCulture);
-            var unit = $"{Unit}/{OutputUnit}".Trim('/');
-            SetValue(ModelTextKey, UiTexts.Fill($"Gain {Number(model.Gain)} {unit}, time constant {TuningProposal.Time(model.TimeConstant)}, dead time {TuningProposal.Time(model.DeadTime)}")
+            // Without a unit of the value it is "per %", and not a share.
+            var unit = string.IsNullOrEmpty(OutputUnit) ? Unit : string.IsNullOrEmpty(Unit) ? "1/" + OutputUnit : $"{Unit}/{OutputUnit}";
+            SetValue(ModelTextKey, UiTexts.Fill($"Gain {$"{Number(model.Gain)} {unit}".TrimEnd()}, time constant {TuningProposal.Time(model.TimeConstant)}, dead time {TuningProposal.Time(model.DeadTime)}")
                 + (KnownModel is null && Test is { } t ? ", " + UiTexts.Fill($"fit {Math.Floor(t.Fit * 100):0} %") : ""));
         }
         else SetValue(ModelTextKey, "");

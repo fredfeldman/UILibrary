@@ -326,6 +326,11 @@ public class PlantTests
         Wpf.Settle();
         Assert.Null(view.Selected);
         view.KnownModel = new ProcessModel(1, 50, 5);
+        foreach (var (unit, output, words) in new[] { ("°C", "%", "Gain 1 °C/%, "), (null, "%", "Gain 1 1/%, "), ("°C", "", "Gain 1 °C, "), (null, "", "Gain 1, ") })
+        {
+            (view.Unit, view.OutputUnit) = (unit, output);
+            Assert.StartsWith(words, view.ModelText);
+        }
         Assert.Equal(("", 4), (view.Advice, view.Proposals.Count));
     });
 

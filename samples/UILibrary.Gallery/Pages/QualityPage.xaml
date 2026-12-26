@@ -1,0 +1,33 @@
+<UserControl x:Class="UILibrary.Gallery.Pages.QualityPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="urn:uilibrary:wpf">
+  <TabControl x:Name="Views">
+    <TabItem Header="Quality">
+      <Grid Margin="0,12,0,0">
+        <Grid.RowDefinitions><RowDefinition /><RowDefinition Height="12" /><RowDefinition /></Grid.RowDefinitions>
+        <Grid.ColumnDefinitions><ColumnDefinition Width="2*" /><ColumnDefinition Width="12" /><ColumnDefinition /></Grid.ColumnDefinitions>
+        <ui:UiCard Grid.ColumnSpan="3"><ui:UiControlChart x:Name="Chart" Label="Filled refrigerant" Unit="g" Format="0.0" BaseCount="25" Background="Transparent" /></ui:UiCard>
+        <ui:UiCard Grid.Row="2"><ui:UiHistogram x:Name="Spread" Label="Filled refrigerant" Unit="g" Format="0.0" LowerWanted="{Binding Value, ElementName=Smallest}" UpperWanted="{Binding Value, ElementName=Largest}" Background="Transparent" /></ui:UiCard>
+        <ui:UiCard Grid.Row="2" Grid.Column="2">
+          <StackPanel>
+            <CheckBox x:Name="Drift" Content="The scale drifts at the end" IsChecked="True" Margin="0,4" />
+            <CheckBox x:Name="Slip" Content="One bad filling" Margin="0,4" />
+            <TextBlock Text="Smallest good value" Margin="0,14,0,0" />
+            <Slider x:Name="Smallest" Minimum="485" Maximum="498" Value="494" Margin="0,4,0,0" AutomationProperties.Name="Smallest good value" />
+            <TextBlock Text="Largest good value" Margin="0,14,0,0" />
+            <Slider x:Name="Largest" Minimum="502" Maximum="515" Value="506" Margin="0,4,0,0" AutomationProperties.Name="Largest good value" />
+          </StackPanel>
+        </ui:UiCard>
+      </Grid>
+    </TabItem>
+    <TabItem Header="Energy">
+      <Grid Margin="0,12,0,0">
+        <Grid.RowDefinitions><RowDefinition Height="5*" /><RowDefinition Height="12" /><RowDefinition Height="5*" /><RowDefinition Height="12" /><RowDefinition Height="4*" /></Grid.RowDefinitions>
+        <ui:UiCard><ui:UiEnergyCalendar x:Name="Days" Label="Cold store, by day" Unit="kWh" Format="N0" Background="Transparent" /></ui:UiCard>
+        <ui:UiCard Grid.Row="2"><ui:UiEnergyCalendar x:Name="Hours" Label="Cold store, by hour" Unit="kWh" Format="0.0" View="Hours" SelectedDay="{Binding SelectedDay, ElementName=Days}" Background="Transparent" /></ui:UiCard>
+        <ui:UiCard Grid.Row="4"><ui:UiBarChart x:Name="OneDay" Unit="kWh" Background="Transparent" /></ui:UiCard>
+      </Grid>
+    </TabItem>
+  </TabControl>
+</UserControl>

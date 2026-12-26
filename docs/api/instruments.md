@@ -22,8 +22,16 @@ Made from the code by `tools/ApiDocs`; do not edit. [All documentation](../READM
 | [`ChartUnits`](#chartunits) | The units that a refrigeration or air chart shows. |
 | [`ColorScale`](#colorscale) | The colors for values from low to high, in a `UiWaterfall` or a `UiHeatMap`. |
 | [`CompressorEnvelope`](#compressorenvelope) | A published operating envelope: which compressors, refrigerants and supply it is for, and its zones. |
+| [`ControlCheck`](#controlcheck) | Looks for signs. |
+| [`ControlLimits`](#controllimits) | The middle of a steady process, and how much its points move by chance. |
+| [`ControlPoint`](#controlpoint) | A point of a `UiControlChart`: a value or the mean of a group, and what it is called, such as its time or its number. |
+| [`ControlRules`](#controlrules) | Signs that a process is not steady, after L. |
+| [`ControlSignal`](#controlsignal) | A sign in the points: the rule, and the first and the last point that belong to it. |
 | [`ControllerMode`](#controllermode) |  |
 | [`CyclePoint`](#cyclepoint) | A corner of a `RefrigerationCycle`. |
+| [`EnergyCalendarView`](#energycalendarview) | What a `UiEnergyCalendar` shows. |
+| [`EnergyDay`](#energyday) | What was used on one day. |
+| [`EnergyUse`](#energyuse) | Sorts the use of energy, or of water or gas, into hours and days. |
 | [`EnvelopeZone`](#envelopezone) | An area of a compressor's operating envelope. |
 | [`HarmonicLimit`](#harmoniclimit) | The highest share of one harmonic, in percent of the reference. |
 | [`Harmonics`](#harmonics) | Works out harmonics. |
@@ -52,6 +60,7 @@ Made from the code by `tools/ApiDocs`; do not edit. [All documentation](../READM
 | [`Phasor`](#phasor) | A voltage or a current as an arrow: its size, and its angle in degrees, counterclockwise from the right. |
 | [`PidSettings`](#pidsettings) | The settings of a PI or PID controller in the standard form: output = gain × (off + the sum of off over the integral time + the derivative time × the speed of the measured value). |
 | [`PositionState`](#positionstate) | How far the position is from the command. |
+| [`ProcessCapability`](#processcapability) | How well a process keeps within what is wanted. |
 | [`ProcessModel`](#processmodel) | How a process answers: after the dead time it goes to its new value, fast at first and then slower. |
 | [`PushButtonAction`](#pushbuttonaction) |  |
 | [`RecorderPaper`](#recorderpaper) |  |
@@ -90,12 +99,15 @@ Made from the code by `tools/ApiDocs`; do not edit. [All documentation](../READM
 | [`UiChart`](#uichart) | Base of the charts: one value axis, limits, and a tooltip that follows the mouse or the arrow keys. |
 | [`UiChartRecorder`](#uichartrecorder) | Paper chart recorder with up to four pens that share one scale. |
 | [`UiCompressorEnvelope`](#uicompressorenvelope) | Compressor operating envelope: condensing over evaporating temperature, with up to 15 zones that each have their own limitations, and the operating point. |
+| [`UiControlChart`](#uicontrolchart) | Tells whether a process is steady: its values one after another, with the limits that chance alone hardly ever goes over. |
+| [`UiEnergyCalendar`](#uienergycalendar) | The energy use of a year as colors. |
 | [`UiFaceplate`](#uifaceplate) | Front of one control loop: measured value with setpoint, output, and Auto or Manual. |
 | [`UiFrequencyReadout`](#uifrequencyreadout) | A frequency in Hz as large digits. |
 | [`UiGauge`](#uigauge) | Base of the instruments that show one value on a scale. |
 | [`UiHarmonicsChart`](#uiharmonicschart) | The harmonics of a current or voltage in percent, against limits that the app sets. |
 | [`UiHeatExchangerProfile`](#uiheatexchangerprofile) | The temperatures of both sides of a heat exchanger along its way, over the heat, with the place where they come closest. |
 | [`UiHeatMap`](#uiheatmap) | A grid of values as colors, with the numbers in the fields when there is room, such as the temperatures at the shelves of a cold room. |
+| [`UiHistogram`](#uihistogram) | How often values come, with the limits that are wanted and how well the process keeps them. |
 | [`UiInstrument`](#uiinstrument) | Base of the gauges, indicators and charts. |
 | [`UiInterlockList`](#uiinterlocklist) | Shows why a machine does not start: every condition it needs, with those that are missing, and the one that stopped it. |
 | [`UiIoModule`](#uiiomodule) | The inputs and outputs of a controller or module, with a lamp or a value for each, its fault, and whether it is forced. |
@@ -480,6 +492,96 @@ A published operating envelope: which compressors, refrigerants and supply it is
 | `IReadOnlyList<EnvelopeZone> CreateZones()` | New zones each time, for `UiCompressorEnvelope.ShowZones`. |
 
 
+## ControlCheck
+
+`static class ControlCheck`
+
+Looks for signs.
+
+| Method | About |
+|---|---|
+| `IReadOnlyList<ControlSignal> Find(IReadOnlyList<double> values, ControlLimits limits, ControlRules rules = Usual)` (static) | Each place where a rule is met. A run that goes on is one sign. NaN ends a run. |
+| `string TextOf(ControlRules rule)` (static) | The rule in words. |
+
+
+## ControlLimits
+
+`sealed record ControlLimits`
+
+The middle of a steady process, and how much its points move by chance. The limits are three sigma from the middle. They come from the process itself, and have nothing to do with what the customer wants.
+
+| Constructor | About |
+|---|---|
+| `ControlLimits(double Center, double Sigma)` | The middle of a steady process, and how much its points move by chance. The limits are three sigma from the middle. They come from the process itself, and have nothing to do with what the customer wants. |
+
+| Property | Type | About |
+|---|---|---|
+| `Center` | `double` | The mean. |
+| `IsValid` | `bool` |  |
+| `Lower` | `double` |  |
+| `Sigma` | `double` | The standard deviation of the points on the chart. For means of groups it is smaller than that of the single values. |
+| `Upper` | `double` |  |
+
+| Method | About |
+|---|---|
+| `ControlLimits? FromGroups(IEnumerable<IReadOnlyList<double>> groups)` (static) | For a chart of the means of groups of 2 to 10 values that were taken together, from the mean range within the groups. All groups have the same size. |
+| `ControlLimits? FromValues(IEnumerable<double> values)` (static) | For a chart of single values, from the mean difference between each value and the next. So a slow drift does not make the limits wide. Null for less than two values. Take at least 20, from a time when all was well. |
+
+
+## ControlPoint
+
+`record struct ControlPoint`
+
+A point of a `UiControlChart`: a value or the mean of a group, and what it is called, such as its time or its number.
+
+| Constructor | About |
+|---|---|
+| `ControlPoint(double Value, string Name = "")` | A point of a `UiControlChart`: a value or the mean of a group, and what it is called, such as its time or its number. |
+
+| Property | Type | About |
+|---|---|---|
+| `Name` | `string` |  |
+| `Value` | `double` |  |
+
+
+## ControlRules
+
+`enum ControlRules`
+
+Signs that a process is not steady, after L. S. Nelson, "The Shewhart Control Chart: Tests for Special Causes", Journal of Quality Technology 16, 1984. The more of them are used, the more often one of them comes by chance.
+
+| Value | About |
+|---|---|
+| `None` |  |
+| `Outside` | One point outside the limits. |
+| `OneSide` | Nine points in a row on one side of the middle. |
+| `Trend` | Six points in a row, each higher than the last, or each lower. |
+| `UpAndDown` | Fourteen points in a row that go up and down in turn. |
+| `TwoOfThree` | Two of three points in a row more than two sigma from the middle, on the same side. |
+| `FourOfFive` | Four of five points in a row more than one sigma from the middle, on the same side. |
+| `TooQuiet` | Fifteen points in a row within one sigma. The limits may be too wide. |
+| `NoneInside` | Eight points in a row, none of them within one sigma, on either side. |
+| `Usual` | The first three. Few false signs, and they find most changes. |
+| `All` |  |
+
+
+## ControlSignal
+
+`record struct ControlSignal`
+
+A sign in the points: the rule, and the first and the last point that belong to it.
+
+| Constructor | About |
+|---|---|
+| `ControlSignal(ControlRules Rule, int First, int Last)` | A sign in the points: the rule, and the first and the last point that belong to it. |
+
+| Property | Type | About |
+|---|---|---|
+| `First` | `int` |  |
+| `Last` | `int` |  |
+| `Rule` | `ControlRules` |  |
+
+
 ## ControllerMode
 
 `enum ControllerMode`
@@ -505,6 +607,61 @@ A corner of a `RefrigerationCycle`. The pressure is absolute, in bar.
 | `Enthalpy` | `double` |  |
 | `Name` | `string` |  |
 | `Pressure` | `double` |  |
+
+
+## EnergyCalendarView
+
+`enum EnergyCalendarView`
+
+What a `UiEnergyCalendar` shows.
+
+| Value | About |
+|---|---|
+| `Days` | A field for each day, with the weeks side by side. It shows weekends, holidays and seasons. |
+| `Hours` | A field for each hour, with the days side by side and midnight at the top. It shows what runs at night, and what starts too early. |
+
+
+## EnergyDay
+
+`record struct EnergyDay`
+
+What was used on one day.
+
+| Constructor | About |
+|---|---|
+| `EnergyDay(DateOnly Date, double Energy, TimeSpan Covered, bool IsEstimated)` | What was used on one day. |
+
+| Property | Type | About |
+|---|---|---|
+| `Covered` | `TimeSpan` | For how much of the day it is known. |
+| `Date` | `DateOnly` |  |
+| `Energy` | `double` |  |
+| `IsComplete` | `bool` | At least 23 hours are known, which is the shortest day, when summer time starts. |
+| `IsEstimated` | `bool` | Part of it comes from a long time without readings that went past midnight, and was spread evenly. |
+
+
+## EnergyUse
+
+`sealed class EnergyUse`
+
+Sorts the use of energy, or of water or gas, into hours and days. Feed it the readings of a meter, or amounts that are already worked out. All times are local times. Use it from one thread.
+
+| Property | Type | About |
+|---|---|---|
+| `Days` | `IReadOnlyCollection<EnergyDay>` |  |
+| `Item` | `EnergyDay?` |  |
+| `LongestGap` | `TimeSpan` | What was used in a longer time than this is marked as spread evenly when it goes past midnight. Two hours to begin with. |
+
+| Method | About |
+|---|---|
+| `void Add(DateTime from, DateTime to, double energy)` | An amount that was used between two times. It is spread evenly over them. Below zero is energy that was given back. |
+| `void AddReading(DateTime time, double counter)` | The reading of a meter that only counts up. The first one is the start. NaN is left out, so what was used without a signal is counted when the signal is back. A smaller reading than the last is taken as a new meter: it is a new start, and what was used since the last reading is not known. |
+| `void Clear()` |  |
+| `IReadOnlyList<double> HoursOf(DateOnly day)` | The 24 hours of a day. NaN where nothing is known. The hour that comes twice at the end of summer time holds both. |
+
+| Event | About |
+|---|---|
+| `Changed` | After each amount. |
 
 
 ## EnvelopeZone
@@ -1020,6 +1177,31 @@ How far the position is from the command.
 | `InPlace` |  |
 | `Moving` | On its way, or still within the `UiPositionIndicator.ResponseTime`. |
 | `Stuck` | It did not move in that time, and it is not where it should be. |
+
+
+## ProcessCapability
+
+`sealed class ProcessCapability`
+
+How well a process keeps within what is wanted. The numbers mean something only for a steady process whose values have a normal distribution: look at the control chart and the histogram first.
+
+| Constructor | About |
+|---|---|
+| `ProcessCapability(IEnumerable<double> values, double lower = NaN, double upper = NaN, double sigmaWithin = NaN)` | `values`: In the order they were measured. NaN is left out. `lower`: The smallest value that is good. NaN when there is no such limit. `upper`: The largest value that is good. NaN when there is no such limit. `sigmaWithin`: The standard deviation over a short time. NaN takes it from the differences between each value and the next. |
+
+| Property | Type | About |
+|---|---|---|
+| `Count` | `int` |  |
+| `Cp` | `double` | What the process could do in the middle between the limits. NaN without both limits. |
+| `Cpk` | `double` | What it can do where it is now, to the nearer limit. Often at least 1.33 is asked for. |
+| `Lower` | `double` |  |
+| `Mean` | `double` |  |
+| `OutsideShare` | `double` | The share of the values that were not good, from 0 to 1. |
+| `Pp` | `double` | Like `ProcessCapability.Cp`, but with the slow changes in it: what it did. |
+| `Ppk` | `double` | Like `ProcessCapability.Cpk`, but with the slow changes in it. |
+| `Sigma` | `double` | The standard deviation of all values, with slow changes in it. |
+| `SigmaWithin` | `double` | The standard deviation over a short time. |
+| `Upper` | `double` |  |
 
 
 ## ProcessModel
@@ -1746,6 +1928,47 @@ Zones are told apart by number, as 15 colors could not be. Where zones overlap, 
 | `MaxZones` | Value: `15`. |
 
 
+## UiControlChart
+
+`class UiControlChart : UiChart`
+
+Tells whether a process is steady: its values one after another, with the limits that chance alone hardly ever goes over. Points that belong to a sign of change are marked. Not for the limits that a customer sets; for those see `UiHistogram`.
+
+| Property | Type | About |
+|---|---|---|
+| `BaseCount` | `int` | How many points from the start the limits are worked out from. 0, the default, takes all. Default: `0`. |
+| `ControlLimits` | `ControlLimits?` | Null, the default, works them out from the points. Better are limits from a time when all was well, which then stay as they are. |
+| `Description` | `string` |  |
+| `IsSteady` | `bool?` | No sign of a change. Null when it is not known. |
+| `Points` | `ObservableCollection<ControlPoint>` |  |
+| `Rules` | `ControlRules` | Default: `Usual`. |
+| `ShowLast` | `int` | Shows only the newest points. The signs are still looked for in all of them. 0, the default, shows all. Default: `0`. |
+| `Signals` | `IReadOnlyList<ControlSignal>` |  |
+| `UsedLimits` | `ControlLimits?` | The limits on show, or null with too few points. |
+
+| Event | About |
+|---|---|
+| `SignalFound` | When a point brings a sign that was not there before. |
+
+
+## UiEnergyCalendar
+
+`class UiEnergyCalendar : UiChart`
+
+The energy use of a year as colors.
+
+| Property | Type | About |
+|---|---|---|
+| `Colors` | `ColorScale` | Default: `Heat`. |
+| `Description` | `string` |  |
+| `SelectedDay` | `DateOnly?` | The day that was clicked, or chosen with Enter. Null for none. |
+| `ShownYear` | `int` | The year on show. |
+| `Total` | `double` | What was used in the year on show, as far as it is known. |
+| `Use` | `EnergyUse?` |  |
+| `View` | `EnergyCalendarView` | Default: `Days`. |
+| `Year` | `int` | 0, the default, is the last year that something is known of. Default: `0`. |
+
+
 ## UiFaceplate
 
 `class UiFaceplate : Control`
@@ -1851,6 +2074,26 @@ A grid of values as colors, with the numbers in the fields when there is room, s
 | `RowNames` | `IReadOnlyList<string>?` |  |
 | `ShowNumbers` | `bool` | Writes the numbers into the fields when they fit. Default: `True`. |
 | `Values` | `double[]?` | Rows from top to bottom, then columns. NaN is a place without a value. After changing numbers in the same array, call InvalidateVisual. |
+
+
+## UiHistogram
+
+`class UiHistogram : UiChart`
+
+How often values come, with the limits that are wanted and how well the process keeps them.
+
+| Property | Type | About |
+|---|---|---|
+| `Capability` | `ProcessCapability?` | Null without values, or while the lower limit is not below the upper one. |
+| `ColumnCount` | `int` | About how many columns. 0, the default, takes a number that suits the values. The columns always have round ends. Default: `0`. |
+| `Columns` | `IReadOnlyList<(double, double, int)>` | The lower end, the upper end and the count of each column. A value on a border belongs to the upper one. |
+| `Description` | `string` |  |
+| `LowerWanted` | `double` | The smallest value that is good. NaN, the default, for none. Default: `NaN`. |
+| `NeededCpk` | `double` | Warns when Cpk is less. 1.33 to begin with, which is often asked for. NaN for none. Default: `1.33`. |
+| `ShowNormal` | `bool` | The curve of a normal distribution with the same mean and the same spread, to compare with. Default: `True`. |
+| `SigmaWithin` | `double` | The standard deviation over a short time, for Cp and Cpk. NaN, the default, takes it from the differences between each value and the next. Default: `NaN`. |
+| `UpperWanted` | `double` | The largest value that is good. NaN, the default, for none. Default: `NaN`. |
+| `Values` | `IReadOnlyList<double>?` | In the order they were measured. NaN is left out. Set a new list to show new values. |
 
 
 ## UiInstrument

@@ -146,6 +146,13 @@ public static class PointFollowing
             .ToDictionary(d => d.Key, d => string.Join(", ", d.Select(p => p.ValueText)));
     }
 
+    /// <summary>Counts what a meter reads. The point is the reading of the meter, which only goes up, and not the power.</summary>
+    public static IDisposable Follow(this EnergyUse use, PointSource source, string point)
+    {
+        var from = source[point];
+        return On(source, [from], e => use.AddReading(e.Time, from.Value));
+    }
+
     private static Ending On(PointSource source, DataPoint[] points, Action<PointsUpdatedEventArgs> action)
     {
         source.Updated += OnUpdated;

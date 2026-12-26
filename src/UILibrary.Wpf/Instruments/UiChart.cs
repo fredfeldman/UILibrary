@@ -211,6 +211,30 @@ public abstract class UiChart : UiInstrument
         }
     }
 
+    /// <summary>The color of a value between the ends of <see cref="Axis"/>.</summary>
+    private protected Color ColorOf(ColorScale colors, double value)
+    {
+        var part = Axis.Max > Axis.Min ? Math.Clamp((value - Axis.Min) / (Axis.Max - Axis.Min), 0, 1) : 0.5;
+        var color = ColorTable.Of(colors)[(int)Math.Round(part * 255)];
+        return Color.FromRgb((byte)(color >> 16), (byte)(color >> 8), (byte)color);
+    }
+
+    private string EndText(double end) => end.ToString(Format, CultureInfo.CurrentCulture);
+
+    /// <summary>The room that <see cref="DrawStrip"/> needs to the right of the plot.</summary>
+    private protected double StripWidth => 12 + 14 + 6 + Math.Max(Text(EndText(Axis.Max), SmallSize, SecondaryBrush).Width, Text(EndText(Axis.Min), SmallSize, SecondaryBrush).Width);
+
+    /// <summary>What the colors stand for, to the right of the plot.</summary>
+    private protected void DrawStrip(DrawingContext context, ColorScale colors)
+    {
+        var strip = new Rect(Plot.Right + 12, Plot.Top, 14, Plot.Height);
+        var stops = new GradientStopCollection(Enumerable.Range(0, 17).Select(i => new GradientStop(ColorOf(colors, Axis.Max - (Axis.Max - Axis.Min) * i / 16), i / 16.0)));
+        context.DrawRectangle(new LinearGradientBrush(stops, 90), new Pen(LineBrush, 1), strip);
+        var low = Text(EndText(Axis.Min), SmallSize, SecondaryBrush);
+        context.DrawText(Text(EndText(Axis.Max), SmallSize, SecondaryBrush), new Point(strip.Right + 6, strip.Top));
+        if (strip.Height > 2.5 * low.Height) context.DrawText(low, new Point(strip.Right + 6, strip.Bottom - low.Height));
+    }
+
     internal List<Rect> LimitNames { get; } = [];
 
     /// <summary>A box beside the point: a heading, then rows with an optional color key.</summary>

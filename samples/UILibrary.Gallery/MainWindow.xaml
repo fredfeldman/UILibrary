@@ -53,6 +53,7 @@
       <ListBoxItem Content="Translations" Padding="10,6" />
       <ListBoxItem Content="Motors" Padding="10,6" />
       <ListBoxItem Content="Capacity and tuning" Padding="10,6" />
+      <ListBoxItem Content="Quality and energy" Padding="10,6" />
     </ListBox>
     <Grid Margin="6,4,20,20">
       <pages:TablePage>
@@ -395,6 +396,16 @@
           </Style>
         </pages:PlantPage.Style>
       </pages:PlantPage>
+      <pages:QualityPage>
+        <pages:QualityPage.Style>
+          <Style TargetType="UserControl">
+            <Setter Property="Visibility" Value="Collapsed" />
+            <Style.Triggers>
+              <DataTrigger Binding="{Binding SelectedIndex, ElementName=Nav}" Value="34"><Setter Property="Visibility" Value="Visible" /></DataTrigger>
+            </Style.Triggers>
+          </Style>
+        </pages:QualityPage.Style>
+      </pages:QualityPage>
     </Grid>
   </DockPanel>
 </ui:UiWindow>

@@ -39,6 +39,7 @@ Feeds charts, alarms, envelopes and drawings from a `PointSource`. Each call goe
 | `IDisposable Follow(CapacityStage stage, PointSource source, string point, bool isVariable = false)` (static) | Sets a stage from the output in percent: 0 is off. For a stage that is only on or off, any other value is on. Without a signal the stage is not known. |
 | `IDisposable Follow(StepRecorder recorder, PointSource source, string output, string measured)` (static) | Collects a step test from the output of a controller and its measured value. |
 | `IDisposable Follow(UiCompressorEnvelope envelope, PointSource source, string evaporating, string condensing)` (static) | Moves the operating point. Both points have to be saturated temperatures, not pressures. |
+| `IDisposable Follow(EnergyUse use, PointSource source, string point)` (static) | Counts what a meter reads. The point is the reading of the meter, which only goes up, and not the power. |
 | `IDisposable FollowSignal(AlarmItem alarm, PointSource source, string point)` (static) | Raises an alarm while a point has no signal. |
 | `IDisposable ShowPoints(UiWiringDiagram diagram, PointSource source)` (static) | Writes live values next to the symbols on a drawing: each point beside the device whose tag is its `PointDefinition.Device`. Devices drawn as a box have no room for it. The values are not part of the document. |
 

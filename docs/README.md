@@ -35,6 +35,7 @@
 | [Trip curves, power, air, service and week schedules](panel-instruments.md) | When breakers trip; phasors and harmonics; the way of the air; running hours, positions, and a week of times |
 | [Motors, interlocks, inputs and outputs](motors-and-interlocks.md) | Why a machine does not start and what stopped it; the front of a controller; the front of a motor |
 | [Capacity stages, heat exchangers and loop tuning](plant-instruments.md) | What a pack gives; how close the two sides of a heat exchanger come; PI and PID settings from a step test |
+| [Control charts, histograms and the energy calendar](quality-and-energy.md) | Whether a process is steady, how well it keeps what is wanted, and what was used on each day of a year |
 | [Live data](live-data.md) | One source of values for all components, read over Modbus and BACnet |
 | [Speed](speed.md) | What large tables and diagrams cost |
 | [Ribbon](ribbon.md) | Commands in tabs and groups, and a button with a menu |

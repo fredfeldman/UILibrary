@@ -2,6 +2,20 @@
 
 This repository starts with version 0.4.0. Earlier versions are not in it.
 
+## Unreleased
+
+[Control charts, histograms and the energy calendar](docs/quality-and-energy.md):
+
+- `UiControlChart` shows whether a process is steady, with limits that come from the process and eight published rules for signs of a change.
+- `UiHistogram` shows how often values come, against what is wanted, with Cp and Cpk. `ProcessCapability` gives the numbers without a picture, also Pp and Ppk.
+- `UiEnergyCalendar` shows the energy use of a year as colors, by day or by hour. `EnergyUse` sorts the readings of a meter into hours and days, and `Follow` takes them from live data.
+
+Fixed:
+
+- `UiLoopTuning` without a `Unit` said "Gain 1 %" for a gain of 1 per %.
+
+Nothing to change in apps.
+
 ## 0.12.0
 
 Six instruments for control panels and refrigeration plants. They show and ask; interlocks, motor protection and the stop belong in the controller and in real hardware.

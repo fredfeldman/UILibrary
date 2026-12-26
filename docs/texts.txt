@@ -210,6 +210,7 @@ Cut
 D_ock
 Data from 
 Data. 
+Day
 Decision. 
 Decrease
 Del
@@ -279,6 +280,7 @@ Force on
 Forced
 Forget what stopped it
 Format
+Four of five away from the middle
 Frame
 Frequency in Hz
 From
@@ -288,7 +290,7 @@ From setpoint
 From theme, or #C23B3B
 From {0}
 Gain
-Gain {0} {1}, time constant {2}, dead time {3}
+Gain {0}, time constant {1}, dead time {2}
 Gantt chart
 General symbols
 Go to definition
@@ -324,6 +326,7 @@ Keep open
 Keep when renumbering
 Landscape
 Language
+Largest
 Last 30 days
 Last 7 days
 Last month
@@ -338,6 +341,7 @@ Locked
 Longer lines wrap. You can also drag the handle at the right edge of the text.
 Looking back. Show live
 Low pressure liquid
+Lower limit
 Lowest
 Lowest {0} at {1}, highest {2} at {3}
 Machine in {0}
@@ -347,9 +351,12 @@ Manufacturer
 Match case
 Max
 Maximize
+Mean {0}, standard deviation {1}, {2} values
 Measured
 Messages
 Met
+Middle
+Middle {0}, limits {1} and {2}
 Millimeters
 Min
 Minimize
@@ -380,6 +387,7 @@ Next match (F3)
 Next page
 Next page (Ctrl+Page Down)
 Next: 
+Nine or more on one side
 No
 No alarms recorded
 No answer
@@ -402,6 +410,7 @@ No texts
 No trigger
 No zones
 None
+None close to the middle
 None is
 None, so the rows are counted
 Normal
@@ -438,6 +447,7 @@ Online
 Only a number above zero has a logarithm.
 Only a pipe has a pipe size.
 Only open ones
+Only {0} hours of it are known
 Opacity
 Open
 Open all groups
@@ -454,6 +464,7 @@ Other
 Output
 Output not known
 Outside the envelope
+Outside the limits
 Outside the {0} sheet: 
 Over range
 Overshoot
@@ -585,10 +596,12 @@ Show the whole ribbon
 Show the whole ribbon (Ctrl+F1)
 Show what is before this
 Shown after the next start of the program
+Six or more in one direction
 Size
 Size of the open pane
 Size of the {0} side
 Size of {0}
+Smallest
 Snap
 Sort ascending
 Sort descending
@@ -596,10 +609,12 @@ Space evenly across
 Space evenly down
 Spare
 Speed
+Spread evenly over a time without readings
 Start
 Starting
 Starts before the end of {0}
 State
+Steady
 Step test
 Still off
 Still on
@@ -655,6 +670,7 @@ The indent should be of blanks
 The indent should be of tabs
 The indent should be {0} letters, not {1}
 The largest number.
+The largest wanted value is not above the smallest
 The legend has no such corner.
 The length cannot be negative.
 The line is longer than {0} letters
@@ -733,6 +749,8 @@ To
 To 
 To do
 Today
+Too close to the middle
+Too few values
 Too many empty lines
 Top left
 Top right
@@ -755,6 +773,7 @@ Turn the selected devices by 90° (R), back with Shift+R
 Turns the arrow around
 Turns true into false.
 Turquoise
+Two of three near a limit
 Type the text  ·  Enter for a new line  ·  Click elsewhere or Ctrl+Enter when done  ·  Esc cancels
 Unbalance of the currents
 Unbalance of the voltages
@@ -768,6 +787,8 @@ Unknown wire color '{0}'.
 Unsaved changes
 Until {0}
 Up and Down choose a task. Alt with Left and Right moves it, with Shift too its end.
+Up and down in turn
+Upper limit
 Use these settings
 Value
 Values
@@ -902,6 +923,7 @@ wire
 {0:N0} replaced
 {0:N0} rows
 {0}   Page {1} of {2}
+{0} % not good
 {0} ({1}) is not connected to a controller.
 {0} and {1} are both {2}.
 {0} asked for
@@ -944,6 +966,7 @@ wire
 {0} ports
 {0} replaced
 {0} shares its expansion chain with another controller.
+{0} signs of a change, the last: {1}, {2}
 {0} starts
 {0} takes at most {1} expansion module{2}, power supplies included. {3} are connected.
 {0} takes fewer arguments.
@@ -962,6 +985,7 @@ wire
 {0}, {1} per division
 {0}, {1} to {2}, superheat {3}, 
 {0}: gain {1}, integral time {2}, derivative time {3}, overshoot {4}, settled after {5}, {6}
+{0}: {1} on {2} days. Most {3} on {4}, least {5} on {6}
 “{0}” compares two numbers or two texts.
 “{0}” does not fit here
 “{0}” has no meaning in a formula.

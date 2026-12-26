@@ -43,12 +43,7 @@ public class UiHeatMap : UiChart
     private static string At(IReadOnlyList<string>? names, int index) => names is not null && index < names.Count ? names[index] : (index + 1).ToString(CultureInfo.CurrentCulture);
     private string NameOf((int Row, int Column) place) => $"{At(RowNames, place.Row)}, {At(ColumnNames, place.Column)}";
 
-    internal Color ColorOf(double value)
-    {
-        var part = Axis.Max > Axis.Min ? Math.Clamp((value - Axis.Min) / (Axis.Max - Axis.Min), 0, 1) : 0.5;
-        var color = ColorTable.Of(Colors)[(int)Math.Round(part * 255)];
-        return Color.FromRgb((byte)(color >> 16), (byte)(color >> 8), (byte)color);
-    }
+    internal Color ColorOf(double value) => ColorOf(Colors, value);
 
     protected override void Draw(DrawingContext context, Size size)
     {
@@ -65,8 +60,7 @@ public class UiHeatMap : UiChart
 
         var line = Text("0", SmallSize, SecondaryBrush).Height;
         var rows = Enumerable.Range(0, Rows).Select(r => Text(At(RowNames, r), SmallSize, SecondaryBrush, maxWidth: size.Width / 4)).ToList();
-        string[] ends = [Axis.Max.ToString(Format, CultureInfo.CurrentCulture), Axis.Min.ToString(Format, CultureInfo.CurrentCulture)];
-        var legend = 12 + 14 + 6 + ends.Max(e => Text(e, SmallSize, SecondaryBrush).Width);
+        var legend = StripWidth;
         var left = rows.Max(r => r.Width) + 8;
         var plot = new Rect(left, top, Math.Max(size.Width - left - legend, 0), Math.Max(size.Height - top - line - 6, 0));
         if (plot.Width < 10 || plot.Height < 10) return;
@@ -99,12 +93,7 @@ public class UiHeatMap : UiChart
             right = x + text.Width;
         }
 
-        // What the colors stand for.
-        var strip = new Rect(plot.Right + 12, plot.Top, 14, plot.Height);
-        var stops = new GradientStopCollection(Enumerable.Range(0, 17).Select(i => new GradientStop(ColorOf(Axis.Max - (Axis.Max - Axis.Min) * i / 16), i / 16.0)));
-        context.DrawRectangle(new LinearGradientBrush(stops, 90), new Pen(LineBrush, 1), strip);
-        context.DrawText(Text(ends[0], SmallSize, SecondaryBrush), new Point(strip.Right + 6, strip.Top));
-        if (strip.Height > 2.5 * line) context.DrawText(Text(ends[1], SmallSize, SecondaryBrush), new Point(strip.Right + 6, strip.Bottom - line));
+        DrawStrip(context, Colors);
 
         if (_pointer is not { } at) return;
         var chosen = FieldOf(at.Row, at.Column);

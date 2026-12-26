@@ -49,40 +49,88 @@ public abstract class UiChart : UiInstrument
     internal Rect Plot { get; private protected set; }
     internal (double Min, double Max) Axis { get; private protected set; } = (0, 1);
 
-    internal double Y(double value) => Plot.Bottom - (value - Axis.Min) / (Axis.Max - Axis.Min) * Plot.Height;
+    /// <summary>On a logarithmic axis equal distances are equal factors. It has no zero, so what is not above zero is left out.</summary>
+    private protected virtual bool HasLogAxis => false;
+
+    internal double Y(double value) => Plot.Bottom - Scale.Part(value, Axis.Min, Axis.Max, HasLogAxis) * Plot.Height;
 
     internal string ValueText(double value) => double.IsFinite(value) ? $"{value.ToString(Format, CultureInfo.CurrentCulture)} {Unit}".Trim() : "No signal";
 
     internal Brush SeriesBrush(int slot) => TryFindResource("Ui.Brush.Series." + (slot + 1)) as Brush ?? AccentBrush ?? Brushes.SteelBlue;
 
-    private IEnumerable<ChartLimit> ShownLimits => (Limits ?? []).Where(l => double.IsFinite(l.Value));
+    private IEnumerable<ChartLimit> ShownLimits => (Limits ?? []).Where(l => double.IsFinite(l.Value) && (!HasLogAxis || l.Value > 0));
 
     /// <summary>Draws title, grid and value axis from <paramref name="top"/> down, and sets <see cref="Plot"/>.</summary>
     private protected bool DrawAxes(DrawingContext context, Size size, double top, double min, double max)
     {
         foreach (var limit in ShownLimits) (min, max) = (Math.Min(min, limit.Value), Math.Max(max, limit.Value));
-        if (!double.IsFinite(min) || !double.IsFinite(max)) (min, max) = (0, 1);
+        if (!double.IsFinite(min) || !double.IsFinite(max) || HasLogAxis && min <= 0) (min, max) = HasLogAxis ? (1, 10) : (0, 1);
         var line = Text("0", SmallSize, SecondaryBrush).Height;
         var height = size.Height - top - line - 8 - line / 2;
         if (height < 20) return false;
         var count = Math.Clamp((int)(height / 40), 2, 8);
-        (min, max) = Scale.Round(min, max, count);
-        if (double.IsFinite(Minimum)) min = Minimum;
-        if (double.IsFinite(Maximum)) max = Maximum;
-        if (!(max > min)) max = min + 1;
-        Axis = (min, max);
-        var step = Scale.Step(max - min, count);
-        var ticks = Scale.Ticks(min, max, count).Select(t => (Value: t, Text: Text(Scale.Text(t, step), SmallSize, SecondaryBrush))).ToArray();
+        Axis = (min, max) = Ends(min, max, Minimum, Maximum, count, HasLogAxis);
+        var ticks = TicksOf(min, max, count, HasLogAxis).Select(t => (t.Value, Text: Text(t.Text, SmallSize, SecondaryBrush))).ToArray();
         var left = Math.Ceiling(ticks.Select(t => t.Text.Width).DefaultIfEmpty().Max()) + 8;
         if (size.Width - left - 8 < 20) return false;
         Plot = new Rect(left, top + line / 2, size.Width - left - 8, height);
         foreach (var (value, text) in ticks)
         {
             var y = Math.Round(Y(value)) + 0.5;
-            context.DrawLine(new Pen(TrackBrush, 1), new Point(Plot.Left, y), new Point(Plot.Right, y));
+            DrawGridLine(context, new Point(Plot.Left, y), new Point(Plot.Right, y), text.Width > 0);
             context.DrawText(text, new Point(left - 8 - text.Width, y - text.Height / 2));
         }
         return true;
+    }
+
+    private static (double Min, double Max) Ends(double min, double max, double fixedMin, double fixedMax, int count, bool isLog)
+    {
+        (min, max) = isLog ? Scale.RoundLog(min, max) : Scale.Round(min, max, count);
+        if (double.IsFinite(fixedMin) && (!isLog || fixedMin > 0)) min = fixedMin;
+        if (double.IsFinite(fixedMax) && (!isLog || fixedMax > 0)) max = fixedMax;
+        return max > min ? (min, max) : (min, isLog ? min * 10 : min + 1);
+    }
+
+    /// <summary>The lines of the grid. Those between the numbers of a logarithmic axis have no text.</summary>
+    private static IEnumerable<(double Value, string Text)> TicksOf(double min, double max, int count, bool isLog)
+    {
+        if (isLog) return Scale.LogTicks(min, max, count).Select(t => (t.Value, t.HasText ? Scale.LogText(t.Value) : ""));
+        var step = Scale.Step(max - min, count);
+        return Scale.Ticks(min, max, count).Select(t => (t, Scale.Text(t, step)));
+    }
+
+    private void DrawGridLine(DrawingContext context, Point from, Point to, bool hasText)
+    {
+        if (!hasText) context.PushOpacity(0.5);
+        context.DrawLine(new Pen(TrackBrush, 1), from, to);
+        if (!hasText) context.Pop();
+    }
+
+    /// <summary>Draws the grid and the numbers of an axis below <see cref="Plot"/>, and gives its ends. An end that is not NaN is used as it is.</summary>
+    private protected (double Min, double Max) DrawXAxis(DrawingContext context, Size size, double min, double max, double fixedMin, double fixedMax, bool isLog)
+    {
+        var count = Math.Clamp((int)(Plot.Width / 70), 2, 10);
+        (min, max) = Ends(min, max, fixedMin, fixedMax, count, isLog);
+        var right = double.NegativeInfinity;
+        foreach (var (tick, words) in TicksOf(min, max, count, isLog))
+        {
+            var x = Math.Round(Plot.Left + Scale.Part(tick, min, max, isLog) * Plot.Width) + 0.5;
+            DrawGridLine(context, new Point(x, Plot.Top), new Point(x, Plot.Bottom), words.Length > 0);
+            var text = Text(words, SmallSize, SecondaryBrush);
+            var left = Math.Clamp(x - text.Width / 2, 0, Math.Max(size.Width - text.Width, 0));
+            if (words.Length == 0 || left < right + 6) continue;
+            context.DrawText(text, new Point(left, Plot.Bottom + 6));
+            right = left + text.Width;
+        }
+        context.DrawLine(new Pen(LineBrush, 1), new Point(Plot.Left, Math.Round(Plot.Bottom) + 0.5), new Point(Plot.Right, Math.Round(Plot.Bottom) + 0.5));
+        return (min, max);
+    }
+
+    /// <summary>Says that there is nothing to show.</summary>
+    private protected void DrawNothing(DrawingContext context, Size size, double top, string words = "No data")
+    {
+        var empty = Text(words, FontSize, SecondaryBrush, maxWidth: size.Width);
+        context.DrawText(empty, new Point((size.Width - empty.Width) / 2, (size.Height + top - empty.Height) / 2));
     }
 
     private protected double DrawTitle(DrawingContext context, Size size)

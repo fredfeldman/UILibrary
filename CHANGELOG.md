@@ -2,6 +2,20 @@
 
 This repository starts with version 0.4.0. Earlier versions are not in it.
 
+## Unreleased
+
+Seven more instruments, with [a guide](docs/panel-instruments.md):
+
+- `UiTripCurveChart` shows when breakers and fuses trip, with the current of a motor that starts and that of a short circuit.
+- `UiPhasorDiagram` shows voltages and currents as arrows, with the phase order, the unbalance and the power factor.
+- `UiHarmonicsChart` shows harmonics against limits, and `Harmonics` works them out from samples.
+- `UiPsychrometricChart` shows the way of air through coolers and heaters. `MoistAir` works out its water, dew point, wet bulb and enthalpy.
+- `UiRunCounter` shows running hours and starts, and when the next service is due.
+- `UiPositionIndicator` shows a valve or damper, and says when it does not follow its command.
+- `UiWeekSchedule` shows and changes when something is on in a week, or its setpoint, with exceptions for holidays.
+
+`UiXYChart` can have logarithmic scales, with `IsLogarithmic` and `XIsLogarithmic`.
+
 ## 0.9.0
 
 Two controls for text that a program reads:

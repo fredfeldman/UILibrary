@@ -1,0 +1,58 @@
+<UserControl x:Class="UILibrary.Gallery.Pages.PanelPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="urn:uilibrary:wpf">
+  <TabControl x:Name="Views">
+    <TabItem Header="Electrical">
+      <Grid Margin="0,12,0,0">
+        <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="12" /><ColumnDefinition /></Grid.ColumnDefinitions>
+        <ui:UiCard>
+          <DockPanel>
+            <TextBlock DockPanel.Dock="Bottom" Margin="0,8,0,0" TextWrapping="Wrap" Foreground="{DynamicResource Ui.Brush.TextSecondary}" Text="Made-up curves. Take those of a real breaker or fuse from its data sheet." />
+            <ui:UiTripCurveChart x:Name="Trips" Label="Feeder of compressor 1" FaultCurrent="4000" Background="Transparent" />
+          </DockPanel>
+        </ui:UiCard>
+        <Grid Grid.Column="2">
+          <Grid.RowDefinitions><RowDefinition /><RowDefinition Height="12" /><RowDefinition /></Grid.RowDefinitions>
+          <ui:UiCard><ui:UiPhasorDiagram x:Name="Supply" Label="Supply" Background="Transparent" /></ui:UiCard>
+          <ui:UiCard Grid.Row="2"><ui:UiHarmonicsChart x:Name="Drive" Label="Current of the drive" DistortionLimit="48" Background="Transparent" /></ui:UiCard>
+        </Grid>
+      </Grid>
+    </TabItem>
+    <TabItem Header="Air and service">
+      <Grid Margin="0,12,0,0">
+        <Grid.ColumnDefinitions><ColumnDefinition Width="2.2*" /><ColumnDefinition Width="12" /><ColumnDefinition /></Grid.ColumnDefinitions>
+        <ui:UiCard><ui:UiPsychrometricChart x:Name="Air" Label="Air handling unit 1" Background="Transparent" /></ui:UiCard>
+        <StackPanel Grid.Column="2">
+          <ui:UiCard><ui:UiRunCounter Label="Compressor 1" Hours="7680" Starts="4182" LastService="6000" ServiceInterval="2000" Background="Transparent" /></ui:UiCard>
+          <ui:UiCard Margin="0,12,0,0"><ui:UiRunCounter Label="Compressor 2" Hours="8112" Starts="5230" LastService="6000" ServiceInterval="2000" Background="Transparent" /></ui:UiCard>
+          <ui:UiCard Margin="0,12,0,0">
+            <StackPanel>
+              <ui:UiPositionIndicator Label="Chilled water valve" Command="{Binding Value, ElementName=Asked}" Position="{Binding Value, ElementName=Measured}" ResponseTime="0:0:5" Background="Transparent" />
+              <ui:UiPositionIndicator Kind="Damper" Label="Outside air damper" Command="{Binding Value, ElementName=Asked}" Position="{Binding Value, ElementName=Measured}" ResponseTime="0:0:5" Margin="0,16,0,0" Background="Transparent" />
+              <TextBlock Text="Command" Margin="0,14,0,4" />
+              <Slider x:Name="Asked" Maximum="100" Value="65" AutomationProperties.Name="Command" />
+              <TextBlock Text="Position" Margin="0,8,0,4" />
+              <Slider x:Name="Measured" Maximum="100" Value="40" AutomationProperties.Name="Position" />
+            </StackPanel>
+          </ui:UiCard>
+        </StackPanel>
+      </Grid>
+    </TabItem>
+    <TabItem Header="Week schedule">
+      <DockPanel Margin="0,12,0,0">
+        <ui:UiCard DockPanel.Dock="Bottom" Margin="0,12,0,0"><ui:UiWeekSchedule x:Name="Defrost" Label="Defrost of cold room 1" OnText="Defrost" TimeStep="0:5:0" Background="Transparent" MaxHeight="260" /></ui:UiCard>
+        <ui:UiCard>
+          <DockPanel>
+            <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,8,0,0">
+              <Button Content="Undo" Command="Undo" CommandTarget="{Binding ElementName=Rooms}" />
+              <Button Content="Redo" Command="Redo" CommandTarget="{Binding ElementName=Rooms}" Margin="6,0,0,0" />
+              <TextBlock Text="Drag from an empty place for a new period. + and - change the setpoint." VerticalAlignment="Center" Margin="14,0,0,0" Foreground="{DynamicResource Ui.Brush.TextSecondary}" />
+            </StackPanel>
+            <ui:UiWeekSchedule x:Name="Rooms" Label="Setpoint of the offices" HasValues="True" Unit="°C" NewValue="21" Background="Transparent" />
+          </DockPanel>
+        </ui:UiCard>
+      </DockPanel>
+    </TabItem>
+  </TabControl>
+</UserControl>

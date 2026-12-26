@@ -58,6 +58,8 @@ public class UiXYChart : UiChart
     public static readonly DependencyProperty XFormatProperty = Add(nameof(XFormat), "0.##");
     public static readonly DependencyProperty XMinimumProperty = Add(nameof(XMinimum), double.NaN);
     public static readonly DependencyProperty XMaximumProperty = Add(nameof(XMaximum), double.NaN);
+    public static readonly DependencyProperty IsLogarithmicProperty = Add(nameof(IsLogarithmic), false);
+    public static readonly DependencyProperty XIsLogarithmicProperty = Add(nameof(XIsLogarithmic), false);
     public static readonly DependencyProperty MarkProperty = Add<Point?>(nameof(Mark), null);
     public static readonly DependencyProperty MarkNameProperty = Add(nameof(MarkName), "Now");
 
@@ -83,6 +85,10 @@ public class UiXYChart : UiChart
     /// <summary>Left end of the axis. NaN, the default, fits it to the data.</summary>
     public double XMinimum { get => (double)GetValue(XMinimumProperty); set => SetValue(XMinimumProperty, value); }
     public double XMaximum { get => (double)GetValue(XMaximumProperty); set => SetValue(XMaximumProperty, value); }
+    /// <summary>Equal distances from bottom to top are equal factors. Points that are not above zero have no place then, and are left out.</summary>
+    public bool IsLogarithmic { get => (bool)GetValue(IsLogarithmicProperty); set => SetValue(IsLogarithmicProperty, value); }
+    /// <summary>The same from left to right.</summary>
+    public bool XIsLogarithmic { get => (bool)GetValue(XIsLogarithmicProperty); set => SetValue(XIsLogarithmicProperty, value); }
     /// <summary>A marked point, such as where the pump works now. Null for none.</summary>
     public Point? Mark { get => (Point?)GetValue(MarkProperty); set => SetValue(MarkProperty, value); }
     public string MarkName { get => (string)GetValue(MarkNameProperty); set => SetValue(MarkNameProperty, value); }
@@ -91,9 +97,10 @@ public class UiXYChart : UiChart
 
     protected override Size NaturalSize => new(420, 280);
     private protected override bool IsPointing => _pointer is not null;
-    internal double X(double value) => Plot.Left + (value - _x.Min) / (_x.Max - _x.Min) * Plot.Width;
+    private protected override bool HasLogAxis => IsLogarithmic;
+    internal double X(double value) => Plot.Left + Scale.Part(value, _x.Min, _x.Max, XIsLogarithmic) * Plot.Width;
     private Point Place(Point value) => new(X(value.X), Y(value.Y));
-    private static bool IsReal(Point p) => double.IsFinite(p.X) && double.IsFinite(p.Y);
+    private bool IsReal(Point p) => double.IsFinite(p.X) && double.IsFinite(p.Y) && (!XIsLogarithmic || p.X > 0) && (!IsLogarithmic || p.Y > 0);
     private Brush BrushOf(XYSeries series) => SeriesBrush(Math.Clamp(series.ColorSlot ?? Series.IndexOf(series), 0, MaxSeries - 1));
     private string XText(double value) => $"{value.ToString(XFormat, CultureInfo.CurrentCulture)} {XUnit}".Trim();
 
@@ -108,15 +115,14 @@ public class UiXYChart : UiChart
         var all = Series.SelectMany(s => s.Points).Concat(Mark is { } m ? [m] : []).Where(IsReal).ToList();
         if (all.Count == 0)
         {
-            var empty = Text("No data", FontSize, SecondaryBrush);
-            context.DrawText(empty, new Point((size.Width - empty.Width) / 2, (size.Height + top - empty.Height) / 2));
+            DrawNothing(context, size, top);
             return;
         }
         var title = string.Join(", ", new[] { XLabel, XUnit }.Where(t => !string.IsNullOrEmpty(t)));
         var below = title.Length > 0 ? Text(title, SmallSize, SecondaryBrush, maxWidth: size.Width) : null;
-        if (!DrawAxes(context, new Size(size.Width, size.Height - (below?.Height + 4 ?? 0)), top, all.Min(p => p.Y), all.Max(p => p.Y))) { Plot = Rect.Empty; return; }
+        if (!DrawAxes(context, new Size(size.Width, Math.Max(size.Height - (below?.Height + 4 ?? 0), 0)), top, all.Min(p => p.Y), all.Max(p => p.Y))) { Plot = Rect.Empty; return; }
         if (below is not null) context.DrawText(below, new Point(Plot.Left + Math.Max((Plot.Width - below.Width) / 2, 0), size.Height - below.Height));
-        DrawXAxis(context, size, all.Min(p => p.X), all.Max(p => p.X));
+        _x = DrawXAxis(context, size, all.Min(p => p.X), all.Max(p => p.X), XMinimum, XMaximum, XIsLogarithmic);
         DrawLimitLines(context);
 
         var boxes = new List<Rect>();
@@ -148,29 +154,6 @@ public class UiXYChart : UiChart
         DrawTip(context, new Point(Math.Clamp(X(shown.X), Plot.Left, Plot.Right), Plot.Top), pointer.Series.Name, [(null, XLabel ?? "X", XText(shown.X)), (BrushOf(pointer.Series), Label ?? "Y", ValueText(shown.Y))]);
     }
 
-    private void DrawXAxis(DrawingContext context, Size size, double min, double max)
-    {
-        var count = Math.Clamp((int)(Plot.Width / 70), 2, 10);
-        (min, max) = Scale.Round(min, max, count);
-        if (double.IsFinite(XMinimum)) min = XMinimum;
-        if (double.IsFinite(XMaximum)) max = XMaximum;
-        if (!(max > min)) max = min + 1;
-        _x = (min, max);
-        var step = Scale.Step(max - min, count);
-        var right = double.NegativeInfinity;
-        foreach (var tick in Scale.Ticks(min, max, count))
-        {
-            var x = Math.Round(X(tick)) + 0.5;
-            context.DrawLine(new Pen(TrackBrush, 1), new Point(x, Plot.Top), new Point(x, Plot.Bottom));
-            var text = Text(Scale.Text(tick, step), SmallSize, SecondaryBrush);
-            var left = Math.Clamp(x - text.Width / 2, 0, Math.Max(size.Width - text.Width, 0));
-            if (left < right + 6) continue;
-            context.DrawText(text, new Point(left, Plot.Bottom + 6));
-            right = left + text.Width;
-        }
-        context.DrawLine(new Pen(LineBrush, 1), new Point(Plot.Left, Math.Round(Plot.Bottom) + 0.5), new Point(Plot.Right, Math.Round(Plot.Bottom) + 0.5));
-    }
-
     private StreamGeometry Line(XYSeries series, List<Rect> boxes)
     {
         var geometry = new StreamGeometry();
@@ -195,11 +178,14 @@ public class UiXYChart : UiChart
     /// <summary>What the tooltip shows.</summary>
     internal (XYSeries Series, Point Value)? Pointed => _pointer is { } p && PointOf(p.Series, p.At) is { } value ? (p.Series, value) : null;
 
-    private static Point? PointOf(XYSeries series, double at)
+    private Point? PointOf(XYSeries series, double at)
     {
         var i = (int)at;
         if (i >= series.Points.Count) return null;
-        return at == i || i + 1 >= series.Points.Count ? series.Points[i] : series.Points[i] + (series.Points[i + 1] - series.Points[i]) * (at - i);
+        var from = series.Points[i];
+        if (at == i || i + 1 >= series.Points.Count) return from;
+        var to = series.Points[i + 1];
+        return new Point(Scale.Between(from.X, to.X, at - i, XIsLogarithmic), Scale.Between(from.Y, to.Y, at - i, IsLogarithmic));
     }
 
     private protected override void PointAt(Point at)

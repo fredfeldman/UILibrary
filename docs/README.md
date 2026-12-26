@@ -31,6 +31,7 @@
 | [Devices](devices.md) | What the device library has, and how to add your own devices |
 | [Piping diagram](piping-diagram.md) | Pipes, components and valves for refrigeration drawings |
 | [Instruments](instruments.md) | Gauges, lamps, charts, recorders, envelopes, oscilloscope, operator controls, refrigeration cycle, radio receivers and alarms |
+| [Trip curves, power, air, service and week schedules](panel-instruments.md) | When breakers trip; phasors and harmonics; the way of the air; running hours, positions, and a week of times |
 | [Live data](live-data.md) | One source of values for all components, read over Modbus and BACnet |
 | [Speed](speed.md) | What large tables and diagrams cost |
 | [Ribbon](ribbon.md) | Commands in tabs and groups, and a button with a menu |

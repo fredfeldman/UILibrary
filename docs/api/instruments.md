@@ -4,6 +4,8 @@ Made from the code by `tools/ApiDocs`; do not edit. [All documentation](../READM
 
 | Type | About |
 |---|---|
+| [`ActuatorKind`](#actuatorkind) |  |
+| [`AirPoint`](#airpoint) | A state of the air with its name, such as "After the cooler". |
 | [`AlarmEventArgs`](#alarmeventargs) |  |
 | [`AlarmEventKind`](#alarmeventkind) |  |
 | [`AlarmItem`](#alarmitem) | One alarm of a `UiAlarmPanel`. |
@@ -20,13 +22,24 @@ Made from the code by `tools/ApiDocs`; do not edit. [All documentation](../READM
 | [`ControllerMode`](#controllermode) |  |
 | [`CyclePoint`](#cyclepoint) | A corner of a `RefrigerationCycle`. |
 | [`EnvelopeZone`](#envelopezone) | An area of a compressor's operating envelope. |
+| [`HarmonicLimit`](#harmoniclimit) | The highest share of one harmonic, in percent of the reference. |
+| [`Harmonics`](#harmonics) | Works out harmonics. |
 | [`InstrumentRange`](#instrumentrange) | A named part of a gauge's scale, such as "High" from 80 to 100. |
 | [`LedShape`](#ledshape) |  |
+| [`LoadCurve`](#loadcurve) | The current of a load from the moment it is switched on, such as a motor that starts. |
+| [`LoadStep`](#loadstep) | A current that lasts until a time after the start, in seconds. |
+| [`MoistAir`](#moistair) | Air with water vapor in it, from -60 to 90 °C. |
+| [`PhaseOrder`](#phaseorder) | Which phase comes after the first one. |
+| [`Phasor`](#phasor) | A voltage or a current as an arrow: its size, and its angle in degrees, counterclockwise from the right. |
+| [`PositionState`](#positionstate) | How far the position is from the command. |
 | [`PushButtonAction`](#pushbuttonaction) |  |
 | [`RecorderPaper`](#recorderpaper) |  |
 | [`Refrigerant`](#refrigerant) | The properties of a refrigerant, from tables. |
 | [`RefrigerationCycle`](#refrigerationcycle) | A simple refrigeration cycle with one compressor stage, from what a controller measures: evaporator, compressor, condenser or gas cooler, valve. |
 | [`RequestState`](#requeststate) | What the machine says about a request. |
+| [`ScheduleDay`](#scheduleday) | What is wanted on one day. |
+| [`ScheduleException`](#scheduleexception) | One or more dates on which its own periods count instead of those of the week, such as a holiday. |
+| [`SchedulePeriod`](#scheduleperiod) | A time of a day in which something is on, or has another value than usual. |
 | [`ScopeChannel`](#scopechannel) | One input of a `UiScope`. |
 | [`ScopeState`](#scopestate) |  |
 | [`SparklineKind`](#sparklinekind) |  |
@@ -34,12 +47,14 @@ Made from the code by `tools/ApiDocs`; do not edit. [All documentation](../READM
 | [`SpectrumMarker`](#spectrummarker) | A named frequency on a spectrum, such as a station. |
 | [`SpectrumSweep`](#spectrumsweep) | The levels of one measurement over a range of frequencies. |
 | [`StateTrack`](#statetrack) | The states of one motor or valve over time, for a `UiStateTimeline`. |
+| [`ThreePhase`](#threephase) | What three phasors of a three-phase supply say together. |
 | [`TimelineState`](#timelinestate) | How a `UiStateTimeline` shows a state. |
 | [`TreemapItem`](#treemapitem) | A part of a `UiTreemap`. |
 | [`TrendPoint`](#trendpoint) | A reading. |
 | [`TrendSeries`](#trendseries) | A named line of a `UiTrendChart`. |
 | [`TriggerMode`](#triggermode) |  |
 | [`TriggerSlope`](#triggerslope) |  |
+| [`TripCurve`](#tripcurve) | When a breaker, fuse or relay trips: points of current in amperes and time in seconds, from its data sheet. |
 | [`UiAlarmHistory`](#uialarmhistory) | Table of alarm records: when each was raised, acknowledged and cleared. |
 | [`UiAlarmPanel`](#uialarmpanel) | Alarm tiles in fixed places. |
 | [`UiBarChart`](#uibarchart) | Compares one measure across items, as columns from zero. |
@@ -50,6 +65,7 @@ Made from the code by `tools/ApiDocs`; do not edit. [All documentation](../READM
 | [`UiFaceplate`](#uifaceplate) | Front of one control loop: measured value with setpoint, output, and Auto or Manual. |
 | [`UiFrequencyReadout`](#uifrequencyreadout) | A frequency in Hz as large digits. |
 | [`UiGauge`](#uigauge) | Base of the instruments that show one value on a scale. |
+| [`UiHarmonicsChart`](#uiharmonicschart) | The harmonics of a current or voltage in percent, against limits that the app sets. |
 | [`UiHeatMap`](#uiheatmap) | A grid of values as colors, with the numbers in the fields when there is room, such as the temperatures at the shelves of a cold room. |
 | [`UiInstrument`](#uiinstrument) | Base of the gauges, indicators and charts. |
 | [`UiKnob`](#uiknob) | A round knob that is turned by dragging, with the wheel or with the arrow keys, in steps of `RangeBase.SmallChange`. |
@@ -57,11 +73,15 @@ Made from the code by `tools/ApiDocs`; do not edit. [All documentation](../READM
 | [`UiLedBar`](#uiledbar) | Row of lamps that light up to the value. |
 | [`UiLinearGauge`](#uilineargauge) | Bar on a straight scale. |
 | [`UiOperatorControl`](#uioperatorcontrol) | Base of the switches and buttons that ask a machine for something, and check that it did it. |
+| [`UiPhasorDiagram`](#uiphasordiagram) | Voltages and currents as arrows, such as those of three phases. |
 | [`UiPieChart`](#uipiechart) | Parts of a whole, as slices of a pie or a ring, with their names and shares beside it. |
+| [`UiPositionIndicator`](#uipositionindicator) | A control valve or damper with the position it is told to take and the one it has, in percent open. |
 | [`UiPressureEnthalpyDiagram`](#uipressureenthalpydiagram) | The pressure-enthalpy diagram of a refrigerant, with a refrigeration cycle on it. |
+| [`UiPsychrometricChart`](#uipsychrometricchart) | The psychrometric chart: temperature and water in the air, with the way of the air through coolers, heaters and rooms. |
 | [`UiPushButton`](#uipushbutton) | A round push button with a lamp. |
 | [`UiRadialGauge`](#uiradialgauge) | Dial over three quarters of a circle, with ranges, ticks and an optional setpoint. |
 | [`UiReadout`](#uireadout) | One large number with its unit and state. |
+| [`UiRunCounter`](#uiruncounter) | How long a machine has run and how often it started, with the time left until its next service. |
 | [`UiScope`](#uiscope) | Oscilloscope for up to four fast signals: ten divisions wide and eight high, with a trigger and two cursors. |
 | [`UiSelectorSwitch`](#uiselectorswitch) | A turning switch with two to five positions, such as Hand, Off and Auto. |
 | [`UiSetpointScale`](#uisetpointscale) | A straight gauge on which the setpoint and two limits can be dragged. |
@@ -74,11 +94,40 @@ Made from the code by `tools/ApiDocs`; do not edit. [All documentation](../READM
 | [`UiTankGauge`](#uitankgauge) | Vessel filled to the value, for levels. |
 | [`UiTreemap`](#uitreemap) | Parts of a whole as rectangles, for more of them than a pie can show, and for parts within parts, such as the cost of the devices in each panel. |
 | [`UiTrendChart`](#uitrendchart) | Lines over time, for live or recorded values that share one unit. |
+| [`UiTripCurveChart`](#uitripcurvechart) | When breakers and fuses trip, on logarithmic scales of current and time, with the currents of the loads they protect. |
 | [`UiWaterfall`](#uiwaterfall) | The sweeps of a receiver as lines of color, the newest at the top. |
+| [`UiWeekSchedule`](#uiweekschedule) | A week with a row for each day and the times at which something is on, or has a value of its own. |
 | [`UiXYChart`](#uixychart) | One value against another, such as the head of a pump over its flow, with the point where it works now. |
+| [`WeekSchedule`](#weekschedule) | What is wanted at each time of a week, with exceptions for some dates. |
 | [`XYSeries`](#xyseries) | A curve or a group of points of a `UiXYChart`, in the order given. |
 | [`XYStyle`](#xystyle) |  |
 | [`ZoneLimit`](#zonelimit) | One limitation inside a zone, such as "Speed", "30 to 60 Hz". |
+
+## ActuatorKind
+
+`enum ActuatorKind`
+
+| Value | About |
+|---|---|
+| `Valve` |  |
+| `Damper` |  |
+
+
+## AirPoint
+
+`sealed record AirPoint`
+
+A state of the air with its name, such as "After the cooler".
+
+| Constructor | About |
+|---|---|
+| `AirPoint(string Name, MoistAir Air)` | A state of the air with its name, such as "After the cooler". |
+
+| Property | Type | About |
+|---|---|---|
+| `Air` | `MoistAir` |  |
+| `Name` | `string` |  |
+
 
 ## AlarmEventArgs
 
@@ -360,6 +409,34 @@ An area of a compressor's operating envelope. To change a zone that is shown, pu
 | `bool Contains(double evaporating, double condensing)` | True inside and on the edge. |
 
 
+## HarmonicLimit
+
+`record struct HarmonicLimit`
+
+The highest share of one harmonic, in percent of the reference.
+
+| Constructor | About |
+|---|---|
+| `HarmonicLimit(int Order, double Percent)` | The highest share of one harmonic, in percent of the reference. |
+
+| Property | Type | About |
+|---|---|---|
+| `Order` | `int` |  |
+| `Percent` | `double` |  |
+
+
+## Harmonics
+
+`static class Harmonics`
+
+Works out harmonics.
+
+| Method | About |
+|---|---|
+| `double Distortion(IReadOnlyList<double> amplitudes, double reference = NaN)` (static) | The total distortion in percent: all orders from the second on, over the fundamental or another reference. NaN when that is zero. |
+| `double[] FromSamples(IReadOnlyList<double> samples, int periods, int orders = 25)` (static) | The amplitudes of the first orders, from samples at equal distances. They have to be of whole periods, because half a period more shows up as harmonics that are not there. |
+
+
 ## InstrumentRange
 
 `class InstrumentRange : Freezable`
@@ -382,6 +459,128 @@ A named part of a gauge's scale, such as "High" from 80 to 100. A value on the b
 |---|---|
 | `Round` |  |
 | `Square` |  |
+
+
+## LoadCurve
+
+`sealed class LoadCurve`
+
+The current of a load from the moment it is switched on, such as a motor that starts.
+
+| Constructor | About |
+|---|---|
+| `LoadCurve(string name, params IEnumerable<LoadStep> steps)` |  |
+
+| Property | Type | About |
+|---|---|---|
+| `Name` | `string` |  |
+| `Steps` | `IReadOnlyList<LoadStep>` |  |
+
+| Method | About |
+|---|---|
+| `LoadCurve Motor(string name, double ratedCurrent, double startingCurrent, double startSeconds)` (static) | A motor on the mains: its starting current until it runs, then the rated current. Its first peak is not in it: add a step of its own for that. |
+
+
+## LoadStep
+
+`record struct LoadStep`
+
+A current that lasts until a time after the start, in seconds. The last one of a load may be infinite.
+
+| Constructor | About |
+|---|---|
+| `LoadStep(double Current, double Until)` | A current that lasts until a time after the start, in seconds. The last one of a load may be infinite. |
+
+| Property | Type | About |
+|---|---|---|
+| `Current` | `double` |  |
+| `Until` | `double` |  |
+
+
+## MoistAir
+
+`sealed record MoistAir`
+
+Air with water vapor in it, from -60 to 90 °C. It treats both as ideal gases, with the vapor pressure of Hyland and Wexler. Pressures are absolute, in bar.
+
+| Property | Type | About |
+|---|---|---|
+| `DewPoint` | `double` | In °C: a colder surface gets wet, or frosted. NaN for air so dry that it is below -100 °C. |
+| `Enthalpy` | `double` | In kJ for each kilogram of dry air, from dry air and liquid water of 0 °C. |
+| `Humidity` | `double` | Relative humidity in percent. |
+| `Pressure` | `double` |  |
+| `Temperature` | `double` | In °C, as a dry thermometer shows it. |
+| `VaporPressure` | `double` | The pressure of the vapor alone, in bar. |
+| `Volume` | `double` | In cubic meters for each kilogram of dry air. |
+| `Water` | `double` | Grams of water vapor for each kilogram of dry air. |
+| `WetBulb` | `double` | What a wet thermometer shows, in °C. |
+
+| Method | About |
+|---|---|
+| `MoistAir FromHumidity(double temperature, double humidity, double pressure = 1.01325)` (static) |  |
+| `MoistAir FromWater(double temperature, double water, double pressure = 1.01325)` (static) |  |
+| `MoistAir FromWetBulb(double temperature, double wetBulb, double pressure = 1.01325)` (static) | From a dry and a wet thermometer, in °C. |
+| `MoistAir? Mix(MoistAir first, double firstMass, MoistAir second, double secondMass)` (static) | What comes of two streams of air that meet, such as outside and return air. Null when it is fog. |
+| `double MostWater(double temperature, double pressure = 1.01325)` (static) | The water that air can hold, in g/kg of dry air. |
+| `double PressureAt(double altitude)` (static) | The usual pressure at a height above the sea in meters, in bar. |
+| `double SaturationPressure(double temperature)` (static) | The pressure of water vapor over water, or over ice below 0 °C, in bar. |
+
+| Constant or field | About |
+|---|---|
+| `SeaLevel` | The usual pressure at sea level, in bar. Value: `1.01325`. |
+
+
+## PhaseOrder
+
+`enum PhaseOrder`
+
+Which phase comes after the first one.
+
+| Value | About |
+|---|---|
+| `Unknown` |  |
+| `Forward` |  |
+| `Reverse` |  |
+
+
+## Phasor
+
+`sealed class Phasor`
+
+A voltage or a current as an arrow: its size, and its angle in degrees, counterclockwise from the right. NaN means no signal.
+
+| Constructor | About |
+|---|---|
+| `Phasor(string name, double magnitude = NaN, double angle = NaN, bool isCurrent = false)` | A voltage or a current as an arrow: its size, and its angle in degrees, counterclockwise from the right. NaN means no signal. |
+
+| Property | Type | About |
+|---|---|---|
+| `Angle` | `double` |  |
+| `IsCurrent` | `bool` | Currents have a scale of their own. |
+| `Magnitude` | `double` |  |
+| `Name` | `string` |  |
+
+| Method | About |
+|---|---|
+| `void Set(double magnitude, double angle)` | Sets both in one step. |
+
+| Event | About |
+|---|---|
+| `PropertyChanged` |  |
+
+
+## PositionState
+
+`enum PositionState`
+
+How far the position is from the command.
+
+| Value | About |
+|---|---|
+| `Unknown` | The position or the command is not known. |
+| `InPlace` |  |
+| `Moving` | On its way, or still within the `UiPositionIndicator.ResponseTime`. |
+| `Stuck` | It did not move in that time, and it is not where it should be. |
 
 
 ## PushButtonAction
@@ -469,6 +668,60 @@ What the machine says about a request.
 | `Waiting` | Asked, and still within the `UiOperatorControl.ResponseTime`. |
 | `Confirmed` |  |
 | `Failed` | The machine does something else than what was asked. |
+
+
+## ScheduleDay
+
+`class ScheduleDay`
+
+What is wanted on one day.
+
+| Property | Type | About |
+|---|---|---|
+| `Name` | `string` |  |
+| `Periods` | `IReadOnlyList<SchedulePeriod>` | In order of time. They cannot overlap. Set the whole list to change it. |
+
+| Method | About |
+|---|---|
+| `SchedulePeriod? PeriodAt(TimeSpan time)` | The period at a time. Its start belongs to it and its end does not. |
+
+| Event | About |
+|---|---|
+| `Changed` |  |
+
+
+## ScheduleException
+
+`sealed class ScheduleException : ScheduleDay`
+
+One or more dates on which its own periods count instead of those of the week, such as a holiday. Without periods all of it is off.
+
+| Constructor | About |
+|---|---|
+| `ScheduleException(string name, DateOnly from, DateOnly? to = null, IEnumerable<SchedulePeriod>? periods = null)` |  |
+
+| Property | Type | About |
+|---|---|---|
+| `From` | `DateOnly` |  |
+| `To` | `DateOnly` | The last day. |
+
+
+## SchedulePeriod
+
+`sealed record SchedulePeriod`
+
+A time of a day in which something is on, or has another value than usual. It ends at 24:00 at the latest: a night is in two days.
+
+| Constructor | About |
+|---|---|
+| `SchedulePeriod(TimeSpan from, TimeSpan to, double value = 1)` | `from`: From 0:00. `to`: Up to 24:00, which is one day. `value`: 1 for something that is only on or off. |
+| `SchedulePeriod(TimeOnly from, TimeOnly to, double value = 1)` |  |
+
+| Property | Type | About |
+|---|---|---|
+| `From` | `TimeSpan` |  |
+| `To` | `TimeSpan` |  |
+| `Value` | `double` |  |
 
 
 ## ScopeChannel
@@ -623,6 +876,19 @@ The states of one motor or valve over time, for a `UiStateTimeline`. It keeps th
 | `Changed` |  |
 
 
+## ThreePhase
+
+`static class ThreePhase`
+
+What three phasors of a three-phase supply say together.
+
+| Method | About |
+|---|---|
+| `PhaseOrder Order(Phasor a, Phasor b, Phasor c)` (static) | Forward when the second phase comes a third of a turn after the first. Unknown without a signal, or when neither order is clear. |
+| `double PowerFactor(Phasor voltage, Phasor current)` (static) | The cosine of the angle between a voltage and its current. Harmonics are not in it, and it is negative when the power flows back. |
+| `double Unbalance(Phasor a, Phasor b, Phasor c)` (static) | The unbalance in percent: the negative-sequence part over the positive one, or the other way around in the reverse order. NaN when it is unknown. |
+
+
 ## TimelineState
 
 `class TimelineState : Freezable`
@@ -723,6 +989,29 @@ A named line of a `UiTrendChart`. Keeps the newest `TrendSeries.Capacity` points
 |---|---|
 | `Rising` |  |
 | `Falling` |  |
+
+
+## TripCurve
+
+`sealed class TripCurve`
+
+When a breaker, fuse or relay trips: points of current in amperes and time in seconds, from its data sheet. Most have a band, from the earliest to the latest time. Between two points a curve is straight on logarithmic scales.
+
+| Constructor | About |
+|---|---|
+| `TripCurve(string name, IEnumerable<Point> earliest, IEnumerable<Point>? latest = null)` | `name`: Such as "Q1, 16 A". `earliest`: The curve before which it does not trip. The currents do not go down, but two times may have the same current. `latest`: The curve after which it has tripped. Leave it out for a device with one curve. |
+
+| Property | Type | About |
+|---|---|---|
+| `Earliest` | `IReadOnlyList<Point>` |  |
+| `Latest` | `IReadOnlyList<Point>` | Empty for a device with one curve. |
+| `Name` | `string` |  |
+
+| Method | About |
+|---|---|
+| `TripCurve FromMultiples(string name, double ratedCurrent, IEnumerable<Point> earliest, IEnumerable<Point>? latest = null)` (static) | For curves given in multiples of the rated current. |
+| `string TextAt(double current)` | The times at a current in words, such as "4 s to 12 s". |
+| `(double, double) TimesAt(double current)` | The earliest and the latest time to trip at a current that stays the same. Infinite below the first point of the curve, where it is not known to trip, and NaN above the last one, where the curve says nothing. |
 
 
 ## UiAlarmHistory
@@ -927,6 +1216,24 @@ Base of the instruments that show one value on a scale. `Double.NaN` means no si
 | `ValueText` | `string` |  |
 
 
+## UiHarmonicsChart
+
+`class UiHarmonicsChart : UiChart`
+
+The harmonics of a current or voltage in percent, against limits that the app sets.
+
+| Property | Type | About |
+|---|---|---|
+| `AmplitudeUnit` | `string?` | The unit of `UiHarmonicsChart.Amplitudes`, for the tooltip. Default: `"A"`. |
+| `Amplitudes` | `IReadOnlyList<double>?` | The fundamental first, then the second harmonic and so on. NaN has no signal. Set a new list to show new values. |
+| `Description` | `string` |  |
+| `Distortion` | `double` | The total distortion in percent, or NaN. |
+| `DistortionLimit` | `double` | The highest total distortion in percent. NaN for none. Default: `NaN`. |
+| `OrderLimits` | `ObservableCollection<HarmonicLimit>` | A mark above the column of each order that has a limit. The library has no limits of its own. |
+| `OrdersAboveLimit` | `IReadOnlyList<int>` | The orders above their limit. |
+| `Reference` | `double` | What 100 % is. NaN, the default, takes the fundamental. Some limits are for the highest load current instead. Default: `NaN`. |
+
+
 ## UiHeatMap
 
 `class UiHeatMap : UiChart`
@@ -1035,6 +1342,23 @@ Base of the switches and buttons that ask a machine for something, and check tha
 | `StateChanged` |  |
 
 
+## UiPhasorDiagram
+
+`class UiPhasorDiagram : UiChart`
+
+Voltages and currents as arrows, such as those of three phases. The currents are the arrows with a dashed line and have a scale of their own.
+
+| Property | Type | About |
+|---|---|---|
+| `CurrentMaximum` | `double` | The current at the outer circle. NaN, the default, gives the largest one three quarters of it. Default: `NaN`. |
+| `CurrentUnit` | `string` | Default: `"A"`. |
+| `Description` | `string` |  |
+| `Order` | `PhaseOrder` | The order of the voltages. Unknown unless there are three. |
+| `Phasors` | `ObservableCollection<Phasor>` | The first voltage and the first current belong together, and so on. They get the same color. |
+| `VoltageMaximum` | `double` | The voltage at the outer circle. NaN, the default, fits it to the largest one. Default: `NaN`. |
+| `VoltageUnit` | `string` | Default: `"V"`. |
+
+
 ## UiPieChart
 
 `class UiPieChart : UiChart`
@@ -1048,6 +1372,27 @@ Parts of a whole, as slices of a pie or a ring, with their names and shares besi
 | `Items` | `ObservableCollection<BarItem>` | The parts, clockwise from the top. Only values above zero have a slice. |
 | `MaximumSlices` | `int` | With more parts than this, the smallest ones become one slice with the name "Other". Default: `8`. |
 | `ShowLegend` | `bool` | Has the names and shares beside the pie. Default: `True`. |
+
+
+## UiPositionIndicator
+
+`class UiPositionIndicator : UiInstrument`
+
+A control valve or damper with the position it is told to take and the one it has, in percent open. It says so when the two stay apart.
+
+| Property | Type | About |
+|---|---|---|
+| `Command` | `double` | The position asked for, in percent open. NaN when it is not known. Default: `NaN`. |
+| `Description` | `string` |  |
+| `Kind` | `ActuatorKind` | Default: `Valve`. |
+| `Position` | `double` | The position measured, in percent open. NaN has no signal. Default: `NaN`. |
+| `ResponseTime` | `TimeSpan` | How long it may stand still away from the command, 30 seconds to begin with. Default: `00:00:30`. |
+| `State` | `PositionState` | Default: `Unknown`. |
+| `Tolerance` | `double` | A difference up to this, in percent, is in place. Default: `3`. |
+
+| Event | About |
+|---|---|
+| `StateChanged` |  |
 
 
 ## UiPressureEnthalpyDiagram
@@ -1064,6 +1409,23 @@ The pressure-enthalpy diagram of a refrigerant, with a refrigeration cycle on it
 | `EnthalpyMinimum` | `double` | Left end of the axis. NaN, the default, fits it. The ends of the pressure are `UiChart.Minimum` and `UiChart.Maximum`. Default: `NaN`. |
 | `Refrigerant` | `Refrigerant?` | Its name in XAML, such as "R744". Null takes that of the cycle. |
 | `ShowEntropy` | `bool` | The lines of equal entropy, along which a compression without losses goes. Default: `True`. |
+
+
+## UiPsychrometricChart
+
+`class UiPsychrometricChart : UiChart`
+
+The psychrometric chart: temperature and water in the air, with the way of the air through coolers, heaters and rooms.
+
+| Property | Type | About |
+|---|---|---|
+| `Description` | `string` |  |
+| `IsConnected` | `bool` | Draws arrows from each point to the next one. Default: `True`. |
+| `Points` | `ObservableCollection<AirPoint>` | In the order in which the air passes them. Give them the pressure of the chart. |
+| `Pressure` | `double` | The absolute pressure for which the curves are, in bar. See `MoistAir.PressureAt` for places high above the sea. Default: `1.01325`. |
+| `ShowEnthalpy` | `bool` | The lines of equal enthalpy. Default: `True`. |
+| `TemperatureMaximum` | `double` | NaN, the default, is 45 °C or more. Default: `NaN`. |
+| `TemperatureMinimum` | `double` | Left end of the axis, in °C. NaN, the default, is -10 or less. The ends of the water are `UiChart.Minimum` and `UiChart.Maximum`. Default: `NaN`. |
 
 
 ## UiPushButton
@@ -1094,6 +1456,25 @@ Dial over three quarters of a circle, with ranges, ticks and an optional setpoin
 `class UiReadout : UiGauge`
 
 One large number with its unit and state.
+
+
+## UiRunCounter
+
+`class UiRunCounter : UiInstrument`
+
+How long a machine has run and how often it started, with the time left until its next service. It shows what it is told, and counts nothing itself.
+
+| Property | Type | About |
+|---|---|---|
+| `Description` | `string` |  |
+| `Hours` | `double` | The running hours. NaN has no signal. Default: `NaN`. |
+| `HoursLeft` | `double` | The hours until the next service, below zero when it is overdue. NaN without a signal or an interval. |
+| `LastService` | `double` | The running hours at the last service. NaN, the default, is 0. Default: `NaN`. |
+| `ServiceInterval` | `double` | The running hours from one service to the next. NaN, the default, shows no service. Default: `NaN`. |
+| `ServiceText` | `string` | Such as "Service in 320 h", "Service due" or "Service overdue by 40 h". Empty without an interval. |
+| `Starts` | `double` | NaN, the default, leaves the starts out. Default: `NaN`. |
+| `Tone` | `Tone` |  |
+| `WarnBefore` | `double` | With how many hours left it warns. NaN, the default, is a tenth of the interval. Default: `NaN`. |
 
 
 ## UiScope
@@ -1291,6 +1672,27 @@ Lines over time, for live or recorded values that share one unit. Up to eight se
 | `MaxSeries` | Value: `8`. |
 
 
+## UiTripCurveChart
+
+`class UiTripCurveChart : UiChart`
+
+When breakers and fuses trip, on logarithmic scales of current and time, with the currents of the loads they protect. It shows the curves it is given and decides nothing: whether a device suits is for its data sheet and the one who designs the panel.
+
+| Property | Type | About |
+|---|---|---|
+| `CurrentMaximum` | `double` | Default: `NaN`. |
+| `CurrentMinimum` | `double` | Left end of the axis, in amperes. NaN, the default, fits it. The ends of the time are `UiChart.Minimum` and `UiChart.Maximum`, in seconds. Default: `NaN`. |
+| `Curves` | `ObservableCollection<TripCurve>` |  |
+| `Description` | `string` |  |
+| `FaultCurrent` | `double` | A line up at the current of a short circuit, in amperes. NaN for none. Default: `NaN`. |
+| `FaultName` | `string` | Default: `"Short circuit"`. |
+| `Loads` | `ObservableCollection<LoadCurve>` | Drawn as dashed lines. |
+
+| Constant or field | About |
+|---|---|
+| `MaxCurves` | Value: `8`. |
+
+
 ## UiWaterfall
 
 `class UiWaterfall : UiSpectrumBase`
@@ -1307,6 +1709,51 @@ The sweeps of a receiver as lines of color, the newest at the top. Below a `UiSp
 | `void Clear()` |  |
 
 
+## UiWeekSchedule
+
+`class UiWeekSchedule : UiInstrument`
+
+A week with a row for each day and the times at which something is on, or has a value of its own. The user drags the times or changes them with the keyboard. Rows below the week are for exceptions.
+
+| Property | Type | About |
+|---|---|---|
+| `CanRedo` | `bool` |  |
+| `CanUndo` | `bool` |  |
+| `CopyToWeekCommand` (static) | `RoutedUICommand` | Gives every day of the week the periods of the selected day. |
+| `Description` | `string` |  |
+| `Format` | `string` | Default: `"0.#"`. |
+| `HasValues` | `bool` | True for periods with a number, such as a setpoint. False for on and off. |
+| `InsertCommand` (static) | `RoutedUICommand` | Adds a period to the selected day. |
+| `IsReadOnly` | `bool` |  |
+| `NewValue` | `double` | The value of a period that the user adds. Default: `1`. |
+| `Now` | `DateTime?` | A mark at this moment, which the app moves on. Null for none. |
+| `OffText` | `string` | What the time between the periods means, such as "Normal, 5 °C". Default: `"Off"`. |
+| `OnText` | `string` | What a period means without values, such as "Defrost". Default: `"On"`. |
+| `Schedule` | `WeekSchedule?` |  |
+| `SelectedDay` | `ScheduleDay?` | The day or exception in which the user works. |
+| `SelectedPeriod` | `SchedulePeriod?` |  |
+| `SelectedValue` | `double` | The value of the selected period, for a field beside the schedule. NaN when none is selected. Default: `NaN`. |
+| `TimeStep` | `TimeSpan` | What a drag rounds to and an arrow key adds. Default: `00:15:00`. |
+| `Unit` | `string?` |  |
+| `ValueStep` | `double` | What + and - add to a value. Default: `0.5`. |
+
+| Method | About |
+|---|---|
+| `void CopyDay()` | Keeps the periods of the selected day for `UiWeekSchedule.PasteDay`. |
+| `void CopyToWeek()` | Gives every day of the week the periods of the selected day. Exceptions stay. Each day is a step of its own for undo. |
+| `void Delete()` | Deletes the selected period. |
+| `void Insert()` | Adds a period of an hour, or less where there is less room: after the selected one, or else from 8:00. |
+| `void PasteDay()` | Gives the selected day the periods of the copied one. |
+| `void Redo()` |  |
+| `void Select(ScheduleDay day, SchedulePeriod? period = null)` | Selects a period of a day, or with null the day alone. |
+| `void Undo()` |  |
+
+| Event | About |
+|---|---|
+| `Edited` | After the user changed the schedule. `WeekSchedule.Changed` comes after changes in code too. |
+| `SelectionChanged` | After the user or `UiWeekSchedule.Select` chose another day or period. |
+
+
 ## UiXYChart
 
 `class UiXYChart : UiChart`
@@ -1316,10 +1763,12 @@ One value against another, such as the head of a pump over its flow, with the po
 | Property | Type | About |
 |---|---|---|
 | `Description` | `string` |  |
+| `IsLogarithmic` | `bool` | Equal distances from bottom to top are equal factors. Points that are not above zero have no place then, and are left out. |
 | `Mark` | `Point?` | A marked point, such as where the pump works now. Null for none. |
 | `MarkName` | `string` | Default: `"Now"`. |
 | `Series` | `ObservableCollection<XYSeries>` |  |
 | `XFormat` | `string` | Default: `"0.##"`. |
+| `XIsLogarithmic` | `bool` | The same from left to right. |
 | `XLabel` | `string?` | What goes from left to right, such as "Flow". |
 | `XMaximum` | `double` | Default: `NaN`. |
 | `XMinimum` | `double` | Left end of the axis. NaN, the default, fits it to the data. Default: `NaN`. |
@@ -1328,6 +1777,29 @@ One value against another, such as the head of a pump over its flow, with the po
 | Constant or field | About |
 |---|---|
 | `MaxSeries` | Value: `8`. |
+
+
+## WeekSchedule
+
+`sealed class WeekSchedule`
+
+What is wanted at each time of a week, with exceptions for some dates. Times are those of the wall clock. It switches nothing: the app or the controller asks it.
+
+| Property | Type | About |
+|---|---|---|
+| `Exceptions` | `ObservableCollection<ScheduleException>` | Where two are for the same date, the later one in the list counts. |
+| `Item` | `ScheduleDay` |  |
+
+| Method | About |
+|---|---|
+| `ScheduleDay DayFor(DateTime date)` | The exception or the day of the week that counts on a date. |
+| `DateTime? NextChange(DateTime after)` | When something else is wanted next, or null when nothing changes within a year. |
+| `SchedulePeriod? PeriodAt(DateTime time)` | The period at a moment, or null when it is off. |
+| `void Set(IEnumerable<DayOfWeek> days, params IEnumerable<SchedulePeriod> periods)` | Gives several days the same periods. |
+
+| Event | About |
+|---|---|
+| `Changed` | After any change of a day or an exception. |
 
 
 ## XYSeries

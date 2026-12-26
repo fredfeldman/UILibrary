@@ -120,6 +120,15 @@ internal static class Snapshots
         await Settle(window);
         Save((FrameworkElement)VisualTreeHelper.GetChild(window, 0), Path.Combine(folder, "code-editor.png"));
 
+        window.Nav.SelectedIndex = 29;
+        var panel = Descendants(window).OfType<Pages.PanelPage>().First();
+        foreach (var (index, name) in new[] { (0, "panel-electrical"), (1, "panel-air"), (2, "panel-schedule") })
+        {
+            panel.Views.SelectedIndex = index;
+            await Settle(window);
+            Save((FrameworkElement)VisualTreeHelper.GetChild(window, 0), Path.Combine(folder, name + ".png"));
+        }
+
         window.Nav.SelectedIndex = 14;
         await Settle(window);
         Save((FrameworkElement)VisualTreeHelper.GetChild(window, 0), Path.Combine(folder, "barcodes.png"));

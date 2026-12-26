@@ -36,6 +36,7 @@
 | `UiAlarmHistory` | A table of when each alarm was raised, acknowledged and cleared |
 
 The pie chart, the treemap and the bullet graph have [their own guide](numbers.md#charts-of-parts-and-targets).
+Trip curves, phasors, harmonics, the psychrometric chart, running hours, valve positions and week schedules are in [another one](panel-instruments.md).
 
 Values can come from your own code, or from equipment over Modbus and BACnet: see [Live data](live-data.md).
 
@@ -155,7 +156,7 @@ Pump.Series.Add(new XYSeries("50 Hz", [new(0, 32), new(20, 29.7), new(40, 22.7),
 - In a heat map, `Diverging` has its neutral color in the middle between `Minimum` and `Maximum`. Put the wanted value there.
 - A timeline knows nothing about the time after the last `Add`. Add the state again now and then, even when it is the same. Add `null` when the connection is lost, and that time stays empty.
 - `States` tells the timeline how to show each state: its color, and with `IsIdle` a thin line. A fault that is too short to see still gets a line of its own.
-- An X-Y chart draws straight lines between the points it gets, and invents nothing between them.
+- An X-Y chart draws straight lines between the points it gets, and invents nothing between them. It can have [logarithmic scales](panel-instruments.md#logarithmic-scales).
 
 ## Oscilloscope
 

@@ -44,6 +44,7 @@ Read the guide of the area first, then search the reference for the exact member
 | QR codes, barcodes, labels | `barcodes.md` | `barcodes.md` | `BarcodesPage.xaml` |
 | Show a PDF file | `pdf-viewer.md` | `pdf.md` | `PdfPage.xaml` |
 | Gauges, charts, sparklines, alarms, envelopes | `instruments.md` | `instruments.md` | `InstrumentsPage.xaml` |
+| Trip curves, phasors, harmonics, moist air, running hours, valve positions, week schedule | `panel-instruments.md` | `instruments.md` | `PanelPage.xaml` |
 | Modbus, BACnet, live values | `live-data.md` | `data.md`, `livedata.md`, `modbus.md`, `bacnet.md` | `LivePage.xaml` |
 | Wiring drawings and devices | `wiring-diagram.md`, `devices.md` | `diagrams.md` | `DiagramPage.xaml` |
 | Piping drawings | `piping-diagram.md` | `diagrams.md` | `PipingPage.xaml` |

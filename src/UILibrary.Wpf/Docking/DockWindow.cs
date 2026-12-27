@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Windows;
+using System.Windows.Input;
 using System.Windows.Interop;
 using UILibrary.Wpf.Controls;
 
@@ -18,6 +19,9 @@ internal sealed class DockWindow : UiWindow
     public DockWindow(UiDockHost host, DockGroup group)
     {
         (_host, Group) = (host, group);
+        // The panes share the focus of the app's window, and commands go there by way of the host. As a focus scope, which windows are, this one
+        // would also hand an unhandled command to the focused element. When that is in this window, it would go round until the stack overflows.
+        FocusManager.SetIsFocusScope(this, false);
         (ShowInTaskbar, ShowActivated, WindowStartupLocation) = (false, false, WindowStartupLocation.Manual);
         var bounds = group.Node.Bounds;
         (Left, Top, Width, Height) = (bounds.X, bounds.Y, bounds.Width, bounds.Height);

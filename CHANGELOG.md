@@ -14,6 +14,7 @@ Four instruments for pumps and power. See the [guide](docs/pumps-and-power.md):
 Fixed:
 
 - In the numbers beside a `UiPhasorDiagram` the warning mark stood a little too high.
+- A click in a floating pane of a `UiDockHost` could end the app with a stack overflow.
 
 ## 0.14.0
 

@@ -566,6 +566,25 @@ public class DockingTests
     });
 
     [Fact]
+    public void A_command_from_the_focused_element_of_a_floating_pane_ends_at_the_window_of_the_app() => Wpf.Run(window =>
+    {
+        var host = Show(window);
+        var pane = Pane(host, "a");
+        var box = (TextBox)pane.Content;
+        host.Float(pane, Away);
+        Wpf.Settle();
+        FocusManager.SetFocusedElement(FocusManager.GetFocusScope(box), box);
+        Assert.Same(box, FocusManager.GetFocusedElement(window));
+        // Otherwise the next lines overflow the stack, which ends the test run.
+        Assert.False(FocusManager.GetIsFocusScope(host.Windows.Values.Single()));
+
+        var command = new RoutedCommand();
+        Assert.False(command.CanExecute(null, box));
+        window.CommandBindings.Add(new CommandBinding(command, (_, _) => { }));
+        Assert.True(command.CanExecute(null, box));
+    });
+
+    [Fact]
     public void Windows_go_with_the_host_and_stay_in_the_layout() => Wpf.Run(window =>
     {
         var owner = new Window { Left = -10000, ShowActivated = false, ShowInTaskbar = false };

@@ -1,0 +1,38 @@
+<UserControl x:Class="UILibrary.Gallery.Pages.MotorHealthPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="urn:uilibrary:wpf">
+  <TabControl x:Name="Views">
+    <TabItem Header="Load and starts">
+      <Grid Margin="0,12,0,0">
+        <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="12" /><ColumnDefinition /></Grid.ColumnDefinitions>
+        <ui:UiCard>
+          <DockPanel>
+            <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,12,0,0">
+              <Button x:Name="Stop" Content="Stop for 2 minutes" />
+              <Button x:Name="Run" Content="Run for 2 minutes" Margin="12,0,0,0" />
+              <Button x:Name="Overload" Content="Overload for 2 minutes" Margin="12,0,0,0" />
+            </StackPanel>
+            <ui:UiThermalLoad x:Name="Load" Label="Compressor 1" />
+          </DockPanel>
+        </ui:UiCard>
+        <ui:UiCard Grid.Column="2">
+          <DockPanel>
+            <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,12,0,0">
+              <Button x:Name="Good" Content="A good start" />
+              <Button x:Name="Heavy" Content="A heavy start" Margin="12,0,0,0" />
+            </StackPanel>
+            <ui:UiMotorStart x:Name="Starts" Label="Fan 3" />
+          </DockPanel>
+        </ui:UiCard>
+      </Grid>
+    </TabItem>
+    <TabItem Header="Vibration">
+      <Grid Margin="0,12,0,0">
+        <Grid.RowDefinitions><RowDefinition /><RowDefinition Height="12" /><RowDefinition /></Grid.RowDefinitions>
+        <ui:UiCard><ui:UiVibrationTrend x:Name="Drive" /></ui:UiCard>
+        <ui:UiCard Grid.Row="2"><ui:UiVibrationTrend x:Name="Fan" /></ui:UiCard>
+      </Grid>
+    </TabItem>
+  </TabControl>
+</UserControl>

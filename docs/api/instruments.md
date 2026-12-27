@@ -84,9 +84,14 @@ Made from the code by `tools/ApiDocs`; do not edit. [All documentation](../READM
 | [`LoopTest`](#looptest) | The test of one input or output from the terminal to the screen: known signals go in at a few points, and what is read is compared. |
 | [`LoopTestEventArgs`](#looptesteventargs) |  |
 | [`LoopTuning`](#looptuning) | Works out settings for a controller. |
+| [`MachineSize`](#machinesize) | The size of a machine, as ISO 20816-3 divides them. |
 | [`MoistAir`](#moistair) | Air with water vapor in it, from -60 to 90 °C. |
 | [`MotorMode`](#motormode) |  |
+| [`MotorStart`](#motorstart) | The current of a motor from the moment it was switched on. |
+| [`MotorStartLog`](#motorstartlog) | Finds the starts of a motor in the readings of its current, and says when they change: longer or higher than usual, too close to the trip curve, or without success. |
+| [`MotorStartResult`](#motorstartresult) | How a start of a motor went. |
 | [`MotorState`](#motorstate) |  |
+| [`MotorThermalModel`](#motorthermalmodel) | How warm a motor is, worked out from its current, as a thermal overload relay does it: at 100 % the relay trips. |
 | [`PanelBox`](#panelbox) | The outside of a panel, in millimeters, and how well it gives off heat. |
 | [`PanelHeat`](#panelheat) | An estimate of how warm it gets in a closed panel, and what helps. |
 | [`ParetoAnalysis`](#paretoanalysis) | Sorts things by their size and says how much the largest make together. |
@@ -192,6 +197,7 @@ Made from the code by `tools/ApiDocs`; do not edit. [All documentation](../READM
 | [`UiLoopTuning`](#uilooptuning) | Settings for a PI or PID controller from a step test: the test with the model found from it, the settings that known rules give, and what the loop would do with each. |
 | [`UiManifoldGauge`](#uimanifoldgauge) | The two gauges of a refrigeration technician: the pressures of both sides with the temperature that belongs to each, superheat and subcooling. |
 | [`UiMotorFaceplate`](#uimotorfaceplate) | Front of one motor, pump or fan: whether it runs, Off, Hand or Auto, its speed, its current against the rated one, and why it tripped. |
+| [`UiMotorStart`](#uimotorstart) | A start of a `MotorStartLog`: the current over the time, the starts before it as faint lines, and when the protection trips. |
 | [`UiOperatorControl`](#uioperatorcontrol) | Base of the switches and buttons that ask a machine for something, and check that it did it. |
 | [`UiPanelHeat`](#uipanelheat) | How warm it gets in a panel: the estimate of a `PanelHeat`, what gives off the heat, and what helps. |
 | [`UiParetoChart`](#uiparetochart) | What matters most: columns from the largest to the smallest, and a line that adds them up to 100 %. |
@@ -221,13 +227,17 @@ Made from the code by `tools/ApiDocs`; do not edit. [All documentation](../READM
 | [`UiStraightGauge`](#uistraightgauge) | Base of the straight instruments: label, value and state around a horizontal or vertical scale. |
 | [`UiTankGauge`](#uitankgauge) | Vessel filled to the value, for levels. |
 | [`UiTemperatureRecord`](#uitemperaturerecord) | A month of a `TemperatureRecord`: a row for each day with its line over 24 hours, the lowest and highest temperature, the time outside the limits, and who signed it. |
+| [`UiThermalLoad`](#uithermalload) | How warm a motor is by a `MotorThermalModel`: the time that was, and where it goes at the current now. |
 | [`UiTimeChart`](#uitimechart) | Base of the charts over time. |
 | [`UiTreemap`](#uitreemap) | Parts of a whole as rectangles, for more of them than a pie can show, and for parts within parts, such as the cost of the devices in each panel. |
 | [`UiTrendChart`](#uitrendchart) | Lines over time, for live or recorded values that share one unit. |
 | [`UiTripCurveChart`](#uitripcurvechart) | When breakers and fuses trip, on logarithmic scales of current and time, with the currents of the loads they protect. |
+| [`UiVibrationTrend`](#uivibrationtrend) | The values of a `VibrationTrend` over the zones from good to damage, with the repairs, and where the vibration goes. |
 | [`UiWaterfall`](#uiwaterfall) | The sweeps of a receiver as lines of color, the newest at the top. |
 | [`UiWeekSchedule`](#uiweekschedule) | A week with a row for each day and the times at which something is on, or has a value of its own. |
 | [`UiXYChart`](#uixychart) | One value against another, such as the head of a pump over its flow, with the point where it works now. |
+| [`VibrationTrend`](#vibrationtrend) | The vibration of a bearing over weeks and months. |
+| [`VibrationZones`](#vibrationzones) | Where a vibration is good or bad. |
 | [`WeekSchedule`](#weekschedule) | What is wanted at each time of a week, with exceptions for some dates. |
 | [`XYSeries`](#xyseries) | A curve or a group of points of a `UiXYChart`, in the order given. |
 | [`XYStyle`](#xystyle) |  |
@@ -1788,6 +1798,18 @@ Works out settings for a controller.
 | `PidSettings? Propose(TuningRule rule, ProcessModel model, bool withDerivative = false, double closedLoopTime = NaN)` (static) | The settings that a rule gives, or null when it has none: `TuningRule.Simc` with a derivative time, or the two old rules without a dead time. |
 
 
+## MachineSize
+
+`enum MachineSize`
+
+The size of a machine, as ISO 20816-3 divides them.
+
+| Value | About |
+|---|---|
+| `Medium` | From 15 to 300 kW, or an electric motor with a shaft height from 160 to 315 mm. |
+| `Large` | Above 300 kW, or an electric motor with a shaft height from 315 mm. |
+
+
 ## MoistAir
 
 `sealed record MoistAir`
@@ -1832,6 +1854,72 @@ Air with water vapor in it, from -60 to 90 °C. It treats both as ideal gases, w
 | `Auto` | The controller starts and stops it. |
 
 
+## MotorStart
+
+`sealed class MotorStart`
+
+The current of a motor from the moment it was switched on. Make one from a record of a soft starter or a meter, or let a `MotorStartLog` find the starts.
+
+| Property | Type | About |
+|---|---|---|
+| `Highest` | `double` | The highest current, in amperes. |
+| `RatedCurrent` | `double` |  |
+| `Readings` | `IReadOnlyList<(double, double)>` | The seconds after the start, and the current in amperes. |
+| `Result` | `MotorStartResult` |  |
+| `RunUpTime` | `TimeSpan` | The time until the current was down to that of a running motor. Until now or the end for one that did not get there. |
+| `Start` | `DateTime` |  |
+
+| Method | About |
+|---|---|
+| `double UsedOf(TripCurve curve)` | How much of the way to a trip the start used, in %, for the earliest time of the curve. Each moment counts for its part of the time that its current may last, as relays with a memory add it up. |
+
+
+## MotorStartLog
+
+`sealed class MotorStartLog`
+
+Finds the starts of a motor in the readings of its current, and says when they change: longer or higher than usual, too close to the trip curve, or without success. It needs a reading every tenth of a second or so while the motor starts. Use it from one thread.
+
+| Constructor | About |
+|---|---|
+| `MotorStartLog(double ratedCurrent)` | `ratedCurrent`: In amperes. |
+
+| Property | Type | About |
+|---|---|---|
+| `CalmTime` | `TimeSpan` | How long the current has to stay below that. Longer for a star-delta starter, whose current goes down once before it is switched over. Half a second to begin with. |
+| `Capacity` | `int` | The oldest starts go first. 60 to begin with. |
+| `LongestStart` | `TimeSpan` | A start that takes longer than this has stalled. A minute to begin with. |
+| `Protection` | `TripCurve?` | When the relay or breaker of the motor trips. Null to compare with none. |
+| `RatedCurrent` | `double` |  |
+| `RunningLevel` | `double` | The current in rated currents below which the motor runs. 1.25 to begin with. |
+| `Starts` | `IReadOnlyList<MotorStart>` |  |
+| `WarningLevel` | `double` | The part of the trip curve in % that a start may use. 80 to begin with. |
+
+| Method | About |
+|---|---|
+| `void Add(DateTime time, double current)` | Adds a reading in amperes. NaN is left out. |
+| `void AddRange(IEnumerable<TrendPoint> readings)` |  |
+| `IReadOnlyList<InstrumentFinding> Check()` | What a person should know about the last start, with the worst first. Empty when all is well. |
+
+| Event | About |
+|---|---|
+| `Changed` | After readings that belong to a start. |
+
+
+## MotorStartResult
+
+`enum MotorStartResult`
+
+How a start of a motor went.
+
+| Value | About |
+|---|---|
+| `Starting` | It is still starting. |
+| `Running` |  |
+| `Stopped` | It was switched off before it ran, such as by its protection. |
+| `Stalled` | The current stayed high for too long. |
+
+
 ## MotorState
 
 `enum MotorState`
@@ -1847,6 +1935,52 @@ Air with water vapor in it, from -60 to 90 °C. It treats both as ideal gases, w
 | `DoesNotStart` | Asked to run, but it did not within the `UiMotorFaceplate.ResponseTime`. |
 | `DoesNotStop` | Asked to stop, but it still runs. |
 | `Tripped` |  |
+
+
+## MotorThermalModel
+
+`sealed class MotorThermalModel`
+
+How warm a motor is, worked out from its current, as a thermal overload relay does it: at 100 % the relay trips. One body that heats up while the motor runs, and cools down slower while it stands still. It shows and foresees. It is no protection: that is for a relay. Use it from one thread.
+
+| Constructor | About |
+|---|---|
+| `MotorThermalModel(double ratedCurrent, TimeSpan heatingTime, TimeSpan coolingTime)` | `ratedCurrent`: In amperes. `heatingTime`: The time constant while the motor runs. `coolingTime`: The time constant while it stands still. Without its fan a motor needs two to four times as long. |
+
+| Property | Type | About |
+|---|---|---|
+| `CanStartIn` | `TimeSpan?` | How long it has to stand still until it can be started again without a trip. Zero when it can start now, and null when it never can or the start is not known. |
+| `CoolingTime` | `TimeSpan` |  |
+| `Current` | `double` | The last known current, in amperes. NaN before the first. |
+| `HasSignal` | `bool` | False when the last reading had no current. The model goes on with the one before. |
+| `HeatingTime` | `TimeSpan` |  |
+| `HighestLevelToStart` | `double` | The highest level in % from which a start does not reach 100 %. Below 0 the motor is too weak for such a start, and NaN when the start is not known. |
+| `History` | `IReadOnlyList<TrendPoint>` | The level in % over the time. |
+| `IsRunning` | `bool` |  |
+| `KeepFor` | `TimeSpan` | How long the levels stay in `MotorThermalModel.History`. Two hours to begin with. |
+| `Level` | `double` | The warmth in %. A relay trips at 100. |
+| `MaximumStarts` | `int` | How many starts the maker allows in an hour. 0 for no limit. |
+| `Overload` | `double` | The current that just does not trip, in rated currents. 1.05 to begin with. |
+| `RatedCurrent` | `double` |  |
+| `StartTime` | `TimeSpan` |  |
+| `StartingCurrent` | `double` | The current while it starts, in amperes, and for how long. With both the model says when the next start is possible. |
+| `StartsInHour` | `int` | The starts in the last hour. |
+| `Time` | `DateTime?` | The time of the last reading, also of one without a current. |
+| `TripsIn` | `TimeSpan?` | The time until it trips at the current now. |
+| `WarningLevel` | `double` | The level in % that is worth a warning. 90 to begin with. |
+
+| Method | About |
+|---|---|
+| `void Add(DateTime time, double current)` | Adds the current now. The one before is taken for the time until now. NaN means that there is no signal. |
+| `IReadOnlyList<InstrumentFinding> Check()` | What a person should know, with the worst first. Empty when all is well. |
+| `MotorThermalModel FromTripTime(double ratedCurrent, double seconds, double coolingFactor = 3, double overload = 1.05)` (static) | A relay that trips from cold after some seconds at 7.2 times the rated current, such as 10 for the slowest one of class 10. |
+| `double LevelAfter(TimeSpan time, double current)` | The level in % after some time at a current, from the level now. |
+| `void SetLevel(double percent)` | Sets the level in %, such as the one that was saved, or that of the relay itself. |
+| `TimeSpan? TimeToTrip(double current)` | The time until it trips when the current stays. Zero when it is at 100 % already, and null when it never trips. |
+
+| Event | About |
+|---|---|
+| `Changed` |  |
 
 
 ## PanelBox
@@ -4018,6 +4152,21 @@ Never use it for an emergency stop.
 | `ResetCommand` | Asks the controller to reset the trip. |
 
 
+## UiMotorStart
+
+`class UiMotorStart : UiChart`
+
+A start of a `MotorStartLog`: the current over the time, the starts before it as faint lines, and when the protection trips. Click a column, or press Page Up and Page Down, to see another start.
+
+| Property | Type | About |
+|---|---|---|
+| `CompareCount` | `int` | How many of the starts before it are shown as faint lines. 0 for none. Default: `5`. |
+| `Description` | `string` |  |
+| `Findings` | `IReadOnlyList<InstrumentFinding>` | What is wrong with the last start, whichever is on show. |
+| `Log` | `MotorStartLog?` |  |
+| `Selected` | `MotorStart?` | The start to show. Null, the default, is the last one. |
+
+
 ## UiOperatorControl
 
 `abstract class UiOperatorControl : UiInstrument`
@@ -4506,6 +4655,21 @@ A month of a `TemperatureRecord`: a row for each day with its line over 24 hours
 | `void Turn(int months)` | Shows the month before or after, as far as there are readings. |
 
 
+## UiThermalLoad
+
+`class UiThermalLoad : UiChart`
+
+How warm a motor is by a `MotorThermalModel`: the time that was, and where it goes at the current now.
+
+| Property | Type | About |
+|---|---|---|
+| `Description` | `string` |  |
+| `Findings` | `IReadOnlyList<InstrumentFinding>` |  |
+| `Future` | `TimeSpan` | How far to look ahead. A quarter of an hour to begin with. Default: `00:15:00`. |
+| `Model` | `MotorThermalModel?` |  |
+| `Past` | `TimeSpan` | How much of the time before now to show. Half an hour to begin with. Default: `00:30:00`. |
+
+
 ## UiTimeChart
 
 `abstract class UiTimeChart : UiChart`
@@ -4575,6 +4739,20 @@ When breakers and fuses trip, on logarithmic scales of current and time, with th
 | Constant or field | About |
 |---|---|
 | `MaxCurves` | Value: `8`. |
+
+
+## UiVibrationTrend
+
+`class UiVibrationTrend : UiChart`
+
+The values of a `VibrationTrend` over the zones from good to damage, with the repairs, and where the vibration goes.
+
+| Property | Type | About |
+|---|---|---|
+| `Description` | `string` |  |
+| `Findings` | `IReadOnlyList<InstrumentFinding>` |  |
+| `Trend` | `VibrationTrend?` |  |
+| `Units` | `ChartUnits` | mm/s, or in/s. Both are effective values (RMS). Default: `Metric`. |
 
 
 ## UiWaterfall
@@ -4661,6 +4839,62 @@ One value against another, such as the head of a pump over its flow, with the po
 | Constant or field | About |
 |---|---|
 | `MaxSeries` | Value: `8`. |
+
+
+## VibrationTrend
+
+`sealed class VibrationTrend`
+
+The vibration of a bearing over weeks and months. It says in which zone it is, how much it changed since the machine was new or repaired, and when it will reach the next zone if it goes on like this. Use it from one thread.
+
+| Constructor | About |
+|---|---|
+| `VibrationTrend(string name, VibrationZones zones)` |  |
+
+| Property | Type | About |
+|---|---|---|
+| `Baseline` | `double` | The value in mm/s when it was new or repaired: the middle one of the first five since then. NaN without at least five. |
+| `Horizon` | `TimeSpan` | A forecast goes no further than this. Half a year to begin with. |
+| `Line` | `(double, double)?` | The straight line through the values of the `VibrationTrend.Window`: its value at the last time, and how much it goes up each day. Null with less than six values, or when they are spread too much to tell a direction. |
+| `Name` | `string` |  |
+| `Repairs` | `IReadOnlyList<(DateTime, string)>` | After each of these the trend begins anew. |
+| `Values` | `IReadOnlyList<TrendPoint>` | The values in mm/s, the oldest first. |
+| `Window` | `TimeSpan` | How far back to look for the direction. Sixty days to begin with. |
+| `Zones` | `VibrationZones` |  |
+
+| Method | About |
+|---|---|
+| `void Add(DateTime time, double value)` | Adds a value in mm/s. NaN is left out. Take them at the same speed and load, or they cannot be compared. |
+| `void AddRange(IEnumerable<TrendPoint> values)` |  |
+| `void AddRepair(DateTime time, string text)` | Notes a repair, such as "New bearing". What was before it does not count for the trend. |
+| `IReadOnlyList<InstrumentFinding> Check(ChartUnits units = Metric)` | What a person should know, with the worst first. Empty when all is well. |
+| `DateTime? Reaches(double value)` | When the line gets to a value in mm/s. Null when it is there already, does not go up, or needs longer than the `VibrationTrend.Horizon`. |
+
+| Event | About |
+|---|---|
+| `Changed` |  |
+
+
+## VibrationZones
+
+`sealed record VibrationZones`
+
+Where a vibration is good or bad. The ends of the zones are in mm/s, as the effective value (RMS) of the speed.
+
+| Constructor | About |
+|---|---|
+| `VibrationZones(double Good, double Acceptable, double Poor)` | Where a vibration is good or bad. The ends of the zones are in mm/s, as the effective value (RMS) of the speed. |
+
+| Property | Type | About |
+|---|---|---|
+| `Acceptable` | `double` | Up to here it can run for as long as wanted: zone B. |
+| `Good` | `double` | Up to here it is like new: zone A. |
+| `Poor` | `double` | Up to here it can run for a while, until it is repaired: zone C. Above it, in zone D, it is damaged. |
+
+| Method | About |
+|---|---|
+| `VibrationZones Of(MachineSize size, bool isFlexible)` (static) | The usual zones for industrial machines, known from ISO 10816-3 and ISO 20816-3. They are for motors, fans and the like with turning parts, and not for piston compressors. What the maker says goes first. |
+| `Char ZoneOf(double value)` | A, B, C or D. |
 
 
 ## WeekSchedule

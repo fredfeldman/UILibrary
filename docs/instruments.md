@@ -44,6 +44,7 @@ Alarm statistics, the Pareto chart and the sequence of events are in the [guide 
 Pump curves, setpoint programs, the energy flow and the power meter are in the [guide for pumps and power](pumps-and-power.md).
 Panel heat, the manifold gauge, the register viewer and the bus status are in the [guide for service tools](service-tools.md).
 The temperature record, the defrost view and the refrigerant log are in the [guide for records](records.md).
+The thermal load of a motor, its starts and the vibration trend are in the [guide for the condition of motors](motor-condition.md).
 
 Values can come from your own code, or from equipment over Modbus and BACnet: see [Live data](live-data.md).
 

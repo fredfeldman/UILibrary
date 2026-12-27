@@ -1,0 +1,36 @@
+<UserControl x:Class="UILibrary.Gallery.Pages.RecordsPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="urn:uilibrary:wpf">
+  <TabControl x:Name="Views">
+    <TabItem Header="Temperature record">
+      <ui:UiCard Margin="0,12,0,0">
+        <DockPanel>
+          <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,12,0,0">
+            <ui:UiTextField x:Name="Remark" Width="280" Placeholder="Remark" AutomationProperties.Name="Remark" />
+            <Button x:Name="Sign" Content="Sign the chosen day" Margin="12,0,0,0" />
+            <Button x:Name="Print" Content="Print the month" Margin="12,0,0,0" />
+          </StackPanel>
+          <ScrollViewer VerticalScrollBarVisibility="Auto"><ui:UiTemperatureRecord x:Name="Record" Label="Cold room 1" /></ScrollViewer>
+        </DockPanel>
+      </ui:UiCard>
+    </TabItem>
+    <TabItem Header="Defrost and refrigerant">
+      <Grid Margin="0,12,0,0">
+        <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="12" /><ColumnDefinition /></Grid.ColumnDefinitions>
+        <ui:UiCard>
+          <ui:UiDefrostView x:Name="Defrosts" Label="Freezer, cooler 2" />
+        </ui:UiCard>
+        <ui:UiCard Grid.Column="2">
+          <DockPanel>
+            <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,12,0,0">
+              <Button x:Name="Added" Content="Add 3 kg today" />
+              <Button x:Name="Tested" Content="Repair tested today" Margin="12,0,0,0" />
+            </StackPanel>
+            <ui:UiRefrigerantLog x:Name="Refrigerant" />
+          </DockPanel>
+        </ui:UiCard>
+      </Grid>
+    </TabItem>
+  </TabControl>
+</UserControl>

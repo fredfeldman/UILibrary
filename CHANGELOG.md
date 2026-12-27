@@ -11,6 +11,12 @@ Four tools for the design, the start-up and the service of a panel. See the [gui
 - `UiRegisterViewer` shows raw Modbus registers in every type and byte order, and finds the way to read them that gives a known value.
 - `UiBusStatus` shows how fast each device on a line answers, and how often it does not.
 
+Three records for refrigeration plants. See the [guide](docs/records.md):
+
+- `UiTemperatureRecord` shows a month of a cold room with its lowest and highest temperatures, the time outside the limits, and who signed each day. `TemperatureRecord` makes a report to print, Word and Excel.
+- `UiDefrostView` shows each defrost next to the ones before it, and says when one ended by time, took longer than usual, or was not needed.
+- `UiRefrigerantLog` shows leak rates against their limit, and what has to be done by when. `LeakRules.UnitedStates` has the limits of 40 CFR 84.106.
+
 Also new:
 
 - `ModbusConnection.ReadRegistersAsync` reads registers as they are, also while a `PointSource` uses the connection. `ModbusAddress.ToText` writes the address that `Parse` reads.

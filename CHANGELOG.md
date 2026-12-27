@@ -2,6 +2,16 @@
 
 This repository starts with version 0.4.0. Earlier versions are not in it.
 
+## Not released yet
+
+Three tools for the condition of motors. See the [guide](docs/motor-condition.md). They show and foresee, and do not protect a motor:
+
+- `UiThermalLoad` shows how warm a motor is by its current, when its relay will trip, and when it can start again.
+- `UiMotorStart` shows each start next to the ones before it and the trip curve, and says when one took longer or more current than usual.
+- `UiVibrationTrend` shows the vibration of a bearing over the zones from good to damage, and when it will reach the next one.
+
+Fixed: in a low defrost view, the line of the end temperature went through the word "Heating".
+
 ## 0.16.0
 
 Seven tools for the design and the service of panels and refrigeration plants. They calculate, show and record. Panel heat is an estimate and does not replace the check that a standard asks for, and the refrigerant log is no legal advice. The records keep nothing on disk: that is up to the app.

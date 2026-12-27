@@ -137,7 +137,11 @@ public class UiDefrostView : UiChart
         _time = (shown.Readings[0].Time - shown.Start, shown.Readings[^1].Time - shown.Start);
         if (_time.To - _time.From < TimeSpan.FromMinutes(5)) _time.To = _time.From + TimeSpan.FromMinutes(5);
         var boxes = new List<Rect>();
-        DrawPhases(context, shown, line, boxes);
+        // Below the lines of the limits, when those are at the top.
+        var names = Plot.Top + 2;
+        foreach (var y in new[] { log.EndTemperature, log.RoomMaximum }.Where(double.IsFinite).Select(v => Y(Degree(v))).Order())
+            if (y > names - 2 && y < names + line + 1) names = y + 3;
+        DrawPhases(context, shown, names, line, boxes);
         DrawTimes(context, size);
         Limit(log.EndTemperature);
         Limit(log.RoomMaximum);
@@ -193,7 +197,7 @@ public class UiDefrostView : UiChart
     private double X(TimeSpan at) => Plot.Left + (at - _time.From) / (_time.To - _time.From) * Plot.Width;
 
     /// <summary>A ground for every second phase, and the names at the top.</summary>
-    private void DrawPhases(DrawingContext context, Defrost shown, double line, List<Rect> boxes)
+    private void DrawPhases(DrawingContext context, Defrost shown, double top, double line, List<Rect> boxes)
     {
         foreach (var (phase, from, to) in shown.Phases)
         {
@@ -208,8 +212,8 @@ public class UiDefrostView : UiChart
             context.DrawLine(new Pen(LineBrush, 1), new Point(Math.Round(left) + 0.5, Plot.Top), new Point(Math.Round(left) + 0.5, Plot.Bottom));
             var text = Text(PhaseText(phase), SmallSize, SecondaryBrush);
             if (text.Width + 6 > width) continue;
-            context.DrawText(text, new Point(left + 4, Plot.Top + 2));
-            boxes.Add(new Rect(left + 4, Plot.Top + 2, text.Width, line));
+            context.DrawText(text, new Point(left + 4, top));
+            boxes.Add(new Rect(left + 4, top, text.Width, line));
         }
         if (shown.Finish is { } finish) context.DrawLine(new Pen(LineBrush, 1), new Point(Math.Round(X(finish - shown.Start)) + 0.5, Plot.Top), new Point(Math.Round(X(finish - shown.Start)) + 0.5, Plot.Bottom));
     }

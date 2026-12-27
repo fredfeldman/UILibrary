@@ -41,6 +41,7 @@
 | [Pumps and power](pumps-and-power.md) | Where a pump works on its curve; programs for a setpoint; where the energy goes; a power meter for three phases |
 | [Service tools](service-tools.md) | How warm it gets in a panel; the gauges of a refrigeration circuit; raw Modbus registers; which device does not answer |
 | [Records](records.md) | The temperatures of a cold room by day, to sign and print; defrosts; the refrigerant log with leak rates |
+| [Motor condition](motor-condition.md) | How warm a motor is and when it trips; its starts against the trip curve; the vibration of its bearings |
 | [Live data](live-data.md) | One source of values for all components, read over Modbus and BACnet |
 | [Speed](speed.md) | What large tables and diagrams cost |
 | [Ribbon](ribbon.md) | Commands in tabs and groups, and a button with a menu |

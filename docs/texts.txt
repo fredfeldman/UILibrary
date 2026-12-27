@@ -66,6 +66,7 @@ A pipe port only joins another pipe port.
 A pipe size is a text of at most 40 characters.
 A port takes one pipe. Put a tee in the pipe to branch off.
 A project detail is incomplete.
+A relay would have tripped
 A text has at most {0} characters.
 A value is missing at the end.
 A value is missing before “{0}”.
@@ -169,9 +170,11 @@ Bypassed
 COP {0}
 C_ollapse to the edge
 Calm
+Can start again
 Cancel
 Cause
 Causes and effects
+Changed from {0} to {1}. Find out why, also when the zone is good
 Chart
 Chattering
 Chattering alarms
@@ -208,6 +211,7 @@ Close details
 Close others
 Close the search
 Close to the limit: {0}, and {1} is allowed
+Close to the trip, but it does not get there at this current
 Closed
 Closest {0}, mean {1}
 Closing
@@ -277,6 +281,7 @@ Devices
 Dew point
 Dew point outside
 Diagram
+Did not get up to speed
 Difference
 Digital input
 Digital inputs
@@ -375,6 +380,7 @@ Gain
 Gain {0}, time constant {1}, dead time {2}
 Gantt chart
 General symbols
+Gets to {0} around {1} if it goes on like this
 Go to definition
 Goal
 Goes into {0} {1}
@@ -407,6 +413,7 @@ Hours active
 Hours known
 How the rules count
 Hue
+If the current stays
 Import
 Import from Excel or CSV
 In
@@ -515,6 +522,7 @@ No
 No alarms recorded
 No answer
 No command known
+No current. The last one is used
 No curves
 No data
 No defrosts yet
@@ -535,6 +543,7 @@ No schedule
 No sheet
 No signal
 No stages
+No starts yet
 No step test yet. Put the controller in manual, wait until the value stands still, and change the output by one step.
 No subcooling ({0}): there may be gas in the liquid line
 No superheat ({0}): liquid may reach the compressor
@@ -577,6 +586,7 @@ Number of the input
 OK
 Of all
 Of the signal
+Of the time to trip
 Of {0}
 Off
 Offline
@@ -584,6 +594,7 @@ Oil
 On
 On every symbol or wire that has the same tag or number
 On the project legend: text {0}.
+On the way to a trip
 On, output not known
 One order
 Online
@@ -677,6 +688,7 @@ Qty
 Raised
 Range from
 Range to
+Rated {0}
 Readings missing
 Ready
 Ready, takes {0}
@@ -789,6 +801,7 @@ Size of {0}
 Slow
 Smallest
 Snap
+So strong that the machine takes damage
 Sort ascending
 Sort descending
 Source
@@ -801,8 +814,10 @@ Stale
 Stale alarms
 Stands still
 Start
+Started
 Starting
 Starts before the end of {0}
+Starts in an hour
 State
 Steady
 Step test
@@ -817,6 +832,7 @@ Stopping
 Subcooling
 Subcooling too high: {0}
 Subcooling too low: {0}
+Such a start trips even when the motor is cold
 Suction
 Suction line
 Suggestions
@@ -826,6 +842,8 @@ Superheat
 Superheat too high: {0}
 Superheat too low: {0}
 Swings on and on
+Switched off after {0}, before it ran
+Switched off before it ran
 Symbols used
 Tab _earlier
 Tab _later
@@ -864,6 +882,8 @@ The closing quotation mark of this text is missing.
 The closing square bracket of this name is missing.
 The cold side is warmer than the hot one. Check the sensors and the flow
 The cosine of an angle in degrees.
+The current did not go down within {0}
+The current got up to {0}, and {1} is usual
 The digits have to be a whole number from {0} to 15.
 The expansion cable from {0} to {1} is longer than {2} m.
 The expansion connector only joins another expansion connector.
@@ -910,6 +930,7 @@ The size must be above 0 and at most 1.
 The size of a text is {0} to {1}.
 The smallest number.
 The square root.
+The start uses {0} of the time until {1} trips
 The tangent of an angle in degrees.
 The test ended too early. Wait until the value stands still again.
 The test is good.
@@ -960,6 +981,8 @@ This year
 Through the walls
 Time
 Time in floods
+Time of the last {0} starts, at most {1}
+Time to start
 Time, s
 Times
 To
@@ -971,8 +994,11 @@ Too close to the middle
 Too cold inside when it is cold outside: {0}. A heater of {1} is enough
 Too few values
 Too many empty lines
+Too strong to run on for long. Plan a repair
 Too warm inside: {0}, and {1} is allowed
+Too warm to start. Wait {0}
 Took {0} to heat, and {1} is usual. There was more ice, or less heat
+Took {0} to start, and {1} is usual. Look at the load, the bearings and the voltage
 Top left
 Top right
 Total
@@ -984,6 +1010,8 @@ Translation
 Triggered
 Trip
 Tripped: {0}
+Trips at this current
+Trips in {0} if the current stays
 True when all conditions are true.
 True when one of the conditions is true.
 True when the part is somewhere in the text. Large and small letters are the same.
@@ -1018,6 +1046,7 @@ Use this reading for the next point
 Value
 Values
 Vapor
+Vibration
 Views
 Violet
 Voltage
@@ -1068,6 +1097,10 @@ Yellow
 Yes
 Yesterday
 Zone
+Zone A, like new
+Zone B, good to run
+Zone C, not for long
+Zone D, damage
 Zone {0}, {1}
 Zoom in
 Zoom in (Ctrl++)
@@ -1120,6 +1153,7 @@ for {0}
 forced
 greater than
 high limit
+in {0}
 inlets
 is
 is blank
@@ -1133,6 +1167,7 @@ no column to fill for
 no number
 no signal
 none
+now
 of all alarms
 of {0}
 on or after
@@ -1228,6 +1263,7 @@ wire
 {0} needs more arguments.
 {0} needs {1} {2} for its {3} I/O modules. {4} connected.
 {0} not taken: {1}
+{0} of the way to a trip
 {0} of {1}
 {0} of {1} answer
 {0} of {1} make {2}
@@ -1245,6 +1281,7 @@ wire
 {0} shares its expansion chain with another controller.
 {0} signs of a change, the last: {1}, {2}
 {0} starts
+{0} starts in the last hour, and {1} are allowed
 {0} takes at most {1} expansion module{2}, power supplies included. {3} are connected.
 {0} takes fewer arguments.
 {0} terminals
@@ -1252,6 +1289,7 @@ wire
 {0} to acknowledge, {1} active
 {0} to {1}
 {0} to {1} {2}
+{0} trips
 {0} ways to read give {1}
 {0} wires
 {0} × {1} pixels, {2} KB
@@ -1264,6 +1302,7 @@ wire
 {0}, {1} % of the range allowed
 {0}, {1} per division
 {0}, {1} to {2}, superheat {3}, 
+{0}, {1} × rated
 {0}: gain {1}, integral time {2}, derivative time {3}, overshoot {4}, settled after {5}, {6}
 {0}: until {1}
 {0}: was due on {1}

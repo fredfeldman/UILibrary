@@ -2,9 +2,11 @@
 
 This repository starts with version 0.4.0. Earlier versions are not in it.
 
-## Not released yet
+## 0.15.0
 
-Four instruments for pumps and power. See the [guide](docs/pumps-and-power.md):
+Four instruments for pumps, programs and energy, and a fix for a crash with floating panes. A `ProgramRun` ends with the app: if goods or people depend on a program, the controller should go through it.
+
+The instruments. See the [guide](docs/pumps-and-power.md):
 
 - `UiPumpCurve` shows where a pump works, at any speed and against its pipes. It says when the flow is far from the best one, the NPSH is too low, or the head is off the curve.
 - `UiSetpointProgram` shows a setpoint that changes over time, such as to thaw goods. `ProgramRun` goes through such a program, and can wait for the measured value.
@@ -15,6 +17,8 @@ Fixed:
 
 - In the numbers beside a `UiPhasorDiagram` the warning mark stood a little too high.
 - A click in a floating pane of a `UiDockHost` could end the app with a stack overflow.
+
+Apps have nothing to change. An app with its own language files finds the new texts in [the list for translators](docs/texts.txt).
 
 ## 0.14.0
 

@@ -1,0 +1,47 @@
+<UserControl x:Class="UILibrary.Gallery.Pages.PumpsAndPowerPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="urn:uilibrary:wpf">
+  <TabControl x:Name="Views">
+    <TabItem Header="Pump and program">
+      <Grid Margin="0,12,0,0">
+        <Grid.RowDefinitions><RowDefinition Height="1.5*" /><RowDefinition Height="12" /><RowDefinition /></Grid.RowDefinitions>
+        <Grid>
+          <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="12" /><ColumnDefinition Width="240" /></Grid.ColumnDefinitions>
+          <ui:UiCard><ui:UiPumpCurve x:Name="Pump" Label="Glycol pump P1" OtherSpeeds="{x:Null}" Speed="{Binding Value, ElementName=Speed}" /></ui:UiCard>
+          <ui:UiCard Grid.Column="2">
+            <StackPanel>
+              <TextBlock Text="{Binding Value, ElementName=Speed, StringFormat=Speed: {0:P0}}" />
+              <Slider x:Name="Speed" Minimum="0" Maximum="1" Value="0.9" TickFrequency="0.05" IsSnapToTickEnabled="True" Margin="0,4,0,12" AutomationProperties.Name="Speed" />
+              <TextBlock Text="{Binding Value, ElementName=Valve, StringFormat=Valve open: {0:P0}}" />
+              <Slider x:Name="Valve" Minimum="0.2" Maximum="1" Value="1" TickFrequency="0.05" IsSnapToTickEnabled="True" Margin="0,4,0,12" AutomationProperties.Name="Valve" />
+              <TextBlock Text="Small chart" />
+              <ui:UiComboField x:Name="Detail" SelectedItem="{Binding Detail, ElementName=Pump}" Margin="0,4,0,0" AutomationProperties.Name="Small chart" />
+            </StackPanel>
+          </ui:UiCard>
+        </Grid>
+        <ui:UiCard Grid.Row="2">
+          <DockPanel>
+            <StackPanel DockPanel.Dock="Right" Width="110" Margin="12,0,0,0">
+              <Button x:Name="Start" Content="Start again" Margin="0,0,0,8" />
+              <Button x:Name="Hold" Content="Hold" Margin="0,0,0,8" />
+              <Button x:Name="Skip" Content="Next step" />
+            </StackPanel>
+            <ui:UiSetpointProgram x:Name="Program" Label="Thawing room" Unit="°C" Format="0.0" />
+          </DockPanel>
+        </ui:UiCard>
+      </Grid>
+    </TabItem>
+    <TabItem Header="Energy and power">
+      <Grid Margin="0,12,0,0">
+        <Grid.RowDefinitions><RowDefinition Height="1.3*" /><RowDefinition Height="12" /><RowDefinition /></Grid.RowDefinitions>
+        <ui:UiCard><ui:UiEnergyFlow x:Name="Energy" Label="Energy of last month" Format="#,0" /></ui:UiCard>
+        <Grid Grid.Row="2">
+          <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="12" /><ColumnDefinition /></Grid.ColumnDefinitions>
+          <ui:UiCard><ui:UiPowerMeter x:Name="Good" Label="Main supply" /></ui:UiCard>
+          <ui:UiCard Grid.Column="2"><ui:UiPowerMeter x:Name="Bad" Label="Panel 2" /></ui:UiCard>
+        </Grid>
+      </Grid>
+    </TabItem>
+  </TabControl>
+</UserControl>

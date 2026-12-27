@@ -2,6 +2,19 @@
 
 This repository starts with version 0.4.0. Earlier versions are not in it.
 
+## Not released yet
+
+Four instruments for pumps and power. See the [guide](docs/pumps-and-power.md):
+
+- `UiPumpCurve` shows where a pump works, at any speed and against its pipes. It says when the flow is far from the best one, the NPSH is too low, or the head is off the curve.
+- `UiSetpointProgram` shows a setpoint that changes over time, such as to thaw goods. `ProgramRun` goes through such a program, and can wait for the measured value.
+- `UiEnergyFlow` shows where energy comes from and where it goes, as bands.
+- `UiPowerMeter` is the face of a power meter for one phase or more, with limits. `PowerDemand` gives the mean of each quarter of an hour, and says early where it will end.
+
+Fixed:
+
+- In the numbers beside a `UiPhasorDiagram` the warning mark stood a little too high.
+
 ## 0.14.0
 
 Seven parts for commissioning a panel and for looking back on its alarms, and a fix for printed reports. They show and record; the interlocks themselves belong in the controller and in real hardware.

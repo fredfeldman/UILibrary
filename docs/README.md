@@ -38,6 +38,7 @@
 | [Control charts, histograms and the energy calendar](quality-and-energy.md) | Whether a process is steady, how well it keeps what is wanted, and what was used on each day of a year |
 | [Commissioning](commissioning.md) | What a signal or a sensor means; loop checks with a record; the table of causes and effects; a logic analyzer |
 | [Alarm analysis](alarm-analysis.md) | How well alarms serve the operator, which ones come most, and what happened first in a trip |
+| [Pumps and power](pumps-and-power.md) | Where a pump works on its curve; programs for a setpoint; where the energy goes; a power meter for three phases |
 | [Live data](live-data.md) | One source of values for all components, read over Modbus and BACnet |
 | [Speed](speed.md) | What large tables and diagrams cost |
 | [Ribbon](ribbon.md) | Commands in tabs and groups, and a button with a menu |

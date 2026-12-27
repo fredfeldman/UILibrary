@@ -7,6 +7,7 @@ Made from the code by `tools/ApiDocs`; do not edit. [All documentation](../READM
 | [`ConnectionSettings`](#connectionsettings) | Settings of a connection, as a point file stores them. |
 | [`ConnectionStatus`](#connectionstatus) | Whether a connection works, to show or to raise an alarm. |
 | [`DataPoint`](#datapoint) | A live value of a `PointSource`. |
+| [`DeviceStatus`](#devicestatus) | How well one device on a line answers: how fast, how often not, and when it last did. |
 | [`PointConnection`](#pointconnection) | A way to reach values, such as a Modbus line or a BACnet network. |
 | [`PointDefinition`](#pointdefinition) | Describes a point: what it is called, which connection has it, and where it is there. |
 | [`PointFile`](#pointfile) | Connections and points as a JSON file, so that a site can be set up without changing the app. |
@@ -41,6 +42,7 @@ Whether a connection works, to show or to raise an alarm.
 | Property | Type | About |
 |---|---|---|
 | `Connection` | `PointConnection` |  |
+| `Devices` | `ReadOnlyObservableCollection<DeviceStatus>` | The devices that were asked so far, and how well each answers. A device that does not answer is asked less often, so its numbers move slowly. |
 | `Error` | `string?` | Why nothing can be reached, or null. |
 | `IsConnected` | `bool` | The last round of reading reached something. Single points can still have an error of their own. |
 | `Name` | `string` |  |
@@ -73,6 +75,47 @@ A live value of a `PointSource`. It says when there is no signal, and never keep
 | Event | About |
 |---|---|
 | `PropertyChanged` |  |
+
+
+## DeviceStatus
+
+`sealed class DeviceStatus`
+
+How well one device on a line answers: how fast, how often not, and when it last did. For a `UiBusStatus`.
+
+A Modbus or BACnet connection keeps one for each of its devices in `ConnectionStatus.Devices`. For equipment of another kind, make your own and tell it with `DeviceStatus.AddAnswer` and `DeviceStatus.AddFailure`.
+
+| Constructor | About |
+|---|---|
+| `DeviceStatus(string key)` | `key`: What it is called on the line, such as "Unit 5". |
+
+| Property | Type | About |
+|---|---|---|
+| `Answers` | `long` | All answers since the start. |
+| `Error` | `string?` | Why the last question had no answer, or null. |
+| `Failures` | `long` | All questions without a good answer since the start. A repeated question counts again. |
+| `IsAnswering` | `bool?` | Whether it answered the last question. Null before the first one. |
+| `Key` | `string` |  |
+| `LastAnswer` | `DateTime?` |  |
+| `LongestTime` | `double` | The longest of `DeviceStatus.Recent`. |
+| `MeanTime` | `double` | Mean of `DeviceStatus.Recent`. |
+| `Name` | `string` | What people call it, such as "Cold room 1". The `DeviceStatus.Key` until it is set. |
+| `Recent` | `IReadOnlyList<double>` | The response times of the last questions in milliseconds, oldest first. NaN stands for one without an answer. |
+| `RecentFailures` | `double` | The part of `DeviceStatus.Recent` without an answer, in percent. |
+| `ResponseTime` | `double` | Of the last answer, in milliseconds. NaN before the first one. |
+
+| Method | About |
+|---|---|
+| `void AddAnswer(TimeSpan time, DateTime? at = null)` | It answered. |
+| `void AddFailure(string error)` | It gave no answer, or a damaged one. |
+
+| Event | About |
+|---|---|
+| `PropertyChanged` |  |
+
+| Constant or field | About |
+|---|---|
+| `RecentCount` | How many of the last questions `DeviceStatus.Recent` and the figures from it count. Value: `60`. |
 
 
 ## PointConnection

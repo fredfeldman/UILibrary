@@ -42,6 +42,7 @@ So are [capacity stages, heat exchangers and loop tuning](plant-instruments.md),
 Signal conversion, loop checks, causes and effects, and a logic analyzer are in the [guide for commissioning](commissioning.md).
 Alarm statistics, the Pareto chart and the sequence of events are in the [guide for alarm analysis](alarm-analysis.md).
 Pump curves, setpoint programs, the energy flow and the power meter are in the [guide for pumps and power](pumps-and-power.md).
+Panel heat, the manifold gauge, the register viewer and the bus status are in the [guide for service tools](service-tools.md).
 
 Values can come from your own code, or from equipment over Modbus and BACnet: see [Live data](live-data.md).
 

@@ -1,4 +1,5 @@
 using System.Buffers.Binary;
+using System.Diagnostics;
 
 namespace UILibrary.Data.Modbus;
 
@@ -29,6 +30,7 @@ public sealed class ModbusConnection : PointConnection
 
     private readonly Silence<byte> _silence = new();
     private readonly HashSet<(byte Unit, ModbusAddress Address)> _alone = [];
+    private readonly SemaphoreSlim _line = new(1);
     private Stream? _stream;
     private ushort _transaction;
 
@@ -184,22 +186,71 @@ public sealed class ModbusConnection : PointConnection
         _stream = null;
     }
 
+    /// <summary>
+    /// Reads neighboring registers as they are, to look at them in a <c>UiRegisterViewer</c>. A <see cref="PointSource"/> may be reading from this connection at the same time.
+    /// </summary>
+    /// <param name="area"><see cref="ModbusArea.InputRegister"/> or <see cref="ModbusArea.HoldingRegister"/>.</param>
+    /// <param name="start">The first, counted from 0.</param>
+    /// <param name="count">Up to 1000. More than 125 take several requests.</param>
+    /// <param name="unit">Null takes that of the connection.</param>
+    /// <exception cref="ModbusException">The device refused. Many do when one of the registers does not exist: ask for fewer.</exception>
+    /// <exception cref="TimeoutException">No answer came.</exception>
+    public async Task<RegisterBlock> ReadRegistersAsync(ModbusArea area, int start, int count, byte? unit = null, CancellationToken cancellation = default)
+    {
+        if (area is not (ModbusArea.InputRegister or ModbusArea.HoldingRegister)) throw new ArgumentException("Only input and holding registers have 16 bits.", nameof(area));
+        if (count is < 1 or > 1000) throw new ArgumentOutOfRangeException(nameof(count), "From 1 to 1000 registers can be read.");
+        if (start < 0 || start + count > 65536) throw new ArgumentOutOfRangeException(nameof(start), "Registers are from 0 to 65535.");
+        var values = new List<ushort>(count);
+        var request = new byte[5];
+        request[0] = (byte)(area == ModbusArea.HoldingRegister ? 3 : 4);
+        while (values.Count < count)
+        {
+            var part = Math.Min(count - values.Count, MaxRegisters);
+            BinaryPrimitives.WriteUInt16BigEndian(request.AsSpan(1), (ushort)(start + values.Count));
+            BinaryPrimitives.WriteUInt16BigEndian(request.AsSpan(3), (ushort)part);
+            var answer = await RequestAsync(unit ?? Unit, request, cancellation).ConfigureAwait(false);
+            if (answer.Length != part * 2 + 2 || answer[1] != part * 2) throw new IOException($"Unit {unit ?? Unit} sent an answer of the wrong length.");
+            for (var i = 0; i < part; i++) values.Add(BinaryPrimitives.ReadUInt16BigEndian(answer.AsSpan(2 + i * 2)));
+        }
+        return new RegisterBlock(area, start, values) { Unit = unit };
+    }
+
+    // One question at a time: the answers on a line do not say what they are for.
     private async Task<byte[]> RequestAsync(byte unit, byte[] pdu, CancellationToken cancellation)
     {
+        await _line.WaitAsync(cancellation).ConfigureAwait(false);
+        try { return await AskAsync(unit, pdu, cancellation).ConfigureAwait(false); }
+        finally { _line.Release(); }
+    }
+
+    private async Task<byte[]> AskAsync(byte unit, byte[] pdu, CancellationToken cancellation)
+    {
+        var started = Stopwatch.GetTimestamp();
+        void Tell(string? error) => Report($"Unit {unit}", Stopwatch.GetElapsedTime(started), error);
         try
         {
             _stream ??= await _open(cancellation).ConfigureAwait(false);
             // Devices on a serial line tell messages apart by a short silence.
             if (_rtu) await Task.Delay(5, cancellation).ConfigureAwait(false);
+            started = Stopwatch.GetTimestamp();
             var answer = await ExchangeAsync(_stream, unit, pdu, cancellation).WaitAsync(Timeout, cancellation).ConfigureAwait(false);
-            if (answer[0] == (pdu[0] | 0x80)) throw new ModbusException(answer[1]);
-            return answer[0] == pdu[0] ? answer : throw new IOException($"Unit {unit} answered another question.");
+            if (answer[0] == (pdu[0] | 0x80))
+            {
+                var refusal = new ModbusException(answer[1]);
+                Tell(refusal.Code is 10 or 11 ? refusal.Message : null); // those two are from a gateway, not from the device
+                throw refusal;
+            }
+            if (answer[0] != pdu[0]) throw new IOException($"Unit {unit} answered another question.");
+            Tell(null);
+            return answer;
         }
         catch (Exception e) when (e is not ModbusException)
         {
             // A late answer would be taken for the next one. A new line has none.
             Close();
-            throw e is TimeoutException ? new TimeoutException($"Unit {unit} does not answer.") : e;
+            var error = e is TimeoutException ? new TimeoutException($"Unit {unit} does not answer.") : e;
+            if (!cancellation.IsCancellationRequested) Tell(error.Message);
+            throw error;
         }
     }
 

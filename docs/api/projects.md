@@ -33,6 +33,7 @@ Made from the code by `tools/ApiDocs`; do not edit. [All documentation](../READM
 | [`Placement`](#placement) | A symbol on a sheet. |
 | [`PoweredPart`](#poweredpart) | Something on a piping component that needs wiring, such as the coil of a solenoid valve. |
 | [`ProjectChecks`](#projectchecks) | Checks across a whole project. |
+| [`ProjectHeat`](#projectheat) | What gets warm in the panel of a project, for a `PanelHeat`. |
 | [`ProjectIndex`](#projectindex) | What follows from all sheets together. |
 | [`ProjectIssue`](#projectissue) | A finding, with where to look and what it is based on. |
 | [`ProjectLists`](#projectlists) | The lists for the workshop and for purchasing. |
@@ -460,6 +461,7 @@ What the user entered about a component. Null follows the device library.
 |---|---|---|
 | `Accessories` | `ImmutableList<Accessory>` | Parts that come with it, for the parts list. |
 | `Description` | `string?` |  |
+| `HeatLoss` | `double?` | What it gives off inside the panel at full load, in watts, for `ProjectHeat`. Null follows the device library. |
 | `Manufacturer` | `string?` |  |
 | `OnPlate` | `bool?` | The same as `PartInfo.Place`, without telling door and field apart. False leaves a component on the door there. |
 | `PartNumber` | `string?` |  |
@@ -590,6 +592,26 @@ Checks across a whole project. They find slips in the drawings, and what a deriv
 | `bool IsFull(DiagramSheet paper, IEnumerable<DiagramDevice> devices)` (static) |  |
 | `string Label(Component c)` (static) | Its tag and name, for the text of a finding. |
 | `IReadOnlyList<ProjectIssue> Run(WiringProject project)` (static) |  |
+
+
+## ProjectHeat
+
+`sealed record ProjectHeat`
+
+What gets warm in the panel of a project, for a `PanelHeat`.
+
+| Constructor | About |
+|---|---|
+| `ProjectHeat(IReadOnlyList<HeatSource> Sources, IReadOnlyList<Component> Unknown)` | What gets warm in the panel of a project, for a `PanelHeat`. |
+
+| Property | Type | About |
+|---|---|---|
+| `Sources` | `IReadOnlyList<HeatSource>` | The components on the plate and in the door whose heat is known, a source for each. |
+| `Unknown` | `IReadOnlyList<Component>` | Those whose heat nobody entered. The estimate is too low by what they give off. |
+
+| Method | About |
+|---|---|
+| `ProjectHeat Of(ProjectIndex index)` (static) | Takes `PartInfo.HeatLoss`, or else `DeviceDefinition.HeatLoss`. Terminal blocks and references to other sheets count only when it is set. |
 
 
 ## ProjectIndex

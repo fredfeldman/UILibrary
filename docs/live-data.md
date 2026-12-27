@@ -104,7 +104,7 @@ Values on a drawing appear beside symbols, not on devices drawn as a box. A prin
 ## When something does not answer
 
 - A point without a good reading has no signal: `Value` is `NaN`, and `Error` says why. An old value never stays on screen as if it were new.
-- A connection that fails is tried again, after pauses of up to 30 seconds. `source.Connections` has the state of each.
+- A connection that fails is tried again, after pauses of up to 30 seconds. `source.Connections` has the state of each, and its `Devices` how well each device answers. A [`UiBusStatus`](service-tools.md#bus-status) shows them.
 - One wrong address does not harm the others. A device that is silent does not hold up the rest of its line.
 - An alarm stays as it is while its point has no signal, because nobody knows whether the cause is gone. Add one with `FollowSignal`.
 - A BACnet value that the device marks as faulty counts as no signal.
@@ -120,7 +120,7 @@ Values on a drawing appear beside symbols, not on devices drawn as a box. A prin
 | number | Counted from 0, as it is sent. A manual that calls it 40101 means `holding 100`. You can also write `40101` |
 | `int16`, `uint16`, `int32`, `uint32`, `int64`, `uint64`, `float32`, `float64` | How registers make a number. `uint16` when left out |
 | `bit 3` | One bit of a register, 0 to 15 |
-| `swapped` | The low register comes first. Try it when a value of two registers makes no sense |
+| `swapped` | The low register comes first. Try it when a value of two registers makes no sense, or let a [`UiRegisterViewer`](service-tools.md#registers) find it |
 | `byteswapped` | The two bytes of each register are the other way round. Rare |
 | `abcd`, `cdab`, `badc`, `dcba` | The same in the letters of many manuals, for a value of two registers: as usual, `swapped`, `byteswapped`, or both |
 
@@ -187,7 +187,7 @@ The page **Live data** in the gallery uses it, and can open a point file of your
 
 ## Another protocol
 
-Derive from `PointConnection`: turn the text of an address into something of your own, and read a list of them. The source does the rest.
+Derive from `PointConnection`: turn the text of an address into something of your own, and read a list of them. The source does the rest. Call `Report` after each question, and a `UiBusStatus` can show how well the devices answer.
 
 ## Limits
 

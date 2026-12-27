@@ -131,6 +131,8 @@ public sealed record DeviceDefinition(string Id, string Name, string Category, I
     public string? SearchWords { get; init; }
     /// <summary>Outline sizes for the panel layout, the usual one first. Null has <see cref="PhysicalData"/> guess one.</summary>
     public IReadOnlyList<PhysicalSize>? Sizes { get; init; }
+    /// <summary>What it gives off as heat at full load, in watts, from the data sheet. Null when it is not known. See <see cref="ProjectHeat"/>.</summary>
+    public double? HeatLoss { get; init; }
     /// <summary>For a wiring device: ids of the piping components that it can be, such as "pipe-valve-solenoid" for a solenoid valve of a make. See <see cref="PipingLink"/>.</summary>
     public IReadOnlyList<string> PipingComponents { get; init; } = [];
     /// <summary>For a piping component: what of it needs wiring. Null leaves it to <see cref="PipingLink"/>, which knows the general symbols.</summary>

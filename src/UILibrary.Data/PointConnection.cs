@@ -1,3 +1,5 @@
+using System.Collections.Concurrent;
+using System.Collections.ObjectModel;
 using System.ComponentModel;
 
 namespace UILibrary.Data;
@@ -31,12 +33,30 @@ public abstract class PointConnection(string name)
 
     /// <summary>Lets go of ports and sockets. A later read opens them again.</summary>
     public virtual void Close() { }
+
+    private const int MostReports = 1000;
+    private readonly ConcurrentQueue<DeviceReport> _reports = new();
+
+    /// <summary>For a connection: tells how a device answered one question. It ends up in <see cref="ConnectionStatus.Devices"/>. May be called on any thread.</summary>
+    /// <param name="device">What it is called on the line, such as "Unit 5".</param>
+    /// <param name="time">From the question to the end of the answer.</param>
+    /// <param name="error">Why there was no good answer, or null.</param>
+    protected void Report(string device, TimeSpan time, string? error = null)
+    {
+        // Without a source nobody takes them.
+        if (_reports.Count >= MostReports) _reports.TryDequeue(out _);
+        _reports.Enqueue(new(device, time, error, DateTime.Now));
+    }
+
+    internal bool TakeReport(out DeviceReport report) => _reports.TryDequeue(out report);
 }
 
 /// <summary>Whether a connection works, to show or to raise an alarm.</summary>
 public sealed class ConnectionStatus : INotifyPropertyChanged
 {
-    internal ConnectionStatus(PointConnection connection) => Connection = connection;
+    private readonly ObservableCollection<DeviceStatus> _devices = [];
+
+    internal ConnectionStatus(PointConnection connection) => (Connection, Devices) = (connection, new(_devices));
 
     public PointConnection Connection { get; }
     public string Name => Connection.Name;
@@ -45,8 +65,20 @@ public sealed class ConnectionStatus : INotifyPropertyChanged
     /// <summary>Why nothing can be reached, or null.</summary>
     public string? Error { get; private set; }
     public string StateText { get; private set; } = "Not started";
+    /// <summary>The devices that were asked so far, and how well each answers. A device that does not answer is asked less often, so its numbers move slowly.</summary>
+    public ReadOnlyObservableCollection<DeviceStatus> Devices { get; }
 
     public event PropertyChangedEventHandler? PropertyChanged;
+
+    internal void TakeReports()
+    {
+        while (Connection.TakeReport(out var report))
+        {
+            var device = _devices.FirstOrDefault(d => d.Key == report.Device);
+            if (device is null) _devices.Add(device = new(report.Device));
+            if (report.Error is null) device.AddAnswer(report.Time, report.At); else device.AddFailure(report.Error);
+        }
+    }
 
     internal void Set(bool connected, string? error, string text)
     {

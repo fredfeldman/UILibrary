@@ -41,6 +41,7 @@ Motor faceplates, interlocks, and inputs and outputs are in [their own guide](mo
 So are [capacity stages, heat exchangers and loop tuning](plant-instruments.md), and [control charts, histograms and the energy calendar](quality-and-energy.md).
 Signal conversion, loop checks, causes and effects, and a logic analyzer are in the [guide for commissioning](commissioning.md).
 Alarm statistics, the Pareto chart and the sequence of events are in the [guide for alarm analysis](alarm-analysis.md).
+Pump curves, setpoint programs, the energy flow and the power meter are in the [guide for pumps and power](pumps-and-power.md).
 
 Values can come from your own code, or from equipment over Modbus and BACnet: see [Live data](live-data.md).
 

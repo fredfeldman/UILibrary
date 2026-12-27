@@ -40,6 +40,9 @@ Made from the code by `tools/ApiDocs`; do not edit. [All documentation](../READM
 | [`CyclePoint`](#cyclepoint) | A corner of a `RefrigerationCycle`. |
 | [`EnergyCalendarView`](#energycalendarview) | What a `UiEnergyCalendar` shows. |
 | [`EnergyDay`](#energyday) | What was used on one day. |
+| [`EnergyFlow`](#energyflow) | From where to where energy goes. |
+| [`EnergyLink`](#energylink) | Energy that goes from one place to another, such as from the grid to the compressors. |
+| [`EnergyNode`](#energynode) | A place in an `EnergyFlow`. |
 | [`EnergyUse`](#energyuse) | Sorts the use of energy, or of water or gas, into hours and days. |
 | [`EnvelopeZone`](#envelopezone) | An area of a compressor's operating envelope. |
 | [`EventSequence`](#eventsequence) | Events in the order in which they happened, also when they arrive late or from controllers with different clocks. |
@@ -49,6 +52,7 @@ Made from the code by `tools/ApiDocs`; do not edit. [All documentation](../READM
 | [`HeatFlow`](#heatflow) |  |
 | [`HeatPoint`](#heatpoint) | A place in a heat exchanger. |
 | [`HeatStream`](#heatstream) | The temperature of one side of a heat exchanger on its way through, over the share of the heat, from 0 at its own inlet to 1 at its outlet. |
+| [`InstrumentFinding`](#instrumentfinding) | Something that an instrument noticed in its values, in words for the user. |
 | [`InstrumentRange`](#instrumentrange) | A named part of a gauge's scale, such as "High" from 80 to 100. |
 | [`InterlockEventArgs`](#interlockeventargs) |  |
 | [`InterlockItem`](#interlockitem) | One condition that a machine needs, such as "High pressure switch". |
@@ -79,8 +83,18 @@ Made from the code by `tools/ApiDocs`; do not edit. [All documentation](../READM
 | [`Phasor`](#phasor) | A voltage or a current as an arrow: its size, and its angle in degrees, counterclockwise from the right. |
 | [`PidSettings`](#pidsettings) | The settings of a PI or PID controller in the standard form: output = gain × (off + the sum of off over the integral time + the derivative time × the speed of the measured value). |
 | [`PositionState`](#positionstate) | How far the position is from the command. |
+| [`PowerDemand`](#powerdemand) | The mean power of each quarter of an hour, or of another period, as suppliers bill it. |
+| [`PowerLimits`](#powerlimits) | What a `PowerReadings` is compared with. |
+| [`PowerPhase`](#powerphase) | What a power meter measures on one phase. |
+| [`PowerReadings`](#powerreadings) | The readings of a power meter in a supply with a neutral conductor, for one phase or more. |
 | [`ProcessCapability`](#processcapability) | How well a process keeps within what is wanted. |
 | [`ProcessModel`](#processmodel) | How a process answers: after the dead time it goes to its new value, fast at first and then slower. |
+| [`ProgramRun`](#programrun) | Goes through a `SetpointProgram` with the clock of this computer. |
+| [`ProgramSegment`](#programsegment) | One step of a `SetpointProgram`. |
+| [`ProgramState`](#programstate) | What a `ProgramRun` does. |
+| [`PumpCurve`](#pumpcurve) | The curves of a pump: a smooth line through the points of its data sheet. |
+| [`PumpDetail`](#pumpdetail) | What the small chart below the head of a `UiPumpCurve` shows. |
+| [`PumpPoint`](#pumppoint) | One point from the data sheet of a pump. |
 | [`PushButtonAction`](#pushbuttonaction) |  |
 | [`RecorderPaper`](#recorderpaper) |  |
 | [`Refrigerant`](#refrigerant) | The properties of a refrigerant, from tables. |
@@ -94,6 +108,7 @@ Made from the code by `tools/ApiDocs`; do not edit. [All documentation](../READM
 | [`SequenceEvent`](#sequenceevent) | Something that happened at a time. |
 | [`SequenceRow`](#sequencerow) | One line of a `UiEventSequence`. |
 | [`SequenceSource`](#sequencesource) | Where events come from, such as a controller with a clock of its own. |
+| [`SetpointProgram`](#setpointprogram) | What a setpoint does over time, such as to cool down, hold and defrost. |
 | [`SignalReading`](#signalreading) |  |
 | [`SignalScale`](#signalscale) | What an electrical signal means, such as 4 to 20 mA for 0 to 10 bar, or the resistance of a Pt100 for a temperature. |
 | [`SignalState`](#signalstate) |  |
@@ -104,6 +119,7 @@ Made from the code by `tools/ApiDocs`; do not edit. [All documentation](../READM
 | [`StateTrack`](#statetrack) | The states of one motor or valve over time, for a `UiStateTimeline`. |
 | [`StepRecorder`](#steprecorder) | Collects the samples of a step test while it runs. |
 | [`StepTest`](#steptest) | A test in which the controller is in manual, everything stands still, and the output takes one step. |
+| [`SystemCurve`](#systemcurve) | What the pipes ask for: a head that is always there, and a part that grows with the square of the flow. |
 | [`TestResult`](#testresult) |  |
 | [`Thermocouple`](#thermocouple) | Voltage and temperature of thermocouples. |
 | [`ThermocoupleType`](#thermocoupletype) |  |
@@ -131,6 +147,7 @@ Made from the code by `tools/ApiDocs`; do not edit. [All documentation](../READM
 | [`UiCompressorEnvelope`](#uicompressorenvelope) | Compressor operating envelope: condensing over evaporating temperature, with up to 15 zones that each have their own limitations, and the operating point. |
 | [`UiControlChart`](#uicontrolchart) | Tells whether a process is steady: its values one after another, with the limits that chance alone hardly ever goes over. |
 | [`UiEnergyCalendar`](#uienergycalendar) | The energy use of a year as colors. |
+| [`UiEnergyFlow`](#uienergyflow) | Where energy comes from and where it goes, as bands that are as wide as the energy is much (a Sankey diagram). |
 | [`UiEventSequence`](#uieventsequence) | The table of what happened, to the millisecond, such as after a trip: how long after the first trip each event came, and how long after the one before it. |
 | [`UiFaceplate`](#uifaceplate) | Front of one control loop: measured value with setpoint, output, and Auto or Manual. |
 | [`UiFrequencyReadout`](#uifrequencyreadout) | A frequency in Hz as large digits. |
@@ -155,14 +172,17 @@ Made from the code by `tools/ApiDocs`; do not edit. [All documentation](../READM
 | [`UiPhasorDiagram`](#uiphasordiagram) | Voltages and currents as arrows, such as those of three phases. |
 | [`UiPieChart`](#uipiechart) | Parts of a whole, as slices of a pie or a ring, with their names and shares beside it. |
 | [`UiPositionIndicator`](#uipositionindicator) | A control valve or damper with the position it is told to take and the one it has, in percent open. |
+| [`UiPowerMeter`](#uipowermeter) | The face of a power meter: the power of all phases, a table of the phases, and what is not as it should be. |
 | [`UiPressureEnthalpyDiagram`](#uipressureenthalpydiagram) | The pressure-enthalpy diagram of a refrigerant, with a refrigeration cycle on it. |
 | [`UiPsychrometricChart`](#uipsychrometricchart) | The psychrometric chart: temperature and water in the air, with the way of the air through coolers, heaters and rooms. |
+| [`UiPumpCurve`](#uipumpcurve) | The curve of a pump and of its pipes, and where the pump works now: from a measured flow, or else where the curves meet. |
 | [`UiPushButton`](#uipushbutton) | A round push button with a lamp. |
 | [`UiRadialGauge`](#uiradialgauge) | Dial over three quarters of a circle, with ranges, ticks and an optional setpoint. |
 | [`UiReadout`](#uireadout) | One large number with its unit and state. |
 | [`UiRunCounter`](#uiruncounter) | How long a machine has run and how often it started, with the time left until its next service. |
 | [`UiScope`](#uiscope) | Oscilloscope for up to four fast signals: ten divisions wide and eight high, with a trigger and two cursors. |
 | [`UiSelectorSwitch`](#uiselectorswitch) | A turning switch with two to five positions, such as Hand, Off and Auto. |
+| [`UiSetpointProgram`](#uisetpointprogram) | A `SetpointProgram` as a line over time, with the place where it is now and the measured value. |
 | [`UiSetpointScale`](#uisetpointscale) | A straight gauge on which the setpoint and two limits can be dragged. |
 | [`UiSignalConverter`](#uisignalconverter) | Converts between an electrical signal and what it means: type the current, voltage or resistance, the value, the percent, or the number of the analog input, and the others follow. |
 | [`UiSignalMeter`](#uisignalmeter) | A needle meter for the strength of a received signal in dBm. |
@@ -883,6 +903,58 @@ What was used on one day.
 | `IsEstimated` | `bool` | Part of it comes from a long time without readings that went past midnight, and was spread evenly. |
 
 
+## EnergyFlow
+
+`sealed class EnergyFlow`
+
+From where to where energy goes. Links between the same two places are added up, and those that are not above zero are left out.
+
+| Constructor | About |
+|---|---|
+| `EnergyFlow(params IEnumerable<EnergyLink> links)` |  |
+
+| Property | Type | About |
+|---|---|---|
+| `ColumnCount` | `int` |  |
+| `Item` | `EnergyNode?` |  |
+| `Links` | `IReadOnlyList<EnergyLink>` |  |
+| `Nodes` | `IReadOnlyList<EnergyNode>` | In the order in which the links name them. |
+| `Total` | `double` | All that comes from the sources. |
+
+
+## EnergyLink
+
+`sealed record EnergyLink`
+
+Energy that goes from one place to another, such as from the grid to the compressors.
+
+| Constructor | About |
+|---|---|
+| `EnergyLink(string From, string To, double Value)` | Energy that goes from one place to another, such as from the grid to the compressors. |
+
+| Property | Type | About |
+|---|---|---|
+| `From` | `string` |  |
+| `To` | `string` |  |
+| `Value` | `double` |  |
+
+
+## EnergyNode
+
+`sealed class EnergyNode`
+
+A place in an `EnergyFlow`.
+
+| Property | Type | About |
+|---|---|---|
+| `Column` | `int` | From 0 at the left. A place is to the right of all that it gets energy from, and ends are at the right. |
+| `Difference` | `double` | What comes in and does not go on, such as a loss that nobody measures. Below zero when more goes out than comes in. 0 for sources and ends. |
+| `In` | `double` | All that comes to it. 0 for a source. |
+| `Name` | `string` |  |
+| `Out` | `double` | All that goes on from it. 0 for an end. |
+| `Value` | `double` | The larger one of `EnergyNode.In` and `EnergyNode.Out`. |
+
+
 ## EnergyUse
 
 `sealed class EnergyUse`
@@ -1065,6 +1137,22 @@ The temperature of one side of a heat exchanger on its way through, over the sha
 | `HeatStream Condensing(string name, RefrigerationCycle cycle)` (static) | The refrigerant in the condenser or gas cooler, from a cycle. |
 | `HeatStream Evaporating(string name, RefrigerationCycle cycle)` (static) | The refrigerant in the evaporator, with the suction line, from a cycle. |
 | `HeatStream OfRefrigerant(string name, Refrigerant refrigerant, double pressure, double inletEnthalpy, double outletEnthalpy)` (static) | A refrigerant between two enthalpies in kJ/kg, at an absolute pressure in bar. It takes the steady or gliding temperature of boiling and condensing from the tables. |
+
+
+## InstrumentFinding
+
+`sealed record InstrumentFinding`
+
+Something that an instrument noticed in its values, in words for the user.
+
+| Constructor | About |
+|---|---|
+| `InstrumentFinding(Tone Tone, string Text)` | Something that an instrument noticed in its values, in words for the user. |
+
+| Property | Type | About |
+|---|---|---|
+| `Text` | `string` |  |
+| `Tone` | `Tone` |  |
 
 
 ## InstrumentRange
@@ -1659,6 +1747,111 @@ How far the position is from the command.
 | `Stuck` | It did not move in that time, and it is not where it should be. |
 
 
+## PowerDemand
+
+`sealed class PowerDemand`
+
+The mean power of each quarter of an hour, or of another period, as suppliers bill it. It says early where the period now will end. The periods begin with the clock: at 0:00, 0:15 and so on. The meter of the supplier can have a clock that is a little off.
+
+| Constructor | About |
+|---|---|
+| `PowerDemand(TimeSpan? period = null)` | `period`: 15 minutes when it is left out. A whole number of them has to fit into a day. |
+
+| Property | Type | About |
+|---|---|---|
+| `Expected` | `double` | The mean that this period will have when the power stays as it is now. |
+| `Last` | `double` | The mean of the last whole period, in kW. NaN before the first one. |
+| `Peak` | `double` | The highest mean of a whole period since the start, or since `PowerDemand.ResetPeak`. |
+| `PeakAt` | `DateTime?` | When the period of `PowerDemand.Peak` began. |
+| `Period` | `TimeSpan` |  |
+| `SoFar` | `double` | The mean of the period now, so far. |
+
+| Method | About |
+|---|---|
+| `void Add(DateTime time, double power)` | A new value of the power. It counts until the next one. A period with a gap, or without a signal for more than a tenth of it, does not count. |
+| `void ResetPeak()` | Such as at the start of a new month. |
+
+| Event | About |
+|---|---|
+| `Changed` | After a new value. |
+
+
+## PowerLimits
+
+`sealed record PowerLimits`
+
+What a `PowerReadings` is compared with. NaN for what is not judged.
+
+| Property | Type | About |
+|---|---|---|
+| `MaximumCurrent` | `double` | In A, such as the rating of the main switch. |
+| `MaximumDemand` | `double` | In kW, for the mean of a `PowerDemand`. |
+| `MaximumVoltageUnbalance` | `double` | In percent, of `PowerReadings.VoltageUnbalance`. 2 to begin with. |
+| `MinimumPowerFactor` | `double` | Such as 0.9, where the supplier asks for it. |
+| `NominalVoltage` | `double` | In V, to the neutral conductor. |
+| `VoltageTolerance` | `double` | How far a voltage may be from the nominal one, in percent. 10 to begin with. |
+
+
+## PowerPhase
+
+`sealed class PowerPhase`
+
+What a power meter measures on one phase. NaN is no signal.
+
+| Constructor | About |
+|---|---|
+| `PowerPhase(string name)` | What a power meter measures on one phase. NaN is no signal. |
+
+| Property | Type | About |
+|---|---|---|
+| `ActivePower` | `double` | In kW. Below zero when the power flows back to the supply. |
+| `ApparentPower` | `double` | In kVA: the voltage times the current. |
+| `Current` | `double` | In A. |
+| `Name` | `string` |  |
+| `PowerFactor` | `double` | The active power as a part of the apparent power, with harmonics in it. NaN without a load. |
+| `ReactivePower` | `double` | In kvar. Above zero when the current lags, as with motors. |
+| `Voltage` | `double` | In V, to the neutral conductor. |
+
+| Method | About |
+|---|---|
+| `void Set(double voltage, double current, double activePower, double reactivePower = NaN)` | Sets all in one step. |
+
+| Event | About |
+|---|---|
+| `PropertyChanged` |  |
+
+
+## PowerReadings
+
+`sealed class PowerReadings`
+
+The readings of a power meter in a supply with a neutral conductor, for one phase or more. Use it on the UI thread.
+
+| Constructor | About |
+|---|---|
+| `PowerReadings(params string[] phases)` | `phases`: Left out, they are L1, L2 and L3. |
+
+| Property | Type | About |
+|---|---|---|
+| `ActivePower` | `double` | All phases together, in kW. NaN when one of them has no signal. |
+| `ApparentPower` | `double` | In kVA: the sum of the phases. With an uneven load some meters work it out in another way and show less. |
+| `CurrentUnbalance` | `double` | The same for the currents. |
+| `Energy` | `double` | The meter reading, in kWh. |
+| `Frequency` | `double` | In Hz. |
+| `Phases` | `IReadOnlyList<PowerPhase>` |  |
+| `PowerFactor` | `double` |  |
+| `ReactivePower` | `double` | In kvar. |
+| `VoltageUnbalance` | `double` | How far the voltage that is furthest off is from their mean, in percent of the mean. It needs no angles, unlike `ThreePhase.Unbalance`, and gives nearly the same number. |
+
+| Method | About |
+|---|---|
+| `IReadOnlyList<InstrumentFinding> Check(PowerLimits limits)` | What is not as it should be, the worst first. |
+
+| Event | About |
+|---|---|
+| `PropertyChanged` | Raised for all properties at once. |
+
+
 ## ProcessCapability
 
 `sealed class ProcessCapability`
@@ -1700,6 +1893,143 @@ How a process answers: after the dead time it goes to its new value, fast at fir
 | `Gain` | `double` | How much the measured value changes in the end, for each unit of the output. Below zero for cooling: more output, less temperature. |
 | `IsValid` | `bool` |  |
 | `TimeConstant` | `double` | In seconds: after it, 63 % of the change is done. |
+
+
+## ProgramRun
+
+`sealed class ProgramRun`
+
+Goes through a `SetpointProgram` with the clock of this computer. It gives the `ProgramRun.Setpoint` and writes it nowhere: the app does, when `ProgramRun.PropertyChanged` comes. It ends with the app. What has to go on without the computer belongs in the controller. Use it on the UI thread.
+
+| Constructor | About |
+|---|---|
+| `ProgramRun(SetpointProgram program, TimeProvider? clock = null)` |  |
+
+| Property | Type | About |
+|---|---|---|
+| `Actual` | `double` | The measured value. The app sets it. NaN is no signal, and a step that waits for the value goes on waiting. |
+| `Elapsed` | `TimeSpan` | The place in the program. It stands still while the run waits or is held. |
+| `IsActive` | `bool` | Whether it has begun and is not at its end. |
+| `Program` | `SetpointProgram` |  |
+| `Remaining` | `TimeSpan` | Without the times of waiting. |
+| `Segment` | `ProgramSegment` |  |
+| `SegmentIndex` | `int` | The step, from 0. |
+| `Setpoint` | `double` | What is wanted now. After the end, or a stop, it stays as it was last. |
+| `State` | `ProgramState` |  |
+| `Tolerance` | `double` | How close the measured value has to come for a step that waits. 1 to begin with. |
+| `Trace` | `IReadOnlyList<(TimeSpan, double)>` | The measured values, with their place in the program. |
+
+| Method | About |
+|---|---|
+| `void Hold()` | Stops the time. The setpoint stays. |
+| `void Resume()` |  |
+| `void Skip()` | Goes to the next step at once, also when it waits. After the last step the program is finished. |
+| `void Start()` | Begins, or begins again after the end. |
+| `void Stop()` | Ends it before its time. |
+| `void Update()` | Looks at the clock. It does so by itself each second. |
+
+| Event | About |
+|---|---|
+| `PropertyChanged` | Raised for all properties at once, about each second while it runs. |
+
+| Constant or field | About |
+|---|---|
+| `LongestGap` | A longer time between two updates is not counted, such as when the computer slept. The program goes on from where it was. |
+
+
+## ProgramSegment
+
+`sealed record ProgramSegment`
+
+One step of a `SetpointProgram`. The setpoint goes in a straight line to the target, or stays as it is without one.
+
+| Constructor | About |
+|---|---|
+| `ProgramSegment(string name, TimeSpan duration, double? target = null)` | `target`: The setpoint at the end. Null keeps the one before. |
+
+| Property | Type | About |
+|---|---|---|
+| `Duration` | `TimeSpan` |  |
+| `IsJump` | `bool` | Goes to the target at once, and stays there for the duration. |
+| `Name` | `string` |  |
+| `Target` | `double?` |  |
+| `WaitsForValue` | `bool` | The next step begins only when the measured value has come to the target. |
+
+
+## ProgramState
+
+`enum ProgramState`
+
+What a `ProgramRun` does.
+
+| Value | About |
+|---|---|
+| `Ready` |  |
+| `Running` |  |
+| `Waiting` | At the end of a step, until the measured value has come to the target. |
+| `Held` | The user stopped the time for a while. |
+| `Finished` |  |
+| `Stopped` |  |
+
+
+## PumpCurve
+
+`sealed class PumpCurve`
+
+The curves of a pump: a smooth line through the points of its data sheet. Outside of them it knows nothing, and gives NaN.
+
+| Constructor | About |
+|---|---|
+| `PumpCurve(string name, IEnumerable<PumpPoint> points)` | `points`: Two or more, each with another flow. |
+
+| Property | Type | About |
+|---|---|---|
+| `BestFlow` | `double` | The flow with the best efficiency, or NaN when the points have no efficiency. |
+| `LargestFlow` | `double` |  |
+| `Name` | `string` |  |
+| `Points` | `IReadOnlyList<PumpPoint>` | From the smallest flow to the largest. |
+
+| Method | About |
+|---|---|
+| `PumpPoint? At(double flow)` | All that is known at a flow, or null outside of the points. |
+| `PumpCurve AtSpeed(double speed)` | The same pump at another speed, by the affinity laws: the flow goes with the speed, the head with its square and the power with its cube. The efficiency stays the same, which is too good at low speeds, and the needed NPSH goes with the square, which is only a rough guide. |
+| `double HydraulicPower(double flow, double head, double density = 1000)` (static) | The power in kW that is in the liquid. |
+| `PumpCurve InParallel(int count)` | Several of the same pump side by side: the flows add up. |
+| `PumpCurve InSeries(int count)` | Several of the same pump one after the other: the heads add up. The NPSH is that of the first one. |
+| `PumpPoint? WorkingPoint(SystemCurve system)` | Where the pump works against these pipes, or null when the curves do not meet. Where they meet more than once, it is the place with the largest flow at which the pump stays. |
+
+
+## PumpDetail
+
+`enum PumpDetail`
+
+What the small chart below the head of a `UiPumpCurve` shows.
+
+| Value | About |
+|---|---|
+| `None` |  |
+| `Efficiency` |  |
+| `Power` |  |
+| `Npsh` |  |
+
+
+## PumpPoint
+
+`sealed record PumpPoint`
+
+One point from the data sheet of a pump. What the sheet does not give stays NaN. Use the same units everywhere, such as m³/h, m and kW.
+
+| Constructor | About |
+|---|---|
+| `PumpPoint(double Flow, double Head)` | One point from the data sheet of a pump. What the sheet does not give stays NaN. Use the same units everywhere, such as m³/h, m and kW. |
+
+| Property | Type | About |
+|---|---|---|
+| `Efficiency` | `double` | From 0 to 1. |
+| `Flow` | `double` |  |
+| `Head` | `double` |  |
+| `NpshRequired` | `double` | The NPSH that the pump needs, in the unit of the head. |
+| `Power` | `double` | At the shaft or from the supply, as the data sheet says. |
 
 
 ## PushButtonAction
@@ -1951,6 +2281,33 @@ Where events come from, such as a controller with a clock of its own. Events wit
 | `Uncertainty` | `TimeSpan` | How far its times can be off, either way. Events of different sources that are closer than both can be off have no certain order. |
 
 
+## SetpointProgram
+
+`sealed class SetpointProgram`
+
+What a setpoint does over time, such as to cool down, hold and defrost. It has no clock: a `ProgramRun` or a controller goes through it.
+
+| Constructor | About |
+|---|---|
+| `SetpointProgram(string name, double start, params IEnumerable<ProgramSegment> segments)` | `start`: The setpoint before the first step. |
+
+| Property | Type | About |
+|---|---|---|
+| `Duration` | `TimeSpan` | Without the times of waiting. |
+| `Name` | `string` |  |
+| `Segments` | `IReadOnlyList<ProgramSegment>` |  |
+| `Start` | `double` |  |
+
+| Method | About |
+|---|---|
+| `TimeSpan EndOf(int segment)` |  |
+| `int SegmentAt(TimeSpan elapsed)` | The step at a time. A step begins at its start, and the last one has no end. |
+| `TimeSpan StartOf(int segment)` | When a step begins, counted from the start of the program. |
+| `double TargetOf(int segment)` | The setpoint at the end of a step. |
+| `double ValueAt(TimeSpan elapsed)` | The setpoint at a time. Before the start and after the end it stays as it is there. |
+| `double ValueBefore(int segment)` | The setpoint before a step. |
+
+
 ## SignalReading
 
 `record struct SignalReading`
@@ -2168,6 +2525,27 @@ A test in which the controller is in manual, everything stands still, and the ou
 | Method | About |
 |---|---|
 | `IReadOnlyList<double> Modelled()` | What the model says at the time of each sample. |
+
+
+## SystemCurve
+
+`sealed record SystemCurve`
+
+What the pipes ask for: a head that is always there, and a part that grows with the square of the flow.
+
+| Constructor | About |
+|---|---|
+| `SystemCurve(double staticHead, double flow, double head)` | `staticHead`: Without flow, such as the height difference. 0 in a closed circuit. `flow`: Of a known point, such as the design point. `head`: Of the same point. |
+
+| Property | Type | About |
+|---|---|---|
+| `Flow` | `double` |  |
+| `Head` | `double` |  |
+| `StaticHead` | `double` |  |
+
+| Method | About |
+|---|---|
+| `double HeadAt(double flow)` |  |
 
 
 ## TestResult
@@ -2675,6 +3053,19 @@ The energy use of a year as colors.
 | `Year` | `int` | 0, the default, is the last year that something is known of. Default: `0`. |
 
 
+## UiEnergyFlow
+
+`class UiEnergyFlow : UiChart`
+
+Where energy comes from and where it goes, as bands that are as wide as the energy is much (a Sankey diagram).
+
+| Property | Type | About |
+|---|---|---|
+| `Description` | `string` |  |
+| `Flow` | `EnergyFlow?` | Set a new one to show new values. |
+| `SelectedName` | `string?` | The place that the user clicked. Its bands stand out. A click on the same place takes it back. |
+
+
 ## UiEventSequence
 
 `class UiEventSequence : UiTable`
@@ -3152,6 +3543,21 @@ A control valve or damper with the position it is told to take and the one it ha
 | `StateChanged` |  |
 
 
+## UiPowerMeter
+
+`class UiPowerMeter : UiInstrument`
+
+The face of a power meter: the power of all phases, a table of the phases, and what is not as it should be.
+
+| Property | Type | About |
+|---|---|---|
+| `Demand` | `PowerDemand?` | The mean of each quarter of an hour. Null leaves it out. |
+| `Description` | `string` |  |
+| `Findings` | `IReadOnlyList<InstrumentFinding>` | What is not as it should be, the worst first. |
+| `Limits` | `PowerLimits?` | What the readings are compared with. Null judges nothing. |
+| `Readings` | `PowerReadings?` |  |
+
+
 ## UiPressureEnthalpyDiagram
 
 `class UiPressureEnthalpyDiagram : UiChart`
@@ -3185,6 +3591,37 @@ The psychrometric chart: temperature and water in the air, with the way of the a
 | `TemperatureMaximum` | `double` | NaN, the default, is 45 °C or more. Default: `NaN`. |
 | `TemperatureMinimum` | `double` | Left end of the axis, in °C. NaN, the default, is -10 or less. The ends of the water are `UiChart.Minimum` and `UiChart.Maximum`. Default: `NaN`. |
 | `Units` | `ChartUnits` | What the chart shows. The values, and the ends of the axes, are in °C and g/kg all the same. Default: `Metric`. |
+
+
+## UiPumpCurve
+
+`class UiPumpCurve : UiChart`
+
+The curve of a pump and of its pipes, and where the pump works now: from a measured flow, or else where the curves meet. It says when the pump works far from its best flow, has too little NPSH, or gives less head than its curve.
+
+| Property | Type | About |
+|---|---|---|
+| `CurrentCurve` | `PumpCurve?` | The curve at the speed now, or null when the pump stands still or has no signal. |
+| `Description` | `string` |  |
+| `Detail` | `PumpDetail` | What the small chart below shows. It needs room, and points that have it. Default: `Efficiency`. |
+| `Findings` | `IReadOnlyList<InstrumentFinding>` | What is worth a look. Empty when all is well, or not enough is known. |
+| `Flow` | `double` | As measured. NaN without a flow meter: then the pump is where its curve meets `UiPumpCurve.Pipes`. Default: `NaN`. |
+| `FlowUnit` | `string?` | Default: `"m³/h"`. |
+| `Head` | `double` | As measured. NaN takes it from the curve. Default: `NaN`. |
+| `HeadTolerance` | `double` | How far the measured head may be from the curve, as a part of it. 0.1 to begin with. Default: `0.1`. |
+| `NpshAvailable` | `double` | The NPSH that the plant offers, in the unit of the head. NaN when it is not known. Default: `NaN`. |
+| `OtherSpeeds` | `IEnumerable<double>?` | Speeds with a thin curve of their own, such as 0.6 and 0.8. |
+| `Pipes` | `SystemCurve?` | The pipes. Null when they are not known. |
+| `PowerUnit` | `string?` | Default: `"kW"`. |
+| `PreferredFrom` | `double` | The preferred flows begin here, as a part of the best flow. The maker of the pump knows the right one. Default: `0.7`. |
+| `PreferredTo` | `double` | Default: `1.2`. |
+| `Pump` | `PumpCurve?` | At its full speed. |
+| `Speed` | `double` | The speed now. 1 is the speed of `UiPumpCurve.Pump`, 0 a pump that stands still, and NaN no signal. Default: `1`. |
+| `WorkingPoint` | `PumpPoint?` | Where the pump works now, or null when that is not known. |
+
+| Event | About |
+|---|---|
+| `Updated` | After `UiPumpCurve.WorkingPoint` or `UiPumpCurve.Findings` were worked out again. |
 
 
 ## UiPushButton
@@ -3280,6 +3717,21 @@ A turning switch with two to five positions, such as Hand, Off and Auto.
 | Constant or field | About |
 |---|---|
 | `MaxPositions` | Value: `5`. |
+
+
+## UiSetpointProgram
+
+`class UiSetpointProgram : UiChart`
+
+A `SetpointProgram` as a line over time, with the place where it is now and the measured value. Give it a `UiSetpointProgram.Run`, or `UiSetpointProgram.Program` and `UiSetpointProgram.Elapsed` when a controller goes through the program.
+
+| Property | Type | About |
+|---|---|---|
+| `Actual` | `double` | The measured value. NaN for none. Default: `NaN`. |
+| `Description` | `string` |  |
+| `Elapsed` | `TimeSpan?` | The place in the program, such as from the controller. Null when it does not run. |
+| `Program` | `SetpointProgram?` |  |
+| `Run` | `ProgramRun?` | The program that this computer goes through. It counts before the other three. |
 
 
 ## UiSetpointScale

@@ -94,7 +94,7 @@ public abstract class UiInstrument : Control
     /// <summary>A state mark and its words. The mark's shape differs per tone, so that color is never the only sign.</summary>
     internal double DrawState(DrawingContext context, Tone tone, string text, Point left, double maxWidth)
     {
-        var formatted = Text(text, SmallSize, Foreground, maxWidth: maxWidth - 14);
+        var formatted = Text(text.Length > 0 ? text : " ", SmallSize, Foreground, maxWidth: maxWidth - 14); // no words have no height
         DrawToneMark(context, tone, new Point(left.X + 5, left.Y + formatted.Height / 2));
         context.DrawText(formatted, new Point(left.X + 14, left.Y));
         return 14 + formatted.Width;

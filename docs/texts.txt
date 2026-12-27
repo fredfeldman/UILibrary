@@ -72,6 +72,7 @@ Above the rated current
 Acknowledge
 Acknowledge all
 Acknowledged
+Actual
 Add a text or comment (T): click on the drawing, or drag to set its width
 Add detail
 Add group
@@ -229,6 +230,7 @@ Ctrl+Y
 Ctrl+Z
 Ctrl+wheel
 Current
+Current of {0} too high: {1} A
 Current, A
 Cut
 D_ock
@@ -259,6 +261,7 @@ Digital outputs
 Discharge
 Dock
 Does not follow
+Does not go on
 Does not start
 Does not stop
 Done
@@ -273,9 +276,11 @@ Duplicate {0:N0} rows
 Duration
 Earlier places
 Edit text
+Efficiency
 End
 End forcing
 End shelving
+Energy
 English
 Enter a color such as #C23B3B.
 Enthalpy
@@ -308,9 +313,13 @@ Filter column
 Find
 Find and replace
 Finish
+Finished
 First trip
 First trip: {0}, {1}
 Fit
+Flow
+Flow above the preferred range: {0} of the best
+Flow below the preferred range: {0} of the best
 Force off
 Force on
 Forced
@@ -319,6 +328,7 @@ Forget what stopped it
 Format
 Four of five away from the middle
 Frame
+Frequency
 Frequency in Hz
 From
 From 
@@ -340,11 +350,17 @@ Grounded DC
 Group by this column
 Hand
 Has an error
+Has no source
+Head
+Head {0} above the curve
+Head {0} below the curve
 Heat
 Height
+Held, {0} left
 Hidden
 Hide column
 Highest
+Highest mean
 Hold at {0}
 Hot gas
 Hours active
@@ -352,6 +368,7 @@ How the rules count
 Hue
 Import
 Import from Excel or CSV
+In
 In 10 minutes, mean
 In place
 In the flood
@@ -395,6 +412,7 @@ Manufacturer
 Match case
 Max
 Maximize
+Mean of {0:0} min
 Mean {0}, standard deviation {1}, {2} values
 Measured
 Messages
@@ -418,6 +436,8 @@ Move or close this pane
 Move up
 Move {0} down
 Move {0} up
+NPSH needed
+NPSH too low: {0}, and the pump needs {1}
 Name
 Name of the view
 Name, part number, make or a common name such as VFD
@@ -486,7 +506,9 @@ Now
 Number
 Number of the input
 OK
+Of all
 Of the signal
+Of {0}
 Off
 Offline
 Oil
@@ -513,6 +535,7 @@ Order
 Order {0}
 Orientation
 Other
+Out
 Output
 Output not known
 Outside of what the sensor can have
@@ -522,6 +545,7 @@ Outside the {0} sheet:
 Over range
 Overshoot
 Own text
+PF
 Page
 Page width
 Page {0} of {1}
@@ -547,11 +571,14 @@ Pipe color
 Pipe colors used
 Pipe length
 Pipe size
+Pipes
 Place of {0}
 Ports without a pipe: 
 Power
 Power factor
+Power factor too low: {0}
 Power factor, {0}
+Preferred range
 Pressure
 Pressure, bar absolute
 Pressure, psia
@@ -575,6 +602,7 @@ Raised
 Range from
 Range to
 Ready
+Ready, takes {0}
 Ready-made text
 Recently used
 Red
@@ -678,6 +706,7 @@ Speed
 Spread evenly over a time without readings
 Stale
 Stale alarms
+Stands still
 Start
 Starting
 Starts before the end of {0}
@@ -688,6 +717,7 @@ Still off
 Still on
 Stop
 Stopped
+Stopped after {0}
 Stopped it at {0}
 Stopping
 Subcooling
@@ -749,6 +779,7 @@ The line is longer than {0} letters
 The logarithm to base 10.
 The logo has no image.
 The logo is larger than {0} MB.
+The mean of this period will be too high: {0}
 The model does not fit well. Something else moved the value, or the process is of another kind. Repeat the test.
 The natural logarithm.
 The number as a text, with so many digits after the point.
@@ -783,6 +814,7 @@ The watermark has no such layout.
 The watermark has no text.
 The width of a text is {0} to {1}.
 The wire size is not valid.
+The working point is not on the curve
 There are no more columns
 There are no more rows
 There is no function “{0}”.
@@ -873,8 +905,12 @@ Vapor
 Views
 Violet
 Voltage
+Voltage of {0} too high: {1} V
+Voltage of {0} too low: {1} V
+Voltages {0} % out of balance
 Waiting
 Waiting for the trigger
+Waits for {0}
 Wanted
 Warning
 Was empty
@@ -940,6 +976,7 @@ and {0} more
 at least
 at most
 at most {0}
+back to the supply
 before
 before in the alphabet
 between
@@ -1038,8 +1075,10 @@ wire
 {0} from profile: {1}{2}
 {0} from {1} to {2}, {3} from {4} to {5}
 {0} gave a {1}, which is no value for a formula.
+{0} h
 {0} h {1} min
 {0} has no start
+{0} has no voltage
 {0} has no wire on {1}. One of them is needed.
 {0} has no {1}
 {0} has wires on {1}. Only one of them may be used.
@@ -1049,8 +1088,11 @@ wire
 {0} is for {1}, but its pipe is marked {2}.
 {0} is missing
 {0} is not in the English text
+{0} left, ends at {1}
+{0} left, ends at {1} or later
 {0} links
 {0} loops: {1} passed, {2} failed, {3} open
+{0} min
 {0} min {1} s
 {0} minutes
 {0} more
@@ -1084,6 +1126,7 @@ wire
 {0}, all shown
 {0}, chart
 {0}, no cycle
+{0}, step {1} of {2}
 {0}, {1:N0} cannot be changed
 {0}, {1:N0} not taken: {2}
 {0}, {1} % of the range allowed

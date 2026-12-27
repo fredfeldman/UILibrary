@@ -61,6 +61,7 @@ project.SetPart(WiringProject.PanelKey, new PartInfo { Accessories = [new(null, 
 - `PanelKey` stands for the whole panel, for parts that belong to no component.
 - `SetPart` replaces all of it. To change one thing, use `project.Index.PartOf(component) with { … }`.
 - Accessories count once for a tag, however many symbols or terminals have it.
+- `HeatLoss` is what a component gives off in the panel, in watts. [`ProjectHeat`](service-tools.md#from-a-project) adds it up.
 - `PartInfo` can be saved as JSON as it is. `OnPlate` is the older form of `Place`, and old files still load.
 
 `project.SetStandards` adds a comparison with [a small part of UL 508A, NFPA 79 and IEC 60204-1](standards.md). No finding is not compliance with any standard, and nothing in the checks

@@ -57,6 +57,7 @@
       <ListBoxItem Content="Commissioning" Padding="10,6" />
       <ListBoxItem Content="Alarm analysis" Padding="10,6" />
       <ListBoxItem Content="Pumps and power" Padding="10,6" />
+      <ListBoxItem Content="Service tools" Padding="10,6" />
     </ListBox>
     <Grid Margin="6,4,20,20">
       <pages:TablePage>
@@ -439,6 +440,16 @@
           </Style>
         </pages:PumpsAndPowerPage.Style>
       </pages:PumpsAndPowerPage>
+      <pages:ServicePage>
+        <pages:ServicePage.Style>
+          <Style TargetType="UserControl">
+            <Setter Property="Visibility" Value="Collapsed" />
+            <Style.Triggers>
+              <DataTrigger Binding="{Binding SelectedIndex, ElementName=Nav}" Value="38"><Setter Property="Visibility" Value="Visible" /></DataTrigger>
+            </Style.Triggers>
+          </Style>
+        </pages:ServicePage.Style>
+      </pages:ServicePage>
     </Grid>
   </DockPanel>
 </ui:UiWindow>

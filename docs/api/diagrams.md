@@ -202,6 +202,7 @@ Describes a kind of device. A new device needs only one of these: without a `Dev
 | `AlternativeSymbols` | `IReadOnlyDictionary<SymbolStyle, SymbolDrawing>?` | Other drawings of the same device, by style. They share its size and terminals, so changing the style never moves a wire. A style that is not listed uses `DeviceDefinition.Symbol`. |
 | `Category` | `string` |  |
 | `Expansion` | `ExpansionInfo?` |  |
+| `HeatLoss` | `double?` | What it gives off as heat at full load, in watts, from the data sheet. Null when it is not known. See `ProjectHeat`. |
 | `Height` | `double?` |  |
 | `Id` | `string` |  |
 | `IsOnPlate` | `bool` | False for what is normally out on the machine, in the pipes or in the door, and so not on the mounting plate. |

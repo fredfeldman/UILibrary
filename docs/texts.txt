@@ -48,10 +48,12 @@
 1 port
 1 terminal
 1 text
+1 way to read gives {0}
 1 wire
 A brace is missing or has no number
 A comma is only for the arguments of a function.
 A division by zero has no result.
+A fan of {0} or a cooler of {1} is enough
 A module cannot be joined to itself.
 A name in a formula cannot have a closing square bracket.
 A negative number has no square root.
@@ -66,6 +68,7 @@ A value is missing before “{0}”.
 A wire needs two different terminals.
 A {0}   B {1}   Between {2}
 Above the critical pressure
+Above the critical pressure: it does not condense, and has no subcooling
 Above the limit
 Above the range
 Above the rated current
@@ -100,6 +103,7 @@ All makes
 All normal
 All of these are true
 All tabs
+Allowed inside
 Alt+Shift+F
 Alt+Shift+{0}
 Amplitude
@@ -113,6 +117,8 @@ Analog outputs
 Angle
 Another app is using the clipboard. Try again
 Another program is using the clipboard. Try again.
+Answers
+Answers not always
 Any of these is true
 Any value
 Applied
@@ -139,6 +145,7 @@ Black
 Blanks at the end of the line
 Blue
 Bold
+Both sides have the same pressure: it stands still
 Bottom left
 Bottom right
 Breadcrumb
@@ -190,9 +197,11 @@ Close all groups
 Close details
 Close others
 Close the search
+Close to the limit: {0}, and {1} is allowed
 Closed
 Closest {0}, mean {1}
 Closing
+Colder inside than the dew point of {0}: water comes when the door opens
 Collapse
 Collapse all
 Collapse to the edge
@@ -250,8 +259,10 @@ Delete {0:N0} rows
 Derivative
 Description
 Detail
+Device
 Devices
 Dew point
+Dew point outside
 Diagram
 Difference
 Digital input
@@ -260,6 +271,7 @@ Digital output
 Digital outputs
 Discharge
 Dock
+Does not answer
 Does not follow
 Does not go on
 Does not start
@@ -288,6 +300,7 @@ Enthalpy, {0}
 Entropy
 Error
 Error in %
+Estimate inside
 Evaporating {0}, condensing {1}, 
 Evaporating, {0}
 Event
@@ -357,8 +370,10 @@ Head {0} below the curve
 Heat
 Height
 Held, {0} left
+Hex
 Hidden
 Hide column
+High side
 Highest
 Highest mean
 Hold at {0}
@@ -380,6 +395,7 @@ Insert row below
 Insert {0:N0} rows above
 Insert {0:N0} rows below
 Integral
+It is too warm outside for a fan. A cooler of {0} is enough
 Item
 Keep open
 Keep when renumbering
@@ -388,20 +404,25 @@ Language
 Largest
 Last 30 days
 Last 7 days
+Last answer
 Last month
 Lasted
 Latest {0}{1}, lowest {2}, highest {3}
 Length
+Letters
 Limit
 Line number
 Liquid
+Liquid line
 Lively
 Locked
 Longer lines wrap. You can also drag the handle at the right edge of the text.
+Longest
 Looking back. Show live
 Loop
 Loop check
 Low pressure liquid
+Low side
 Lower limit
 Lowest
 Lowest {0} at {1}, highest {2} at {3}
@@ -412,6 +433,7 @@ Manufacturer
 Match case
 Max
 Maximize
+Mean
 Mean of {0:0} min
 Mean {0}, standard deviation {1}, {2} values
 Measured
@@ -459,6 +481,7 @@ No answer
 No command known
 No curves
 No data
+No devices
 No devices on the drawing
 No document
 No events
@@ -466,12 +489,16 @@ No heading in the file is one of this table. It has {0}.
 No link
 No points
 No refrigerant
+No register gives {0}
+No registers
 No rows to show
 No schedule
 No sheet
 No signal
 No stages
 No step test yet. Put the controller in manual, wait until the value stands still, and change the output by one step.
+No subcooling ({0}): there may be gas in the liquid line
+No superheat ({0}): liquid may reach the compressor
 No tasks
 No test
 No texts
@@ -484,6 +511,7 @@ None, so the rows are counted
 Normal
 Not a number
 Not a pattern
+Not asked yet
 Not before {0}
 Not clear
 Not found
@@ -538,6 +566,7 @@ Other
 Out
 Output
 Output not known
+Outside
 Outside of what the sensor can have
 Outside the envelope
 Outside the limits
@@ -580,6 +609,7 @@ Power factor too low: {0}
 Power factor, {0}
 Preferred range
 Pressure
+Pressure ratio
 Pressure, bar absolute
 Pressure, psia
 Previous
@@ -608,6 +638,7 @@ Recently used
 Red
 Redo
 Redo (Ctrl+Y)
+Register
 Relative humidity
 Relief
 Remove
@@ -623,6 +654,7 @@ Replace all
 Replace by
 Report
 Reset the trip
+Response time
 Restore
 Result
 Reverse flow
@@ -655,6 +687,7 @@ Search values
 Searching…
 Second value
 Select all
+Sensor
 Sequence of events
 Service
 Service due
@@ -694,6 +727,7 @@ Size
 Size of the open pane
 Size of the {0} side
 Size of {0}
+Slow
 Smallest
 Snap
 Sort ascending
@@ -721,10 +755,16 @@ Stopped after {0}
 Stopped it at {0}
 Stopping
 Subcooling
+Subcooling too high: {0}
+Subcooling too low: {0}
 Suction
+Suction line
 Suggestions
 Sum
+Sun
 Superheat
+Superheat too high: {0}
+Superheat too low: {0}
 Swings on and on
 Symbols used
 Tab _earlier
@@ -762,6 +802,7 @@ The cosine of an angle in degrees.
 The digits have to be a whole number from {0} to 15.
 The expansion cable from {0} to {1} is longer than {2} m.
 The expansion connector only joins another expansion connector.
+The fan blows out the air that the cooler cools
 The file has no other translations than those that are here.
 The file has no rows.
 The first {0:N0} of {1:N0} columns
@@ -779,6 +820,7 @@ The line is longer than {0} letters
 The logarithm to base 10.
 The logo has no image.
 The logo is larger than {0} MB.
+The low side has the higher pressure. The hoses may be the wrong way round
 The mean of this period will be too high: {0}
 The model does not fit well. Something else moved the value, or the process is of another kind. Repeat the test.
 The natural logarithm.
@@ -793,6 +835,7 @@ The position of the text is not valid.
 The project legend does not fit on the sheet. Missing: {0}.
 The result has to be {0}.
 The result is too large, or no number.
+The sensor shows {0}, and {1} is allowed
 The series has no more values
 The signs | and the endings after them have to stay as they are
 The sine of an angle in degrees.
@@ -846,6 +889,7 @@ This text is not in the list
 This value is not valid.
 This wire was moved by hand. Lets it find its own way again.
 This year
+Through the walls
 Time
 Time in floods
 Time, s
@@ -856,8 +900,10 @@ To do
 Today
 Too close to tell which came first: {0}
 Too close to the middle
+Too cold inside when it is cold outside: {0}. A heater of {1} is enough
 Too few values
 Too many empty lines
+Too warm inside: {0}, and {1} is allowed
 Top left
 Top right
 Total
@@ -916,6 +962,7 @@ Warning
 Was empty
 Was {0}
 Water
+Water may condense when it gets cold. A heater of {0} keeps it dry
 Water or brine return
 Water or brine supply
 Water, {0}
@@ -941,6 +988,7 @@ Wire number
 With all before
 With derivative
 Within {0}
+Without answer
 Write numbers with a point, such as 1.5.
 Written {0} here
 Yellow
@@ -1009,6 +1057,7 @@ less than {0}
 low limit
 measured {0}
 no column to fill for 
+no number
 no signal
 none
 of all alarms
@@ -1085,6 +1134,7 @@ wire
 {0} has {1} I/O modules after it before the next {2}, more than it can power.
 {0} hours
 {0} in all
+{0} inside, with {1} of heat and {2} outside
 {0} is for {1}, but its pipe is marked {2}.
 {0} is missing
 {0} is not in the English text
@@ -1100,6 +1150,7 @@ wire
 {0} needs {1} {2} for its {3} I/O modules. {4} connected.
 {0} not taken: {1}
 {0} of {1}
+{0} of {1} answer
 {0} of {1} make {2}
 {0} of {1} tested
 {0} open, 
@@ -1121,6 +1172,7 @@ wire
 {0} to acknowledge, {1} active
 {0} to {1}
 {0} to {1} {2}
+{0} ways to read give {1}
 {0} wires
 {0} × {1} pixels, {2} KB
 {0}, all shown

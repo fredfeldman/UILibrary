@@ -90,6 +90,18 @@ public sealed record ModbusAddress(ModbusArea Area, int Number)
         return result;
     }
 
+    /// <summary>The text that <see cref="Parse"/> reads, for a file of points.</summary>
+    public string ToText()
+    {
+        var text = (Unit is { } unit ? FormattableString.Invariant($"unit {unit} ") : "") + Area switch
+        {
+            ModbusArea.Coil => "coil ", ModbusArea.DiscreteInput => "discrete ", ModbusArea.InputRegister => "input ", _ => "holding ",
+        } + Number.ToString(CultureInfo.InvariantCulture);
+        if (!IsRegister) return text;
+        text += Type == ModbusType.Bit ? FormattableString.Invariant($" bit {Bit}") : " " + Type.ToString().ToLowerInvariant();
+        return text + (Swapped ? " swapped" : "") + (SwappedBytes ? " byteswapped" : "");
+    }
+
     /// <summary>The number in the bytes of its registers.</summary>
     internal double Decode(ReadOnlySpan<byte> registers)
     {

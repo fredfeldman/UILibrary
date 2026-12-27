@@ -51,6 +51,7 @@ Made from the code by `tools/ApiDocs`; do not edit. [All documentation](../READM
 | [`HeatExchange`](#heatexchange) | What the two sides of a heat exchanger do together. |
 | [`HeatFlow`](#heatflow) |  |
 | [`HeatPoint`](#heatpoint) | A place in a heat exchanger. |
+| [`HeatSource`](#heatsource) | Something in a panel that gets warm. |
 | [`HeatStream`](#heatstream) | The temperature of one side of a heat exchanger on its way through, over the share of the heat, from 0 at its own inlet to 1 at its outlet. |
 | [`InstrumentFinding`](#instrumentfinding) | Something that an instrument noticed in its values, in words for the user. |
 | [`InstrumentRange`](#instrumentrange) | A named part of a gauge's scale, such as "High" from 80 to 100. |
@@ -76,6 +77,8 @@ Made from the code by `tools/ApiDocs`; do not edit. [All documentation](../READM
 | [`MoistAir`](#moistair) | Air with water vapor in it, from -60 to 90 °C. |
 | [`MotorMode`](#motormode) |  |
 | [`MotorState`](#motorstate) |  |
+| [`PanelBox`](#panelbox) | The outside of a panel, in millimeters, and how well it gives off heat. |
+| [`PanelHeat`](#panelheat) | An estimate of how warm it gets in a closed panel, and what helps. |
 | [`ParetoAnalysis`](#paretoanalysis) | Sorts things by their size and says how much the largest make together. |
 | [`ParetoColumn`](#paretocolumn) |  |
 | [`ParetoItem`](#paretoitem) | One thing that is compared in a `UiParetoChart`, such as a reason and how often it came. |
@@ -87,6 +90,7 @@ Made from the code by `tools/ApiDocs`; do not edit. [All documentation](../READM
 | [`PowerLimits`](#powerlimits) | What a `PowerReadings` is compared with. |
 | [`PowerPhase`](#powerphase) | What a power meter measures on one phase. |
 | [`PowerReadings`](#powerreadings) | The readings of a power meter in a supply with a neutral conductor, for one phase or more. |
+| [`PressureReference`](#pressurereference) | What the numbers of a pressure count from. |
 | [`ProcessCapability`](#processcapability) | How well a process keeps within what is wanted. |
 | [`ProcessModel`](#processmodel) | How a process answers: after the dead time it goes to its new value, fast at first and then slower. |
 | [`ProgramRun`](#programrun) | Goes through a `SetpointProgram` with the clock of this computer. |
@@ -140,6 +144,7 @@ Made from the code by `tools/ApiDocs`; do not edit. [All documentation](../READM
 | [`UiAlarmStatistics`](#uialarmstatistics) | How well the alarms serve the operator: the numbers of `AlarmStatistics` with their goals, and how many alarms came in each 10 minutes, with the floods marked. |
 | [`UiBarChart`](#uibarchart) | Compares one measure across items, as columns from zero. |
 | [`UiBulletGraph`](#uibulletgraph) | A bar for the value on shaded ranges, such as poor, fair and good, with a line across at the target. |
+| [`UiBusStatus`](#uibusstatus) | The devices on a line, with how fast each answers and how often it does not. |
 | [`UiCapacityStages`](#uicapacitystages) | The stages of a compressor pack, a fan wall or a heater: which ones run, how much they give together, and how much is asked for. |
 | [`UiCauseEffect`](#uicauseeffect) | The table of causes and effects of a plant: causes in rows, effects in columns, and a letter where one leads to the other. |
 | [`UiChart`](#uichart) | Base of the charts: one value axis, limits, and a tooltip that follows the mouse or the arrow keys. |
@@ -166,8 +171,10 @@ Made from the code by `tools/ApiDocs`; do not edit. [All documentation](../READM
 | [`UiLogicAnalyzer`](#uilogicanalyzer) | Many on/off signals over the same time, to see which one came first and how long each one lasted. |
 | [`UiLoopCheck`](#uiloopcheck) | The sheet for the test of one input or output: what to put in at each point, what should be read, what is read, the error, and whether it is good enough. |
 | [`UiLoopTuning`](#uilooptuning) | Settings for a PI or PID controller from a step test: the test with the model found from it, the settings that known rules give, and what the loop would do with each. |
+| [`UiManifoldGauge`](#uimanifoldgauge) | The two gauges of a refrigeration technician: the pressures of both sides with the temperature that belongs to each, superheat and subcooling. |
 | [`UiMotorFaceplate`](#uimotorfaceplate) | Front of one motor, pump or fan: whether it runs, Off, Hand or Auto, its speed, its current against the rated one, and why it tripped. |
 | [`UiOperatorControl`](#uioperatorcontrol) | Base of the switches and buttons that ask a machine for something, and check that it did it. |
+| [`UiPanelHeat`](#uipanelheat) | How warm it gets in a panel: the estimate of a `PanelHeat`, what gives off the heat, and what helps. |
 | [`UiParetoChart`](#uiparetochart) | What matters most: columns from the largest to the smallest, and a line that adds them up to 100 %. |
 | [`UiPhasorDiagram`](#uiphasordiagram) | Voltages and currents as arrows, such as those of three phases. |
 | [`UiPieChart`](#uipiechart) | Parts of a whole, as slices of a pie or a ring, with their names and shares beside it. |
@@ -179,6 +186,7 @@ Made from the code by `tools/ApiDocs`; do not edit. [All documentation](../READM
 | [`UiPushButton`](#uipushbutton) | A round push button with a lamp. |
 | [`UiRadialGauge`](#uiradialgauge) | Dial over three quarters of a circle, with ranges, ticks and an optional setpoint. |
 | [`UiReadout`](#uireadout) | One large number with its unit and state. |
+| [`UiRegisterViewer`](#uiregisterviewer) | Raw Modbus registers, and what they mean in every type and byte order. |
 | [`UiRunCounter`](#uiruncounter) | How long a machine has run and how often it started, with the time left until its next service. |
 | [`UiScope`](#uiscope) | Oscilloscope for up to four fast signals: ten divisions wide and eight high, with a trigger and two cursors. |
 | [`UiSelectorSwitch`](#uiselectorswitch) | A turning switch with two to five positions, such as Hand, Off and Auto. |
@@ -1112,6 +1120,25 @@ A place in a heat exchanger. The share of the heat counts from the inlet of the 
 | `Share` | `double` |  |
 
 
+## HeatSource
+
+`sealed record HeatSource`
+
+Something in a panel that gets warm.
+
+| Constructor | About |
+|---|---|
+| `HeatSource(string Name, double Watts)` | Something in a panel that gets warm. |
+
+| Property | Type | About |
+|---|---|---|
+| `Count` | `int` |  |
+| `Load` | `double` | The share of the watts that counts, in percent: for a device that is not always on, or not at full load. |
+| `Name` | `string` | Such as "Drive -U1". |
+| `Total` | `double` |  |
+| `Watts` | `double` | What one of them gives off at full load. It is in the data sheet, as power loss or heat dissipation. |
+
+
 ## HeatStream
 
 `sealed class HeatStream`
@@ -1617,6 +1644,69 @@ Air with water vapor in it, from -60 to 90 °C. It treats both as ideal gases, w
 | `Tripped` |  |
 
 
+## PanelBox
+
+`sealed record PanelBox`
+
+The outside of a panel, in millimeters, and how well it gives off heat.
+
+| Constructor | About |
+|---|---|
+| `PanelBox(double Width, double Height, double Depth)` | The outside of a panel, in millimeters, and how well it gives off heat. |
+
+| Property | Type | About |
+|---|---|---|
+| `CoveredSides` | `int` | How many of its two sides stand against another panel: 0, 1 or 2. |
+| `Depth` | `double` |  |
+| `Height` | `double` |  |
+| `IsAgainstWall` | `bool` | The back is against a wall. |
+| `IsTopCovered` | `bool` | There is a roof or another panel right above it. |
+| `Surface` | `double` | The surface that gives off heat, in square meters. A covered side counts less than a free one, the top counts more, and the bottom does not count, as in IEC TR 60890. |
+| `Transfer` | `double` | Watts for each square meter and kelvin. 5.5, the default, is usual for painted sheet steel in still air. Ask the maker for other materials. |
+| `Width` | `double` |  |
+
+
+## PanelHeat
+
+`sealed class PanelHeat`
+
+An estimate of how warm it gets in a closed panel, and what helps. It takes the air inside as one temperature, so near the top it is warmer. It does not replace the test or the calculation that a standard asks for.
+
+| Constructor | About |
+|---|---|
+| `PanelHeat(PanelBox box, double outside, double maximumInside, params IEnumerable<HeatSource> sources)` | `box`: The panel. `outside`: The highest temperature around the panel, in °C. `maximumInside`: What the devices in it bear, in °C: the lowest of their data sheets. `sources`: What gets warm in it. |
+
+| Property | Type | About |
+|---|---|---|
+| `Airflow` | `double` | What the fan moves with its filter in place, in m³/h. 0, the default, is a closed panel. |
+| `Altitude` | `double` | Above the sea, in meters. A fan takes less heat away in thin air. |
+| `Box` | `PanelBox` |  |
+| `ColdestInside` | `double` | The coldest that it gets inside, in °C. NaN without `PanelHeat.ColdestOutside`. |
+| `ColdestOutside` | `double` | What it cools down to around the panel, in °C, such as at night. NaN, the default, looks for no condensation or frost. |
+| `Cooling` | `double` | What the cooler takes away at these temperatures, in watts. It holds `PanelHeat.MaximumInside`, and gets no colder. |
+| `DewMargin` | `double` | How far the air inside stays above the dew point, in kelvin. 5 by default. |
+| `DewPoint` | `double` | Of the air around the panel, in °C. NaN without a humidity. |
+| `Heating` | `double` | What the heater against damp and frost gives, in watts. |
+| `Humidity` | `double` | Relative humidity around the panel in percent, at `PanelHeat.Outside`. NaN, the default, looks for no condensation. |
+| `Inside` | `double` | In °C, when everything has been on for hours. |
+| `MaximumInside` | `double` |  |
+| `MinimumInside` | `double` | The lowest that the devices bear, in °C. NaN, the default, for none. |
+| `NeededAirflow` | `double` | The fan that keeps `PanelHeat.MaximumInside`, in m³/h. 0 when none is needed, and infinite when it is as warm outside. |
+| `NeededCooling` | `double` | The cooler that keeps `PanelHeat.MaximumInside` in a closed panel, in watts. 0 when none is needed. |
+| `NeededHeating` | `double` | The heater that keeps the panel dry and free of frost, in watts. 0 when none is needed, or when it is not known. |
+| `Outside` | `double` |  |
+| `Sources` | `IReadOnlyList<HeatSource>` |  |
+| `Sun` | `double` | What the sun adds on the walls, in watts. |
+| `WallTransfer` | `double` | What the walls give off for each kelvin, in watts. |
+| `Watts` | `double` | All that the devices give off. |
+| `WattsThroughWalls` | `double` | What the walls give off then, in watts. Below 0, heat comes in through them. |
+| `WattsWhenCold` | `double` | What the devices give off then, in watts. 0, the default, is the worst: everything is off. |
+
+| Method | About |
+|---|---|
+| `IReadOnlyList<InstrumentFinding> Check()` | What is not as it should be, and what helps. The worst first. |
+
+
 ## ParetoAnalysis
 
 `sealed class ParetoAnalysis`
@@ -1850,6 +1940,18 @@ The readings of a power meter in a supply with a neutral conductor, for one phas
 | Event | About |
 |---|---|
 | `PropertyChanged` | Raised for all properties at once. |
+
+
+## PressureReference
+
+`enum PressureReference`
+
+What the numbers of a pressure count from.
+
+| Value | About |
+|---|---|
+| `Gauge` | From the pressure of the air, as service gauges show it. |
+| `Absolute` | From nothing. |
 
 
 ## ProcessCapability
@@ -2889,6 +2991,27 @@ A bar for the value on shaded ranges, such as poor, fair and good, with a line a
 | `Description` | `string` |  |
 
 
+## UiBusStatus
+
+`class UiBusStatus : UiInstrument`
+
+The devices on a line, with how fast each answers and how often it does not. For finding a bad wire, a wrong address or a line that is too busy.
+
+Its height follows the number of devices, so put it in a `ScrollViewer` when there are many.
+
+| Property | Type | About |
+|---|---|---|
+| `Description` | `string` |  |
+| `Devices` | `IEnumerable<DeviceStatus>?` | The devices, such as the `ConnectionStatus.Devices` of a connection. New ones show by themselves when the list tells about them. |
+| `MaximumFailures` | `double` | In percent of the last `DeviceStatus.RecentCount` questions: more without an answer are a warning. 5 by default. Default: `5`. |
+| `SlowAfter` | `double` | In milliseconds: a mean above this is slow. NaN, the default, judges none. Default: `NaN`. |
+| `Summary` | `string` | One line, such as "3 of 4 answer". |
+
+| Method | About |
+|---|---|
+| `InstrumentFinding Judge(DeviceStatus device)` | What the control says about a device. |
+
+
 ## UiCapacityStages
 
 `class UiCapacityStages : UiInstrument`
@@ -3414,6 +3537,37 @@ Settings for a PI or PID controller from a step test: the test with the model fo
 | `UseCommand` | Raises `UiLoopTuning.UseRequested` for the selected proposal. |
 
 
+## UiManifoldGauge
+
+`class UiManifoldGauge : UiInstrument`
+
+The two gauges of a refrigeration technician: the pressures of both sides with the temperature that belongs to each, superheat and subcooling. What it gets is in °C and in bar absolute, as everywhere in this library.
+
+| Property | Type | About |
+|---|---|---|
+| `AirPressure` | `double` | The pressure of the air, in bar, for `PressureReference.Gauge`. That of sea level by default; `MoistAir.PressureAt` has that of other heights. Default: `1.01325`. |
+| `CondensingTemperature` | `double` | The bubble temperature of the high side, in °C, from which subcooling counts. NaN above the critical pressure. |
+| `Description` | `string` |  |
+| `EvaporatingTemperature` | `double` | The dew temperature of the low side, in °C. |
+| `Findings` | `IReadOnlyList<InstrumentFinding>` | What is worth a look, the worst first. |
+| `HighMaximum` | `double` | The end of the high scale, in bar absolute. NaN, the default, follows the refrigerant. Default: `NaN`. |
+| `HighPressure` | `double` | On the liquid or discharge side, in bar absolute. Default: `NaN`. |
+| `LiquidTemperature` | `double` | Of the liquid line, in °C. Default: `NaN`. |
+| `LowMaximum` | `double` | The end of the low scale, in bar absolute. NaN, the default, follows the refrigerant. Default: `NaN`. |
+| `LowPressure` | `double` | On the suction side, in bar absolute. Default: `NaN`. |
+| `PressureRatio` | `double` | The high pressure divided by the low one, both absolute. |
+| `Reference` | `PressureReference` | What the shown pressures count from. The properties are absolute all the same. Default: `Gauge`. |
+| `Refrigerant` | `Refrigerant?` | In XAML its name is enough: `Refrigerant="R134a"`. |
+| `Subcooling` | `double` | In kelvin. |
+| `SubcoolingFrom` | `double` | The least subcooling that is wanted, in kelvin. NaN, the default, warns only when there is none. Default: `NaN`. |
+| `SubcoolingTo` | `double` | Default: `NaN`. |
+| `SuctionTemperature` | `double` | Of the suction line, in °C. Default: `NaN`. |
+| `Superheat` | `double` | In kelvin. |
+| `SuperheatFrom` | `double` | The least superheat that is wanted, in kelvin. NaN, the default, warns only when there is none. Default: `NaN`. |
+| `SuperheatTo` | `double` | Default: `NaN`. |
+| `Units` | `ChartUnits` | Default: `Metric`. |
+
+
 ## UiMotorFaceplate
 
 `class UiMotorFaceplate : Control`
@@ -3472,6 +3626,21 @@ Base of the switches and buttons that ask a machine for something, and check tha
 | Event | About |
 |---|---|
 | `StateChanged` |  |
+
+
+## UiPanelHeat
+
+`class UiPanelHeat : UiInstrument`
+
+How warm it gets in a panel: the estimate of a `PanelHeat`, what gives off the heat, and what helps.
+
+| Property | Type | About |
+|---|---|---|
+| `Description` | `string` |  |
+| `Findings` | `IReadOnlyList<InstrumentFinding>` | What is not as it should be, and what helps. |
+| `Heat` | `PanelHeat?` | Set a new one after a change. |
+| `Measured` | `double` | What a sensor in the panel shows, in °C, to compare with the estimate. NaN, the default, for none. Default: `NaN`. |
+| `Units` | `ChartUnits` | Default: `Metric`. |
 
 
 ## UiParetoChart
@@ -3652,6 +3821,28 @@ Dial over three quarters of a circle, with ranges, ticks and an optional setpoin
 `class UiReadout : UiGauge`
 
 One large number with its unit and state.
+
+
+## UiRegisterViewer
+
+`class UiRegisterViewer : UiInstrument`
+
+Raw Modbus registers, and what they mean in every type and byte order. For the start-up of a device whose manual leaves that open: enter what its display shows as `UiRegisterViewer.Expected`, and the ways that fit are marked.
+
+The up and down arrows choose a register, left and right a way to read it, and Ctrl+C copies its address for a file of points.
+
+| Property | Type | About |
+|---|---|---|
+| `Block` | `RegisterBlock?` | What to show. After a new reading of the same registers, those that changed are marked. |
+| `Description` | `string` |  |
+| `Expected` | `double` | A value that must be in there somewhere, such as the one on the display of the device. NaN, the default, looks for none. Default: `NaN`. |
+| `Matches` | `IReadOnlyList<RegisterMatch>` | The ways to read the registers that give `UiRegisterViewer.Expected`, the likeliest first. |
+| `SelectedAddress` | `ModbusAddress?` | The register that is chosen, and the way it is read. Its `ModbusAddress.ToText` is the address for a file of points. |
+| `Tolerance` | `double` | How far off `UiRegisterViewer.Expected` may be. 0.05 by default. Default: `0.05`. |
+
+| Event | About |
+|---|---|
+| `Updated` | After `UiRegisterViewer.SelectedAddress` or `UiRegisterViewer.Matches` changed. |
 
 
 ## UiRunCounter

@@ -1,4 +1,5 @@
 using System.Buffers.Binary;
+using System.Diagnostics;
 using System.Globalization;
 using System.Net;
 using System.Net.Sockets;
@@ -61,6 +62,8 @@ public sealed class BacnetConnection : PointConnection
     private sealed class Device(Place place)
     {
         public Place Place { get; } = place;
+        /// <summary>What a report calls it.</summary>
+        public string Name { get; set; } = "";
         public int Vendor { get; init; }
         // Objects to ask for at once. An answer has at most 32 bytes for each.
         public int Batch { get; set; } = 25;
@@ -150,7 +153,7 @@ public sealed class BacnetConnection : PointConnection
     private async Task<List<uint>> ListIdsAsync(Device device, uint deviceId, CancellationToken cancellation)
     {
         async Task<List<object>> Ask(Func<byte, byte[]> request) =>
-            BacnetRequests.Answer((await RequestAsync(device.Place, request, cancellation).ConfigureAwait(false))!, null, ObjectList).Contents(3);
+            BacnetRequests.Answer((await RequestAsync(device, request, cancellation).ConfigureAwait(false))!, null, ObjectList).Contents(3);
 
         List<object> list;
         try { list = await Ask(invoke => BacnetRequests.Read(invoke, deviceId, ObjectList)).ConfigureAwait(false); }
@@ -179,7 +182,7 @@ public sealed class BacnetConnection : PointConnection
             if (!oneByOne)
                 try
                 {
-                    var answer = await RequestAsync(device.Place, invoke => BacnetRequests.ReadMany(invoke, part), cancellation).ConfigureAwait(false);
+                    var answer = await RequestAsync(device, invoke => BacnetRequests.ReadMany(invoke, part), cancellation).ConfigureAwait(false);
                     foreach (var (key, value) in BacnetRequests.ParseMany(answer!, r => r.Contents(4), _ => [])) values[key] = value;
                     i += part.Count;
                     continue;
@@ -189,7 +192,7 @@ public sealed class BacnetConnection : PointConnection
             foreach (var property in part[0].Properties)
                 try
                 {
-                    var answer = await RequestAsync(device.Place, invoke => BacnetRequests.Read(invoke, part[0].Id, property), cancellation).ConfigureAwait(false);
+                    var answer = await RequestAsync(device, invoke => BacnetRequests.Read(invoke, part[0].Id, property), cancellation).ConfigureAwait(false);
                     values[(part[0].Id, property)] = BacnetRequests.Answer(answer!, part[0].Id, property).Contents(3);
                 }
                 catch (Refused) { }
@@ -258,7 +261,7 @@ public sealed class BacnetConnection : PointConnection
             var part = objects.Skip(i).Take(device.Batch).ToList();
             try
             {
-                var answer = await RequestAsync(device.Place, invoke => BacnetRequests.ReadMany(invoke, part), cancellation).ConfigureAwait(false);
+                var answer = await RequestAsync(device, invoke => BacnetRequests.ReadMany(invoke, part), cancellation).ConfigureAwait(false);
                 foreach (var (key, value) in BacnetRequests.ParseMany(answer!)) values[key] = value;
                 i += part.Count;
             }
@@ -270,7 +273,7 @@ public sealed class BacnetConnection : PointConnection
             foreach (var property in properties.Where(p => !values.ContainsKey((id, p))))
                 try
                 {
-                    var answer = await RequestAsync(device.Place, invoke => BacnetRequests.Read(invoke, id, property), cancellation).ConfigureAwait(false);
+                    var answer = await RequestAsync(device, invoke => BacnetRequests.Read(invoke, id, property), cancellation).ConfigureAwait(false);
                     values[(id, property)] = BacnetRequests.ParseOne(answer!, id, property);
                 }
                 catch (Refused e) { values[(id, property)] = PointReading.Failed(e.Message); }
@@ -283,10 +286,27 @@ public sealed class BacnetConnection : PointConnection
         if (target.Property != BacnetAddress.PresentValue) throw new InvalidOperationException("Only the present value can be written.");
         _ = BacnetRequests.Write(0, target, value, _settings.WritePriority); // finds a wrong value before anything is sent
         var device = await FindAsync(target.Device ?? -1, cancellation).ConfigureAwait(false);
-        await RequestAsync(device.Place, invoke => BacnetRequests.Write(invoke, target, value, _settings.WritePriority), cancellation).ConfigureAwait(false);
+        await RequestAsync(device, invoke => BacnetRequests.Write(invoke, target, value, _settings.WritePriority), cancellation).ConfigureAwait(false);
     }
 
     private async Task<Device> FindAsync(int instance, CancellationToken cancellation)
+    {
+        var name = instance == -1 ? _settings.Host! : $"Device {instance}";
+        var started = Stopwatch.GetTimestamp();
+        try
+        {
+            var device = await LookUpAsync(instance, cancellation).ConfigureAwait(false);
+            device.Name = name;
+            return device;
+        }
+        catch (TimeoutException e)
+        {
+            Report(name, Stopwatch.GetElapsedTime(started), e.Message);
+            throw;
+        }
+    }
+
+    private async Task<Device> LookUpAsync(int instance, CancellationToken cancellation)
     {
         if (_devices.TryGetValue(instance, out var known)) return known;
         if ((instance == -1 ? _settings.Host : _settings.Devices.GetValueOrDefault(instance)) is { } host) return _devices[instance] = new Device(new(await ResolveAsync(host, cancellation).ConfigureAwait(false), 0, ""));
@@ -351,8 +371,9 @@ public sealed class BacnetConnection : PointConnection
     }
 
     /// <summary>Sends a request until it is answered. Returns the data of the answer, or null for a plain confirmation.</summary>
-    private async Task<BacnetReader?> RequestAsync(Place place, Func<byte, byte[]> request, CancellationToken cancellation)
+    private async Task<BacnetReader?> RequestAsync(Device device, Func<byte, byte[]> request, CancellationToken cancellation)
     {
+        var place = device.Place;
         var socket = OpenSocket(toSearch: false);
         var invoke = ++_invoke;
         byte[] npdu = place.Network == 0 ? [0x01, 0x04]
@@ -362,6 +383,7 @@ public sealed class BacnetConnection : PointConnection
         Refused? refused = null;
         for (var attempt = 0; attempt < Attempts; attempt++)
         {
+            var started = Stopwatch.GetTimestamp();
             await SendAsync(socket, 0x0A, message, place.Router, cancellation).ConfigureAwait(false);
             if (await ReceiveAsync(socket, _timeout, (from, apdu) =>
             {
@@ -377,7 +399,12 @@ public sealed class BacnetConnection : PointConnection
                     case 7: refused = new(7, apdu.Span[2], $"The device aborted the request (BACnet reason {apdu.Span[2]})"); break;
                 }
                 return true;
-            }, cancellation).ConfigureAwait(false)) return refused is null ? answer : throw refused;
+            }, cancellation).ConfigureAwait(false))
+            {
+                Report(device.Name, Stopwatch.GetElapsedTime(started));
+                return refused is null ? answer : throw refused;
+            }
+            Report(device.Name, Stopwatch.GetElapsedTime(started), "The device does not answer");
         }
         throw new TimeoutException($"BACnet device at {place} does not answer.");
     }

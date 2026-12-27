@@ -2,6 +2,21 @@
 
 This repository starts with version 0.4.0. Earlier versions are not in it.
 
+## Not released yet
+
+Four tools for the design, the start-up and the service of a panel. See the [guide](docs/service-tools.md):
+
+- `UiPanelHeat` estimates how warm it gets in a panel, and says which fan, cooler or heater is enough. `PanelHeat` does it in code, and `ProjectHeat` takes the components from a project.
+- `UiManifoldGauge` shows both pressures of a refrigeration circuit with their temperatures, superheat and subcooling.
+- `UiRegisterViewer` shows raw Modbus registers in every type and byte order, and finds the way to read them that gives a known value.
+- `UiBusStatus` shows how fast each device on a line answers, and how often it does not.
+
+Also new:
+
+- `ModbusConnection.ReadRegistersAsync` reads registers as they are, also while a `PointSource` uses the connection. `ModbusAddress.ToText` writes the address that `Parse` reads.
+- `ConnectionStatus.Devices` has the answers and failures of each Modbus and BACnet device.
+- `PartInfo` and `DeviceDefinition` have a `HeatLoss`.
+
 ## 0.15.0
 
 Four instruments for pumps, programs and energy, and a fix for a crash with floating panes. A `ProgramRun` ends with the app: if goods or people depend on a program, the controller should go through it.

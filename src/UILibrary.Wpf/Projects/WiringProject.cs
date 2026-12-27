@@ -35,10 +35,12 @@ public sealed record PartInfo(string? Manufacturer = null, string? PartNumber = 
     public ImmutableList<Accessory> Accessories { get => _accessories; init => _accessories = value ?? []; }
     /// <summary>In amperes: the rating or setting of a fuse or breaker, or the full-load current of a motor or heater. Only for checks against a <see cref="WiringStandard"/>.</summary>
     public double? RatedCurrent { get; init; }
+    /// <summary>What it gives off inside the panel at full load, in watts, for <see cref="ProjectHeat"/>. Null follows the device library.</summary>
+    public double? HeatLoss { get; init; }
 
-    public bool Equals(PartInfo? other) => other is not null && (Manufacturer, PartNumber, Description, Place, RatedCurrent) == (other.Manufacturer, other.PartNumber, other.Description, other.Place, other.RatedCurrent)
+    public bool Equals(PartInfo? other) => other is not null && (Manufacturer, PartNumber, Description, Place, RatedCurrent, HeatLoss) == (other.Manufacturer, other.PartNumber, other.Description, other.Place, other.RatedCurrent, other.HeatLoss)
         && Accessories.SequenceEqual(other.Accessories);
-    public override int GetHashCode() => HashCode.Combine(Manufacturer, PartNumber, Description, Place, RatedCurrent, Accessories.Count);
+    public override int GetHashCode() => HashCode.Combine(Manufacturer, PartNumber, Description, Place, RatedCurrent, HeatLoss, Accessories.Count);
 }
 
 /// <summary>One drawing of a project.</summary>

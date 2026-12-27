@@ -237,6 +237,7 @@ public sealed class PointSource : IAsyncDisposable
                     if (stop.IsCancellationRequested) return;
                     var now = DateTime.Now;
                     link.Status.Set(error is null, error, error ?? "Connected");
+                    link.Status.TakeReports();
                     for (var i = 0; i < points.Length; i++) points[i].Set(readings[i], now);
                     if (points.Length > 0) Updated?.Invoke(this, new(points, now));
                 }

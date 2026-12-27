@@ -199,6 +199,15 @@ internal static class Snapshots
             Save((FrameworkElement)VisualTreeHelper.GetChild(window, 0), Path.Combine(folder, name + ".png"));
         }
 
+        window.Nav.SelectedIndex = 38;
+        var service = Descendants(window).OfType<Pages.ServicePage>().First();
+        foreach (var (index, name) in new[] { (0, "heat-and-manifold"), (1, "registers-and-bus") })
+        {
+            service.Views.SelectedIndex = index;
+            await Settle(window);
+            Save((FrameworkElement)VisualTreeHelper.GetChild(window, 0), Path.Combine(folder, name + ".png"));
+        }
+
         window.Nav.SelectedIndex = 14;
         await Settle(window);
         Save((FrameworkElement)VisualTreeHelper.GetChild(window, 0), Path.Combine(folder, "barcodes.png"));

@@ -1,0 +1,52 @@
+<UserControl x:Class="UILibrary.Gallery.Pages.ServicePage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="urn:uilibrary:wpf">
+  <TabControl x:Name="Views">
+    <TabItem Header="Panel heat and refrigerant">
+      <Grid Margin="0,12,0,0">
+        <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="12" /><ColumnDefinition /></Grid.ColumnDefinitions>
+        <ui:UiCard>
+          <DockPanel>
+            <StackPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
+              <TextBlock Text="{Binding Value, ElementName=Outside, StringFormat=Outside: {0:0} °C}" />
+              <Slider x:Name="Outside" Minimum="15" Maximum="50" Value="35" TickFrequency="1" IsSnapToTickEnabled="True" Margin="0,4,0,8" AutomationProperties.Name="Outside" />
+              <TextBlock Text="{Binding Value, ElementName=Fan, StringFormat=Fan: {0:0} m³/h}" />
+              <Slider x:Name="Fan" Minimum="0" Maximum="300" Value="0" TickFrequency="10" IsSnapToTickEnabled="True" Margin="0,4,0,0" AutomationProperties.Name="Fan" />
+            </StackPanel>
+            <ui:UiPanelHeat x:Name="Heat" Label="Panel -A, 800 × 2000 × 400 mm" />
+          </DockPanel>
+        </ui:UiCard>
+        <ui:UiCard Grid.Column="2">
+          <DockPanel>
+            <StackPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
+              <TextBlock Text="Refrigerant" />
+              <ui:UiComboField x:Name="Refrigerant" Margin="0,4,0,8" AutomationProperties.Name="Refrigerant" />
+              <TextBlock Text="{Binding Value, ElementName=Suction, StringFormat=Suction line: {0:0.0} °C}" />
+              <Slider x:Name="Suction" Minimum="-15" Maximum="15" Value="1.5" TickFrequency="0.5" IsSnapToTickEnabled="True" Margin="0,4,0,0" AutomationProperties.Name="Suction line" />
+            </StackPanel>
+            <ui:UiManifoldGauge x:Name="Manifold" Label="Circuit 1" SuctionTemperature="{Binding Value, ElementName=Suction}" LiquidTemperature="36" SuperheatFrom="5" SuperheatTo="12" SubcoolingFrom="2" />
+          </DockPanel>
+        </ui:UiCard>
+      </Grid>
+    </TabItem>
+    <TabItem Header="Registers and bus">
+      <Grid Margin="0,12,0,0">
+        <Grid.RowDefinitions><RowDefinition Height="1.5*" /><RowDefinition Height="12" /><RowDefinition /></Grid.RowDefinitions>
+        <ui:UiCard>
+          <DockPanel>
+            <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,10">
+              <TextBlock Text="The display shows" VerticalAlignment="Center" Margin="0,0,8,0" />
+              <ui:UiNumericField x:Name="Expected" Width="110" Value="21.5" Format="0.0" AutomationProperties.Name="The display shows" />
+              <Button x:Name="Read" Content="Read again" Margin="12,0,0,0" />
+            </StackPanel>
+            <ui:UiRegisterViewer x:Name="Registers" Label="Energy meter, unit 5" />
+          </DockPanel>
+        </ui:UiCard>
+        <ui:UiCard Grid.Row="2">
+          <ScrollViewer VerticalScrollBarVisibility="Auto"><ui:UiBusStatus x:Name="Bus" Label="RS-485 line 1" SlowAfter="150" /></ScrollViewer>
+        </ui:UiCard>
+      </Grid>
+    </TabItem>
+  </TabControl>
+</UserControl>

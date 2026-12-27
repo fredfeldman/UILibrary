@@ -2,15 +2,17 @@
 
 This repository starts with version 0.4.0. Earlier versions are not in it.
 
-## Not released yet
+## 0.17.0
 
-Three tools for the condition of motors. See the [guide](docs/motor-condition.md). They show and foresee, and do not protect a motor:
+Three tools for the condition of motors. They show and foresee, and do not protect a motor: that is for an overload relay, a breaker or a vibration switch. The vibration zones come from published tables for ISO 10816-3 and ISO 20816-3, so check them before you rely on them. See the [guide](docs/motor-condition.md):
 
 - `UiThermalLoad` shows how warm a motor is by its current, when its relay will trip, and when it can start again.
 - `UiMotorStart` shows each start next to the ones before it and the trip curve, and says when one took longer or more current than usual.
 - `UiVibrationTrend` shows the vibration of a bearing over the zones from good to damage, and when it will reach the next one.
 
 Fixed: in a low defrost view, the line of the end temperature went through the word "Heating".
+
+Apps have nothing to change. An app with its own language files finds the new texts in [the list for translators](docs/texts.txt).
 
 ## 0.16.0
 

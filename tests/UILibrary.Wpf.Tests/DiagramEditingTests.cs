@@ -305,6 +305,19 @@ public class DiagramEditingTests
     });
 
     [Fact]
+    public void Keys_that_somebody_holds_do_not_disturb_the_tests() => Wpf.Run(window =>
+    {
+        var (_, surface) = Show(window, Relay(out _, out _, out _));
+        surface.Focus();
+        var keys = new byte[256];
+        keys[KeyInterop.VirtualKeyFromKey(Key.Space)] = 0x80;
+        Wpf.SetKeyboardState(keys);
+        Assert.True(Keyboard.IsKeyDown(Key.Space));
+        Wpf.Settle();
+        Assert.False(Keyboard.IsKeyDown(Key.Space));
+    });
+
+    [Fact]
     public void The_inspector_changes_everything_selected_in_one_step() => Wpf.Run(window =>
     {
         var (diagram, _) = Show(window, Relay(out _, out _, out _));

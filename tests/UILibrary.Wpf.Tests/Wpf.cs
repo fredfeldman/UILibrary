@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Globalization;
 using System.Runtime.ExceptionServices;
+using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Threading;
@@ -27,6 +28,7 @@ internal static class Wpf
                 var window = new Window { Left = -10000, Width = 1000, Height = 600, ShowActivated = false, ShowInTaskbar = false };
                 ThemeManager.Apply(window, ThemeManager.ModernDark);
                 window.Show();
+                Settle();
                 try { test(window); Settle(); }
                 finally
                 {
@@ -44,7 +46,16 @@ internal static class Wpf
         if (failure is not null) ExceptionDispatchInfo.Throw(failure);
     }
 
-    public static void Settle() => Dispatcher.CurrentDispatcher.Invoke(() => { }, DispatcherPriority.SystemIdle);
+    public static void Settle()
+    {
+        Dispatcher.CurrentDispatcher.Invoke(() => { }, DispatcherPriority.SystemIdle);
+        // Somebody may type while the tests run, and a test window can get those keys. A held space bar pans a drawing.
+        SetKeyboardState(new byte[256]);
+    }
+
+    /// <summary>For this thread only. The keyboard itself does not change.</summary>
+    [DllImport("user32.dll")]
+    internal static extern bool SetKeyboardState(byte[] keys);
 
     public static IEnumerable<DependencyObject> Descendants(DependencyObject root)
     {

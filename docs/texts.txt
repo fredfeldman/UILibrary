@@ -11,6 +11,7 @@
  of 
  or 
  to {0}
+% a year
 + {0} more that do not fit
 , above the limit of {0}
 , and the filter hides 
@@ -34,6 +35,9 @@
 1 channel
 1 condition missing
 1 day
+1 day not signed
+1 day outside the limits
+1 day with missing readings
 1 device
 1 effect did not come
 1 event, no trip
@@ -84,6 +88,7 @@ Add rule
 Add text here
 Add to favorites
 Added
+Added within a year
 Adds numbers up.
 After
 After 
@@ -99,6 +104,7 @@ Align middles
 Align right
 Align top
 All
+All days are good
 All makes
 All normal
 All of these are true
@@ -106,6 +112,7 @@ All tabs
 Allowed inside
 Alt+Shift+F
 Alt+Shift+{0}
+Amount
 Amplitude
 An expansion connector joins one module only.
 An operator is missing before “{0}”.
@@ -128,6 +135,8 @@ Argument {0} has to be true or false, such as Load > 16.
 Arrange
 As in Windows ({0})
 As wide as the text
+At least {0}
+At most {0}
 Auto
 Automatic
 Average
@@ -166,6 +175,7 @@ Causes and effects
 Chart
 Chattering
 Chattering alarms
+Checked by
 Checks
 Choose PNG or JPEG…
 Choose a color
@@ -217,6 +227,9 @@ Condensing, {0}
 Condition
 Conditions
 Confirmed
+Cooler
+Cooler up to
+Cooling
 Copy
 Copy day
 Copy day to the whole week
@@ -282,6 +295,7 @@ Drag onto the diagram, or double-click
 Drag the row
 Drag to move the view (Esc to stop). Without it: drag with the right button, or hold Space
 Drain
+Dripping
 Duplicate
 Duplicate row
 Duplicate {0:N0} rows
@@ -291,7 +305,11 @@ Edit text
 Efficiency
 End
 End forcing
+End of heating
 End shelving
+Ended by temperature
+Ended by time
+Ended by time at {0}, before the cooler had {1}
 Energy
 English
 Enter a color such as #C23B3B.
@@ -317,6 +335,7 @@ Externally powered, grounded
 Failed
 Failure, or a broken wire
 Failure, or a short circuit
+Fan delay
 Favorites
 Fill down
 Fill series
@@ -327,6 +346,7 @@ Find
 Find and replace
 Finish
 Finished
+First charge
 First trip
 First trip: {0}, {1}
 Fit
@@ -349,6 +369,8 @@ From profile
 From setpoint
 From theme, or #C23B3B
 From {0}
+From {0} to {1}
+Full charge
 Gain
 Gain {0}, time constant {1}, dead time {2}
 Gantt chart
@@ -356,6 +378,7 @@ General symbols
 Go to definition
 Goal
 Goes into {0} {1}
+Good
 Green
 Green-yellow
 Grey
@@ -368,6 +391,8 @@ Head
 Head {0} above the curve
 Head {0} below the curve
 Heat
+Heating
+Heating time of the last {0}, at most {1}
 Height
 Held, {0} left
 Hex
@@ -379,6 +404,7 @@ Highest mean
 Hold at {0}
 Hot gas
 Hours active
+Hours known
 How the rules count
 Hue
 Import
@@ -404,13 +430,19 @@ Language
 Largest
 Last 30 days
 Last 7 days
+Last added
 Last answer
 Last month
 Lasted
 Latest {0}{1}, lowest {2}, highest {3}
+Leak rate
+Leak rate in % a year
+Leak rate {0} a year
+Leak rate {0} a year, and {1} is allowed
 Length
 Letters
 Limit
+Limit {0}
 Line number
 Liquid
 Liquid line
@@ -418,9 +450,12 @@ Lively
 Locked
 Longer lines wrap. You can also drag the handle at the right edge of the text.
 Longest
+Look for leaks again
+Looked for leaks
 Looking back. Show live
 Loop
 Loop check
+Lost {0} of the charge in {1}. A report is due until {2}
 Low pressure liquid
 Low side
 Lower limit
@@ -444,6 +479,7 @@ Middle {0}, limits {1} and {2}
 Millimeters
 Min
 Minimize
+Minutes outside
 Missing
 Mistake
 Model
@@ -481,13 +517,16 @@ No answer
 No command known
 No curves
 No data
+No defrosts yet
 No devices
 No devices on the drawing
 No document
 No events
 No heading in the file is one of this table. It has {0}.
+No limits
 No link
 No points
+No readings
 No refrigerant
 No register gives {0}
 No registers
@@ -518,6 +557,7 @@ Not found
 Not in the curve
 Not in the table
 Not known
+Not over yet
 Not ready: a condition is not known
 Not ready: {0}
 Not specified
@@ -529,6 +569,7 @@ Note: {0}
 Nothing changed
 Nothing follows
 Nothing found. Try fewer words, or choose All makes.
+Nothing had to be added
 Nothing selected
 Now
 Number
@@ -563,6 +604,7 @@ Order
 Order {0}
 Orientation
 Other
+Other refrigerant
 Out
 Output
 Output not known
@@ -570,6 +612,7 @@ Outside
 Outside of what the sensor can have
 Outside the envelope
 Outside the limits
+Outside the limits for too long
 Outside the {0} sheet: 
 Over range
 Overshoot
@@ -591,6 +634,7 @@ Paste day
 Paste here
 Pattern
 Perhaps first
+Person
 Phase order
 Picture (*.png)|*.png
 Picture (*.png)|*.png|Scalable picture (*.svg)|*.svg|CAD drawing (*.dxf)|*.dxf
@@ -627,10 +671,13 @@ Progress
 Project details
 Project legend
 Protective earth
+Pump down
+Put in for the season
 Qty
 Raised
 Range from
 Range to
+Readings missing
 Ready
 Ready, takes {0}
 Ready-made text
@@ -641,6 +688,7 @@ Redo (Ctrl+Y)
 Register
 Relative humidity
 Relief
+Remark
 Remove
 Remove from favorites
 Remove group
@@ -649,6 +697,10 @@ Remove rule
 Remove {0}
 Removed
 Renumbering the project leaves this number as it is
+Repair tested
+Repair tested again
+Repair the leaks and test the repair
+Repaired
 Replace
 Replace all
 Replace by
@@ -660,6 +712,10 @@ Result
 Reverse flow
 Reverse phase order
 Reverse: {0}, {1}, {2}
+Room
+Room cold again after
+Room limit
+Room up to
 Rotate
 Rotate 180°
 Rotate left
@@ -686,6 +742,7 @@ Search table
 Search values
 Searching…
 Second value
+Seen only in part
 Select all
 Sensor
 Sequence of events
@@ -721,6 +778,8 @@ Shown after the next start of the program
 Sign
 Signal
 Signal or sensor
+Signed at
+Signed by
 Since the last
 Six or more in one direction
 Size
@@ -752,6 +811,7 @@ Still on
 Stop
 Stopped
 Stopped after {0}
+Stopped early
 Stopped it at {0}
 Stopping
 Subcooling
@@ -774,13 +834,17 @@ Tag
 Tag, wire number or text
 Tags
 Take
+Taken out
+Taken out for the season
 Takes one of two values.
 Takes too long
 Task
 Temperature
+Temperature record, {0}
 Temperature, {0}
 Ten most frequent
 Terminals from 
+Test the repair again in normal operation
 Tested by
 Tested by {0}
 Text
@@ -794,6 +858,7 @@ The active checks found nothing.
 The angle must be from -360 to 360 degrees.
 The arrow from {0} to {1} goes against the flow. Reverse the pipe.
 The average of numbers.
+The charge is too small for the rules
 The closing bracket is missing.
 The closing quotation mark of this text is missing.
 The closing square bracket of this name is missing.
@@ -814,6 +879,7 @@ The indent should be of tabs
 The indent should be {0} letters, not {1}
 The largest number.
 The largest wanted value is not above the smallest
+The last {0} defrosts ended by time. There may still be ice. Look at the heaters, the valve and the sensor
 The legend has no such corner.
 The length cannot be negative.
 The line is longer than {0} letters
@@ -835,6 +901,7 @@ The position of the text is not valid.
 The project legend does not fit on the sheet. Missing: {0}.
 The result has to be {0}.
 The result is too large, or no number.
+The room got up to {0}, and {1} is allowed
 The sensor shows {0}, and {1} is allowed
 The series has no more values
 The signs | and the endings after them have to stay as they are
@@ -860,6 +927,7 @@ The wire size is not valid.
 The working point is not on the curve
 There are no more columns
 There are no more rows
+There is little ice each time. Fewer defrosts may be enough
 There is no function “{0}”.
 There is no name between the square brackets.
 There is no name “{0}”.
@@ -904,6 +972,7 @@ Too cold inside when it is cold outside: {0}. A heater of {1} is enough
 Too few values
 Too many empty lines
 Too warm inside: {0}, and {1} is allowed
+Took {0} to heat, and {1} is usual. There was more ice, or less heat
 Top left
 Top right
 Total
@@ -942,6 +1011,7 @@ Unsaved changes
 Until {0}
 Up and Down choose a task. Alt with Left and Right moves it, with Shift too its end.
 Up and down in turn
+Up to {0} outside the limits is allowed at a time
 Upper limit
 Use these settings
 Use this reading for the next point
@@ -989,6 +1059,9 @@ With all before
 With derivative
 Within {0}
 Without answer
+Work
+Worked out from
+Worst
 Write numbers with a point, such as 1.5.
 Written {0} here
 Yellow
@@ -1077,6 +1150,7 @@ rows added
 rows moved
 rows removed
 selector switch
+signed by {0}
 starts with
 subcooling {0}, 
 task
@@ -1102,6 +1176,7 @@ wire
 {0} %
 {0} % not good
 {0} ({1}) is not connected to a controller.
+{0} a year
 {0} alarms
 {0} and {1} are both {2}.
 {0} asked for
@@ -1111,6 +1186,9 @@ wire
 {0} channels
 {0} conditions missing
 {0} days
+{0} days not signed
+{0} days outside the limits
+{0} days with missing readings
 {0} devices
 {0} done
 {0} effects did not come
@@ -1134,6 +1212,7 @@ wire
 {0} has {1} I/O modules after it before the next {2}, more than it can power.
 {0} hours
 {0} in all
+{0} in {1} days
 {0} inside, with {1} of heat and {2} outside
 {0} is for {1}, but its pipe is marked {2}.
 {0} is missing
@@ -1156,6 +1235,7 @@ wire
 {0} open, 
 {0} orders
 {0} others
+{0} outside
 {0} passed
 {0} per division
 {0} pipes
@@ -1185,6 +1265,8 @@ wire
 {0}, {1} per division
 {0}, {1} to {2}, superheat {3}, 
 {0}: gain {1}, integral time {2}, derivative time {3}, overshoot {4}, settled after {5}, {6}
+{0}: until {1}
+{0}: was due on {1}
 {0}: {1} on {2} days. Most {3} on {4}, least {5} on {6}
 “{0}” compares two numbers or two texts.
 “{0}” does not fit here

@@ -20,6 +20,7 @@ Made from the code by `tools/ApiDocs`; do not edit. [All documentation](../READM
 | [`AlarmState`](#alarmstate) |  |
 | [`AlarmStatistics`](#alarmstatistics) | How well the alarms of a plant serve its operator: how many come, how often too many come at once, and which ones make most of them. |
 | [`AlarmsAcknowledgedEventArgs`](#alarmsacknowledgedeventargs) |  |
+| [`ApplianceKind`](#appliancekind) | What a plant is used for, as the rules of the United States divide them. |
 | [`BarItem`](#baritem) | A named value of a `UiBarChart`. |
 | [`CapacityStage`](#capacitystage) | One step of a machine that works in steps: a compressor, a fan or a heater. |
 | [`CauseEffectEventArgs`](#causeeffecteventargs) |  |
@@ -38,6 +39,11 @@ Made from the code by `tools/ApiDocs`; do not edit. [All documentation](../READM
 | [`ControlSignal`](#controlsignal) | A sign in the points: the rule, and the first and the last point that belong to it. |
 | [`ControllerMode`](#controllermode) |  |
 | [`CyclePoint`](#cyclepoint) | A corner of a `RefrigerationCycle`. |
+| [`Defrost`](#defrost) | One defrost, from a `DefrostLog`. |
+| [`DefrostEnd`](#defrostend) | What ended the heating of a defrost. |
+| [`DefrostLog`](#defrostlog) | Cuts the readings of a cooler into defrosts, and says what is wrong with them: ended by time, longer than usual, or not needed so often. |
+| [`DefrostPhase`](#defrostphase) | What a cooler does. |
+| [`DefrostReading`](#defrostreading) | A reading during a defrost. |
 | [`EnergyCalendarView`](#energycalendarview) | What a `UiEnergyCalendar` shows. |
 | [`EnergyDay`](#energyday) | What was used on one day. |
 | [`EnergyFlow`](#energyflow) | From where to where energy goes. |
@@ -63,6 +69,10 @@ Made from the code by `tools/ApiDocs`; do not edit. [All documentation](../READM
 | [`IoChannelGroup`](#iochannelgroup) | The channels of one kind. |
 | [`IoForceEventArgs`](#ioforceeventargs) |  |
 | [`IoKind`](#iokind) |  |
+| [`LeakRate`](#leakrate) | The leak rate that one addition of refrigerant stands for. |
+| [`LeakRateMethod`](#leakratemethod) | How a leak rate is worked out. |
+| [`LeakRules`](#leakrules) | The limits that a `RefrigerantLog` is compared with. |
+| [`LeakTask`](#leaktask) | Something that has to be done. |
 | [`LedShape`](#ledshape) |  |
 | [`LoadCurve`](#loadcurve) | The current of a load from the moment it is switched on, such as a motor that starts. |
 | [`LoadStep`](#loadstep) | A current that lasts until a time after the start, in seconds. |
@@ -100,8 +110,14 @@ Made from the code by `tools/ApiDocs`; do not edit. [All documentation](../READM
 | [`PumpDetail`](#pumpdetail) | What the small chart below the head of a `UiPumpCurve` shows. |
 | [`PumpPoint`](#pumppoint) | One point from the data sheet of a pump. |
 | [`PushButtonAction`](#pushbuttonaction) |  |
+| [`RecordDay`](#recordday) | One day of a `TemperatureRecord`. |
+| [`RecordSignature`](#recordsignature) | Who has looked at a day, and what they wrote. |
+| [`RecordState`](#recordstate) | How a day of a `TemperatureRecord` went. |
 | [`RecorderPaper`](#recorderpaper) |  |
 | [`Refrigerant`](#refrigerant) | The properties of a refrigerant, from tables. |
+| [`RefrigerantEntry`](#refrigerantentry) | A line of a `RefrigerantLog`. |
+| [`RefrigerantLog`](#refrigerantlog) | The book of a refrigeration circuit: what was put in and taken out, the leak rates that follow from it, and what has to be done by when. |
+| [`RefrigerantWork`](#refrigerantwork) | What was done to a refrigeration circuit. |
 | [`RefrigerationCycle`](#refrigerationcycle) | A simple refrigeration cycle with one compressor stage, from what a controller measures: evaporator, compressor, condenser or gas cooler, valve. |
 | [`RequestState`](#requeststate) | What the machine says about a request. |
 | [`ScheduleDay`](#scheduleday) | What is wanted on one day. |
@@ -124,6 +140,8 @@ Made from the code by `tools/ApiDocs`; do not edit. [All documentation](../READM
 | [`StepRecorder`](#steprecorder) | Collects the samples of a step test while it runs. |
 | [`StepTest`](#steptest) | A test in which the controller is in manual, everything stands still, and the output takes one step. |
 | [`SystemCurve`](#systemcurve) | What the pipes ask for: a head that is always there, and a part that grows with the square of the flow. |
+| [`TemperatureDeviation`](#temperaturedeviation) | A time outside the limits that was longer than allowed. |
+| [`TemperatureRecord`](#temperaturerecord) | The temperatures of a room, a cabinet or a truck, day by day, as food safety plans such as HACCP ask for: the lowest, the highest and the mean, how long it was outside the limits, and who looked at it. |
 | [`TestResult`](#testresult) |  |
 | [`Thermocouple`](#thermocouple) | Voltage and temperature of thermocouples. |
 | [`ThermocoupleType`](#thermocoupletype) |  |
@@ -151,6 +169,7 @@ Made from the code by `tools/ApiDocs`; do not edit. [All documentation](../READM
 | [`UiChartRecorder`](#uichartrecorder) | Paper chart recorder with up to four pens that share one scale. |
 | [`UiCompressorEnvelope`](#uicompressorenvelope) | Compressor operating envelope: condensing over evaporating temperature, with up to 15 zones that each have their own limitations, and the operating point. |
 | [`UiControlChart`](#uicontrolchart) | Tells whether a process is steady: its values one after another, with the limits that chance alone hardly ever goes over. |
+| [`UiDefrostView`](#uidefrostview) | One defrost of a `DefrostLog` over time, with the ones before it as faint lines, and how long each of the last ones took. |
 | [`UiEnergyCalendar`](#uienergycalendar) | The energy use of a year as colors. |
 | [`UiEnergyFlow`](#uienergyflow) | Where energy comes from and where it goes, as bands that are as wide as the energy is much (a Sankey diagram). |
 | [`UiEventSequence`](#uieventsequence) | The table of what happened, to the millisecond, such as after a trip: how long after the first trip each event came, and how long after the one before it. |
@@ -186,6 +205,7 @@ Made from the code by `tools/ApiDocs`; do not edit. [All documentation](../READM
 | [`UiPushButton`](#uipushbutton) | A round push button with a lamp. |
 | [`UiRadialGauge`](#uiradialgauge) | Dial over three quarters of a circle, with ranges, ticks and an optional setpoint. |
 | [`UiReadout`](#uireadout) | One large number with its unit and state. |
+| [`UiRefrigerantLog`](#uirefrigerantlog) | The leak rates of a `RefrigerantLog` against their limit, the work that was done, and what is due. |
 | [`UiRegisterViewer`](#uiregisterviewer) | Raw Modbus registers, and what they mean in every type and byte order. |
 | [`UiRunCounter`](#uiruncounter) | How long a machine has run and how often it started, with the time left until its next service. |
 | [`UiScope`](#uiscope) | Oscilloscope for up to four fast signals: ten divisions wide and eight high, with a trigger and two cursors. |
@@ -200,6 +220,7 @@ Made from the code by `tools/ApiDocs`; do not edit. [All documentation](../READM
 | [`UiStateTimeline`](#uistatetimeline) | When each motor or valve was in which state, as bars over time, one line for each. |
 | [`UiStraightGauge`](#uistraightgauge) | Base of the straight instruments: label, value and state around a horizontal or vertical scale. |
 | [`UiTankGauge`](#uitankgauge) | Vessel filled to the value, for levels. |
+| [`UiTemperatureRecord`](#uitemperaturerecord) | A month of a `TemperatureRecord`: a row for each day with its line over 24 hours, the lowest and highest temperature, the time outside the limits, and who signed it. |
 | [`UiTimeChart`](#uitimechart) | Base of the charts over time. |
 | [`UiTreemap`](#uitreemap) | Parts of a whole as rectangles, for more of them than a pie can show, and for parts within parts, such as the cost of the devices in each panel. |
 | [`UiTrendChart`](#uitrendchart) | Lines over time, for live or recorded values that share one unit. |
@@ -536,6 +557,19 @@ How well the alarms of a plant serve its operator: how many come, how often too 
 | Property | Type | About |
 |---|---|---|
 | `Alarms` | `IReadOnlyList<AlarmItem>` |  |
+
+
+## ApplianceKind
+
+`enum ApplianceKind`
+
+What a plant is used for, as the rules of the United States divide them.
+
+| Value | About |
+|---|---|
+| `CommercialRefrigeration` | Shops, cold stores and the like. |
+| `IndustrialProcess` |  |
+| `ComfortCooling` | Air conditioning, and what is neither of the others. |
 
 
 ## BarItem
@@ -878,6 +912,103 @@ A corner of a `RefrigerationCycle`. The pressure is absolute, in bar.
 | `Enthalpy` | `double` |  |
 | `Name` | `string` |  |
 | `Pressure` | `double` |  |
+
+
+## Defrost
+
+`sealed class Defrost`
+
+One defrost, from a `DefrostLog`.
+
+| Property | Type | About |
+|---|---|---|
+| `CoilHighest` | `double` | The highest temperature of the cooler while it was heated. |
+| `End` | `DefrostEnd` |  |
+| `Finish` | `DateTime?` | When it was cooling again. Null while it goes on. |
+| `HeatingTime` | `TimeSpan` |  |
+| `IsPartial` | `bool` | The log did not see how it started, so its times are too short. |
+| `Readings` | `IReadOnlyList<DefrostReading>` | With some from before the start, and from the time after it. |
+| `RoomBackAfter` | `TimeSpan?` | How long it took after the start until the room was as cold as before, within half a kelvin. Null when it was not, or is not known. |
+| `RoomBefore` | `double` | The room just before. |
+| `RoomHighest` | `double` |  |
+| `Start` | `DateTime` |  |
+
+
+## DefrostEnd
+
+`enum DefrostEnd`
+
+What ended the heating of a defrost.
+
+| Value | About |
+|---|---|
+| `Unknown` | It is still heating, or was seen only in part. |
+| `Temperature` | The cooler got warm enough. That is how it should be. |
+| `Time` | The longest time was over first. |
+| `Stopped` | Neither, such as a person. |
+
+
+## DefrostLog
+
+`sealed class DefrostLog`
+
+Cuts the readings of a cooler into defrosts, and says what is wrong with them: ended by time, longer than usual, or not needed so often. Use it from one thread.
+
+| Constructor | About |
+|---|---|
+| `DefrostLog(double endTemperature, TimeSpan longestHeating)` | `endTemperature`: The temperature of the cooler that ends the heating, in °C. The setting of the controller. `longestHeating`: The time after which the controller ends the heating anyway. |
+
+| Property | Type | About |
+|---|---|---|
+| `Capacity` | `int` | The oldest defrosts go first. 60 to begin with. |
+| `Defrosts` | `IReadOnlyList<Defrost>` |  |
+| `EndTemperature` | `double` |  |
+| `LongestHeating` | `TimeSpan` |  |
+| `RoomMaximum` | `double` | The highest temperature that the room may have, in °C. NaN, the default, for none. |
+| `TimeAfter` | `TimeSpan` |  |
+| `TimeBefore` | `TimeSpan` | How long to keep readings before and after a defrost. They show whether the room gets cold again. Ten minutes before, and an hour after it. |
+
+| Method | About |
+|---|---|
+| `void Add(DateTime time, DefrostPhase phase, double coil, double room)` | Adds what the controller says now. Call it all the time, also while the cooler cools. |
+| `IReadOnlyList<InstrumentFinding> Check(ChartUnits units = Metric)` | What a person should know about the last defrosts, with the worst first. Empty when all is well. |
+
+| Event | About |
+|---|---|
+| `Changed` | After each reading. |
+
+
+## DefrostPhase
+
+`enum DefrostPhase`
+
+What a cooler does. The names are those that most controllers use.
+
+| Value | About |
+|---|---|
+| `Cooling` |  |
+| `PumpDown` | The refrigerant is sucked out of the cooler before it gets warm. |
+| `Heating` |  |
+| `Dripping` | The water runs off. |
+| `FanDelay` | It is cold again, but the fans wait until the last drops have frozen. |
+
+
+## DefrostReading
+
+`record struct DefrostReading`
+
+A reading during a defrost.
+
+| Constructor | About |
+|---|---|
+| `DefrostReading(DateTime Time, DefrostPhase Phase, double Coil, double Room)` | A reading during a defrost. |
+
+| Property | Type | About |
+|---|---|---|
+| `Coil` | `double` | The temperature of the cooler, in °C. NaN when it is not known. |
+| `Phase` | `DefrostPhase` |  |
+| `Room` | `double` | The temperature of the air in the room, in °C. NaN when it is not known. |
+| `Time` | `DateTime` |  |
 
 
 ## EnergyCalendarView
@@ -1354,6 +1485,80 @@ The channels of one kind.
 | `DigitalOutput` |  |
 | `AnalogInput` |  |
 | `AnalogOutput` |  |
+
+
+## LeakRate
+
+`sealed record LeakRate`
+
+The leak rate that one addition of refrigerant stands for.
+
+| Constructor | About |
+|---|---|
+| `LeakRate(DateOnly Date, double Amount, int Days, double Percent, bool IsTooHigh)` | The leak rate that one addition of refrigerant stands for. |
+
+| Property | Type | About |
+|---|---|---|
+| `Amount` | `double` | What was added, in kg. For `LeakRateMethod.RollingAverage` all that counts. |
+| `Date` | `DateOnly` |  |
+| `Days` | `int` | The days that it is worked out from. |
+| `IsTooHigh` | `bool` |  |
+| `Percent` | `double` | The part of the charge that is lost in a year. |
+
+
+## LeakRateMethod
+
+`enum LeakRateMethod`
+
+How a leak rate is worked out. A company uses the same way for all its plants.
+
+| Value | About |
+|---|---|
+| `Annualized` | What was added, as if it went on like since the last addition for a year. |
+| `RollingAverage` | All that was added within a year, or since the last `RefrigerantWork.FollowUpTest`. |
+
+
+## LeakRules
+
+`sealed record LeakRules`
+
+The limits that a `RefrigerantLog` is compared with. Set your own for other countries.
+
+| Constructor | About |
+|---|---|
+| `LeakRules(double Limit)` | The limits that a `RefrigerantLog` is compared with. Set your own for other countries. |
+
+| Property | Type | About |
+|---|---|---|
+| `FollowUpDays` | `int` | The days from the first test to the second. |
+| `InspectionMonths` | `int` | The months between two inspections in the year after a repair. |
+| `LargeCharge` | `double` | A plant with this charge, in kg, or more is looked at each `LeakRules.LargeInspectionMonths`. |
+| `LargeInspectionMonths` | `int` |  |
+| `Limit` | `double` | The highest leak rate, in % a year. |
+| `RepairDays` | `int` | The days from a leak rate that is too high to a repair with its first test. |
+| `ReportFrom` | `double` | A plant that loses this much of its charge in a calendar year, in %, has to be reported. |
+| `Since` | `DateOnly?` | From this day on. The first leak rate after it is worked out in a way of its own. |
+| `SmallestCharge` | `double` | Plants with less refrigerant than this, in kg, are left alone. |
+
+| Method | About |
+|---|---|
+| `LeakRules UnitedStates(ApplianceKind kind)` (static) | 40 CFR 84.106 of the United States, as of December 2026. It is for HFCs and other substitutes with a global warming potential above 53, and leaves out small air conditioners and transport refrigeration: whether it is meant for a plant is up to you. |
+
+
+## LeakTask
+
+`sealed record LeakTask`
+
+Something that has to be done.
+
+| Constructor | About |
+|---|---|
+| `LeakTask(string Text, DateOnly Due)` | Something that has to be done. |
+
+| Property | Type | About |
+|---|---|---|
+| `Due` | `DateOnly` |  |
+| `Text` | `string` |  |
 
 
 ## LedShape
@@ -2144,6 +2349,60 @@ One point from the data sheet of a pump. What the sheet does not give stays NaN.
 | `Maintained` | One push for on, the next for off. |
 
 
+## RecordDay
+
+`sealed record RecordDay`
+
+One day of a `TemperatureRecord`. Temperatures are in °C, and NaN when nothing is known.
+
+| Constructor | About |
+|---|---|
+| `RecordDay(DateOnly Date, RecordState State, double Lowest, double Highest, double Mean, TimeSpan Outside, TimeSpan Known, RecordSignature? Signature)` | One day of a `TemperatureRecord`. Temperatures are in °C, and NaN when nothing is known. |
+
+| Property | Type | About |
+|---|---|---|
+| `Date` | `DateOnly` |  |
+| `Highest` | `double` |  |
+| `Known` | `TimeSpan` | For how much of the day there are readings. |
+| `Lowest` | `double` |  |
+| `Mean` | `double` | Each reading counts for as long as it lasted. |
+| `Outside` | `TimeSpan` | The time outside the limits, also when it was allowed. |
+| `Signature` | `RecordSignature?` |  |
+| `State` | `RecordState` |  |
+
+
+## RecordSignature
+
+`sealed record RecordSignature`
+
+Who has looked at a day, and what they wrote.
+
+| Constructor | About |
+|---|---|
+| `RecordSignature(string Person, DateTime Time, string? Remark = null)` | Who has looked at a day, and what they wrote. |
+
+| Property | Type | About |
+|---|---|---|
+| `Person` | `string` |  |
+| `Remark` | `string?` |  |
+| `Time` | `DateTime` |  |
+
+
+## RecordState
+
+`enum RecordState`
+
+How a day of a `TemperatureRecord` went.
+
+| Value | About |
+|---|---|
+| `Good` |  |
+| `Running` | The newest day, which is not over. |
+| `Incomplete` | Too much of the day is not known. |
+| `NoData` |  |
+| `Deviation` | It was outside the limits for longer than allowed. |
+
+
 ## RecorderPaper
 
 `enum RecorderPaper`
@@ -2182,6 +2441,81 @@ The properties of a refrigerant, from tables. Pressures are absolute, in bar; te
 | `double Quality(double pressure, double enthalpy)` | The share of vapor, from 0 to 1. NaN when it is not wet. |
 | `double Temperature(double pressure, double enthalpy)` |  |
 | `double VaporEnthalpy(double pressure, double temperature)` | Enthalpy of vapor. A temperature below the dew point gives that of the dew point, so that a sensor that is a little wrong makes no liquid. |
+
+
+## RefrigerantEntry
+
+`sealed record RefrigerantEntry`
+
+A line of a `RefrigerantLog`.
+
+| Constructor | About |
+|---|---|
+| `RefrigerantEntry(DateOnly Date, RefrigerantWork Work, double Amount = 0)` | A line of a `RefrigerantLog`. |
+
+| Property | Type | About |
+|---|---|---|
+| `Amount` | `double` | The refrigerant in kg that was put in or taken out. 0 for work without it. |
+| `Date` | `DateOnly` |  |
+| `IsSameLeak` | `bool` | It was put in for the same leak as the addition before, so both count as one. |
+| `Person` | `string?` |  |
+| `Remark` | `string?` |  |
+| `Work` | `RefrigerantWork` |  |
+
+
+## RefrigerantLog
+
+`sealed class RefrigerantLog`
+
+The book of a refrigeration circuit: what was put in and taken out, the leak rates that follow from it, and what has to be done by when. Amounts are in kg. Use it from one thread.
+
+| Constructor | About |
+|---|---|
+| `RefrigerantLog(string name, string refrigerant, double fullCharge, LeakRules rules)` | `fullCharge`: The refrigerant in kg that the plant needs to work normally. |
+
+| Property | Type | About |
+|---|---|---|
+| `Entries` | `IReadOnlyList<RefrigerantEntry>` | In the order of their dates. Entries of one day stay in the order in which they were added. |
+| `FullCharge` | `double` |  |
+| `IsCovered` | `bool` | Whether the plant is large enough for the rules. |
+| `Method` | `LeakRateMethod` |  |
+| `Name` | `string` |  |
+| `Refrigerant` | `string` |  |
+| `Rules` | `LeakRules` |  |
+
+| Method | About |
+|---|---|
+| `void Add(RefrigerantEntry entry)` |  |
+| `IReadOnlyList<InstrumentFinding> Check(DateOnly today)` | What a person should know, with the worst first. |
+| `double LostBetween(DateOnly from, DateOnly to)` | What was lost from one day to another, both included, in kg: all that had to be added. |
+| `IReadOnlyList<LeakRate> Rates()` | The leak rate at each addition, the oldest first. Additions for the same leak, and those of one day, are one. |
+| `bool Remove(RefrigerantEntry entry)` |  |
+| `IReadOnlyList<LeakTask> Tasks(DateOnly today)` | What has to be done after a leak rate that was too high. Empty when nothing is open. |
+| `ReportTable ToTable(ChartUnits units = Metric)` | A row for each entry with its leak rate, for Excel or `ReportPages.Of`. |
+
+| Event | About |
+|---|---|
+| `Changed` |  |
+
+
+## RefrigerantWork
+
+`enum RefrigerantWork`
+
+What was done to a refrigeration circuit.
+
+| Value | About |
+|---|---|
+| `Installation` | The first charge of a new plant. |
+| `Addition` | Refrigerant was put in because it was missing. |
+| `Removal` |  |
+| `SeasonalRemoval` | Taken out for the season, to be put in again. |
+| `SeasonalAddition` | Put in again after a `RefrigerantWork.SeasonalRemoval`. It is no leak when it is not more than was taken out within the last twelve months. |
+| `Retrofit` | The charge after a change to another refrigerant. |
+| `Inspection` | Somebody looked for leaks. |
+| `Repair` |  |
+| `FirstTest` | A repair was tested before refrigerant was put in, and was tight. |
+| `FollowUpTest` | All repairs were tested again in normal operation, and were tight. |
 
 
 ## RefrigerationCycle
@@ -2648,6 +2982,62 @@ What the pipes ask for: a head that is always there, and a part that grows with 
 | Method | About |
 |---|---|
 | `double HeadAt(double flow)` |  |
+
+
+## TemperatureDeviation
+
+`sealed record TemperatureDeviation`
+
+A time outside the limits that was longer than allowed.
+
+| Constructor | About |
+|---|---|
+| `TemperatureDeviation(DateTime From, DateTime? To, bool IsTooWarm, double Extreme, TimeSpan Duration)` | A time outside the limits that was longer than allowed. |
+
+| Property | Type | About |
+|---|---|---|
+| `Duration` | `TimeSpan` | Up to the newest reading while it is still going on. |
+| `Extreme` | `double` | The worst reading, in °C. |
+| `From` | `DateTime` |  |
+| `IsTooWarm` | `bool` |  |
+| `To` | `DateTime?` | Null while it is still going on. |
+
+
+## TemperatureRecord
+
+`sealed class TemperatureRecord`
+
+The temperatures of a room, a cabinet or a truck, day by day, as food safety plans such as HACCP ask for: the lowest, the highest and the mean, how long it was outside the limits, and who looked at it. Give it the readings in the order of time, in local time. Use it from one thread.
+
+| Constructor | About |
+|---|---|
+| `TemperatureRecord(string name, double minimum, double maximum)` | `minimum`: The lowest temperature allowed, in °C. NaN for none. `maximum`: The highest temperature allowed, in °C. NaN for none. |
+
+| Property | Type | About |
+|---|---|---|
+| `AllowedMissing` | `TimeSpan` | How much of a day may be unknown before it is marked as incomplete. An hour to begin with. |
+| `AllowedTime` | `TimeSpan` | How long it may be outside the limits at a time, such as for a defrost or a delivery. Half an hour to begin with. |
+| `Deviations` | `IReadOnlyList<TemperatureDeviation>` | The times outside the limits that were longer than `TemperatureRecord.AllowedTime`, the oldest first. |
+| `FirstDay` | `DateOnly?` |  |
+| `Item` | `RecordDay` |  |
+| `LastDay` | `DateOnly?` |  |
+| `LongestGap` | `TimeSpan` | When readings are further apart than this, nothing is known of the time between them. An hour to begin with. |
+| `Maximum` | `double` |  |
+| `Minimum` | `double` |  |
+| `Name` | `string` |  |
+
+| Method | About |
+|---|---|
+| `void Add(DateTime time, double temperature)` | Adds a reading in °C. NaN means that the sensor gave none. |
+| `void AddRange(IEnumerable<TrendPoint> readings)` |  |
+| `UiReport CreateReport(DateOnly from, DateOnly to, ChartUnits units = Metric, string? title = null)` | A record to print and sign: the limits, a row for each day, and each time outside the limits that was too long. |
+| `IReadOnlyList<RecordDay> DaysBetween(DateOnly from, DateOnly to)` | The days from one to another, both included. A day without readings is there too, as someone has to explain it. |
+| `void Sign(DateOnly day, string person, string? remark = null, DateTime? time = null)` | Notes that someone has looked at a day. A second signature takes the place of the first. |
+| `ReportTable ToTable(DateOnly from, DateOnly to, ChartUnits units = Metric)` | A row for each day, for Excel or `ReportPages.Of`. |
+
+| Event | About |
+|---|---|
+| `Changed` | After new readings and signatures. |
 
 
 ## TestResult
@@ -3156,6 +3546,22 @@ Tells whether a process is steady: its values one after another, with the limits
 | Event | About |
 |---|---|
 | `SignalFound` | When a point brings a sign that was not there before. |
+
+
+## UiDefrostView
+
+`class UiDefrostView : UiChart`
+
+One defrost of a `DefrostLog` over time, with the ones before it as faint lines, and how long each of the last ones took. Click a column, or press Page Up and Page Down, to see another one.
+
+| Property | Type | About |
+|---|---|---|
+| `CompareCount` | `int` | How many of the defrosts before it are shown as faint lines. 0 for none. Default: `5`. |
+| `Description` | `string` |  |
+| `Findings` | `IReadOnlyList<InstrumentFinding>` | What is wrong with the last defrosts, whichever is on show. |
+| `Log` | `DefrostLog?` |  |
+| `Selected` | `Defrost?` | The defrost to show. Null, the default, is the last one. |
+| `Units` | `ChartUnits` | Default: `Metric`. |
 
 
 ## UiEnergyCalendar
@@ -3823,6 +4229,21 @@ Dial over three quarters of a circle, with ranges, ticks and an optional setpoin
 One large number with its unit and state.
 
 
+## UiRefrigerantLog
+
+`class UiRefrigerantLog : UiChart`
+
+The leak rates of a `RefrigerantLog` against their limit, the work that was done, and what is due.
+
+| Property | Type | About |
+|---|---|---|
+| `Description` | `string` |  |
+| `Findings` | `IReadOnlyList<InstrumentFinding>` | What is due, and what has to be reported. |
+| `Log` | `RefrigerantLog?` |  |
+| `Today` | `DateOnly?` | The day to compare with what is due. Null, the default, is today. A page that stays open over midnight has to set it. |
+| `Units` | `ChartUnits` | Default: `Metric`. |
+
+
 ## UiRegisterViewer
 
 `class UiRegisterViewer : UiInstrument`
@@ -4061,6 +4482,28 @@ Base of the straight instruments: label, value and state around a horizontal or 
 `class UiTankGauge : UiStraightGauge`
 
 Vessel filled to the value, for levels.
+
+
+## UiTemperatureRecord
+
+`class UiTemperatureRecord : UiInstrument`
+
+A month of a `TemperatureRecord`: a row for each day with its line over 24 hours, the lowest and highest temperature, the time outside the limits, and who signed it. Up and Down choose a day, Page Up and Page Down another month.
+
+| Property | Type | About |
+|---|---|---|
+| `Days` | `IReadOnlyList<RecordDay>` | The days on show, up to the newest reading. |
+| `Description` | `string` |  |
+| `Month` | `DateOnly?` | Any day of the month to show. Null, the default, is the month of the newest reading. |
+| `Record` | `TemperatureRecord?` |  |
+| `SelectedDay` | `DateOnly?` | The day that was clicked. Null for none. It may be in another month than the one on show. |
+| `ShownMonth` | `DateOnly` | The first day of the month on show. |
+| `Summary` | `string` | One line, such as "2 days outside the limits, 3 not signed". |
+| `Units` | `ChartUnits` | Default: `Metric`. |
+
+| Method | About |
+|---|---|
+| `void Turn(int months)` | Shows the month before or after, as far as there are readings. |
 
 
 ## UiTimeChart

@@ -2,7 +2,9 @@
 
 This repository starts with version 0.4.0. Earlier versions are not in it.
 
-## Not released yet
+## 0.16.0
+
+Seven tools for the design and the service of panels and refrigeration plants. They calculate, show and record. Panel heat is an estimate and does not replace the check that a standard asks for, and the refrigerant log is no legal advice. The records keep nothing on disk: that is up to the app.
 
 Four tools for the design, the start-up and the service of a panel. See the [guide](docs/service-tools.md):
 
@@ -22,6 +24,8 @@ Also new:
 - `ModbusConnection.ReadRegistersAsync` reads registers as they are, also while a `PointSource` uses the connection. `ModbusAddress.ToText` writes the address that `Parse` reads.
 - `ConnectionStatus.Devices` has the answers and failures of each Modbus and BACnet device.
 - `PartInfo` and `DeviceDefinition` have a `HeatLoss`.
+
+Apps have nothing to change. An app with its own language files finds the new texts in [the list for translators](docs/texts.txt).
 
 ## 0.15.0
 

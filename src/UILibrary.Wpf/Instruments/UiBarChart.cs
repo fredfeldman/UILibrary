@@ -24,6 +24,7 @@ public sealed class BarItem(string name, double value = double.NaN) : INotifyPro
     }
 
     public event PropertyChangedEventHandler? PropertyChanged;
+    public override string ToString() => Name;
 }
 
 /// <summary>Compares one measure across items, as columns from zero.</summary>

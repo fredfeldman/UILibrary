@@ -133,10 +133,29 @@ away, `EmptyText` is shown without rows, and `ShowPrintButton` and `ShowExportBu
 </ui:UiTable>
 ```
 
+## Screen readers
+
+A row is named by the texts of its visible cells in their order, such as "Contoso, $1,200.00, Shipped". A check mark or a switch that is on gives its header. To choose the name yourself:
+
+```xml
+<ui:UiTable Title="Orders" ItemsSource="{Binding Orders}">
+  <ui:UiTable.RowStyle>
+    <Style TargetType="DataGridRow" BasedOn="{StaticResource {x:Type DataGridRow}}">
+      <Setter Property="AutomationProperties.Name" Value="{Binding Customer}" />
+    </Style>
+  </ui:UiTable.RowStyle>
+</ui:UiTable>
+```
+
+A cell gives the text it shows. One without text gives its value or its header, such as "Stocked: Yes", "Note: blank" or what a sparkline says. `CellStyle`, of the table or of one column, can
+set another name in the same way.
+
+Names are made only for rows in view, and only once a program asks for the table through UI Automation.
+
 ## Limits
 
 - Filters and groups apply to the source's collection view. If two tables share a collection, give each its own `ListCollectionView`.
 - The order is not in `Items.SortDescriptions`; read the `SortDirection` of the columns, or `SaveLayout`. A `DataTable` sorts by itself, and W10 comes before W2 there.
 - `DataTable`/`DataView` sources can be shown, sorted and edited, but not searched or filtered.
-- Changing a row's value in code does not update the summary row; call `RefreshSummaries()`. It looks at the [colors](table-rows.md#colors-by-condition) again too.
+- Changing a row's value in code does not update the summary row; call `RefreshSummaries()`. It looks at the [colors](table-rows.md#colors-by-condition) and the names for screen readers again too.
 - All rows are in memory. [Speed](speed.md) has measurements for 100,000 rows.

@@ -4,7 +4,10 @@ namespace UILibrary.Wpf.Diagrams;
 public enum PipeService { Unspecified, Suction, Discharge, Liquid, LowPressureLiquid, HotGas, Oil, SecondarySupply, SecondaryReturn, Relief, Drain }
 
 /// <param name="Color">Color code from <see cref="WireColors.All"/>.</param>
-public sealed record PipeServiceChoice(PipeService Service, string Name, string Color);
+public sealed record PipeServiceChoice(PipeService Service, string Name, string Color)
+{
+    public override string ToString() => Name;
+}
 
 /// <summary>Pipe services with display names and colors. The colors only tell lines apart: they are not from a standard.</summary>
 public static class PipeServices

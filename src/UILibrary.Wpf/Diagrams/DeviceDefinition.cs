@@ -159,6 +159,8 @@ public sealed record DeviceDefinition(string Id, string Name, string Category, I
 
     public TerminalDefinition? FindTerminal(string id) => Terminals.FirstOrDefault(t => t.Id == id);
 
+    public override string ToString() => Name;
+
     /// <summary>The terminal's position relative to the device's top-left corner.</summary>
     public Point PositionOf(TerminalDefinition terminal)
     {

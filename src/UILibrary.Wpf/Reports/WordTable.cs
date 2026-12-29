@@ -100,14 +100,7 @@ internal sealed class WordTable
         }.Measured();
     }
 
-    private static string Show(object? value, string? format, CultureInfo culture)
-    {
-        if (value is bool flag) return flag ? "☑" : "☐";
-        if (format?.StartsWith("{}", StringComparison.Ordinal) == true) format = format[2..];
-        return string.IsNullOrEmpty(format) || value is null ? Convert.ToString(value, culture) ?? ""
-            : format.Contains('{') ? string.Format(culture, format, value)
-            : value is IFormattable formattable ? formattable.ToString(format, culture) : value.ToString() ?? "";
-    }
+    private static string Show(object? value, string? format, CultureInfo culture) => value is bool flag ? flag ? "☑" : "☐" : TableData.TextOf(value, format, culture);
 
     private WordTable Measured()
     {

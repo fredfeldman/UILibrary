@@ -13,6 +13,7 @@ public sealed record StandardReference(string Standard, string? Edition = null, 
 public sealed record DiagramIssue(IssueSeverity Severity, string Message, IReadOnlyList<string> ItemIds)
 {
     public StandardReference? Reference { get; init; }
+    public override string ToString() => Reference is null ? Message : $"{Message} {Reference}";
 }
 
 /// <summary>

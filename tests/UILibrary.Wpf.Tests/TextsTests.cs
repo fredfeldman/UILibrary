@@ -1,7 +1,9 @@
 using System.IO;
 using System.Runtime.CompilerServices;
 using System.Windows.Automation;
+using System.Windows.Automation.Peers;
 using System.Windows.Controls;
+using System.Windows.Data;
 using UILibrary.Wpf.Controls;
 using UILibrary.Wpf.Diagrams;
 using UILibrary.Wpf.Table;
@@ -58,6 +60,22 @@ public sealed class TextsTests : IDisposable
         Assert.Contains(Wpf.Descendants(picker).OfType<TextBlock>(), t => t.Text == "«All makes»");
         Assert.Contains(Wpf.Descendants(picker).OfType<TextBlock>(), t => t.Text == "«Components»");
         Assert.Equal(UiDevicePicker.AllMakes, picker.Make);
+
+        // Also what only screen readers get
+        var cells = new UiTable { AutoGenerateColumns = false, CanUserAddRows = false, ItemsSource = new[] { new { On = true, Note = "" } } };
+        cells.Columns.Add(new DataGridCheckBoxColumn { Header = "On", Binding = new Binding("On") { Mode = BindingMode.OneWay } });
+        cells.Columns.Add(new DataGridTextColumn { Header = "Note", Binding = new Binding("Note") { Mode = BindingMode.OneWay } });
+        ((StackPanel)window.Content).Children.Insert(0, cells);
+        Wpf.Settle();
+        var row = UIElementAutomationPeer.CreatePeerForElement(cells).GetChildren().OfType<DataGridItemAutomationPeer>().Single();
+        Wpf.Settle();
+        Assert.Equal(["On: «Yes»", "Note: «blank»"], row.GetChildren().OfType<DataGridCellItemAutomationPeer>().Select(c => c.GetName()));
+        var makes = Wpf.Descendants(picker).OfType<ComboBox>().Single(c => c.ItemsSource == picker.Makes);
+        makes.IsDropDownOpen = true;
+        Wpf.Settle();
+        var first = new ListBoxItemAutomationPeer(UiDevicePicker.AllMakes, (SelectorAutomationPeer)UIElementAutomationPeer.CreatePeerForElement(makes));
+        Assert.Equal("«All makes»", first.GetName());
+        makes.IsDropDownOpen = false;
     });
 
     // Translators work from this list. To write it anew: set UILIBRARY_WRITE_TEXTS=1 and run this test.

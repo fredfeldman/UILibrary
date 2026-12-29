@@ -36,7 +36,10 @@ public sealed class PdfException : IOException
 /// <param name="Title">Text of the entry.</param>
 /// <param name="Target">Where it leads, or null.</param>
 /// <param name="Children">The entries below it.</param>
-public sealed record PdfBookmark(string Title, PdfTarget? Target, IReadOnlyList<PdfBookmark> Children);
+public sealed record PdfBookmark(string Title, PdfTarget? Target, IReadOnlyList<PdfBookmark> Children)
+{
+    public override string ToString() => Title;
+}
 
 /// <summary>A place in the file.</summary>
 /// <param name="Page">Number of the page, from 1.</param>

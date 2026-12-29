@@ -6,7 +6,10 @@ namespace UILibrary.Wpf.CodeEditing;
 /// <param name="Line">From 1.</param>
 /// <param name="Column">From 1.</param>
 /// <param name="Length">How many characters. Zero takes the word at the place, or the line.</param>
-public sealed record CodeMark(int Line, int Column, int Length, string Message, Tone Tone = Tone.Danger);
+public sealed record CodeMark(int Line, int Column, int Length, string Message, Tone Tone = Tone.Danger)
+{
+    public override string ToString() => Message;
+}
 
 /// <summary>A part of the text that moves along when the text before it changes: a mark, or a place that the search found.</summary>
 internal sealed class CodeArea(Place from, Place to, CodeMark? mark = null)

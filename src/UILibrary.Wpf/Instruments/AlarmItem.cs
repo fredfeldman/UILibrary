@@ -226,6 +226,8 @@ public sealed class AlarmItem : INotifyPropertyChanged
     /// <summary>Everything in words, for screen readers.</summary>
     public string Description => $"{Name}, {(Severity == AlarmSeverity.Alarm ? UiTexts.Get("alarm") : UiTexts.Get("warning"))}, {StateText}" + (Detail.Length > 0 ? ", " + Detail : "");
 
+    public override string ToString() => Description;
+
     public event PropertyChangedEventHandler? PropertyChanged;
 
     /// <summary>Raised for each step, for logs. <see cref="PropertyChanged"/> only says that something changed.</summary>

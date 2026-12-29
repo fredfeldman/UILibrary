@@ -88,6 +88,12 @@ public class UiDocumentTabs : TabControl
     protected override bool IsItemItsOwnContainerOverride(object item) => item is UiDocumentTab;
     protected override DependencyObject GetContainerForItemOverride() => new UiDocumentTab();
 
+    protected override void PrepareContainerForItemOverride(DependencyObject element, object item)
+    {
+        base.PrepareContainerForItemOverride(element, item);
+        ItemNames.Follow(this, element, item);
+    }
+
     public override void OnApplyTemplate()
     {
         if (_allTabs is not null) _allTabs.Click -= OnAllTabs;

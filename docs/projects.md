@@ -15,11 +15,12 @@ project.Changed += (_, _) => ShowLists(project.Index);   // after any edit on an
 ```
 
 - **One tag, one device.** A relay whose coil is on sheet 1 and whose contact is on sheet 3 has the same tag on both.
-- **Off-page references** continue a wire on another sheet. References with the same tag are one potential. They are in the device list as `OffPageReferences`.
+- **Off-page references** continue a wire on another sheet. References with the same tag, in large or small letters, are one potential. They are in the device list as `OffPageReferences`.
 - `SetConvention` switches all sheets between IEC and North American symbols, tags and cross-references.
 - `RenumberWires` and `RetagDevices` number across all sheets. `MoveDevices` moves devices to another sheet and joins what it cuts with references.
 - **Chosen wire numbers stay.** A number that the user types, such as `24V`, has `KeepsNumber`, and the inspector shows it as **Keep when renumbering**. `RenumberWires` leaves it, gives it to
   the other wires of that potential, and to no other. `RenumberWires(keepChosen: false)` numbers everything.
+- **Numbers by sheet.** After `SetNumbering(WireNumbering.BySheet)`, a new wire gets the next number of its sheet, such as 106 after 101 to 105. Wires that are there already keep theirs until `RenumberWires`.
 
 `project.Index` has the components, potentials (`Nets`) and references. It describes one moment, so take it again after an edit.
 
@@ -111,6 +112,8 @@ project.Layout.Resize(side.Id, atStart: false, to: 600);           // its lower 
 - `Arrange` lays all rails and ducts anew, but keeps vertical ducts near the left and right edge and works between them.
 - The parts list has a row for each length of rail and duct. Set `Manufacturer` and `PartNumber` of a `Fixture`, and new ones of that width get the same.
 - A part on the plate whose place is the door or the field gets a note in the checks.
+- A component that is deleted stays in the layout, so that undo brings it back to its place. It is not drawn and is not in the way of others. For the same in `PanelLayout.Place`, give it `LabelOf` as the last argument.
+- `Restore` takes a layout from a file. When the project had another layout before, call `ClearHistory` after it, so that undo does not bring that one back.
 
 ## Devices of your own maker
 

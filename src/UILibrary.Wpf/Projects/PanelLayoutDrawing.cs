@@ -44,11 +44,12 @@ public static class PanelLayoutDrawing
                 }
         }
 
-        var items = state.Items.Select(i => moving?.Key == i.Key ? moving : i).ToList();
-        foreach (var item in items)
+        // What was deleted stays in the layout for undo, but takes no room.
+        var items = state.Items.Select(i => moving?.Key == i.Key ? moving : i).Select(i => (Item: i, Label: labelOf(i.Key))).Where(i => i.Label is not null).ToList();
+        foreach (var (item, text) in items)
         {
-            if (labelOf(item.Key) is not { } label) continue;
-            var bad = !PanelLayout.Inside(state, item) || items.Any(o => o.Key != item.Key && PanelLayout.Collides(item, o))
+            var label = text!;
+            var bad = !PanelLayout.Inside(state, item) || items.Exists(o => o.Item.Key != item.Key && PanelLayout.Collides(item, o.Item))
                 || state.Fixtures.Any(f => f.Kind == FixtureKind.Duct && PanelLayout.Overlap(f.Bounds, item.Bounds));
             var line = bad ? palette.Danger : item.Key == selected ? palette.Accent : palette.Line;
             if (item.ClearAbove + item.ClearBelow > 0)
@@ -64,10 +65,10 @@ public static class PanelLayoutDrawing
             var name = tall ? null : Text(label.Name, 9, palette.Muted, area.Width - 4);
             var size = tall || area.Height < 44 ? null : Text($"{item.Width:0.#} × {item.Height:0.#}", 9, palette.Muted, area.Width - 4);
             var y = center.Y - (tag.Height + (name?.Height ?? 0) + (size?.Height ?? 0)) / 2;
-            foreach (var text in new[] { tag, name, size }.OfType<FormattedText>())
+            foreach (var part in new[] { tag, name, size }.OfType<FormattedText>())
             {
-                context.DrawText(text, new Point(center.X - text.Width / 2, y));
-                y += text.Height;
+                context.DrawText(part, new Point(center.X - part.Width / 2, y));
+                y += part.Height;
             }
             if (tall) context.Pop();
             context.Pop();

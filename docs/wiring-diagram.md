@@ -130,7 +130,7 @@ loading needs a library that has the same devices: add your own before you load,
 
 For an app with several sheets, the diagram has `Zones` (column or line numbers at the frame), `DeviceNote` (text under a tag,
 such as a cross-reference), `DiagramPrinter.CreatePage`, and on `WiringDocument` the hooks `TagFormat`, `OtherTags`,
-`OtherWireNumbers` and `KeepsDataOf` (an id for which the app still has data), plus `SetTags` and `UpdateWires` for many changes in one undo step.
+`OtherWireNumbers`, `NewWireNumber` and `KeepsDataOf` (an id for which the app still has data), plus `SetTags` and `UpdateWires` for many changes in one undo step.
 
 To only show a diagram, make it read-only. The user can look, select, find, copy, print and export, and your code can still change it. Entries of your own in `DeviceMenu` stay, so leave out those that edit.
 

@@ -411,16 +411,17 @@ The mounting plate, with its own undo. Every call is one step.
 |---|---|
 | `Fixture AddFixture(FixtureKind kind, bool isVertical = false)` | Adds a rail or duct below the others, or a vertical duct at the left edge, or beside those that are there. |
 | `LayoutState Arrange(LayoutState state, IEnumerable<LayoutItem> items)` (static) | A first arrangement: what is screwed to the plate at the top with its cooling space, then rails with a duct above each. The plate grows in height when it has to, never in width. Vertical ducts near the left and right edge stay, and the rest goes between them. |
+| `void ClearHistory()` | Forgets the steps to undo and redo, such as after loading another layout. |
 | `bool Collides(LayoutItem a, LayoutItem b)` (static) | True when one item is in the other or in its free space. |
 | `void Commit(LayoutState next)` |  |
 | `bool Inside(LayoutState state, LayoutItem item)` (static) |  |
 | `bool Overlap(Rect a, Rect b)` (static) | Touching edges do not overlap. |
-| `LayoutState Place(LayoutState state, LayoutItem item)` (static) | Places an item at the first free spot, on a rail when it needs one. |
+| `LayoutState Place(LayoutState state, LayoutItem item, Func<string, LayoutLabel?>? labelOf = null)` (static) | Places an item at the first free spot, on a rail when it needs one. |
 | `void Redo()` |  |
 | `void Remove(string id)` |  |
 | `void Resize(string id, bool atStart, double to)` | Like `PanelLayout.Resized`, as a step to undo. |
 | `Fixture Resized(LayoutState state, Fixture fixture, bool atStart, double to)` (static) | Moves one end of a rail or duct to a place along its length: x, or y of a vertical one. It keeps to the grid, the plate and `Fixture.LeastLength`. |
-| `void Restore(LayoutState state)` | Takes the layout from a file. It is no step to undo. |
+| `void Restore(LayoutState state)` | Takes the layout from a file. It is no step to undo, and the steps before it stay: see `PanelLayout.ClearHistory`. |
 | `Point Snap(LayoutState state, LayoutItem item, Point position)` (static) | Where an item lands: on the grid, inside the plate, and centered on a rail that is near. |
 | `void Turn(string id)` | Makes a horizontal duct vertical, or the other way round, about its middle. It is shortened to fit the plate. A rail stays as it is. |
 | `void Undo()` |  |
@@ -624,7 +625,7 @@ What follows from all sheets together. It describes one moment; the project make
 |---|---|---|
 | `Components` | `IReadOnlyList<Component>` |  |
 | `Details` | `IReadOnlyList<Component>` | The components with a detail drawing, in its order: D1, D2 and so on. |
-| `Links` | `ILookup<string, Placement>` | Off-page references by name. |
+| `Links` | `ILookup<string, Placement>` | Off-page references by name. Large and small letters are the same. |
 | `Nets` | `IReadOnlyList<Net>` |  |
 | `Project` | `WiringProject` |  |
 

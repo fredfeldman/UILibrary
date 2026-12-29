@@ -1331,7 +1331,7 @@ Columns and rows along the edge of a sheet, for cross-references. Zero leaves on
 | Property | Type | About |
 |---|---|---|
 | `Columns` | `int` |  |
-| `FirstRow` | `int?` | Number of the first row, for line numbers. Null uses letters. |
+| `FirstRow` | `int?` | Number of the first row, for line numbers. Null uses letters: A to Z, then AA. |
 | `Rows` | `int` |  |
 
 | Method | About |
@@ -1959,6 +1959,7 @@ The devices, wires and texts of a diagram, with undo. Every edit goes through a 
 | `GridSize` | `double` | Snap spacing in diagram units. |
 | `KeepsDataOf` | `Func<string, bool>?` | Whether the app still keeps data for a deleted device with this id. A new device does not take it then. |
 | `Legend` | `ProjectLegend?` | A box with project details, symbols and wire colors, or null. Setting it is an edit, and can be undone. |
+| `NewWireNumber` | `Func<IReadOnlySet<string>, string?>?` | Chooses the number of a new wire from those that are in use, here and elsewhere. Null, or a null from it, takes the one after the highest. |
 | `NewWireSize` | `WireSize?` | Size given to wires made by `WiringDocument.Connect`. Null leaves it open. |
 | `OtherTags` | `Func<IEnumerable<string>>?` | Tags used outside this diagram, such as on other sheets of a project. New devices do not take them. |
 | `OtherWireNumbers` | `Func<IEnumerable<string>>?` | Wire numbers used outside this diagram. New wires do not take them. |

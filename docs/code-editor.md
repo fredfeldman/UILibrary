@@ -29,6 +29,8 @@ The editor knows Structured Text of IEC 61131-3, C#, C++, Java, JavaScript with 
 
 Blocks fold in all of them but SQL, Visual Basic, INI and Markdown. `FoldAll` closes or opens all blocks.
 
+In Structured Text, comments from `(*` to `*)` can be in each other, as in CODESYS. Some other systems do not allow this, and end the comment at the first `*)`.
+
 For a language of your own, tell the editor its words and signs once, before the first editor uses it:
 
 ```csharp
@@ -46,7 +48,7 @@ CodeLanguage.Register(new CodeLanguage("G-code", ".nc")
 });
 ```
 
-- `Spans` go from one sign to another, such as comments and texts. Without an end they go to the end of the line. `IsMultiline` lets one go over several lines, and `Escape` is the sign before one that does not end it.
+- `Spans` go from one sign to another, such as comments and texts. Without an end they go to the end of the line. `IsMultiline` lets one go over several lines, and `Escape` is the sign before one that does not end it. With `IsNested`, a span that is multiline can have others of its kind in it.
 - `Patterns` are regular expressions for all else, and go before spans and words. The last value has the letters that one can start with, which makes it fast.
 - `Folding` is by brackets, by words, or by the indent of the lines.
 - `Blocks` also tell the editor how far to indent. `MiddleWords` stand between the start and the end of a block and go as far in as these. What is inside of `FlatBlocks` does not go further in.

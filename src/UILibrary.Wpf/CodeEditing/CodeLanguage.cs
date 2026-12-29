@@ -29,6 +29,8 @@ public sealed record CodeSpan(string Start, string? End, CodeKind Kind)
     public bool IsMultiline { get; init; }
     /// <summary>Two ends right after each other do not end it.</summary>
     public bool DoublesEnd { get; init; }
+    /// <summary>It can have others of its kind in it, and ends when all of them have. For one that is multiline.</summary>
+    public bool IsNested { get; init; }
 }
 
 /// <summary>A regular expression for parts that are neither words nor spans.</summary>
@@ -164,7 +166,8 @@ public class CodeLanguage
         if (token.End != text.Length || _words is null) return false;
         var span = Array.Find(_spans, s => string.Compare(text, token.Start, s.Start, 0, s.Start.Length, Comparison) == 0);
         if (span is null || span.End is null || span.IsMultiline || span.Kind != token.Kind) return false;
-        EndOf(span, text, token.Start + span.Start.Length, Comparison, out var isClosed);
+        var depth = 0;
+        EndOf(span, text, token.Start + span.Start.Length, Comparison, ref depth, out var isClosed);
         return !isClosed;
     }
 
@@ -180,9 +183,10 @@ public class CodeLanguage
         var i = 0;
         if (state.Span > 0)
         {
-            i = EndOf(_spans[state.Span - 1], text, 0, compare, out var isClosed);
+            var depth = state.Depth;
+            i = EndOf(_spans[state.Span - 1], text, 0, compare, ref depth, out var isClosed);
             Add(tokens, 0, i, _spans[state.Span - 1].Kind);
-            if (!isClosed) return state;
+            if (!isClosed) return state with { Depth = depth };
         }
         while (i < text.Length)
         {
@@ -197,10 +201,11 @@ public class CodeLanguage
             var span = Array.FindIndex(_spans, s => string.Compare(text, i, s.Start, 0, s.Start.Length, compare) == 0);
             if (span >= 0)
             {
-                var end = EndOf(_spans[span], text, i + _spans[span].Start.Length, compare, out var isClosed);
+                var depth = 0;
+                var end = EndOf(_spans[span], text, i + _spans[span].Start.Length, compare, ref depth, out var isClosed);
                 Add(tokens, i, end - i, _spans[span].Kind);
                 i = end;
-                if (!isClosed && _spans[span].IsMultiline) return new CodeState(span + 1);
+                if (!isClosed && _spans[span].IsMultiline) return new CodeState(span + 1, depth);
                 continue;
             }
             if (char.IsAsciiDigit(c))
@@ -254,14 +259,27 @@ public class CodeLanguage
         return 0;
     }
 
-    private static int EndOf(CodeSpan span, string text, int from, StringComparison compare, out bool isClosed)
+    /// <param name="depth">How many others are open within the span.</param>
+    private static int EndOf(CodeSpan span, string text, int from, StringComparison compare, ref int depth, out bool isClosed)
     {
         isClosed = false;
         if (span.End is not { Length: > 0 } end) return text.Length;
         for (var i = from; i < text.Length; i++)
         {
             if (text[i] == span.Escape) { i++; continue; }
+            if (span.IsNested && string.Compare(text, i, span.Start, 0, span.Start.Length, compare) == 0)
+            {
+                depth++;
+                i += span.Start.Length - 1;
+                continue;
+            }
             if (string.Compare(text, i, end, 0, end.Length, compare) != 0) continue;
+            if (depth > 0)
+            {
+                depth--;
+                i += end.Length - 1;
+                continue;
+            }
             if (span.DoublesEnd && string.Compare(text, i + end.Length, end, 0, end.Length, compare) == 0 && i + end.Length < text.Length) { i += 2 * end.Length - 1; continue; }
             isClosed = true;
             return i + end.Length;
@@ -292,7 +310,8 @@ public class CodeLanguage
 }
 
 /// <summary>How a line leaves off. 0 is plain code, any other number is for the language to know.</summary>
-internal readonly record struct CodeState(int Span);
+/// <param name="Depth">How many others are open within the span.</param>
+internal readonly record struct CodeState(int Span, int Depth = 0);
 
 internal readonly record struct CodeToken(int Start, int Length, CodeKind Kind)
 {

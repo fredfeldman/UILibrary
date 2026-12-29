@@ -82,8 +82,12 @@ public class UiPressureEnthalpyDiagram : UiChart
         DrawRefrigerant(context, refrigerant);
         if (ShownCycle is { } cycle) DrawCycle(context, cycle);
         context.Pop();
-        // A corner goes along when the cycle changes.
-        if (_corner >= 0 && ShownCycle?.Points[_corner] is { } corner) _pointer = (corner.Enthalpy, corner.Pressure, $"{_corner + 1}  {corner.Name}");
+        // A corner goes along when the cycle changes, and away when there is none anymore.
+        if (_corner >= 0)
+        {
+            if (ShownCycle?.Points[_corner] is { } corner) _pointer = (corner.Enthalpy, corner.Pressure, $"{_corner + 1}  {corner.Name}");
+            else (_corner, _pointer) = (-1, null);
+        }
         if (_pointer is { } pointer) DrawPointer(context, refrigerant, pointer.Enthalpy, pointer.Pressure, pointer.Name);
     }
 

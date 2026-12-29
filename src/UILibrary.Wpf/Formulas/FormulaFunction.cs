@@ -34,12 +34,12 @@ public sealed class FormulaFunction
     /// <summary>The functions that every formula has.</summary>
     public static IReadOnlyList<FormulaFunction> Standard { get; } =
     [
-        // IF, AND and OR stay the first three: they look only at the arguments they need, see CallNode.
+        // IF, AND, OR and IFEMPTY stay the first four: they look only at the arguments they need, see CallNode.
         new("IF", "condition, then, else", UiTexts.Get("Takes one of two values."), true, a => a[0] is null ? null : Truth(a, 0) ? a[1] : a[2]),
         new("AND", "condition, ...", UiTexts.Get("True when all conditions are true."), true, a => Both(a, false)),
         new("OR", "condition, ...", UiTexts.Get("True when one of the conditions is true."), true, a => Both(a, true)),
-        new("NOT", "condition", UiTexts.Get("Turns true into false."), a => !Truth(a, 0)),
         new("IFEMPTY", "value, other", UiTexts.Get("The other value when the first one is not known."), true, a => a[0] ?? a[1]),
+        new("NOT", "condition", UiTexts.Get("Turns true into false."), a => !Truth(a, 0)),
         new("SUM", "number, ...", UiTexts.Get("Adds numbers up."), a => Numbers(a).Sum()),
         new("AVERAGE", "number, ...", UiTexts.Get("The average of numbers."), a => Numbers(a).Average()),
         new("MIN", "number, ...", UiTexts.Get("The smallest number."), a => Numbers(a).Min()),

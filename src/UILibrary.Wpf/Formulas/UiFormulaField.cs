@@ -211,7 +211,8 @@ public class UiFormulaField : UiTextField
         static bool IsLetter(char c) => char.IsLetterOrDigit(c) || c is '_' or '.';
     }
 
-    private bool IsInText(int place) => Text.AsSpan(0, Math.Min(place, Text.Length)).Count('"') % 2 == 1;
+    // A text can also have the quotation marks of a word processor, see FormulaParser.
+    private bool IsInText(int place) => Text.Take(place).Count(c => c is '"' or '“' or '”') % 2 == 1;
 
     /// <summary>Opens the list for the letters before the caret.</summary>
     /// <param name="all">Also without any letters.</param>

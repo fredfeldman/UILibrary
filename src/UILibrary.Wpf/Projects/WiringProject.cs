@@ -125,6 +125,7 @@ public class WiringProject
         var document = sheet.Document;
         document.OtherTags = () => _sheets.Where(s => s != sheet).SelectMany(s => s.Document.Devices).Select(d => d.Tag);
         document.OtherWireNumbers = () => _sheets.Where(s => s != sheet).SelectMany(s => s.Document.Wires).Select(w => w.Number);
+        document.NewWireNumber = used => Numbering == WireNumbering.BySheet && _sheets.Contains(sheet) ? NextOnSheet(sheet, used) : null;
         // What was entered for a deleted device stays, so that undo brings it back.
         document.KeepsDataOf = id => KeepsData($"{sheet.Id}/{id}");
         document.TagFormat = (definition, number) => Conventions.TagOf(Convention, definition, number);
@@ -260,12 +261,29 @@ public class WiringProject
             sheet.Document.UpdateWires(w => numbers.TryGetValue((sheet.Id, w.Id), out var number) && !IsKept(w) ? w with { Number = number, KeepsNumber = false } : w);
     }
 
+    // The number after the highest one of the sheet, as RenumberWires makes them.
+    private string NextOnSheet(ProjectSheet sheet, IReadOnlySet<string> used)
+    {
+        static string PrefixOf(int sheet) => sheet.ToString(CultureInfo.InvariantCulture);
+        static bool IsDigits(string text) => text.Length > 0 && text.All(char.IsAsciiDigit);
+        // How many digits come after the number of the sheet, in most of the numbers.
+        var width = _sheets.SelectMany((s, i) => s.Document.Wires.Where(w => IsDigits(w.Number) && w.Number.StartsWith(PrefixOf(i + 1), StringComparison.Ordinal)).Select(w => w.Number.Length - PrefixOf(i + 1).Length))
+            .Where(n => n >= 2).GroupBy(n => n).OrderByDescending(g => g.Count()).ThenBy(g => g.Key).Select(g => g.Key).FirstOrDefault(2);
+        var prefix = PrefixOf(NumberOf(sheet));
+        var n = used.Where(u => u.Length == prefix.Length + width && IsDigits(u) && u.StartsWith(prefix, StringComparison.Ordinal))
+            .Select(u => int.TryParse(u.AsSpan(prefix.Length), NumberStyles.None, CultureInfo.InvariantCulture, out var last) ? last : 0).DefaultIfEmpty().Max();
+        string number;
+        do number = prefix + (++n).ToString("D" + width, CultureInfo.InvariantCulture);
+        while (used.Contains(number));
+        return number;
+    }
+
     /// <summary>Gives every device a new tag in reading order. Symbols that shared a tag still do; off-page references keep their names.</summary>
     public void RetagDevices()
     {
         var tags = new Dictionary<string, Dictionary<string, string>>();
         var kept = Index.Components.Where(c => c.Tag != "" && KeepsTag(c)).ToHashSet();
-        var used = new HashSet<string>(Index.Links.Select(l => l.Key).Concat(kept.Select(c => c.Tag)));
+        var used = new HashSet<string>(Index.Links.Select(l => l.Key).Concat(kept.Select(c => c.Tag)), StringComparer.OrdinalIgnoreCase);
         foreach (var component in Index.Components.Where(c => !kept.Contains(c)))
         {
             var n = 1;
@@ -433,8 +451,8 @@ public class WiringProject
     // References that only stood for each other, and are all on one sheet now, give way to plain wires.
     private void JoinReferences(WiringDocument document)
     {
-        var everywhere = _sheets.SelectMany(s => s.Document.Devices).Where(d => d.Definition.Kind == DeviceKind.OffPageReference).ToLookup(d => d.Tag);
-        foreach (var links in document.Devices.Where(d => d.Definition.Kind == DeviceKind.OffPageReference).GroupBy(d => d.Tag).Select(g => g.ToList())
+        var everywhere = _sheets.SelectMany(s => s.Document.Devices).Where(d => d.Definition.Kind == DeviceKind.OffPageReference).ToLookup(d => d.Tag, StringComparer.OrdinalIgnoreCase);
+        foreach (var links in document.Devices.Where(d => d.Definition.Kind == DeviceKind.OffPageReference).GroupBy(d => d.Tag, StringComparer.OrdinalIgnoreCase).Select(g => g.ToList())
             .Where(g => g.Count > 1 && g.Count == everywhere[g[0].Tag].Count()).ToList())
         {
             var wires = links.ConvertAll(d => document.Wires.Where(w => w.Touches(d.Id)).ToList());

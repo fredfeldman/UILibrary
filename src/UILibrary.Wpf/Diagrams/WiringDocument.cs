@@ -184,6 +184,8 @@ public sealed partial class WiringDocument : INotifyPropertyChanged
     public Func<IEnumerable<string>>? OtherTags { get; set; }
     /// <summary>Wire numbers used outside this diagram. New wires do not take them.</summary>
     public Func<IEnumerable<string>>? OtherWireNumbers { get; set; }
+    /// <summary>Chooses the number of a new wire from those that are in use, here and elsewhere. Null, or a null from it, takes the one after the highest.</summary>
+    public Func<IReadOnlySet<string>, string?>? NewWireNumber { get; set; }
     /// <summary>Whether the app still keeps data for a deleted device with this id. A new device does not take it then.</summary>
     public Func<string, bool>? KeepsDataOf { get; set; }
     /// <summary>Makes the n-th tag of a device kind. Null gives -K1, -K2. The result must differ for each n.</summary>
@@ -616,7 +618,7 @@ public sealed partial class WiringDocument : INotifyPropertyChanged
         return prefix + n;
     }
 
-    private string NextTag(DeviceDefinition definition) => FreeTag(definition, State.Devices.Select(d => d.Tag).Concat(OtherTags?.Invoke() ?? []).ToHashSet());
+    private string NextTag(DeviceDefinition definition) => FreeTag(definition, State.Devices.Select(d => d.Tag).Concat(OtherTags?.Invoke() ?? []).ToHashSet(StringComparer.OrdinalIgnoreCase));
 
     private string FreeTag(DeviceDefinition definition, HashSet<string> used)
     {
@@ -629,8 +631,8 @@ public sealed partial class WiringDocument : INotifyPropertyChanged
         return format(definition, n);
     }
 
-    private string NextNumber() => (HighestNumber(State.Wires.Select(w => w.Number).Concat(OtherWireNumbers?.Invoke() ?? [])) + 1).ToString(CultureInfo.InvariantCulture);
+    private HashSet<string> NumbersInUse() => [.. State.Wires.Select(w => w.Number), .. OtherWireNumbers?.Invoke() ?? []];
+    private string NextNumber() => NextNumber(NumbersInUse());
 
-    private static int HighestNumber(IEnumerable<string> numbers) =>
-        numbers.Select(number => int.TryParse(number, NumberStyles.None, CultureInfo.InvariantCulture, out var n) ? n : 0).DefaultIfEmpty().Max();
+    private string NextNumber(HashSet<string> used) => NewWireNumber?.Invoke(used) ?? (used.Select(number => int.TryParse(number, NumberStyles.None, CultureInfo.InvariantCulture, out var n) ? n : 0).DefaultIfEmpty().Max() + 1).ToString(CultureInfo.InvariantCulture);
 }

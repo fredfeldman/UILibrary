@@ -354,11 +354,13 @@ internal sealed class CallNode(FormulaToken token, FormulaFunction function, For
 {
     public override object? Evaluate(Func<string, object?> value)
     {
-        var (isIf, isAnd, isOr) = (function == FormulaFunction.Standard[0], function == FormulaFunction.Standard[1], function == FormulaFunction.Standard[2]);
+        var (isIf, isAnd, isOr, isIfEmpty) = (function == FormulaFunction.Standard[0], function == FormulaFunction.Standard[1], function == FormulaFunction.Standard[2], function == FormulaFunction.Standard[3]);
         var found = new List<object?>();
         foreach (var argument in arguments)
         {
             found.Add(argument.Evaluate(value));
+            if (isIf && found is [null]) return null;
+            if (isIfEmpty && found is [not null]) return found[0];
             if (found[^1] is not bool yes) continue;
             // The way not taken may well have no result: IF(Count = 0, 0, Sum / Count) or AND(Count > 0, Sum / Count > 5).
             if (isIf && found.Count == 1) return arguments[yes ? 1 : 2].Evaluate(value);

@@ -105,7 +105,7 @@ public sealed class UiPanelLayout : FrameworkElement
             _fixture = SelectedFixture;
             return true;
         }
-        _item = State.Items.FindLast(i => i.Bounds.Contains(at));
+        _item = State.Items.FindLast(i => i.Bounds.Contains(at) && _labelOf(i.Key) is not null); // what is not drawn cannot be moved
         _fixture = _item is null ? State.Fixtures.FindLast(f => f.Bounds.Contains(at)) : null;
         Selected = _item?.Key ?? _fixture?.Id;
         if (_item is not null) _grip = (Point)(at - new Point(_item.X, _item.Y));
@@ -214,7 +214,12 @@ public sealed class UiPanelLayout : FrameworkElement
         else if (step is { } by && _selected is not null)
         {
             if (State.Find(_selected) is { } item) layout.Update(item.Key, i => i with { X = i.X + by.X, Y = i.Y + by.Y });
-            else if (State.Fixtures.Find(f => f.Id == _selected) is { } fixture) MoveFixture(Moved(fixture, new Point(fixture.X, fixture.Y) + by));
+            else if (State.Fixtures.Find(f => f.Id == _selected) is { } fixture)
+            {
+                // Only in the direction of the key: across it, a rail may well be off the grid.
+                var moved = Moved(fixture, new Point(fixture.X, fixture.Y) + by);
+                MoveFixture(by.X != 0 ? moved with { Y = fixture.Y } : moved with { X = fixture.X });
+            }
         }
         else return;
         e.Handled = true;

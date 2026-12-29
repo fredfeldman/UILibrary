@@ -251,6 +251,7 @@ A comment, a text, or another part that goes from one sign to another.
 | `End` | `string?` | Null when it goes to the end of the line. |
 | `Escape` | `Char?` | The sign before one that does not end the span, such as a backslash. |
 | `IsMultiline` | `bool` | It can go over several lines. Any other span ends with its line. |
+| `IsNested` | `bool` | It can have others of its kind in it, and ends when all of them have. For one that is multiline. |
 | `Kind` | `CodeKind` |  |
 | `Start` | `string` |  |
 

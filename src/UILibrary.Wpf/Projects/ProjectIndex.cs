@@ -61,7 +61,7 @@ public sealed class ProjectIndex
             orderby number, Math.Floor(device.Position.Y / 60), device.Position.X
             select new Placement(sheet, number, device, Conventions.PositionText(project.Convention, number, sheet.Document.Sheet, device.Bounds))).ToList();
 
-        Links = places.Where(p => p.Device.Definition.Kind == DeviceKind.OffPageReference).ToLookup(p => p.Device.Tag);
+        Links = places.Where(p => p.Device.Definition.Kind == DeviceKind.OffPageReference).ToLookup(p => p.Device.Tag, StringComparer.OrdinalIgnoreCase);
         // Without a tag a symbol stands for itself.
         Components = [.. places.Where(p => p.Device.Definition.Kind != DeviceKind.OffPageReference)
             .GroupBy(p => p.Device.Tag == "" ? $"\n{p.Sheet.Id}/{p.Device.Id}" : p.Device.Tag)
@@ -93,7 +93,7 @@ public sealed class ProjectIndex
 
     public WiringProject Project { get; }
     public IReadOnlyList<Component> Components { get; }
-    /// <summary>Off-page references by name.</summary>
+    /// <summary>Off-page references by name. Large and small letters are the same.</summary>
     public ILookup<string, Placement> Links { get; }
     public IReadOnlyList<Net> Nets { get; }
 
@@ -146,7 +146,7 @@ public sealed class ProjectIndex
 
     private string Node(ProjectSheet sheet, TerminalRef end) => ComponentOf(sheet, end.DeviceId) is { } component
         ? Node(component, end.TerminalId)
-        : "link\n" + sheet.Document.State.FindDevice(end.DeviceId)!.Tag;
+        : "link\n" + sheet.Document.State.FindDevice(end.DeviceId)!.Tag.ToUpperInvariant();
 
     private string Root(string node)
     {

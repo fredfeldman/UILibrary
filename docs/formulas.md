@@ -49,7 +49,7 @@ A formula is written the same in every country: a point in numbers, and a comma 
 
 | Functions | |
 |---|---|
-| Choose | `IF(condition, then, else)`, `AND`, `OR`, `NOT`, `IFEMPTY(value, other)` for a value that is not known |
+| Choose | `IF(condition, then, else)`, `AND`, `OR`, `NOT`, `IFEMPTY(value, other)` for a value that is not known. `IF` and `IFEMPTY` work out only what they need |
 | Several numbers | `SUM`, `AVERAGE`, `MIN`, `MAX` |
 | Round | `ROUND(number, digits)`, `ROUNDUP`, `ROUNDDOWN`. A half goes away from zero |
 | Mathematics | `ABS`, `SQRT`, `MOD`, `EXP`, `LN`, `LOG`, `PI()`, and `SIN`, `COS`, `TAN` in degrees |

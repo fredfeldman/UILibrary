@@ -62,7 +62,7 @@ public sealed partial class WiringDocument
 
         static bool IsReference(DiagramDevice d) => d.Definition.Kind == DeviceKind.OffPageReference;
         var inUse = State.Devices.Select(d => d.Tag).Concat(OtherTags?.Invoke() ?? []).ToHashSet();
-        var used = inUse.Concat(part.Devices.Select(d => d.Tag)).ToHashSet();
+        var used = inUse.Concat(part.Devices.Select(d => d.Tag)).ToHashSet(StringComparer.OrdinalIgnoreCase);
         var tags = new Dictionary<string, string>();
         foreach (var device in part.Devices.Where(d => d.Tag != "" && !IsReference(d) && inUse.Contains(d.Tag)))
         {
@@ -72,13 +72,14 @@ public sealed partial class WiringDocument
         }
 
         // What goes on at a reference that is there already is the same potential, and keeps its number.
-        var joined = part.Devices.Where(d => IsReference(d) && inUse.Contains(d.Tag)).Select(d => d.Id).ToHashSet();
+        var there = inUse.ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var joined = part.Devices.Where(d => IsReference(d) && there.Contains(d.Tag)).Select(d => d.Id).ToHashSet();
         var kept = part.Wires.Where(w => joined.Contains(w.From.DeviceId) || joined.Contains(w.To.DeviceId)).Select(w => w.Number).ToHashSet();
-        var numbersInUse = State.Wires.Select(w => w.Number).Concat(OtherWireNumbers?.Invoke() ?? []).ToHashSet();
-        var next = HighestNumber(numbersInUse.Concat(part.Wires.Select(w => w.Number)));
+        var numbersInUse = NumbersInUse();
+        var given = numbersInUse.Concat(part.Wires.Select(w => w.Number)).ToHashSet();
         var numbers = new Dictionary<string, string>();
         foreach (var number in part.Wires.Select(w => w.Number).Distinct().Where(n => n != "" && numbersInUse.Contains(n) && !kept.Contains(n)))
-            numbers[number] = (++next).ToString(CultureInfo.InvariantCulture);
+            given.Add(numbers[number] = NextNumber(given));
 
         var ids = part.Devices.ToDictionary(d => d.Id, _ => NewDeviceId());
         TerminalRef End(TerminalRef end) => end with { DeviceId = ids[end.DeviceId] };

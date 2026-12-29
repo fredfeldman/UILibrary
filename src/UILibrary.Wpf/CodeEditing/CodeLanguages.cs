@@ -21,7 +21,7 @@ internal static class CodeLanguages
                 "INITIAL_STEP INTERFACE INTERNAL METHOD MOD NAMESPACE NON_RETAIN NOT NULL OF ON OR OR_ELSE OVERRIDE PERSISTENT PRIORITY PRIVATE PROGRAM PROPERTY PROTECTED PUBLIC READ_ONLY READ_WRITE REPEAT RESOURCE RETAIN RETURN " +
                 "STEP STRUCT SUPER TASK THEN THIS TO TRANSITION TRUE TYPE UNION UNTIL USING VAR VAR_ACCESS VAR_CONFIG VAR_EXTERNAL VAR_GLOBAL VAR_INPUT VAR_IN_OUT VAR_OUTPUT VAR_TEMP WHILE WITH XOR",
             Types = "BOOL BYTE WORD DWORD LWORD SINT INT DINT LINT USINT UINT UDINT ULINT REAL LREAL TIME LTIME DATE LDATE TIME_OF_DAY TOD LTOD DATE_AND_TIME DT LDT STRING WSTRING CHAR WCHAR ARRAY POINTER REFERENCE ANY",
-            Spans = [Block("(*", "*)"), Block("/*", "*/"), Line("//"), new("{", "}", CodeKind.Address) { IsMultiline = true }, Text("'", '$'), Text("\"", '$')],
+            Spans = [Block("(*", "*)") with { IsNested = true }, Block("/*", "*/"), Line("//"), new("{", "}", CodeKind.Address) { IsMultiline = true }, Text("'", '$'), Text("\"", '$')],
             Patterns =
             [
                 new(@"%[IQM][XBWDL]?(\*|[0-9]+(\.[0-9]+)*)", CodeKind.Address, "%"),

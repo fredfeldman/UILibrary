@@ -2,6 +2,23 @@
 
 This repository starts with version 0.4.0. Earlier versions are not in it.
 
+## Not released yet
+
+Fixed:
+
+- With wire numbers by sheet, a new wire got the number after the highest one of all sheets. It gets the next one of its own sheet now, such as 106 after 101 to 105. So do copies, and the wire behind a device that is put into another wire.
+- Off-page references whose names differ only in large and small letters were one wire in the wire list, but two potentials elsewhere. They are one everywhere now.
+- On the mounting plate, a deleted component was not drawn, but took clicks and made its neighbors red. `PanelLayout.Place` leaves it out too when it gets the labels.
+- An arrow key moved a rail across its direction too, when it was not on the grid.
+- `PanelLayout.Restore` raises `Changed` now, so that the plate shows the new layout. The new `ClearHistory` forgets the steps to undo.
+- Rows of a sheet after Z are AA, AB and so on, and do not start again at A.
+- In a formula, `IF` with a condition that is not known has no result, also when one of its values has a mistake, and `IFEMPTY` works out the other value only when it needs it.
+- The formula field opened its list inside of a text with the quotation marks of a word processor.
+- In Structured Text, a comment with other `(* *)` comments in it ended at the first `*)`. A language of your own can have this with `CodeSpan.IsNested`.
+- The pressure-enthalpy diagram kept the numbers of a corner on screen when its cycle was no longer valid.
+
+An app that raises something of its own when the layout changes gets it after `Restore` too.
+
 ## 0.17.0
 
 Three tools for the condition of motors. They show and foresee, and do not protect a motor: that is for an overload relay, a breaker or a vibration switch. The vibration zones come from published tables for ISO 10816-3 and ISO 20816-3, so check them before you rely on them. See the [guide](docs/motor-condition.md):

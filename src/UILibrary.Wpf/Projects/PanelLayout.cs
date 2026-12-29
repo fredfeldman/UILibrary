@@ -91,8 +91,15 @@ public sealed class PanelLayout
         Changed?.Invoke(this, EventArgs.Empty);
     }
 
-    /// <summary>Takes the layout from a file. It is no step to undo.</summary>
-    public void Restore(LayoutState state) => State = state;
+    /// <summary>Takes the layout from a file. It is no step to undo, and the steps before it stay: see <see cref="ClearHistory"/>.</summary>
+    public void Restore(LayoutState state) => Set(state);
+
+    /// <summary>Forgets the steps to undo and redo, such as after loading another layout.</summary>
+    public void ClearHistory()
+    {
+        _undo.Clear();
+        _redo.Clear();
+    }
 
     /// <summary>Follows components to new keys, also in the steps that can be undone.</summary>
     internal void Rekey(IReadOnlyDictionary<string, string> keys)
@@ -187,18 +194,20 @@ public sealed class PanelLayout
     }
 
     /// <summary>Places an item at the first free spot, on a rail when it needs one.</summary>
-    public static LayoutState Place(LayoutState state, LayoutItem item)
+    /// <param name="labelOf">As for <see cref="UiPanelLayout.LabelOf"/>: an item without a label takes no room. Null counts them all.</param>
+    public static LayoutState Place(LayoutState state, LayoutItem item, Func<string, LayoutLabel?>? labelOf = null)
     {
         var rows = item.OnRail
             ? state.Fixtures.Where(f => f.Kind == FixtureKind.Rail).Select(r => (r.X, Y: r.Y + r.Height / 2 - item.Height / 2, Right: r.Bounds.Right)).ToList()
             : [];
         if (rows.Count == 0)
             for (var y = Math.Max(20, item.ClearAbove); y + item.Height <= state.PlateHeight; y += 20) rows.Add((20, y, state.PlateWidth - 20));
+        var others = labelOf is null ? state.Items : state.Items.FindAll(i => labelOf(i.Key) is not null);
         foreach (var row in rows)
             for (var x = row.X; x + item.Width <= row.Right; x += Grid)
             {
                 var placed = item with { X = x, Y = row.Y };
-                if (!state.Items.Any(i => Collides(placed, i))
+                if (!others.Exists(i => Collides(placed, i))
                     && !state.Fixtures.Any(f => f.Kind == FixtureKind.Duct && Overlap(f.Bounds, placed.Bounds))) return state with { Items = state.Items.Add(placed) };
             }
         // No room: the checks will say so.

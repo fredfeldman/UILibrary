@@ -2,7 +2,7 @@
 
 This repository starts with version 0.4.0. Earlier versions are not in it.
 
-## Not released yet
+## 0.18.0
 
 Screen readers get the text that a list shows, not the data of its entries:
 

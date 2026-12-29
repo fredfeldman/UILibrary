@@ -7,7 +7,7 @@ This repository starts with version 0.4.0. Earlier versions are not in it.
 Screen readers get the text that a list shows, not the data of its entries:
 
 - A row of a `UiTable` is named by its cells, and a cell without text, such as a switch, by its header and value, or [by the app](docs/table.md#screen-readers).
-- `UiComboField` and `UiDocumentTabs` name their entries by `DisplayMemberPath`.
+- `UiComboField` and `UiDocumentTabs` name their entries by `DisplayMemberPath`. One without a text is "blank".
 - `ToString()` of `DeviceDefinition`, `WireColor`, `CircuitChoice`, `ThemeDefinition`, `CodeMark` and other objects for lists gives the text shown.
 
 An app that reads the old output of `ToString()` of these objects has to read their properties instead. An app with its own language files finds the new texts in [the list for translators](docs/texts.txt).

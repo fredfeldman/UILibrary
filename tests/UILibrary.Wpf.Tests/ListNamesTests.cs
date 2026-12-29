@@ -139,7 +139,7 @@ public class ListNamesTests
 
     // ---- Lists of an app ----
 
-    private sealed record Choice(int Id, string Name);
+    private sealed record Choice(int Id, string? Name);
 
     [Fact]
     public void A_combo_field_with_DisplayMemberPath_names_its_entries_by_it() => Wpf.Run(window =>
@@ -340,5 +340,133 @@ public class ListNamesTests
         // A row out of view, which a program can still ask for.
         Assert.Null(table.ItemContainerGenerator.ContainerFromIndex(0));
         Assert.Equal("Part 1, $1.50", new DataGridItemAutomationPeer(table.Items[0], (DataGridAutomationPeer)UIElementAutomationPeer.CreatePeerForElement(table)).GetName());
+    });
+
+    // ---- Values that are missing, wrong, or change on their own ----
+
+    [Fact]
+    public void A_choice_without_a_text_is_blank() => Wpf.Run(window =>
+    {
+        var field = Show(window, new UiComboField { ItemsSource = new[] { new Choice(1, null), new Choice(2, ""), new Choice(3, "Three") }, DisplayMemberPath = "Name" });
+        Assert.Equal(["blank", "blank", "Three"], NamesWhenOpen(field));
+        field = Show(window, new UiComboField { ItemsSource = new[] { new Choice(1, null) }, DisplayMemberPath = "Id", ItemStringFormat = "0.00" });
+        Assert.Equal(["1.00"], NamesWhenOpen(field));
+        var tabs = Show(window, new UiDocumentTabs { ItemsSource = new[] { new Choice(1, null), new Choice(2, "Second") }, DisplayMemberPath = "Name" });
+        Assert.Equal(["blank", "Second"], Names<TabItemAutomationPeer>(tabs));
+    });
+
+    private sealed class Machine : INotifyPropertyChanged
+    {
+        private string _name = "Pump";
+        public string Name { get => _name; set { _name = value; PropertyChanged?.Invoke(this, new(nameof(Name))); } }
+        public int Kind { get; set; } = 2;
+        public decimal Price { get; set; } = 1.5m;
+        public string? Note { get; set; }
+        public bool IsOn { get; set; }
+        public ObservableCollection<double> Use { get; } = [1, 2, 3];
+        public string[] Parts { get; } = ["a"];
+        public bool IsBroken { get; set; }
+        public string Fragile => IsBroken ? throw new InvalidOperationException("Broken") : "Fine";
+        public event PropertyChangedEventHandler? PropertyChanged;
+    }
+
+    private static UiTable Machines(Window window, Machine machine, params DataGridColumn[] columns)
+    {
+        var table = new UiTable { AutoGenerateColumns = false, CanUserAddRows = false, ItemsSource = new[] { machine } };
+        foreach (var column in columns) table.Columns.Add(column);
+        Show(window, table);
+        _ = Rows(table);
+        Wpf.Settle();
+        return table;
+    }
+
+    private static DataGridTextColumn TextColumn(string path) => new() { Header = path, Binding = new Binding(path) { Mode = BindingMode.OneWay } };
+
+    private static DataGridTemplateColumn TemplateColumn(string sortPath = "")
+    {
+        var text = new FrameworkElementFactory(typeof(TextBlock));
+        text.SetBinding(TextBlock.TextProperty, new Binding("Name") { StringFormat = "My {0}" });
+        return new() { Header = "Template", SortMemberPath = sortPath, CellTemplate = new DataTemplate { VisualTree = text } };
+    }
+
+    [Fact]
+    public void A_property_or_format_that_fails_leaves_its_value_out() => Wpf.Run(window =>
+    {
+        var machine = new Machine();
+        var table = Machines(window, machine, TextColumn("Name"), TextColumn("Fragile"));
+        Assert.Equal(["Pump, Fine"], Rows(table));
+        machine.IsBroken = true;
+        table.RefreshSummaries();
+        Assert.Equal(["Pump"], Rows(table));
+        machine.Name = "Fan";
+        table.Columns[0].DisplayIndex = 1;
+        Wpf.Settle();
+        Assert.Equal(["Fan"], Rows(table));
+    });
+
+    [Fact]
+    public void A_row_has_the_texts_of_its_templates() => Wpf.Run(window =>
+    {
+        var machine = new Machine();
+        var table = Machines(window, machine, TemplateColumn(), TemplateColumn(sortPath: "Kind"));
+        Assert.Equal(["My Pump, My Pump"], Rows(table));
+        machine.Name = "Fan";
+        Wpf.Settle();
+        Assert.Equal(["My Fan, My Fan"], Rows(table));
+        Assert.Equal(["My Fan", "My Fan"], Cells(table, 0));
+    });
+
+    [Fact]
+    public void A_choice_with_its_list_from_a_style_is_named_by_its_text() => Wpf.Run(window =>
+    {
+        var style = new Style(typeof(ComboBox));
+        style.Setters.Add(new Setter(ItemsControl.ItemsSourceProperty, new[] { new Choice(1, "Fan"), new Choice(2, "Motor") }));
+        DataGridComboBoxColumn Kind() => new() { Header = "Kind", SelectedValueBinding = new Binding("Kind"), SelectedValuePath = "Id", DisplayMemberPath = "Name", ElementStyle = style };
+        var table = Machines(window, new Machine(), TextColumn("Name"), Kind());
+        Assert.Equal(["Pump, Motor"], Rows(table));
+        Assert.Equal(["Pump", "Motor"], Cells(table, 0));
+        table = Machines(window, new Machine { Kind = 9 }, TextColumn("Name"), Kind());
+        Assert.Equal(["Pump"], Rows(table));
+        Assert.Equal(["Pump", "Kind: blank"], Cells(table, 0));
+    });
+
+    [Fact]
+    public void A_row_has_the_format_of_its_cells() => Wpf.Run(window =>
+    {
+        var german = new Binding("Price") { StringFormat = "N2", ConverterCulture = new System.Globalization.CultureInfo("de-DE") };
+        var table = Machines(window, new Machine(), new DataGridTextColumn { Header = "Price", Binding = german });
+        Assert.Equal(["1,50"], Rows(table));
+        Assert.Equal(["1,50"], Cells(table, 0));
+    });
+
+    [Fact]
+    public void A_row_with_nothing_in_it_says_so() => Wpf.Run(window =>
+    {
+        var table = Machines(window, new Machine(), TextColumn("Note"), new UiToggleColumn { Header = "On", Binding = new Binding("IsOn") }, new UiDetailsColumn());
+        Assert.Equal(["Note: blank, On: No"], Rows(table));
+    });
+
+    [Fact]
+    public void Names_follow_cells_that_change_while_their_row_does_not() => Wpf.Run(window =>
+    {
+        var machine = new Machine();
+        var kinds = new UiComboColumn { Header = "Kind", Binding = new Binding("Kind"), SelectedValuePath = "Id", DisplayMemberPath = "Name", ItemsSource = new[] { new Choice(2, "Motor") } };
+        var table = Machines(window, machine, new UiDetailsColumn { ItemsPath = "Parts" }, new UiSparklineColumn { Header = "Use", Binding = new Binding("Use") }, kinds);
+        Assert.Equal(["Open details", "Latest 3, lowest 1, highest 3", "Motor"], Cells(table, 0));
+        Assert.Equal(["Motor"], Rows(table));
+
+        machine.Use.Add(99);
+        Wpf.Settle();
+        Assert.Equal("Latest 99, lowest 1, highest 99", Cells(table, 0)[1]);
+        table.SetDetailsOpen(machine, true);
+        Wpf.Settle();
+        Assert.Equal("Close details", Cells(table, 0)[0]);
+        table.SetDetailsOpen(machine, false);
+        Wpf.Settle();
+        Assert.Equal("Open details", Cells(table, 0)[0]);
+        kinds.ItemsSource = new[] { new Choice(2, "Drive") };
+        Wpf.Settle();
+        Assert.Equal(["Drive"], Rows(table));
+        Assert.Equal("Drive", Cells(table, 0)[2]);
     });
 }

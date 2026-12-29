@@ -135,7 +135,7 @@ away, `EmptyText` is shown without rows, and `ShowPrintButton` and `ShowExportBu
 
 ## Screen readers
 
-A row is named by the texts of its visible cells in their order, such as "Contoso, $1,200.00, Shipped". A check mark or a switch that is on gives its header. To choose the name yourself:
+A row is named by the texts of its visible cells in their order, such as "Contoso, $1,200.00, Shipped". A check mark or a switch that is on gives its header. A row with nothing in it names its cells, such as "Note: blank, Stocked: No". To choose the name yourself:
 
 ```xml
 <ui:UiTable Title="Orders" ItemsSource="{Binding Orders}">
@@ -149,6 +149,8 @@ A row is named by the texts of its visible cells in their order, such as "Contos
 
 A cell gives the text it shows. One without text gives its value or its header, such as "Stocked: Yes", "Note: blank" or what a sparkline says. `CellStyle`, of the table or of one column, can
 set another name in the same way.
+
+A property that throws counts as empty. When only an object inside of the row changes, call `RefreshSummaries()` for a new name.
 
 Names are made only for rows in view, and only once a program asks for the table through UI Automation.
 

@@ -98,12 +98,14 @@ public class UiSparkline : UiInstrument
         if (now is TrendSeries series) WeakEventManager<TrendSeries, EventArgs>.AddHandler(series, nameof(TrendSeries.Changed), OnSourceChanged);
         else if (now is INotifyCollectionChanged list) CollectionChangedEventManager.AddHandler(list, OnSourceChanged);
         _points = null;
+        TellDescriptionChanged();
     }
 
     private void OnSourceChanged(object? sender, EventArgs e)
     {
         _points = null;
         InvalidateVisual();
+        TellDescriptionChanged();
     }
 
     protected override void OnToolTipOpening(ToolTipEventArgs e)

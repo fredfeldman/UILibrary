@@ -113,6 +113,8 @@ public partial class UiTable
                 if (ItemContainerGenerator.ContainerFromItem(item) is not DataGridRow row) continue;
                 if (HasFormats) ShowFormat(row);
                 ShowName(row);
+                // The text of a template can follow later.
+                QueueName(row);
             }
         });
     }

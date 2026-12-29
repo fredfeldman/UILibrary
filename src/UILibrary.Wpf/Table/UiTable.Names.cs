@@ -16,10 +16,11 @@ public partial class UiTable
 {
     // Off until a program asks for the table through UI Automation, so that it costs nothing without one.
     private bool _namesRows;
-    // Their cells are made or filled by the next layout.
+    // Their cells are made or filled by the next layout, or have just changed.
     private readonly HashSet<DataGridRow> _rowsToName = [];
     private int _nameStamp;
-    private List<(DataGridColumn Column, Func<object, object?> Read)>? _nameColumns;
+    private Dictionary<DataGridColumn, Func<object, object?>?>? _readers;
+    private static readonly DependencyProperty IsWatchedProperty = DependencyProperty.RegisterAttached("IsWatched", typeof(bool), typeof(UiTable), new PropertyMetadata(false));
 
     protected override AutomationPeer OnCreateAutomationPeer()
     {
@@ -34,8 +35,28 @@ public partial class UiTable
 
     private void RefreshNames()
     {
-        _nameColumns = null;
+        _readers = null;
         foreach (var row in _liveRows) ShowName(row);
+    }
+
+    /// <summary>The choices of a column have changed, and so the texts of its cells.</summary>
+    internal void OnChoicesChanged()
+    {
+        foreach (var row in _liveRows) QueueName(row);
+    }
+
+    private void QueueName(DataGridRow row)
+    {
+        if (_namesRows && _liveRows.Contains(row) && _rowsToName.Add(row) && _rowsToName.Count == 1) Dispatcher.BeginInvoke(DispatcherPriority.Loaded, NameWaitingRows);
+    }
+
+    private void NameWaitingRows()
+    {
+        if (_rowsToName.Count == 0) return;
+        // A copy, because reading a cell can report another change.
+        DataGridRow[] rows = [.. _rowsToName];
+        _rowsToName.Clear();
+        foreach (var row in rows) ShowName(row);
     }
 
     // Only for rows in view. They have no shared event for it, so columns are compared after each layout, as in UiTableStrip.
@@ -55,14 +76,13 @@ public partial class UiTable
             _nameStamp = stamp;
             RefreshNames();
         }
-        foreach (var row in _rowsToName) NameCells(row);
-        _rowsToName.Clear();
+        NameWaitingRows();
     }
 
     private void ShowName(DataGridRow row)
     {
         if (!_namesRows || row.Item is null) return;
-        SetName(row, NameOf(row.Item));
+        SetName(row, NameOf(row));
         NameCells(row);
     }
 
@@ -78,8 +98,29 @@ public partial class UiTable
         if (row.Item is null) return;
         foreach (var column in Columns)
             if (column.GetCellContent(row) is { Parent: DataGridCell cell } content)
+            {
+                Watch(content);
                 // WPF takes the text of a plain text cell, which is always up to date.
                 SetName(cell, !cell.IsEditing && content is TextBlock { Text.Length: > 0 } ? "" : NameOfCell(row.Item, column, content));
+            }
+    }
+
+    // These can change while their row stays the same. Each belongs to one cell, so nothing has to be taken off again.
+    private static void Watch(FrameworkElement content)
+    {
+        if (content is not (UiInstrument or DetailsArrow or ComboBox) || (bool)content.GetValue(IsWatchedProperty)) return;
+        content.SetValue(IsWatchedProperty, true);
+        void Changed()
+        {
+            if (content.Parent is DataGridCell { Column: { } column } && DataGridRow.GetRowContainingElement(content) is { } row && ItemsControlFromItemContainer(row) is UiTable table && table.Columns.Contains(column))
+                table.QueueName(row);
+        }
+        switch (content)
+        {
+            case UiInstrument instrument: instrument.DescriptionChanged += Changed; break;
+            case DetailsArrow arrow: arrow.Checked += (_, _) => Changed(); arrow.Unchecked += (_, _) => Changed(); break;
+            case ComboBox box: box.SelectionChanged += (_, _) => Changed(); break;
+        }
     }
 
     private string NameOfCell(object item, DataGridColumn column, FrameworkElement content)
@@ -89,12 +130,12 @@ public partial class UiTable
         // What the cell shows goes before what a copy of it would hold.
         if (content is UiInstrument instrument) return instrument.Description is { Length: > 0 } words ? words : header;
         if (content is ContentPresenter && string.Join(" ", TextsIn(content)) is { Length: > 0 } shown) return shown;
-        var culture = Culture;
-        if ((_nameColumns ??= TableData.ColumnsOf(this, culture)).Find(c => c.Column == column).Read is { } read)
-            return read(item) switch
+        if (content is ComboBox box) return string.IsNullOrWhiteSpace(box.Text) ? $"{header}: {UiTexts.Get("blank")}" : box.Text;
+        if (ReaderOf(column) is { } read)
+            return ValueOf(read, item) switch
             {
                 bool flag when column is not DataGridTextColumn => $"{header}: {(flag ? UiTexts.Get("Yes") : UiTexts.Get("No"))}",
-                var value => TableData.TextOf(value, TableData.FormatOf(column), culture) is { } text && !string.IsNullOrWhiteSpace(text) ? text : $"{header}: {UiTexts.Get("blank")}",
+                var value => TextOf(column, value) is { } text && !string.IsNullOrWhiteSpace(text) ? text : $"{header}: {UiTexts.Get("blank")}",
             };
         return AutomationProperties.GetName(content) is { Length: > 0 } name ? name : header;
     }
@@ -127,15 +168,49 @@ public partial class UiTable
         if (_namesRows) Dispatcher.BeginInvoke(DispatcherPriority.Background, () => ShowName(e.Row));
     }
 
-    private string NameOf(object item)
+    private string NameOf(DataGridRow row)
     {
-        if (item == CollectionView.NewItemPlaceholder) return UiTexts.Get("New row");
-        var culture = Culture;
-        _nameColumns ??= TableData.ColumnsOf(this, culture);
-        return string.Join(", ", _nameColumns.Select(c => TextIn(c.Column, c.Read(item), culture)).Where(t => !string.IsNullOrWhiteSpace(t)));
+        if (row.Item == CollectionView.NewItemPlaceholder) return UiTexts.Get("New row");
+        DataGridColumn[] shown = [.. Columns.Where(c => c.Visibility == Visibility.Visible).OrderBy(c => c.DisplayIndex)];
+        if (Join(shown.Select(c => TextIn(row, c))) is { Length: > 0 } name) return name;
+        // With all blank or off, the cells say so. WPF would take the ToString for an empty name.
+        return Join(shown.Where(c => c is not IToolColumn).Select(c => c.GetCellContent(row) is { Parent: DataGridCell } content ? NameOfCell(row.Item, c, content) : ""))
+            is { Length: > 0 } cells ? cells : UiTexts.Get("blank");
     }
 
-    // A check mark or a switch has no text: its header says what is on.
-    private static string TextIn(DataGridColumn column, object? value, CultureInfo culture) => value is bool flag && column is not DataGridTextColumn
-        ? flag ? TableData.TitleOf(column) : "" : TableData.TextOf(value, TableData.FormatOf(column), culture);
+    private static string Join(IEnumerable<string> texts) => string.Join(", ", texts.Where(t => !string.IsNullOrWhiteSpace(t)));
+
+    // What a cell shows goes before what its row holds, which can be a key.
+    private string TextIn(DataGridRow row, DataGridColumn column)
+    {
+        var content = column.GetCellContent(row);
+        if (content is ComboBox box) return box.Text;
+        if (content is ContentPresenter && string.Join(" ", TextsIn(content)) is { Length: > 0 } shown) return shown;
+        if (column is DataGridTemplateColumn { ClipboardContentBinding: null } or DataGridComboBoxColumn { ItemsSource: null } || ReaderOf(column) is not { } read) return "";
+        // A check mark or a switch has no text: its header says what is on.
+        return ValueOf(read, row.Item) switch
+        {
+            bool flag when column is not DataGridTextColumn => flag ? TableData.TitleOf(column) : "",
+            var value => TextOf(column, value),
+        };
+    }
+
+    private Func<object, object?>? ReaderOf(DataGridColumn column)
+    {
+        _readers ??= [];
+        if (!_readers.TryGetValue(column, out var read)) _readers[column] = read = Try(() => TableData.ReaderOf(column, Culture), null);
+        return read;
+    }
+
+    private static object? ValueOf(Func<object, object?> read, object item) => Try(() => read(item), null);
+
+    private string TextOf(DataGridColumn column, object? value) =>
+        Try(() => TableData.TextOf(value, TableData.FormatOf(column), ((column as DataGridBoundColumn)?.Binding as Binding)?.ConverterCulture ?? Culture), "");
+
+    // A property or a format of the app that fails leaves the cell empty, as in a binding. A name must not end the app.
+    private static T Try<T>(Func<T> read, T otherwise)
+    {
+        try { return read(); }
+        catch (Exception e) when (e is not OutOfMemoryException) { return otherwise; }
+    }
 }

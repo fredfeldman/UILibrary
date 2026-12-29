@@ -163,6 +163,7 @@ public class UiComboColumn : UiEditorColumn, ITextColumn
     {
         _lookup = null;
         NotifyPropertyChanged(nameof(ItemsSource));
+        (DataGridOwner as UiTable)?.OnChoicesChanged();
     }
 
     protected override void RefreshCellContent(FrameworkElement element, string propertyName)

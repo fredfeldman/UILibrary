@@ -81,6 +81,8 @@ public partial class UiTable
         if (item is INotifyPropertyChanged source) PropertyChangedEventManager.AddHandler(source, OnItemPropertyChanged, "");
         if (HasFormats || FormatSource is not null || row.GetValue(RowFormat.AppliedProperty) is not null) ShowFormat(row);
         ShowDetailsOf(row);
+        ShowName(row);
+        if (_namesRows) _rowsToName.Add(row);
     }
 
     protected override void ClearContainerForItemOverride(DependencyObject element, object item)
@@ -88,13 +90,14 @@ public partial class UiTable
         base.ClearContainerForItemOverride(element, item);
         if (element is not DataGridRow row) return;
         _liveRows.Remove(row);
+        _rowsToName.Remove(row);
         if (item is INotifyPropertyChanged source) PropertyChangedEventManager.RemoveHandler(source, OnItemPropertyChanged, "");
     }
 
     // Many changes in a row make one update. They can come from any thread, as with bindings.
     private void OnItemPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (sender is null || !HasFormats) return;
+        if (sender is null || !HasFormats && !_namesRows) return;
         lock (_changedItems)
             if (!_changedItems.Add(sender) || _changedItems.Count > 1) return;
         Dispatcher.BeginInvoke(DispatcherPriority.DataBind, () =>
@@ -106,7 +109,13 @@ public partial class UiTable
                 _changedItems.Clear();
             }
             foreach (var item in items)
-                if (ItemContainerGenerator.ContainerFromItem(item) is DataGridRow row) ShowFormat(row);
+            {
+                if (ItemContainerGenerator.ContainerFromItem(item) is not DataGridRow row) continue;
+                if (HasFormats) ShowFormat(row);
+                ShowName(row);
+                // The text of a template can follow later.
+                QueueName(row);
+            }
         });
     }
 }

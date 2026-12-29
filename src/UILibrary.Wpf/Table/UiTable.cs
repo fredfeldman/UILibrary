@@ -436,6 +436,7 @@ public partial class UiTable : DataGrid
         // One row can be right or wrong by the others, so the colors of all in view are looked at again.
         if (HasFormats)
             foreach (var row in _liveRows) ShowFormat(row);
+        RefreshNames();
         UpdateStatus();
         Finder.OnTableChanged();
         _refreshCost = Stopwatch.GetElapsedTime(started);

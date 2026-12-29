@@ -59,4 +59,6 @@ public sealed record IoChannelGroup(IoKind Kind, IReadOnlyList<IoChannel> Channe
     {
         IoKind.DigitalInput => UiTexts.Get("Digital inputs"), IoKind.DigitalOutput => UiTexts.Get("Digital outputs"), IoKind.AnalogInput => UiTexts.Get("Analog inputs"), _ => UiTexts.Get("Analog outputs"),
     };
+
+    public override string ToString() => Title;
 }

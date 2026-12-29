@@ -52,6 +52,15 @@ internal sealed record TableData(string Name, IReadOnlyList<string> Headers, IRe
 
     public static string? FormatOf(DataGridColumn column) => ((column as DataGridBoundColumn)?.Binding as Binding) is { Converter: null } binding ? binding.StringFormat : null;
 
+    /// <summary>The text of a value that <see cref="ColumnsOf"/> reads.</summary>
+    public static string TextOf(object? value, string? format, CultureInfo culture)
+    {
+        if (format?.StartsWith("{}", StringComparison.Ordinal) == true) format = format[2..];
+        return string.IsNullOrEmpty(format) || value is null ? Convert.ToString(value, culture) ?? ""
+            : format.Contains('{') ? string.Format(culture, format, value)
+            : value is IFormattable formattable ? formattable.ToString(format, culture) : value.ToString() ?? "";
+    }
+
     /// <summary>The header with the band above it, where there is only one line for both.</summary>
     public static string TitleOf(DataGridColumn column) => (UiColumn.GetBand(column), HeaderOf(column)) switch
     {

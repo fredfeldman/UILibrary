@@ -69,8 +69,14 @@ public abstract class UiInstrument : Control
 
     protected override AutomationPeer OnCreateAutomationPeer() => new Peer(this);
 
+    /// <summary>The description may be another one now.</summary>
+    internal event Action? DescriptionChanged;
+
+    private protected void TellDescriptionChanged() => DescriptionChanged?.Invoke();
+
     protected void RaiseDescriptionChanged(string old)
     {
+        TellDescriptionChanged();
         if (UIElementAutomationPeer.FromElement(this) is { } peer && Description is var now && now != old)
             peer.RaisePropertyChangedEvent(ValuePatternIdentifiers.ValueProperty, old, now);
     }

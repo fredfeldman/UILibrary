@@ -22,4 +22,10 @@ public class UiComboField : ComboBox
     public string? ErrorText { get => (string?)GetValue(ErrorTextProperty); set => SetValue(ErrorTextProperty, value); }
     public bool IsRequired { get => (bool)GetValue(IsRequiredProperty); set => SetValue(IsRequiredProperty, value); }
     public string? Icon { get => (string?)GetValue(IconProperty); set => SetValue(IconProperty, value); }
+
+    protected override void PrepareContainerForItemOverride(DependencyObject element, object item)
+    {
+        base.PrepareContainerForItemOverride(element, item);
+        ItemNames.Follow(this, element, item);
+    }
 }

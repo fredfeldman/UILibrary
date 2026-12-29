@@ -364,7 +364,11 @@ public partial class UiTable
     private void Tell(TableEditResult result)
     {
         QueueRefresh();
-        foreach (var row in _liveRows) if (HasFormats) ShowFormat(row);
+        foreach (var row in _liveRows)
+        {
+            if (HasFormats) ShowFormat(row);
+            ShowName(row);
+        }
         CommandManager.InvalidateRequerySuggested();
         CellsEdited?.Invoke(this, result);
     }

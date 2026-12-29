@@ -223,6 +223,7 @@ Color
 Color set for this pipe
 Color set for this wire
 Column
+Column {0}
 Columns
 Command {0}
 Comment
@@ -510,6 +511,7 @@ Nervous
 Neutral
 New
 New period
+New row
 Next
 Next (F3)
 Next match
@@ -1134,6 +1136,7 @@ back to the supply
 before
 before in the alphabet
 between
+blank
 cell
 cell changed
 cells

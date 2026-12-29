@@ -33,6 +33,8 @@ public class Notification : INotifyPropertyChanged
 
     internal TimeSpan TimeOnShow => Duration ?? (Tone is Tone.Warning or Tone.Danger ? TimeSpan.Zero : TimeSpan.FromSeconds(string.IsNullOrEmpty(ActionText) ? 5 : 10));
 
+    public override string ToString() => string.IsNullOrEmpty(Title) ? Text : $"{Title}: {Text}";
+
     private void Set<T>(ref T field, T value, [CallerMemberName] string? name = null)
     {
         if (EqualityComparer<T>.Default.Equals(field, value)) return;

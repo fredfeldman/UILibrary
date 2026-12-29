@@ -219,6 +219,8 @@ public sealed class UiPropertyItem : INotifyPropertyChanged
         if (!_isSetting) PropertyChanged?.Invoke(this, new(null));
     }
 
+    public override string ToString() => DisplayName;
+
     private void Set(Func<object?> read)
     {
         if (IsReadOnly) return;
@@ -291,6 +293,7 @@ public sealed class UiPropertyGroup
     /// <summary>The category, or null when the grid shows none.</summary>
     public string? Name { get; }
     public IReadOnlyList<UiPropertyItem> Items { get; }
+    public override string ToString() => Name ?? "";
     /// <summary>Remembered by the grid for the next object.</summary>
     public bool IsExpanded
     {

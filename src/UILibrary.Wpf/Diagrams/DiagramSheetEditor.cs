@@ -6,9 +6,15 @@ using System.IO;
 namespace UILibrary.Wpf.Diagrams;
 
 /// <summary>An entry of the paper list. <paramref name="Size"/> is null for "No sheet" and "Custom".</summary>
-public sealed record PaperChoice(string Name, PaperSize? Size);
+public sealed record PaperChoice(string Name, PaperSize? Size)
+{
+    public override string ToString() => Name;
+}
 
-public sealed record SheetOptionChoice(object? Value, string Name);
+public sealed record SheetOptionChoice(object? Value, string Name)
+{
+    public override string ToString() => Name;
+}
 
 /// <summary>
 /// What the inspector shows and edits when nothing is selected: the sheet, its watermark and its legend. Each change
@@ -298,4 +304,5 @@ public sealed class LegendDetailEditor : INotifyPropertyChanged
         set => _owner.SetDetail(Index, new LegendDetail(Name, value.Trim()));
     }
     internal void Refresh() => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(null));
+    public override string ToString() => string.Join(", ", new[] { Name, Value }.Where(t => t != ""));
 }

@@ -15,7 +15,10 @@ public enum CircuitType { Unspecified, Power, AcControl, DcControl, Neutral, Pro
     ExternallyPoweredNeutral,
 }
 
-public sealed record CircuitChoice(CircuitType Type, string Name);
+public sealed record CircuitChoice(CircuitType Type, string Name)
+{
+    public override string ToString() => Name;
+}
 
 /// <summary>Circuit types with display names, for a drop-down.</summary>
 public static class CircuitTypes
@@ -90,7 +93,10 @@ public readonly record struct WireSize(double Value, WireSizeUnit Unit)
     private WireSize Checked() => IsValid ? this : throw new ArgumentOutOfRangeException(nameof(Value), "Not a wire size.");
 }
 
-public sealed record WireColor(string Code, string Name);
+public sealed record WireColor(string Code, string Name)
+{
+    public override string ToString() => Code == "" ? Name : $"{Code} {Name}";
+}
 
 /// <summary>Conductor colors, by IEC 60757 code. Themes define how each plain color looks under <c>Ui.Brush.Wire.{code}</c>; a striped one is drawn in two of them.</summary>
 public static class WireColors

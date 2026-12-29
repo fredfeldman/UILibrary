@@ -28,6 +28,8 @@ public sealed class FilterValue(string text, int count, bool isSelected) : INoti
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsSelected)));
         }
     }
+
+    public override string ToString() => Display;
 }
 
 /// <summary>Contents of the column filter drop-down: a condition, and a searchable checklist of the column's values.</summary>

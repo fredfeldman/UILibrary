@@ -68,6 +68,8 @@ public sealed class ConnectionStatus : INotifyPropertyChanged
     /// <summary>The devices that were asked so far, and how well each answers. A device that does not answer is asked less often, so its numbers move slowly.</summary>
     public ReadOnlyObservableCollection<DeviceStatus> Devices { get; }
 
+    public override string ToString() => $"{Name}: {StateText}";
+
     public event PropertyChangedEventHandler? PropertyChanged;
 
     internal void TakeReports()

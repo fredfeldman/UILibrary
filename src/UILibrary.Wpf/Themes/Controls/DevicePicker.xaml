@@ -133,6 +133,11 @@
                       <TextBlock Text="{Binding Converter={x:Static diagrams:MakeName.Instance}, Mode=OneWay}" />
                     </DataTemplate>
                   </ui:UiComboField.ItemTemplate>
+                  <ui:UiComboField.ItemContainerStyle>
+                    <Style TargetType="ComboBoxItem" BasedOn="{StaticResource {x:Type ComboBoxItem}}">
+                      <Setter Property="AutomationProperties.Name" Value="{Binding Converter={x:Static diagrams:MakeName.Instance}, Mode=OneWay}" />
+                    </Style>
+                  </ui:UiComboField.ItemContainerStyle>
                 </ui:UiComboField>
               </DockPanel>
               <Border x:Name="Hint" DockPanel.Dock="Bottom" Margin="0,8,0,0" Padding="10,8" CornerRadius="6" Background="{DynamicResource Ui.Brush.AccentSubtle}">

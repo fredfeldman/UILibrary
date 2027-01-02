@@ -2,7 +2,7 @@
 
 This repository starts with version 0.4.0. Earlier versions are not in it.
 
-## Not released yet
+## 0.19.0
 
 With `CenterTakesPanes` the user can dock panes in the center of a `UiDockHost` too, as tabs or above and below each other. See [Panes in the center](docs/docking.md#panes-in-the-center).
 
@@ -11,6 +11,8 @@ The library has all its own texts in Danish, French, German and Spanish now:
 - `UiTexts.Load` takes them for a language that the app has a file for. The app's own file goes first, and [needs only the texts of the app](docs/languages-and-windows.md#languages-of-the-library).
 - `UiTexts.BuiltInLanguages` lists the languages, and `UiTexts.GetTranslations` gives the texts to an app that has its own somewhere else.
 - The translation editor and the tool for the files no longer ask for texts that the library has.
+
+Nobody who speaks these languages has checked the translations yet. Where a word is wrong, the app's own file can replace it.
 
 An app with a file for one of these languages shows the texts that it did not translate in that language from now on, and not in English.
 

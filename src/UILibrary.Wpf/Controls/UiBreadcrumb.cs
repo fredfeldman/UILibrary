@@ -157,7 +157,7 @@ public class UiBreadcrumbItem : Button
 
         protected override string GetClassNameCore() => nameof(UiBreadcrumbItem);
         protected override AutomationControlType GetAutomationControlTypeCore() => IsCurrent ? AutomationControlType.Text : AutomationControlType.Hyperlink;
-        protected override string GetItemStatusCore() => IsCurrent ? UiTexts.Get("Current") : base.GetItemStatusCore();
+        protected override string GetItemStatusCore() => IsCurrent ? UiTexts.Get("Current place") : base.GetItemStatusCore();
         public override object? GetPattern(PatternInterface pattern) => pattern == PatternInterface.Invoke && IsCurrent ? null : base.GetPattern(pattern);
     }
 }

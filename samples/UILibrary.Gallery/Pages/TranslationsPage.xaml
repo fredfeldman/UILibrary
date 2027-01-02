@@ -4,11 +4,11 @@
              xmlns:ui="urn:uilibrary:wpf">
   <DockPanel>
     <TextBlock DockPanel.Dock="Top" Margin="0,0,0,12" Foreground="{DynamicResource Ui.Brush.TextMuted}" TextWrapping="Wrap"
-               Text="Choose German and start the gallery again: the controls show the translations that are here. Below, change the translations and save them. Export sends them to a translator, and import finds the rows again by the English text." />
+               Text="Choose a language and start the gallery again: the library has its own texts in Danish, French, German and Spanish. Below, translate the texts of the app, or change those of the library, and save them. Export sends them to a translator, and import finds the rows again by the English text." />
     <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,14">
       <ui:UiLanguageField x:Name="Languages" Width="280" LanguageChosen="OnLanguage" />
       <Button x:Name="Again" Content="{ui:Text 'Start again'}" Margin="12,0,0,0" VerticalAlignment="Center" Click="OnAgain" Visibility="Collapsed" />
     </StackPanel>
-    <ui:UiTranslationEditor x:Name="Editor" Title="Translations" />
+    <ui:UiTranslationEditor x:Name="Editor" Title="Translations" TextLanguage="de" />
   </DockPanel>
 </UserControl>

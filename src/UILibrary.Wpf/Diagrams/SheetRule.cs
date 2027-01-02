@@ -17,7 +17,7 @@ public sealed class SheetRule : IDiagramRule
         var texts = state.Texts.Where(t => !page.Contains(t.Bounds)).ToList();
         if (devices.Count + wires.Count + texts.Count > 0)
             yield return new DiagramIssue(IssueSeverity.Warning, UiTexts.Fill($"Outside the {sheet.Size.Name} sheet: ")
-                + Names([.. devices.Select(d => d.Tag), .. wires.Select(w => w.Number == "" ? UiTexts.Get("a cable") : (w.IsPipe ? "pipe " : "wire ") + w.Number), .. texts.Select(t => "text " + t.Summary)]) + ".",
+                + Names([.. devices.Select(d => d.Tag), .. wires.Select(w => w.Number == "" ? UiTexts.Get("a cable") : $"{(w.IsPipe ? UiTexts.Get("pipe") : UiTexts.Get("wire"))} {w.Number}"), .. texts.Select(t => UiTexts.Fill($"text {t.Summary}"))]) + ".",
                 [.. devices.Select(d => d.Id), .. wires.Select(w => w.Id), .. texts.Select(t => t.Id)]);
 
         var legend = LegendLayout.Of(state);

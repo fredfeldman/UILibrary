@@ -124,7 +124,7 @@ internal sealed class DockDrag
         }
 
         var all = area.TransformToAncestor(_host).TransformBounds(new Rect(area.RenderSize));
-        foreach (var side in Enum.GetValues<DockSide>())
+        foreach (var side in Enum.GetValues<DockSide>().Where(s => s != DockSide.Center))
         {
             var place = side switch
             {
@@ -155,6 +155,17 @@ internal sealed class DockDrag
             // Anywhere else on the group makes a tab, so the last marker is only a sign.
             hints.Add(new(DockMarkerKind.Tab, Centered(place, 0, 0), hot is null));
             hot ??= (place, ids => _host.Layout.AddTabs(ids, node));
+        }
+        if (_host.CenterTakesPanes && area[DockSide.Center] is null)
+        {
+            // No pane is there to make a tab with, so the first one takes all of it.
+            var center = area.PlaceOf(DockSide.Center, area.RenderSize);
+            center.Offset(all.X, all.Y);
+            if (center.Contains(point))
+            {
+                hints.Add(new(DockMarkerKind.Tab, Centered(center, 0, 0), hot is null));
+                hot ??= (center, ids => _host.Layout.Dock(ids, DockSide.Center));
+            }
         }
         return new(_host, hints, hot?.Preview, hot?.Drop);
     }

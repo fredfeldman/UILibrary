@@ -25,6 +25,15 @@ public static class Live
     public static string? GetPoint(DependencyObject element) => (string?)element.GetValue(PointProperty);
     public static void SetPoint(DependencyObject element, string? value) => element.SetValue(PointProperty, value);
 
+    private static readonly IValueConverter SignalWords = new WordsConverter();
+
+    // The data library has no translations, so its "No signal" is translated here.
+    private sealed class WordsConverter : IValueConverter
+    {
+        public object? Convert(object? value, Type targetType, object? parameter, System.Globalization.CultureInfo culture) => value is "No signal" ? UiTexts.Get("No signal") : value;
+        public object ConvertBack(object? value, Type targetType, object? parameter, System.Globalization.CultureInfo culture) => Binding.DoNothing;
+    }
+
     private static readonly DependencyProperty LinkProperty = DependencyProperty.RegisterAttached("Link", typeof(Link), typeof(Live));
 
     private static void OnChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
@@ -83,17 +92,17 @@ public static class Live
                     Bind(UiLed.HasSignalProperty, nameof(DataPoint.HasSignal), false);
                     Offer(UiInstrument.LabelProperty, name);
                     break;
-                default: Bind(TextBlock.TextProperty, nameof(DataPoint.ValueText), "No signal"); break;
+                default: Bind(TextBlock.TextProperty, nameof(DataPoint.ValueText), UiTexts.Get("No signal"), SignalWords); break;
             }
             if (_element.ReadLocalValue(FrameworkElement.ToolTipProperty) == DependencyProperty.UnsetValue)
-                Bind(FrameworkElement.ToolTipProperty, nameof(DataPoint.Error), source is null ? null : $"There is no point named \"{name}\"");
+                Bind(FrameworkElement.ToolTipProperty, nameof(DataPoint.Error), source is null ? null : UiTexts.Fill($"There is no point named \"{name}\""));
 
-            void Bind(DependencyProperty property, string path, object? missing)
+            void Bind(DependencyProperty property, string path, object? missing, IValueConverter? converter = null)
             {
                 if (point is null) _element.SetValue(property, _set[property] = missing);
                 else
                 {
-                    var binding = new Binding(path) { Source = point, Mode = BindingMode.OneWay };
+                    var binding = new Binding(path) { Source = point, Mode = BindingMode.OneWay, Converter = converter };
                     _set[property] = binding;
                     BindingOperations.SetBinding(_element, property, binding);
                 }

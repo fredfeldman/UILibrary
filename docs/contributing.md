@@ -29,7 +29,7 @@ The tests fail on any WPF binding error, and on any palette key a theme is missi
 samples/UILibrary.Gallery/bin/Debug/net10.0-windows/UILibrary.Gallery.exe --snapshot D:\some\folder
 ```
 
-Add a theme name at the end, such as `Paper`, for another theme than Modern Dark. The pictures in `docs/images` were made this way. Take new ones when a page looks different.
+Add a theme name at the end, such as `Paper`, for another theme than Modern Dark, and a language after it, such as `Paper de`, to see whether its texts fit. The pictures in `docs/images` were made this way. Take new ones when a page looks different.
 
 Warnings are errors in every project.
 
@@ -40,6 +40,8 @@ Warnings are errors in every project.
 - A device of a named make has its terminals from the maker's document, named in `Source`. The document and its pages go into
   [Wiring devices](wiring-devices.md).
 - Data of one company's own products belongs in the app that needs it, not here. `NamesTests` fails when some names get in.
+- A text for the user goes through `UiTexts`. Write it as a whole sentence or label, not in parts, and use another text when a word has two meanings, such as the current of a motor and the current step. Put its
+  translation into every file in `src/UILibrary.Wpf/Texts/Languages`, and renew `docs/texts.txt`. A test fails when one is missing.
 - Ids of devices and terminals never change, because saved files use them.
 
 ## The Panel Wiring app

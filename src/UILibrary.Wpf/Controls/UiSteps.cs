@@ -159,7 +159,7 @@ public class UiStep : Button
         protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.ListItem;
         protected override string GetHelpTextCore() => base.GetHelpTextCore() is { Length: > 0 } text ? text : Step.Description ?? "";
         protected override string GetItemStatusCore() => Step.HasError ? UiTexts.Get("Has an error")
-            : Step.State switch { UiStepState.Done => UiTexts.Get("Done"), UiStepState.Current => UiTexts.Get("Current"), _ => UiTexts.Get("To do") };
+            : Step.State switch { UiStepState.Done => UiTexts.Get("Done"), UiStepState.Current => UiTexts.Get("Current step"), _ => UiTexts.Get("To do") };
         public override object? GetPattern(PatternInterface pattern) => pattern == PatternInterface.Invoke && !Step.CanChoose ? null : base.GetPattern(pattern);
     }
 }

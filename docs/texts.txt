@@ -41,6 +41,7 @@
 1 device
 1 effect did not come
 1 event, no trip
+1 expansion module
 1 fault
 1 flood
 1 hour
@@ -72,6 +73,7 @@ A value is missing at the end.
 A value is missing before “{0}”.
 A wire needs two different terminals.
 A {0}   B {1}   Between {2}
+AC control
 Above the critical pressure
 Above the critical pressure: it does not condense, and has no subcooling
 Above the limit
@@ -93,6 +95,7 @@ Added within a year
 Adds numbers up.
 After
 After 
+After the valve
 Air
 Alarm
 Alarm history
@@ -138,6 +141,7 @@ As in Windows ({0})
 As wide as the text
 At least {0}
 At most {0}
+At {0}: 
 Auto
 Automatic
 Average
@@ -146,6 +150,8 @@ Back
 Back to the start layout
 Back to where you were before a link (Alt+Left)
 Barcode: {0}
+Before the valve
+Begin
 Behavior
 Below 
 Below the limit
@@ -258,8 +264,11 @@ Ctrl+Z
 Ctrl+wheel
 Current
 Current of {0} too high: {1} A
+Current place
+Current step
 Current, A
 Cut
+DC control
 D_ock
 Data from 
 Data. 
@@ -309,6 +318,7 @@ Duration
 Earlier places
 Edit text
 Efficiency
+Elapsed time
 End
 End forcing
 End of heating
@@ -342,6 +352,7 @@ Failed
 Failure, or a broken wire
 Failure, or a short circuit
 Fan delay
+Fault
 Favorites
 Fill down
 Fill series
@@ -421,6 +432,7 @@ In
 In 10 minutes, mean
 In place
 In the flood
+In the library
 In the range
 Inches
 Increase
@@ -659,6 +671,7 @@ Pipe length
 Pipe size
 Pipes
 Place of {0}
+Portrait
 Ports without a pipe: 
 Power
 Power factor
@@ -685,6 +698,7 @@ Project details
 Project legend
 Protective earth
 Pump down
+Pump power
 Put in for the season
 Qty
 Raised
@@ -797,8 +811,11 @@ Signed by
 Since the last
 Six or more in one direction
 Size
+Size of the bottom side
+Size of the left side
 Size of the open pane
-Size of the {0} side
+Size of the right side
+Size of the top side
 Size of {0}
 Slow
 Smallest
@@ -956,6 +973,7 @@ There is no name between the square brackets.
 There is no name “{0}”.
 There is no opening bracket for this one.
 There is no part of a drawing on the clipboard.
+There is no point named "{0}"
 There is no such pipe service.
 There is no such terminal.
 There is nothing to write to
@@ -984,6 +1002,7 @@ Through the walls
 Time
 Time in floods
 Time of the last {0} starts, at most {1}
+Time outside
 Time to start
 Time, s
 Times
@@ -1037,6 +1056,7 @@ Undo (Ctrl+Z)
 Undone: 
 Unit
 Unknown wire color '{0}'.
+Unlock
 Unsaved changes
 Until {0}
 Up and Down choose a task. Alt with Left and Right moves it, with Shift too its end.
@@ -1086,6 +1106,7 @@ Wire
 Wire and pipe colors used
 Wire colors used
 Wire number
+Wire size
 With all before
 With derivative
 Within {0}
@@ -1111,6 +1132,7 @@ Zoom out
 Zoom out (Ctrl+-)
 Zoom out (Ctrl+wheel)
 _Bottom
+_Center
 _Close
 _Float
 _Keep open
@@ -1193,6 +1215,7 @@ starts with
 subcooling {0}, 
 task
 tasks
+text {0}
 the text “{0}”
 true or false
 unknown
@@ -1231,6 +1254,7 @@ wire
 {0} done
 {0} effects did not come
 {0} events, no trip
+{0} expansion modules
 {0} failed
 {0} faults
 {0} floods
@@ -1285,7 +1309,7 @@ wire
 {0} signs of a change, the last: {1}, {2}
 {0} starts
 {0} starts in the last hour, and {1} are allowed
-{0} takes at most {1} expansion module{2}, power supplies included. {3} are connected.
+{0} takes at most {1}, power supplies included. {2} are connected.
 {0} takes fewer arguments.
 {0} terminals
 {0} texts

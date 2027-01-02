@@ -50,6 +50,7 @@ public class UiTranslationEditor : UiTable
         Columns.Add(Text(UiTexts.Get("English"), nameof(Row.Text), 3, true));
         Columns.Add(_translation = Text(UiTexts.Get("Translation"), nameof(Row.Translation), 3, false));
         var state = new UiStatusColumn { Header = UiTexts.Get("State"), Binding = new Binding(nameof(Row.State)) { Mode = BindingMode.OneWay }, Width = 130 };
+        state.Rules.Add(new StatusRule { Value = UiTexts.Get("In the library"), Tone = Tone.Accent });
         state.Rules.Add(new StatusRule { Value = UiTexts.Get("Translated"), Tone = Tone.Success });
         state.Rules.Add(new StatusRule { Value = UiTexts.Get("Missing"), Tone = Tone.Warning });
         state.Rules.Add(new StatusRule { Value = UiTexts.Get("Mistake"), Tone = Tone.Danger });
@@ -153,7 +154,8 @@ public class UiTranslationEditor : UiTable
                 var used = Texts?.Concat(UiTexts.BuiltIn).ToHashSet(StringComparer.Ordinal);
                 var own = UiTexts.BuiltIn.ToHashSet(StringComparer.Ordinal);
                 // The texts of the app itself first, and parts of sentences last.
-                _rows = [.. table.Texts.Keys.Concat(used ?? own).Distinct().OrderBy(own.Contains).ThenBy(t => t.Length == 0 || !char.IsLetter(t[0])).ThenBy(t => t, StringComparer.CurrentCultureIgnoreCase).Select(t => new Row(table, t, used is null || used.Contains(t)))];
+                var ready = UiTexts.GetTranslations(table.Language);
+                _rows = [.. table.Texts.Keys.Concat(used ?? own).Distinct().OrderBy(own.Contains).ThenBy(t => t.Length == 0 || !char.IsLetter(t[0])).ThenBy(t => t, StringComparer.CurrentCultureIgnoreCase).Select(t => new Row(table, t, used is null || used.Contains(t), ready.GetValueOrDefault(t)))];
             }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidDataException) { EmptyText = $"{name}.json: {e.Message}"; }
         }
@@ -170,7 +172,7 @@ public class UiTranslationEditor : UiTable
         ItemsSource = OnlyOpen ? _rows.Where(r => r.IsOpen).ToArray() : _rows;
     }
 
-    private protected override string? StatusNote => Current is null ? null : UiTexts.Fill($"{_rows.Count(r => r.Translation != ""):N0} of {_rows.Length:N0} translated");
+    private protected override string? StatusNote => Current is null ? null : UiTexts.Fill($"{_rows.Count(r => r.Translation != "" || r.Ready is not null):N0} of {_rows.Length:N0} translated");
 
     // ---- Import: the English text tells the row ----
 
@@ -206,7 +208,7 @@ public class UiTranslationEditor : UiTable
     private protected override string NothingImported => UiTexts.Get("The file has no other translations than those that are here.");
 
     /// <summary>One text on screen.</summary>
-    internal sealed class Row(TextTable table, string text, bool isUsed) : INotifyPropertyChanged
+    internal sealed class Row(TextTable table, string text, bool isUsed, string? ready) : INotifyPropertyChanged
     {
         public event PropertyChangedEventHandler? PropertyChanged;
         public string Text { get; } = text;
@@ -220,9 +222,11 @@ public class UiTranslationEditor : UiTable
                 PropertyChanged?.Invoke(this, new(null));
             }
         }
-        public bool IsOpen => Translation == "" || Problem is not null;
-        public string State => Problem is not null ? UiTexts.Get("Mistake") : Translation == "" ? UiTexts.Get("Missing") : UiTexts.Get("Translated");
-        public string Note => Problem ?? (isUsed ? "" : UiTexts.Get("Not used any more"));
+        /// <summary>What the app shows without a translation of its own.</summary>
+        public string? Ready { get; } = ready;
+        public bool IsOpen => Translation == "" && Ready is null || Problem is not null;
+        public string State => Problem is not null ? UiTexts.Get("Mistake") : Translation == "" ? Ready is null ? UiTexts.Get("Missing") : UiTexts.Get("In the library") : UiTexts.Get("Translated");
+        public string Note => Problem ?? (!isUsed ? UiTexts.Get("Not used any more") : Translation == "" && Ready is not null ? Ready.Trim() : "");
         private string? Problem => TextTable.ProblemOf(Text, Translation);
     }
 }

@@ -22,9 +22,25 @@ collapse them to an edge, give them a window of their own, close them and open t
 </ui:UiDockHost>
 ```
 
-What is not a pane is the center. It is always there, and panes do not go into it. For several drawings at once, put [document tabs](document-tabs.md) there.
+What is not a pane is the center. It is always there, and panes do not go into it unless [the host allows it](#panes-in-the-center). For several drawings at once, put [document tabs](document-tabs.md) there.
 
 The left and right sides have the full height; the top and bottom are between them. Several groups at one side share its length.
+
+## Panes in the center
+
+With `CenterTakesPanes="True"` the user can also dock panes in the center: as tabs, or above and below the panes that are there. Give the main pane `DefaultSide="Center"`.
+
+```xml
+<ui:UiDockHost CenterTakesPanes="True">
+  <ui:UiDockHost.Panes>
+    <ui:UiDockPane PaneId="drawing" Title="Drawing" DefaultSide="Center"> ... </ui:UiDockPane>
+    <ui:UiDockPane PaneId="sheets" Title="Sheets"> ... </ui:UiDockPane>
+  </ui:UiDockHost.Panes>
+</ui:UiDockHost>
+```
+
+The center gets what the sides leave, so its panes have no `DefaultSize`, and they cannot collapse to an edge. The content of the host shows only while no pane is in the center.
+A layout that was saved before the center had panes still loads, and the new pane goes to the center.
 
 ## Panes
 
@@ -60,7 +76,7 @@ from dialogs.
 - Drag a tab to move one pane, or the free part of the header to move the whole group.
 - Dropped anywhere on another pane, it becomes a tab there and comes to the front. Over the tabs, a line shows between which tabs it goes. This also changes the order of tabs.
 - Markers show the other places: the four at the edges give it a side, and those next to the middle of a group put it before or after that group.
-- Dropped on the center, on the group it is in, or outside the app, the pane gets a window of its own. A window docks the same way, by its header. Escape ends a drag without a change.
+- Dropped on a center that takes no panes, on the group it is in, or outside the app, the pane gets a window of its own. A window docks the same way, by its header. Escape ends a drag without a change.
 - Two clicks on a tab or header float it, or dock it again.
 - The handles between the parts resize them.
 - A click on a name at an edge slides the pane out. It goes back at a click elsewhere.

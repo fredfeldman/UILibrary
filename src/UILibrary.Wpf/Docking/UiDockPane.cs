@@ -31,7 +31,7 @@ public class UiDockPane : ContentControl
     public string? PaneId { get; set; }
     /// <summary>The text on the tab, on the edge and in menus.</summary>
     public string Title { get => (string)GetValue(TitleProperty); set => SetValue(TitleProperty, value); }
-    /// <summary>The side the pane starts at, when no layout says otherwise.</summary>
+    /// <summary>The side the pane starts at, or the center, when no layout says otherwise.</summary>
     public DockSide DefaultSide { get; set; }
     /// <summary>The width at the left or right side, or the height at the top or bottom, that the pane starts with. NaN takes 260 or 180.</summary>
     public double DefaultSize { get; set; } = double.NaN;

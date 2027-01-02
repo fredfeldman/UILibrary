@@ -768,7 +768,7 @@ public class UiCodeEditor : Control
         var matches = Matches ?? [];
         var index = matches.FindIndex(m => m.From >= View.SelectionStart);
         SetValue(SearchStatusKey, SearchText.Length == 0 ? "" : matches.Count == 0 ? Finder.Problem ?? UiTexts.Get("Not found")
-            : (index >= 0 && IsSelected(matches[index]) ? UiTexts.Format("{0:N0} of {1:N0}", index + 1, matches.Count) : UiTexts.Format("{0:N0} found", matches.Count)) + (Finder.Problem is null ? "" : $" ({Finder.Problem.ToLowerInvariant()})"));
+            : (index >= 0 && IsSelected(matches[index]) ? UiTexts.Format("{0:N0} of {1:N0}", index + 1, matches.Count) : UiTexts.Format("{0:N0} found", matches.Count)) + (Finder.Problem is null ? "" : $" ({UiTexts.Inside(Finder.Problem)})"));
     }
 
     /// <summary>Goes to the next place that has the text, and from the last to the first.</summary>

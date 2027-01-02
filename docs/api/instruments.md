@@ -472,6 +472,7 @@ One occurrence of an alarm. Create one yourself to show stored history.
 | `Name` | `string` |  |
 | `RaisedAt` | `DateTime` |  |
 | `Severity` | `AlarmSeverity` |  |
+| `SeverityText` | `string` | The severity in the language of the app. |
 | `StateText` | `string` | The words the alarm panel uses, and "Closed". |
 | `Unit` | `string?` |  |
 | `Value` | `double?` | The measured value when it was raised. Null for an alarm without one. |

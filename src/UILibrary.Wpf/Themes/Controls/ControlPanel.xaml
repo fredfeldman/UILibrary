@@ -351,8 +351,8 @@
             </DockPanel>
             <Grid MinHeight="180">
               <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="16" /><ColumnDefinition /></Grid.ColumnDefinitions>
-              <instruments:UiXYChart x:Name="PART_Test" Label="{t:Text 'Step test'}" Unit="{TemplateBinding Unit}" XLabel="{t:Text 'Time'}" XUnit="s" XFormat="0" Background="Transparent" />
-              <instruments:UiXYChart x:Name="PART_Response" Grid.Column="2" Label="{t:Text 'What the loop would do'}" Unit="%" Format="0" XLabel="{t:Text 'Time'}" XUnit="s" XFormat="0" Minimum="0" Maximum="160" Background="Transparent">
+              <instruments:UiXYChart x:Name="PART_Test" Label="{t:Text 'Step test'}" Unit="{TemplateBinding Unit}" XLabel="{t:Text 'Elapsed time'}" XUnit="s" XFormat="0" Background="Transparent" />
+              <instruments:UiXYChart x:Name="PART_Response" Grid.Column="2" Label="{t:Text 'What the loop would do'}" Unit="%" Format="0" XLabel="{t:Text 'Elapsed time'}" XUnit="s" XFormat="0" Minimum="0" Maximum="160" Background="Transparent">
                 <instruments:UiXYChart.Limits>
                   <instruments:ChartLimit Value="100" Name="{t:Text 'Setpoint'}" />
                 </instruments:UiXYChart.Limits>

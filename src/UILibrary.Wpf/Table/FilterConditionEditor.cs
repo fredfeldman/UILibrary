@@ -81,7 +81,7 @@ internal sealed class FilterConditionEditor : Grid
                 field = new ComboBox { ItemsSource = new[] { UiTexts.Get("Yes"), UiTexts.Get("No") }, SelectedIndex = value is null ? 0 : value is true or "True" or "true" ? 0 : 1 };
                 break;
             case FilterValueKind.Date:
-                var date = new UiDateField { Placeholder = "Date", SelectedDate = value switch
+                var date = new UiDateField { Placeholder = UiTexts.Get("Date"), SelectedDate = value switch
                 {
                     DateTime d => d, DateOnly d => d.ToDateTime(TimeOnly.MinValue), string s when DateTime.TryParse(s, _culture, out var parsed) => parsed, _ => null,
                 } };
@@ -89,7 +89,7 @@ internal sealed class FilterConditionEditor : Grid
                 field = date;
                 break;
             default:
-                field = new UiTextField { Placeholder = _kind == FilterValueKind.Number ? UiTexts.Get("Number") : "Text", Text = Convert.ToString(value, _culture) ?? "" };
+                field = new UiTextField { Placeholder = _kind == FilterValueKind.Number ? UiTexts.Get("Number") : UiTexts.Get("Text"), Text = Convert.ToString(value, _culture) ?? "" };
                 break;
         }
         AutomationProperties.SetName(field, name);

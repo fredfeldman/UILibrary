@@ -11,6 +11,8 @@ public sealed class AlarmRecord(string name, AlarmSeverity severity, DateTime ra
 
     public string Name { get; } = name;
     public AlarmSeverity Severity { get; } = severity;
+    /// <summary>The severity in the language of the app.</summary>
+    public string SeverityText => Severity == AlarmSeverity.Alarm ? UiTexts.Get("Alarm") : UiTexts.Get("Warning");
     public DateTime RaisedAt { get; } = raisedAt;
     public DateTime? AcknowledgedAt { get => _acknowledgedAt; init => _acknowledgedAt = value; }
     public string? AcknowledgedBy { get => _acknowledgedBy; init => _acknowledgedBy = value; }

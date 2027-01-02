@@ -113,7 +113,7 @@ public class PumpsAndPowerTests
     public void The_pump_chart_says_where_the_pump_works() => Wpf.Run(window =>
     {
         var chart = Show(window, new UiPumpCurve { Label = "Pump", Pump = Parabola(), Pipes = new SystemCurve(5, 30, 21), OtherSpeeds = [0.6, 0.8] });
-        Assert.Equal("P1, 30 m³/h, 21 m, Efficiency 80 %, Power 1.6 kW", chart.Description);
+        Assert.Equal("P1, 30 m³/h, 21 m, Efficiency 80 %, Pump power 1.6 kW", chart.Description);
         Assert.Empty(chart.Findings);
         Assert.False(chart.DetailPlot.IsEmpty);
         Assert.True(chart.DetailPlot.Top > chart.Plot.Bottom);

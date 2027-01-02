@@ -45,7 +45,7 @@ public sealed class DiagramSheetEditor : INotifyPropertyChanged
 
     public IReadOnlyList<PaperChoice> Papers { get; private set; } = [];
     public static IReadOnlyList<SheetOptionChoice> Orientations { get; } =
-        [new(SheetOrientation.Landscape, "Landscape"), new(SheetOrientation.Portrait, "Portrait")];
+        [new(SheetOrientation.Landscape, UiTexts.Get("Landscape")), new(SheetOrientation.Portrait, UiTexts.Get("Portrait"))];
     public static IReadOnlyList<SheetOptionChoice> Units { get; } = [new(PaperUnit.Millimeter, UiTexts.Get("Millimeters")), new(PaperUnit.Inch, UiTexts.Get("Inches"))];
     public static IReadOnlyList<SheetOptionChoice> Layouts { get; } =
         [new(WatermarkLayout.Overlaid, "Text over logo"), new(WatermarkLayout.Stacked, "Text below logo")];

@@ -18,6 +18,7 @@ public static partial class UiTexts
 
     /// <summary>
     /// Takes the texts from the files of a folder, one for each language with its name, such as <c>de.json</c> or <c>pt-BR.json</c>. A text that is not in <c>de-AT.json</c> comes from <c>de.json</c>.
+    /// The texts of the library itself that are not in the files come from <see cref="BuiltInLanguages"/>, when the app has a file for the language: an empty one, <c>{}</c>, is enough.
     /// Call it in the constructor of the app. A translation with a mistake is left out, see <see cref="TextTable.Check"/>. A missing or damaged file leaves the English texts, see <see cref="LoadProblem"/>.
     /// </summary>
     /// <param name="folder">Next to the program when it is not a full path.</param>
@@ -39,6 +40,8 @@ public static partial class UiTexts
             }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidDataException) { LoadProblem = $"{Path.GetFileName(path)}: {e.Message}"; }
         }
+        // Not for a language that the app itself does not have: half of the window would be in another one.
+        if (Language != "en") foreach (var (text, translation) in GetTranslations(Language)) texts.TryAdd(text, translation);
         Translate = texts.Count == 0 ? null : text => texts.GetValueOrDefault(text);
         return Language;
     }

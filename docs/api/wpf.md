@@ -98,7 +98,7 @@ The texts of one language, with the English one as the key. An empty translation
 | `TextTable Load(string path)` (static) | Reads a file. The language is its name. |
 | `string? ProblemOf(string text, string translation)` (static) | What is wrong with one translation, or null. An empty one is not wrong. |
 | `void Save(string? path = null)` | Writes the file. A file that was there stays whole when something goes wrong. |
-| `IReadOnlyList<TextUpdate> UpdateFolder(string folder, IEnumerable<string> texts, IEnumerable<string>? languages = null, bool removeUnused = false)` (static) | Brings the files of a folder up to date with an app: adds new texts with an empty translation, and makes files for new languages. Translations stay. The texts of the library are always added. |
+| `IReadOnlyList<TextUpdate> UpdateFolder(string folder, IEnumerable<string> texts, IEnumerable<string>? languages = null, bool removeUnused = false)` (static) | Brings the files of a folder up to date with an app: adds new texts with an empty translation, and makes files for new languages. Translations stay. The texts of the library are added for a language that it does not have itself, see `UiTexts.BuiltInLanguages`. |
 
 
 ## TextUpdate
@@ -132,6 +132,7 @@ Do this before the first window opens, best in the constructor of the app. What 
 | Property | Type | About |
 |---|---|---|
 | `BuiltIn` (static) | `IReadOnlyList<string>` | All texts of the library itself, for a translation. |
+| `BuiltInLanguages` (static) | `IReadOnlyList<CultureInfo>` | The languages that the library has its own texts in, besides English. |
 | `ChoiceFile` (static) | `string` | Where `UiTexts.ChosenLanguage` is stored. By default in the local data of the user, in a folder with the name of the app. |
 | `ChosenLanguage` (static) | `string?` | The language that the user chose, stored for the next start of the app. Null is the one that Windows shows. Setting it does not change the texts that are there: `UiTexts.Load` reads it. |
 | `Language` (static) | `string` | The language that `UiTexts.Load` took, such as `de`. `en` before that, and when there is no file for the language. |
@@ -146,7 +147,8 @@ Do this before the first window opens, best in the constructor of the app. What 
 | `string Format(string text, params object?[] values)` (static) | The same for a text with places for values, such as `{0} of {1}`. Numbers are written the way of the current culture. |
 | `string Get(string text)` (static) | The text that the user sees for an English one. |
 | `IReadOnlyList<string> GetMissing()` (static) | The texts without a translation that were asked for since `UiTexts.RecordsMissing` was turned on. |
-| `string Load(string folder, string? language = null)` (static) | Takes the texts from the files of a folder, one for each language with its name, such as `de.json` or `pt-BR.json`. A text that is not in `de-AT.json` comes from `de.json`. Call it in the constructor of the app. A translation with a mistake is left out, see `TextTable.Check`. A missing or damaged file leaves the English texts, see `UiTexts.LoadProblem`. |
+| `IReadOnlyDictionary<string, string> GetTranslations(string? language = null)` (static) | The library's own texts in a language, with the English text as the key. Empty for English, and for a language that is not in `UiTexts.BuiltInLanguages`. `UiTexts.Load` takes them by itself. An app with its texts somewhere else uses this: `UiTexts.Use(UiTexts.GetTranslations("de"))`. |
+| `string Load(string folder, string? language = null)` (static) | Takes the texts from the files of a folder, one for each language with its name, such as `de.json` or `pt-BR.json`. A text that is not in `de-AT.json` comes from `de.json`. The texts of the library itself that are not in the files come from `UiTexts.BuiltInLanguages`, when the app has a file for the language: an empty one, `{}`, is enough. Call it in the constructor of the app. A translation with a mistake is left out, see `TextTable.Check`. A missing or damaged file leaves the English texts, see `UiTexts.LoadProblem`. |
 | `void Use(IReadOnlyDictionary<string, string> texts)` (static) | Takes the texts from a table, with the English text as the key. One that is not in it stays English. |
 
 

@@ -86,7 +86,7 @@ public abstract class UiGauge : UiInstrument
         _description = Description;
         RaiseDescriptionChanged(old);
 
-        string Join(string text) => range is { Name.Length: > 0 } ? $"{range.Name}, {char.ToLowerInvariant(text[0])}{text[1..]}" : text;
+        string Join(string text) => range is { Name.Length: > 0 } ? $"{range.Name}, {UiTexts.Inside(text)}" : text;
     }
 
     internal virtual InstrumentRange? RangeAt(double value)

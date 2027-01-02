@@ -60,7 +60,7 @@ public sealed class ExpansionRule : IDiagramRule
         var supplyName = controller.Definition.Expansion.SupplyName;
         if (chain.Count > max)
             issues.Add(new(IssueSeverity.Error,
-                UiTexts.Fill($"{name} takes at most {max} expansion module{(max == 1 ? "" : "s")}, power supplies included. {chain.Count} are connected."), ids));
+                UiTexts.Fill($"{name} takes at most {(max == 1 ? UiTexts.Get("1 expansion module") : UiTexts.Fill($"{max} expansion modules"))}, power supplies included. {chain.Count} are connected."), ids));
 
         var modules = chain.Where(d => d.Definition.Expansion?.Role == ExpansionRole.IoModule).ToList();
         var supplies = chain.Count(d => d.Definition.Expansion?.Role == ExpansionRole.PowerSupply);

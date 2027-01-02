@@ -58,7 +58,7 @@ public class UiGantt : Control
     public UiGantt()
     {
         Table = new UiTreeList { ChildrenPath = nameof(GanttTask.Items), AutoExpandLevels = 100, ShowToolbar = false, ShowFooter = false, EmptyText = UiTexts.Get("No tasks"), SelectionMode = DataGridSelectionMode.Single, BorderThickness = new Thickness(0) };
-        _start = new UiDateColumn { Header = UiTexts.Get("Start"), Binding = new Binding(nameof(GanttTask.Start)), Width = 92 };
+        _start = new UiDateColumn { Header = UiTexts.Get("Begin"), Binding = new Binding(nameof(GanttTask.Start)), Width = 92 };
         _end = new UiDateColumn { Header = UiTexts.Get("End"), Binding = new Binding(nameof(GanttTask.End)), Width = 92 };
         Table.Columns.Add(new DataGridTextColumn { Header = UiTexts.Get("Task"), Binding = new Binding(nameof(GanttTask.Name)), Width = new DataGridLength(1, DataGridLengthUnitType.Star), MinWidth = 120 });
         Table.Columns.Add(_start);

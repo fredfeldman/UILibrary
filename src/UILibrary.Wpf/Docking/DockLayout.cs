@@ -130,13 +130,13 @@ internal sealed class DockLayout
         foreach (var (name, dto) in file.Sides ?? [])
         {
             if (dto is null || !Enum.TryParse<DockSide>(name, ignoreCase: true, out var side) || !Enum.IsDefined(side)) continue;
-            if (dto.Size is > 0 and var size) layout.SetSize(side, size);
+            if (side != DockSide.Center && dto.Size is > 0 and var size) layout.SetSize(side, size);
             foreach (var group in dto.Groups ?? [])
                 if (group is not null && Ids(group.Panes, docked) is { Count: > 0 } panes)
                     layout.Docked.Add(new DockNode
                     {
                         Side = side, Panes = panes, Active = group.Active is { } a && panes.Contains(a) ? a : panes[0],
-                        Weight = group.Weight is > 0 and < 1e6 and var weight ? Math.Max(weight, 0.001) : 1, IsCollapsed = group.Collapsed == true,
+                        Weight = group.Weight is > 0 and < 1e6 and var weight ? Math.Max(weight, 0.001) : 1, IsCollapsed = group.Collapsed == true && side != DockSide.Center,
                     });
         }
         foreach (var window in file.Floating ?? [])

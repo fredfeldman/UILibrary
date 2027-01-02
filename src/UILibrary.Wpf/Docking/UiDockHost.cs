@@ -10,7 +10,7 @@ using UILibrary.Wpf.Theming;
 namespace UILibrary.Wpf.Docking;
 
 /// <summary>
-/// Panes around a center, which is the <c>Content</c>. The user can resize the panes, drag them to another side, group them as tabs, collapse them to an
+/// Panes around a center, which is the <c>Content</c> or more panes, see <see cref="CenterTakesPanes"/>. The user can resize the panes, drag them to another side, group them as tabs, collapse them to an
 /// edge, give them a window of their own and close them, with the mouse or the keyboard. <see cref="SaveLayout"/> and <see cref="LoadLayout"/> keep the result.
 /// </summary>
 public class UiDockHost : ContentControl
@@ -22,7 +22,7 @@ public class UiDockHost : ContentControl
     private DockArea? _area;
     private DockFlyout? _flyout;
     private DockNode? _open;
-    private DockGroup? _active;
+    private DockGroup? _active, _lastCenter;
     private RoutedEventArgs? _inside;
     private WeakReference<IInputElement>? _centerFocus;
     private bool _ready, _syncing, _windowsGone, _announcing, _refreshing, _stale;
@@ -46,6 +46,10 @@ public class UiDockHost : ContentControl
 
     /// <summary>All panes, also those that are closed.</summary>
     public ObservableCollection<UiDockPane> Panes { get; } = [];
+
+    /// <summary>Whether the user can dock panes in the center: as tabs, or above and below each other. They take the place of the <c>Content</c>, which shows only
+    /// while no pane is there. Code can always dock a pane at <see cref="DockSide.Center"/>.</summary>
+    public bool CenterTakesPanes { get; set; }
 
     /// <summary>Raised after a pane moved, opened, closed or came to the front, and after a size changed. A good moment to save the layout.</summary>
     public event EventHandler? LayoutChanged;
@@ -128,20 +132,22 @@ public class UiDockHost : ContentControl
             if (!Layout.Knows(pane.Id) && !pane.StartsOpen) Layout.Closed.Add(pane.Id);
             if (Layout.FindDocked(pane.Id) is not null) continue;
             if (pane.TabWith is { } mate && Layout.FindDocked(mate) is { } node) node.Panes.Add(pane.Id);
-            else Layout.Docked.Add(node = new DockNode { Side = pane.DefaultSide, Panes = [pane.Id], Active = pane.Id, IsCollapsed = pane.StartsCollapsed });
+            else Layout.Docked.Add(node = new DockNode { Side = pane.DefaultSide, Panes = [pane.Id], Active = pane.Id, IsCollapsed = pane.StartsCollapsed && pane.DefaultSide != DockSide.Center });
             EnsureSize(node.Side!.Value, pane);
         }
     }
 
     private void EnsureSize(DockSide side, UiDockPane pane)
     {
+        // The center has what the sides leave.
+        if (side == DockSide.Center || pane.DefaultSide == DockSide.Center) return;
         static bool IsWide(DockSide s) => s is DockSide.Left or DockSide.Right;
         if (Layout.SizeOf(side) is null && pane.DefaultSize > 0 && IsWide(side) == IsWide(pane.DefaultSide)) Layout.SetSize(side, pane.DefaultSize);
     }
 
     // What the app can do. The user can do the same with the mouse and in the menu of a pane.
 
-    /// <summary>Docks a pane at a side, as the last one there. It opens when it was closed.</summary>
+    /// <summary>Docks a pane at a side or in the center, as the last one there. It opens when it was closed.</summary>
     public void Dock(UiDockPane pane, DockSide side) => Change([pane], ids => { EnsureSize(side, pane); Layout.Dock(ids, side); });
 
     /// <summary>Docks a pane at the side where it was before it floated.</summary>
@@ -163,11 +169,11 @@ public class UiDockHost : ContentControl
     /// <param name="bounds">The place of the window on the screen. Without it, the window goes where the pane last floated, or near to where the pane is.</param>
     public void Float(UiDockPane pane, Rect? bounds = null) => FloatTogether([pane], bounds);
 
-    /// <summary>Collapses a pane, and the panes it shares tabs with, to the edge of its side.</summary>
+    /// <summary>Collapses a pane, and the panes it shares tabs with, to the edge of its side. In the center there is no edge, so the pane only docks there and comes to the front.</summary>
     public void Collapse(UiDockPane pane) => Change([pane], ids =>
     {
         Layout.DockBack(ids);
-        if (Layout.FindDocked(pane.Id) is { } node) node.IsCollapsed = true;
+        if (Layout.FindDocked(pane.Id) is { } node) node.IsCollapsed = node.Side != DockSide.Center;
         if (_open == Layout.FindDocked(pane.Id)) _open = null;
     });
 
@@ -473,6 +479,7 @@ public class UiDockHost : ContentControl
         if (e.RoutedEvent == Keyboard.GotKeyboardFocusEvent)
         {
             _active = group;
+            if (group?.Node.Side == DockSide.Center) _lastCenter = group;
             if (group?.SelectedPane is { } pane && e.OriginalSource is IInputElement and DependencyObject source && DockTree.IsWithin(source, pane)) pane.LastFocus = new((IInputElement)source);
         }
         if (group is null || group.Placement == DockPlacement.Flyout) _inside = e;
@@ -511,6 +518,12 @@ public class UiDockHost : ContentControl
 
     internal void FocusCenter()
     {
+        if (_area?[DockSide.Center] is { } stack)
+        {
+            var group = stack.Groups.FirstOrDefault(g => g == _lastCenter) ?? stack.Groups[0];
+            if (group.SelectedPane is { } pane) Focus(pane);
+            return;
+        }
         if (_area?.Center is not FrameworkElement center) return;
         if (Window.GetWindow(this) is { IsActive: false } window) window.Activate();
         if (!center.IsKeyboardFocusWithin && !FocusLast(_centerFocus, center)) center.MoveFocus(new TraversalRequest(FocusNavigationDirection.First));
@@ -548,8 +561,9 @@ public class UiDockHost : ContentControl
     // The center, then the panes around it, then the names on the edges, then the windows.
     private void FocusNext(int step)
     {
-        List<(Action Focus, bool IsHere)> stops = [(FocusCenter, _area?.Center?.IsKeyboardFocusWithin == true)];
-        foreach (var group in DockedGroups.Concat(_flyout?.Group is { } open ? [open] : []))
+        List<(Action Focus, bool IsHere)> stops = [];
+        if (_area?[DockSide.Center] is null) stops.Add((FocusCenter, _area?.Center?.IsKeyboardFocusWithin == true));
+        foreach (var group in DockedGroups.OrderBy(g => g.Side == DockSide.Center ? 0 : 1).Concat(_flyout?.Group is { } open ? [open] : []))
             if (group.SelectedPane is { } pane) stops.Add((() => Focus(pane), group.IsKeyboardFocusWithin));
         foreach (var edge in _edges.Values)
             if (edge.Tabs.FirstOrDefault() is { } tab) stops.Add((() => { Window.GetWindow(this)?.Activate(); tab.Focus(); }, edge.IsKeyboardFocusWithin));
@@ -579,6 +593,7 @@ public class UiDockHost : ContentControl
         var sides = Add(menu, "_Move to", null);
         foreach (var (side, text, key) in new[] { (DockSide.Left, "_Left side", "Left"), (DockSide.Right, "_Right side", "Right"), (DockSide.Top, "_Top", "Up"), (DockSide.Bottom, "_Bottom", "Down") })
             Add(sides, text, Then(() => Dock(pane, side)), keys: $"Alt+Shift+{key}");
+        if (CenterTakesPanes) Add(sides, "_Center", Then(() => Dock(pane, DockSide.Center)));
         var others = Layout.Docked.Concat(Layout.Floating).Where(n => n != node).Select(n => (Node: n, Panes: Shown(n))).Where(n => n.Panes.Count > 0).ToList();
         var tabs = Add(menu, "_Tab with", null, others.Count > 0);
         foreach (var (other, there) in others)
@@ -610,7 +625,7 @@ public class UiDockHost : ContentControl
         if (node.Side is null) Add(menu, "D_ock", Then(() => Dock(pane)));
         else Add(menu, "_Float", Then(() => Float(pane)), pane.CanFloat);
         if (node.IsCollapsed) Add(menu, "_Keep open", Then(() => Expand(pane)));
-        else if (node.Side is not null) Add(menu, "C_ollapse to the edge", () => ToggleCollapsed(GroupOf(pane)!), panes.All(p => p.CanCollapse));
+        else if (node.Side is not null and not DockSide.Center) Add(menu, "C_ollapse to the edge", () => ToggleCollapsed(GroupOf(pane)!), panes.All(p => p.CanCollapse));
         Add(menu, "_Close", () => CloseByUser(pane), pane.CanClose, "Shift+Esc");
         return menu;
     }

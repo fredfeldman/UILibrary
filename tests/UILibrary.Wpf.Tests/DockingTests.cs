@@ -327,6 +327,99 @@ public class DockingTests
         Assert.DoesNotContain(PresentationSource.CurrentSources.OfType<PresentationSource>(), s => s.RootVisual is DockOverlay);
     });
 
+    // m is the pane in the center.
+    private static UiDockHost ShowCenter(Window window)
+    {
+        var host = Make();
+        host.CenterTakesPanes = true;
+        host.Panes.Add(new UiDockPane { PaneId = "m", Title = "Main", DefaultSide = DockSide.Center, DefaultSize = 999, StartsCollapsed = true, Content = new TextBox { Text = "m" } });
+        window.Content = host;
+        Wpf.Settle();
+        return host;
+    }
+
+    private static void DropOn(UiDockHost host, string id, FrameworkElement over, DockMarkerKind kind)
+    {
+        var group = host.GroupOf(Pane(host, id))!;
+        var drag = new DockDrag(host, group, [Pane(host, id)], At(group, 0.1, 0.02));
+        drag.Move(At(over, 0.5, 0.5));
+        var marker = drag.Hover!.Hints.Single(h => h.Kind == kind).Place;
+        drag.Move(host.PointToScreen(marker.TopLeft + (Vector)marker.Size / 2));
+        Assert.Equal(kind, drag.Hover.Hints.Single(h => h.IsHot).Kind);
+        var side = group.Side;
+        var place = drag.Hover.Preview!.Value;
+        drag.Drop();
+        Wpf.Settle();
+        // A side that is empty now gives its height to the center.
+        if (host.Area![side] is not null) Assert.Equal(place.Height, host.GroupOf(Pane(host, id))!.ActualHeight, 4.0);
+    }
+
+    [Fact]
+    public void A_center_that_takes_panes_has_tabs_and_panes_above_and_below() => Wpf.Run(window =>
+    {
+        var host = ShowCenter(window);
+        Assert.Equal(Start + "; Center: m", Screen(host));
+        var (main, content) = (host.GroupOf(Pane(host, "m"))!, (FrameworkElement)host.Area!.Center!);
+        Assert.False(content.IsVisible);
+        Assert.False(main.CanCollapse);
+        Assert.Equal((host.ActualWidth - 460 - 12, host.ActualHeight - 186), (main.ActualWidth, main.ActualHeight));
+        // The pane in the center is moved around, never taken out of the window.
+        var unloaded = 0;
+        ((FrameworkElement)Pane(host, "m").Content).Unloaded += (_, _) => unloaded++;
+
+        DropOn(host, "d", main, DockMarkerKind.Above);
+        Assert.Equal("Left: a* b | c; Bottom: e; Center: d | m", Screen(host));
+        DropOn(host, "e", main, DockMarkerKind.Below);
+        Assert.Equal("Left: a* b | c; Center: d | m | e", Screen(host));
+        Assert.Equal(0, unloaded);
+        DropOn(host, "c", main, DockMarkerKind.Tab);
+        Assert.Equal("Left: a* b; Center: d | m c* | e", Screen(host));
+        Assert.Same(main, host.GroupOf(Pane(host, "m")));
+
+        var json = host.SaveLayout();
+        host.ResetLayout();
+        Assert.Equal(Start + "; Center: m", Screen(host));
+        host.LoadLayout(json);
+        Wpf.Settle();
+        Assert.Equal("Left: a* b; Center: d | m c* | e", Screen(host));
+        Assert.Equal(json, host.SaveLayout());
+
+        // It has no edge to go to, and only comes to the front.
+        host.Collapse(Pane(host, "m"));
+        Assert.Equal(DockPaneState.Docked, Pane(host, "m").State);
+        Assert.DoesNotContain(host.MakeMenu(Pane(host, "m")).Items.OfType<MenuItem>(), i => (string)i.Header == "C_ollapse to the edge");
+        Click(host.MakeMenu(Pane(host, "a")), "Move to", "Center");
+        Wpf.Settle();
+        Assert.Equal("Left: b; Center: d | m* c | e | a", Screen(host));
+    });
+
+    [Fact]
+    public void An_empty_center_shows_the_content_and_takes_the_first_pane() => Wpf.Run(window =>
+    {
+        var host = ShowCenter(window);
+        var content = (FrameworkElement)host.Area!.Center!;
+        host.Close(Pane(host, "m"));
+        Wpf.Settle();
+        Assert.True(content.IsVisible);
+        DropOn(host, "d", content, DockMarkerKind.Tab);
+        Assert.Equal("Left: a* b | c; Bottom: e; Center: d", Screen(host));
+        Assert.False(content.IsVisible);
+        // The closed one still has its place.
+        host.Show(Pane(host, "m"));
+        Assert.Equal("Left: a* b | c; Bottom: e; Center: m | d", Screen(host));
+    });
+
+    [Fact]
+    public void A_layout_from_before_the_center_had_panes_still_loads() => Wpf.Run(window =>
+    {
+        var json = Show(window).SaveLayout();
+        Assert.DoesNotContain("center", json);
+        var host = ShowCenter(window);
+        host.Dock(Pane(host, "m"), DockSide.Left);
+        host.LoadLayout(json);
+        Assert.Equal(Start + "; Center: m", Screen(host));
+    });
+
     [Fact]
     public void A_pane_dropped_anywhere_on_another_becomes_a_tab_in_front() => Wpf.Run(window =>
     {

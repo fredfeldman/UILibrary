@@ -94,7 +94,103 @@ public sealed class TranslationTests : IDisposable
         var file = TextTable.Load(Path.Combine(DocsTests.Root, "samples", "UILibrary.Gallery", "Texts", "de.json"));
         Assert.Equal("{0:N0} drawings in {1}", Assert.Single(file.Check()).Text);
         Assert.Equal(["Start again", "{0:N0} drawings in {1}"], file.Texts.Keys.Except(UiTexts.BuiltIn));
+        foreach (var language in UiTexts.BuiltInLanguages.Where(l => l.Name != "de"))
+            Assert.Empty(TextTable.Load(Path.Combine(DocsTests.Root, "samples", "UILibrary.Gallery", "Texts", language.Name + ".json")).Check());
     }
+
+    // ---- The languages of the library ----
+
+    public static TheoryData<string> Languages => [.. UiTexts.BuiltInLanguages.Select(l => l.Name)];
+
+    private static string[] PlacesOf(string text) => [.. System.Text.RegularExpressions.Regex.Matches(text, @"\{\d+[^}]*\}").Select(m => m.Value).Distinct().Order(StringComparer.Ordinal)];
+
+    [Theory, MemberData(nameof(Languages))]
+    public void TheLibraryHasAllItsTextsInALanguage(string language)
+    {
+        var path = Path.Combine(DocsTests.Root, "src", "UILibrary.Wpf", "Texts", "Languages", language + ".json");
+        var file = TextTable.Load(path);
+        // With the tool: dotnet run --project tools/Texts -- check src src/UILibrary.Wpf/Texts/Languages
+        Assert.Empty(UiTexts.BuiltIn.Except(file.Texts.Keys));
+        Assert.Empty(file.Texts.Keys.Except(UiTexts.BuiltIn));
+        Assert.Empty(file.Missing);
+        Assert.Empty(file.Check());
+        Assert.All(file.Texts, t => Assert.Equal(PlacesOf(t.Key), PlacesOf(t.Value)));
+        Assert.All(file.Texts, t => Assert.Equal(t.Key.Count(c => c == '_'), t.Value.Count(c => c == '_')));
+        Assert.Equal(file.Texts, UiTexts.GetTranslations(language));
+        var copy = Path.Combine(_folder, language + ".json");
+        file.Save(copy);
+        Assert.Equal(File.ReadAllText(path).ReplaceLineEndings(), File.ReadAllText(copy).ReplaceLineEndings());
+    }
+
+    [Theory, MemberData(nameof(Languages))]
+    public void EachEntryOfTheMenuOfAPaneHasItsOwnKey(string language)
+    {
+        var texts = UiTexts.GetTranslations(language);
+        string[][] menus =
+        [
+            ["_Left side", "_Right side", "_Top", "_Bottom", "_Center"],
+            ["_Move to", "_Tab with", "Move _up", "Move _down", "Move l_eft", "Move _right", "Tab _earlier", "Tab _later", "_Float", "C_ollapse to the edge", "_Close"],
+            ["_Move to", "_Tab with", "Move _up", "Move _down", "Move l_eft", "Move _right", "Tab _earlier", "Tab _later", "D_ock", "_Keep open", "_Close"],
+        ];
+        Assert.All(menus, menu => Assert.Distinct(menu.Select(t => char.ToUpperInvariant(texts[t][texts[t].IndexOf('_') + 1]))));
+    }
+
+    [Fact]
+    public void TheLibraryFillsWhatTheAppDoesNotTranslate()
+    {
+        Assert.Equal(["da", "de", "es", "fr"], UiTexts.BuiltInLanguages.Select(l => l.Name));
+        Write("de.json", """{ "Search": "Finden", "Start the pump": "Pumpe starten" }""");
+        Write("fr.json", "{}");
+        Write("sv.json", "{}");
+        Assert.Equal("de", UiTexts.Load(_folder, "de-CH"));
+        Assert.Equal(("Finden", "Pumpe starten", "Speichern"), (UiTexts.Get("Search"), UiTexts.Get("Start the pump"), UiTexts.Get("Save")));
+        Assert.Equal(("fr", "Enregistrer"), (UiTexts.Load(_folder, "fr"), UiTexts.Get("Save")));
+        Assert.Equal(("sv", "Save"), (UiTexts.Load(_folder, "sv"), UiTexts.Get("Save")));
+        // An app without Spanish stays in English as a whole.
+        Assert.Equal(("en", "Save"), (UiTexts.Load(_folder, "es"), UiTexts.Get("Save")));
+    }
+
+    [Fact]
+    public void AnAppWithItsTextsSomewhereElseTakesThoseOfTheLibrary()
+    {
+        Assert.Same(UiTexts.GetTranslations("de"), UiTexts.GetTranslations("de-AT"));
+        Assert.Empty(UiTexts.GetTranslations("en"));
+        Assert.Empty(UiTexts.GetTranslations("sv"));
+        UiTexts.ChosenLanguage = "da";
+        UiTexts.Use(UiTexts.GetTranslations());
+        Assert.Equal("Gem", UiTexts.Get("Save"));
+    }
+
+    [Theory]
+    [InlineData("de", "320 h, Wartung fällig")]
+    [InlineData("es", "320 h, mantenimiento pendiente")]
+    [InlineData("sv", "320 h, service due")]
+    public void AWordInsideASentenceKeepsTheCapitalOfAGermanNoun(string language, string words) => Wpf.Run(_ =>
+    {
+        Write(language + ".json", "{}");
+        UiTexts.Load(_folder, language);
+        Assert.Equal(words, new UILibrary.Wpf.Instruments.UiRunCounter { Hours = 320, ServiceInterval = 320 }.Description);
+    });
+
+    [Fact]
+    public void AnAlarmAndATimelineAreShownInTheLanguageOfTheApp() => Wpf.Run(window =>
+    {
+        UiTexts.Use(UiTexts.GetTranslations("de"));
+        var record = new UILibrary.Wpf.Instruments.AlarmRecord("P", UILibrary.Wpf.Instruments.AlarmSeverity.Warning, DateTime.UnixEpoch);
+        Assert.Equal("Warnung", record.SeverityText);
+
+        var track = new UILibrary.Wpf.Instruments.StateTrack("M1");
+        track.Add(DateTime.UnixEpoch, "Fault");
+        var timeline = new UILibrary.Wpf.Instruments.UiStateTimeline { Tracks = { track } };
+        Assert.StartsWith("M1 Störung", timeline.Description);
+
+        var text = new TextBlock();
+        window.Content = text;
+        var source = new UILibrary.Data.PointSource();
+        UILibrary.Wpf.LiveData.Live.SetSource(text, source);
+        UILibrary.Wpf.LiveData.Live.SetPoint(text, "Pressure");
+        Assert.Equal(("Kein Signal", "Es gibt keinen Punkt „Pressure“"), (text.Text, text.ToolTip));
+    });
 
     // ---- The language of the app ----
 
@@ -104,9 +200,9 @@ public sealed class TranslationTests : IDisposable
         Write("de.json", """{ "Search": "Suchen", "Save": "Speichern", "{0} of {1}": "{0} von", "Print": "" }""");
         Write("de-AT.json", """{ "Search": "Finden" }""");
         Assert.Equal("de-AT", UiTexts.Load(_folder, "de-AT"));
-        Assert.Equal(("Finden", "Speichern", "Print"), (UiTexts.Get("Search"), UiTexts.Get("Save"), UiTexts.Get("Print")));
+        Assert.Equal(("Finden", "Speichern", "Drucken"), (UiTexts.Get("Search"), UiTexts.Get("Save"), UiTexts.Get("Print")));
         // One with a mistake is left out.
-        Assert.Equal("{0} of {1}", UiTexts.Get("{0} of {1}"));
+        Assert.Equal("{0} von {1}", UiTexts.Get("{0} of {1}"));
         Assert.Equal(("de", "Suchen"), (UiTexts.Load(_folder, "de-CH"), UiTexts.Get("Search")));
         Assert.Equal(("en", "Search"), (UiTexts.Load(_folder, "fr"), UiTexts.Get("Search")));
         Assert.Null(UiTexts.LoadProblem);
@@ -214,17 +310,18 @@ public sealed class TranslationTests : IDisposable
         Assert.Equal("Stop {0}", Assert.Single(check.Problems).Text);
         Assert.Equal(before, File.ReadAllText(de));
 
-        var done = TextTable.UpdateFolder(folder, ["Start", "Stop {0}", "Pause"], ["fr", "de"]);
-        Assert.Equal(["de", "fr"], done.Select(d => d.Language));
+        var done = TextTable.UpdateFolder(folder, ["Start", "Stop {0}", "Pause"], ["sv", "de"]);
+        Assert.Equal(["de", "sv"], done.Select(d => d.Language));
         Assert.Equal(UiTexts.BuiltIn.Union(["Start", "Stop {0}", "Pause"]).Count(), done[1].Missing);
         var table = TextTable.Load(de);
         Assert.Equal(("Los", "", "Alt"), (table["Start"], table["Pause"], table["Old"]));
-        Assert.Equal("", table["Search"]);
+        // The library has it in German, so nobody has to translate it again.
+        Assert.Equal((null, 1), (table["Search"], done[0].Missing));
 
-        var time = File.GetLastWriteTimeUtc(Path.Combine(folder, "fr.json"));
+        var time = File.GetLastWriteTimeUtc(Path.Combine(folder, "sv.json"));
         Assert.Empty(TextTable.UpdateFolder(folder, ["Start", "Stop {0}", "Pause"], removeUnused: true)[1].Added);
         Assert.Null(TextTable.Load(de)["Old"]);
-        Assert.Equal(time, File.GetLastWriteTimeUtc(Path.Combine(folder, "fr.json")));
+        Assert.Equal(time, File.GetLastWriteTimeUtc(Path.Combine(folder, "sv.json")));
         Assert.Throws<ArgumentException>(() => TextTable.UpdateFolder(folder, [], ["no language"]));
     }
 
@@ -286,6 +383,7 @@ public sealed class TranslationTests : IDisposable
         Assert.Equal(("Translated", "Mistake", "Missing"), (RowOf(editor, "Start").State, RowOf(editor, "Stop {0}").State, RowOf(editor, " of my ").State));
         Assert.Equal("Not used any more", RowOf(editor, "Old").Note);
         Assert.Contains("translated", editor.StatusText);
+        Assert.Equal(("In the library", "Suchen", false), (RowOf(editor, "Search").State, RowOf(editor, "Search").Note, RowOf(editor, "Search").IsOpen));
         // The texts of the app come before those of the library.
         Assert.DoesNotContain(editor.Items.OfType<UiTranslationEditor.Row>().Take(3), r => UiTexts.BuiltIn.Contains(r.Text));
         Assert.False(editor.IsModified);
@@ -310,9 +408,8 @@ public sealed class TranslationTests : IDisposable
     {
         Write("de.json", """{ "Start": "Los", "Stop {0}": "Halt" }""");
         var editor = Show(window);
-        var all = editor.Items.Count;
         editor.OnlyOpen = true;
-        Assert.Equal(all - 1, editor.Items.Count);
+        Assert.Equal([" of my ", "Stop {0}"], editor.Items.OfType<UiTranslationEditor.Row>().Select(r => r.Text).Order(StringComparer.Ordinal));
         editor.SetCell(RowOf(editor, "Stop {0}"), editor.Columns[1], "Halt {0}");
         Assert.Equal("Translated", RowOf(editor, "Stop {0}").State);
         editor.Undo();

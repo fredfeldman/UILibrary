@@ -182,7 +182,7 @@
                   <ui:UiComboField Margin="0,12,0,0" Label="{t:Text 'Circuit'}" Placeholder="{Binding Hints.Circuit}" ItemsSource="{x:Static diagrams:CircuitTypes.All}" DisplayMemberPath="Name"
                                    SelectedValuePath="Type" SelectedValue="{Binding Circuit}" />
                   <ui:UiNumericField Margin="0,12,0,0" Label="{t:Text 'Voltage'}" Placeholder="{Binding Hints.Voltage}" Suffix="V" Minimum="0" Value="{Binding Voltage}" />
-                  <ui:UiTextField Margin="0,12,0,0" Label="{t:Text 'Size'}" Placeholder="{Binding Hints.Size}" Text="{Binding Size, ValidatesOnExceptions=True}" />
+                  <ui:UiTextField Margin="0,12,0,0" Label="{t:Text 'Wire size'}" Placeholder="{Binding Hints.Size}" Text="{Binding Size, ValidatesOnExceptions=True}" />
                   <ui:UiComboField x:Name="WireColor" Margin="0,12,0,0" Label="{t:Text 'Color'}" Placeholder="{Binding Hints.Color}" ItemsSource="{x:Static diagrams:WireColors.OverrideChoices}"
                                    SelectedValuePath="Code" SelectedValue="{Binding ColorOverride}">
                     <ui:UiComboField.ItemTemplate>

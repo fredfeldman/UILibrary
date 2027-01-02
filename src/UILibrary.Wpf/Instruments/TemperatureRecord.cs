@@ -261,7 +261,7 @@ public sealed class TemperatureRecord
         var report = new UiReport { Title = title ?? UiTexts.Fill($"Temperature record, {Name}") };
         report.AddText(UiTexts.Fill($"{from.ToString("d", CultureInfo.CurrentCulture)} to {to.ToString("d", CultureInfo.CurrentCulture)}") + ". " + LimitText(units) + ". " + UiTexts.Fill($"Up to {TimeText(AllowedTime)} outside the limits is allowed at a time"));
         report.Add(Table(days.Select(d => new DayRow(d.Date.ToString("d", CultureInfo.CurrentCulture), Degrees(d.Lowest), Degrees(d.Highest), Degrees(d.Mean), TimeText(d.Outside), StateText(d.State), d.Signature?.Person ?? "", d.Signature?.Remark ?? "")).ToArray(),
-            (UiTexts.Get("Date"), nameof(DayRow.Date), 1.1), (UiTexts.Get("Lowest"), nameof(DayRow.Lowest), 1), (UiTexts.Get("Highest"), nameof(DayRow.Highest), 1), (UiTexts.Get("Mean"), nameof(DayRow.Mean), 1), (UiTexts.Get("Outside"), nameof(DayRow.Outside), 1),
+            (UiTexts.Get("Date"), nameof(DayRow.Date), 1.1), (UiTexts.Get("Lowest"), nameof(DayRow.Lowest), 1), (UiTexts.Get("Highest"), nameof(DayRow.Highest), 1), (UiTexts.Get("Mean"), nameof(DayRow.Mean), 1), (UiTexts.Get("Time outside"), nameof(DayRow.Outside), 1),
             (UiTexts.Get("State"), nameof(DayRow.State), 1.8), (UiTexts.Get("Signed by"), nameof(DayRow.Signed), 1.3), (UiTexts.Get("Remark"), nameof(DayRow.Remark), 1.8)));
 
         var heading = new TextBlock { Text = UiTexts.Get("Outside the limits for too long"), FontWeight = FontWeights.SemiBold, FontSize = 15, Margin = new Thickness(0, 12, 0, 4) };

@@ -139,7 +139,7 @@ public class UiTemperatureRecord : UiInstrument
         (string Head, double Width, Func<RecordDay, string> Of)[] numbers =
         [
             (UiTexts.Get("Lowest"), 66, d => Degrees(d.Lowest)), (UiTexts.Get("Highest"), 66, d => Degrees(d.Highest)),
-            (UiTexts.Get("Outside"), 60, d => TemperatureRecord.TimeText(d.Outside)), (UiTexts.Get("Mean"), 66, d => Degrees(d.Mean)),
+            (UiTexts.Get("Time outside"), 80, d => TemperatureRecord.TimeText(d.Outside)), (UiTexts.Get("Mean"), 66, d => Degrees(d.Mean)),
         ];
         double date = _days.Max(d => Text(DayText(d.Date), SmallSize, Foreground).Width) + 12, state = Math.Min(150, size.Width * 0.3), signed = 110;
         // The last columns go first where there is no room, and the line of the day before them.

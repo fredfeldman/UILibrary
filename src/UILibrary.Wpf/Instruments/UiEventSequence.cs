@@ -75,7 +75,7 @@ public class UiEventSequence : UiTable
         name.Width = new(1, DataGridLengthUnitType.Star);
         Columns.Add(name);
         Columns.Add(Words(UiTexts.Get("State"), "Event.State", 110));
-        Columns.Add(new UiStatusColumn { Header = UiTexts.Get("Trip"), Binding = Read(nameof(SequenceRow.Mark)), Width = 130, MinWidth = 100, Rules = { new() { Value = UiTexts.Get("First trip"), Tone = Tone.Danger }, new() { Value = UiTexts.Get("Perhaps first"), Tone = Tone.Warning } } });
+        Columns.Add(new UiStatusColumn { Header = UiTexts.Get("Trip"), Binding = Read(nameof(SequenceRow.Mark)), Width = 150, MinWidth = 100, Rules = { new() { Value = UiTexts.Get("First trip"), Tone = Tone.Danger }, new() { Value = UiTexts.Get("Perhaps first"), Tone = Tone.Warning } } });
         Columns.Add(_source = Words(UiTexts.Get("Source"), nameof(SequenceRow.SourceName), 150));
         var time = Words(UiTexts.Get("Time"), nameof(SequenceRow.TimeText), 125);
         time.SortMemberPath = "Event.Time";

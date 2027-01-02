@@ -136,26 +136,37 @@ internal sealed class DockStack(UiDockHost host, DockSide side) : Panel
     }
 }
 
-/// <summary>The center with the sides around it. The left and right sides have the full height; the top and bottom are between them.</summary>
+/// <summary>The center with the sides around it. The center shows the content of the host, or the panes that are docked there. The left and right sides have the full height; the top and bottom are between them.</summary>
 internal sealed class DockArea : Panel
 {
     private const double MinCenter = 80;
 
     private readonly Dictionary<DockSide, (DockStack Stack, DockSplitter Splitter)> _sides = [];
     private UiDockHost? _host;
+    private DockStack? _center;
 
     /// <summary>What the template puts in the middle.</summary>
     public UIElement? Center => InternalChildren.OfType<ContentPresenter>().FirstOrDefault();
-    public DockStack? this[DockSide side] => _sides.TryGetValue(side, out var parts) && parts.Stack.Groups.Count > 0 ? parts.Stack : null;
+    public DockStack? this[DockSide side] => StackOf(side) is { Groups.Count: > 0 } stack ? stack : null;
+    private DockStack? StackOf(DockSide side) => side == DockSide.Center ? _center : _sides.TryGetValue(side, out var parts) ? parts.Stack : null;
+    private IEnumerable<DockStack> Stacks => _sides.Values.Select(s => s.Stack).Concat(_center is null ? [] : [_center]);
 
     public void Attach(UiDockHost host)
     {
         _host = host;
+        _center = new DockStack(host, DockSide.Center) { Visibility = Visibility.Collapsed };
+        InternalChildren.Insert(InternalChildren.IndexOf(Center) + 1, _center);
         // In the order of the Tab key: the left and top before the center, which is the first child.
-        foreach (var side in Enum.GetValues<DockSide>())
+        foreach (var side in Enum.GetValues<DockSide>().Where(s => s != DockSide.Center))
         {
             var splitter = new DockSplitter { MovesSideways = side is DockSide.Left or DockSide.Right };
-            AutomationProperties.SetName(splitter, UiTexts.Fill($"Size of the {side.ToString().ToLowerInvariant()} side"));
+            AutomationProperties.SetName(splitter, side switch
+            {
+                DockSide.Left => UiTexts.Get("Size of the left side"),
+                DockSide.Right => UiTexts.Get("Size of the right side"),
+                DockSide.Top => UiTexts.Get("Size of the top side"),
+                _ => UiTexts.Get("Size of the bottom side"),
+            });
             splitter.Moved += (_, delta) => Resize(side, side is DockSide.Left or DockSide.Top ? delta : -delta);
             splitter.Done += (_, _) => host.OnLayoutChanged();
             var stack = new DockStack(host, side);
@@ -169,20 +180,23 @@ internal sealed class DockArea : Panel
     /// <summary>Lets go of all groups, for another template.</summary>
     public void Detach()
     {
-        foreach (var (stack, _) in _sides.Values) stack.Show([]);
+        foreach (var stack in Stacks) stack.Show([]);
         _host = null;
     }
 
     public void Remove(IReadOnlySet<DockGroup> keep)
     {
-        foreach (var (stack, _) in _sides.Values) stack.Show([.. stack.Groups.Where(keep.Contains)]);
+        foreach (var stack in Stacks) stack.Show([.. stack.Groups.Where(keep.Contains)]);
     }
 
     public void Show(DockSide side, IReadOnlyList<DockGroup> groups)
     {
-        var (stack, splitter) = _sides[side];
+        var (shown, hidden) = groups.Count > 0 ? (Visibility.Visible, Visibility.Collapsed) : (Visibility.Collapsed, Visibility.Visible);
+        if (StackOf(side) is not { } stack) return;
         stack.Show(groups);
-        stack.Visibility = splitter.Visibility = groups.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        stack.Visibility = shown;
+        if (side != DockSide.Center) _sides[side].Splitter.Visibility = shown;
+        else if (Center is { } center) center.Visibility = hidden;
         InvalidateMeasure();
     }
 
@@ -214,12 +228,14 @@ internal sealed class DockArea : Panel
         var (left, right) = Fit(Wanted(DockSide.Left), Wanted(DockSide.Right), size.Width);
         var (top, bottom) = Fit(Wanted(DockSide.Top), Wanted(DockSide.Bottom), size.Height);
         var middle = Math.Max(0, size.Width - left - right);
+        // What a side wants has its handle in it, so the center is what is left.
         return new()
         {
             [DockSide.Left] = new(0, 0, Clear(left), size.Height),
             [DockSide.Right] = new(size.Width - Clear(right), 0, Clear(right), size.Height),
             [DockSide.Top] = new(left, 0, middle, Clear(top)),
             [DockSide.Bottom] = new(left, size.Height - Clear(bottom), middle, Clear(bottom)),
+            [DockSide.Center] = new(left, top, middle, Math.Max(0, size.Height - top - bottom)),
         };
     }
 
@@ -239,9 +255,7 @@ internal sealed class DockArea : Panel
                 _ => new Rect(place.X, Math.Max(0, place.Y - DockSplitter.Thickness), place.Width, DockSplitter.Thickness),
             });
         }
-        double Gap(DockSide side) => this[side] is null ? 0 : DockSplitter.Thickness;
-        var (x, y) = (places[DockSide.Left].Right + Gap(DockSide.Left), places[DockSide.Top].Bottom + Gap(DockSide.Top));
-        if (Center is { } center) action(center, new Rect(x, y, Math.Max(0, places[DockSide.Right].X - Gap(DockSide.Right) - x), Math.Max(0, places[DockSide.Bottom].Y - Gap(DockSide.Bottom) - y)));
+        if ((this[DockSide.Center] ?? Center) is { } center) action(center, places[DockSide.Center]);
     }
 
     protected override Size MeasureOverride(Size availableSize)

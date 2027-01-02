@@ -61,10 +61,17 @@ public sealed class TextTable
     public static TextTable Load(string path)
     {
         ArgumentNullException.ThrowIfNull(path);
-        var table = new TextTable(System.IO.Path.GetFileNameWithoutExtension(path)) { Path = path };
+        var table = Parse(System.IO.Path.GetFileNameWithoutExtension(path), File.ReadAllText(path));
+        table.Path = path;
+        return table;
+    }
+
+    internal static TextTable Parse(string language, string content)
+    {
+        var table = new TextTable(language);
         try
         {
-            using var file = JsonDocument.Parse(File.ReadAllText(path), new() { AllowTrailingCommas = true, CommentHandling = JsonCommentHandling.Skip });
+            using var file = JsonDocument.Parse(content, new() { AllowTrailingCommas = true, CommentHandling = JsonCommentHandling.Skip });
             if (file.RootElement.ValueKind != JsonValueKind.Object) throw new InvalidDataException("The file has to be an object with a text for each English text.");
             foreach (var entry in file.RootElement.EnumerateObject())
             {
@@ -149,7 +156,8 @@ public sealed class TextTable
     }
 
     /// <summary>
-    /// Brings the files of a folder up to date with an app: adds new texts with an empty translation, and makes files for new languages. Translations stay. The texts of the library are always added.
+    /// Brings the files of a folder up to date with an app: adds new texts with an empty translation, and makes files for new languages. Translations stay. The texts of the library are added for a language that
+    /// it does not have itself, see <see cref="UiTexts.BuiltInLanguages"/>.
     /// </summary>
     /// <param name="texts">The texts of the app, such as those that <see cref="TextScanner.Find"/> found.</param>
     /// <param name="languages">More languages than those that have a file.</param>
@@ -173,7 +181,10 @@ public sealed class TextTable
         var result = new List<TextUpdate>();
         foreach (var table in tables)
         {
-            List<string> added = [.. all.Where(t => !table._texts.ContainsKey(t))], unused = [.. table._texts.Keys.Where(t => !all.Contains(t))];
+            // What the library has in this language needs no translation here. One that is here stays, and wins.
+            var ready = UiTexts.GetTranslations(table.Language);
+            foreach (var text in table.Missing.Where(ready.ContainsKey)) table[text] = null;
+            List<string> added = [.. all.Where(t => !table._texts.ContainsKey(t) && !ready.ContainsKey(t))], unused = [.. table._texts.Keys.Where(t => !all.Contains(t))];
             foreach (var text in added) table[text] = "";
             if (removeUnused) foreach (var text in unused) table[text] = null;
             if (save && table.IsModified) table.Save();

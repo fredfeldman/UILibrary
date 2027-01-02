@@ -186,7 +186,7 @@ public sealed class RefrigerationCycle
         _ideal = refrigerant.EnthalpyAtEntropy(condensingPressure, refrigerant.Entropy(evaporatingPressure, suction));
         var discharge = dischargeTemperature is { } measured ? refrigerant.VaporEnthalpy(condensingPressure, measured) : _ideal;
         var liquid = refrigerant.LiquidEnthalpy(condensingPressure, liquidTemperature);
-        Points = [new("Suction", suction, evaporatingPressure), new("Discharge", discharge, condensingPressure), new("Before the valve", liquid, condensingPressure), new("After the valve", liquid, evaporatingPressure)];
+        Points = [new(UiTexts.Get("Suction"), suction, evaporatingPressure), new(UiTexts.Get("Discharge"), discharge, condensingPressure), new(UiTexts.Get("Before the valve"), liquid, condensingPressure), new(UiTexts.Get("After the valve"), liquid, evaporatingPressure)];
         Superheat = suctionTemperature - refrigerant.DewTemperature(evaporatingPressure);
         Subcooling = refrigerant.BubbleTemperature(condensingPressure) - liquidTemperature;
     }

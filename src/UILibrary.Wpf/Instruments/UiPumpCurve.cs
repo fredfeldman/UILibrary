@@ -91,7 +91,7 @@ public class UiPumpCurve : UiChart
     private string FlowText(double flow) => $"{flow.ToString("0.#", CultureInfo.CurrentCulture)} {FlowUnit}".Trim();
     private static string Percent(double part) => UiTexts.Format("{0} %", (part * 100).ToString("0", CultureInfo.CurrentCulture));
 
-    private string DetailName => Detail switch { PumpDetail.Power => UiTexts.Get("Power"), PumpDetail.Npsh => UiTexts.Get("NPSH needed"), _ => UiTexts.Get("Efficiency") };
+    private string DetailName => Detail switch { PumpDetail.Power => UiTexts.Get("Pump power"), PumpDetail.Npsh => UiTexts.Get("NPSH needed"), _ => UiTexts.Get("Efficiency") };
     private string? DetailUnit => Detail switch { PumpDetail.Power => PowerUnit, PumpDetail.Npsh => Unit, _ => "%" };
     private double DetailOf(PumpPoint point) => Detail switch { PumpDetail.Power => point.Power, PumpDetail.Npsh => point.NpshRequired, PumpDetail.Efficiency => point.Efficiency * 100, _ => double.NaN };
 
@@ -143,7 +143,7 @@ public class UiPumpCurve : UiChart
             {
                 words.Add($"{FlowText(point.Flow)}, {ValueText(point.Head)}");
                 if (double.IsFinite(point.Efficiency)) words.Add($"{UiTexts.Get("Efficiency")} {Percent(point.Efficiency)}");
-                if (double.IsFinite(point.Power)) words.Add($"{UiTexts.Get("Power")} {PowerText(point.Power)}");
+                if (double.IsFinite(point.Power)) words.Add($"{UiTexts.Get("Pump power")} {PowerText(point.Power)}");
             }
             return string.Join(", ", words) + string.Concat(Findings.Select(f => ". " + f.Text));
         }
@@ -282,7 +282,7 @@ public class UiPumpCurve : UiChart
         if (point is not null)
         {
             if (double.IsFinite(point.Efficiency)) rows.Add((Detail == PumpDetail.Efficiency ? SeriesBrush(2) : null, UiTexts.Get("Efficiency"), Percent(point.Efficiency)));
-            if (double.IsFinite(point.Power)) rows.Add((Detail == PumpDetail.Power ? SeriesBrush(2) : null, UiTexts.Get("Power"), PowerText(point.Power)));
+            if (double.IsFinite(point.Power)) rows.Add((Detail == PumpDetail.Power ? SeriesBrush(2) : null, UiTexts.Get("Pump power"), PowerText(point.Power)));
             if (double.IsFinite(point.NpshRequired)) rows.Add((Detail == PumpDetail.Npsh ? SeriesBrush(2) : null, UiTexts.Get("NPSH needed"), ValueText(point.NpshRequired)));
         }
         DrawTip(context, new Point(x, Plot.Top), FlowText(flow), rows);

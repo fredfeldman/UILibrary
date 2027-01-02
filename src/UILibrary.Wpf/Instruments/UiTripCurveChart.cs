@@ -60,11 +60,10 @@ public class UiTripCurveChart : UiChart
             if (Curves.Count + Loads.Count == 0) return UiTexts.Get("No curves");
             var at = _pointer ?? (HasFault ? FaultCurrent : double.NaN);
             var names = string.Join(", ", Curves.Select(c => c.Name).Concat(Loads.Select(l => l.Name)));
-            return double.IsNaN(at) ? names : $"At {Amperes(at)}: " + string.Join(", ", Curves.Select(c => $"{c.Name} {Lower(c.TextAt(at))}"));
+            return double.IsNaN(at) ? names : UiTexts.Fill($"At {Amperes(at)}: ") + string.Join(", ", Curves.Select(c => $"{c.Name} {UiTexts.Inside(c.TextAt(at))}"));
         }
     }
 
-    private static string Lower(string text) => char.ToLowerInvariant(text[0]) + text[1..];
 
     protected override void Draw(DrawingContext context, Size size)
     {

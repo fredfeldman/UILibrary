@@ -101,7 +101,7 @@ public class GuidedTests
         var steps = Show(window, new UiSteps { CurrentIndex = 1, Items = { new UiStep { Content = "Supply" }, new UiStep { Content = "Load", Description = "Motors" }, new UiStep { Content = "Rules", HasError = true } } });
         var peers = steps.Items.Cast<UiStep>().Select(UIElementAutomationPeer.CreatePeerForElement).ToList();
         Assert.Equal(["Supply", "Load", "Rules"], peers.Select(p => p.GetName()));
-        Assert.Equal(["Done", "Current", "Has an error"], peers.Select(p => p.GetItemStatus()));
+        Assert.Equal(["Done", "Current step", "Has an error"], peers.Select(p => p.GetItemStatus()));
         Assert.Equal((2, 3), (peers[1].GetPositionInSet(), peers[1].GetSizeOfSet()));
         Assert.Equal("Motors", peers[1].GetHelpText());
     });

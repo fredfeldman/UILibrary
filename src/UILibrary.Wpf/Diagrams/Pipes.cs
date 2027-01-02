@@ -76,7 +76,7 @@ public sealed class PipeRule : IDiagramRule
             if (pipe.Service is { } service and not PipeService.Unspecified)
                 foreach (var (port, name) in new[] { (from, start), (to, end) })
                     if (port.Service is { } expected && expected != service)
-                        yield return new(IssueSeverity.Warning, UiTexts.Fill($"{name} is for {PipeServices.Of(expected).Name.ToLowerInvariant()}, but its pipe is marked {PipeServices.Of(service).Name.ToLowerInvariant()}."), [pipe.Id]);
+                        yield return new(IssueSeverity.Warning, UiTexts.Fill($"{name} is for {UiTexts.Inside(PipeServices.Of(expected).Name)}, but its pipe is marked {UiTexts.Inside(PipeServices.Of(service).Name)}."), [pipe.Id]);
         }
 
         var used = pipes.SelectMany(p => new[] { p.From, p.To }).ToHashSet();

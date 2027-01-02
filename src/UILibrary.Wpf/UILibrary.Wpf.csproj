@@ -13,5 +13,6 @@
     <EmbeddedResource Include="Instruments\Refrigerants.bin" LogicalName="Refrigerants.bin" />
     <!-- The texts for translators, kept complete by a test. -->
     <EmbeddedResource Include="..\..\docs\texts.txt" LogicalName="texts.txt" />
+    <EmbeddedResource Include="Texts\Languages\*.json" LogicalName="texts.%(Filename).json" WithCulture="false" />
   </ItemGroup>
 </Project>

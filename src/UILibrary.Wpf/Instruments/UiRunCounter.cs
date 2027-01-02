@@ -42,7 +42,7 @@ public class UiRunCounter : UiInstrument
     /// <summary>Rounded down, as a counter shows them.</summary>
     private string HoursText => double.IsFinite(Hours) ? Number(Math.Floor(Hours)) : "—";
 
-    public override string Description => (double.IsFinite(Hours) ? $"{HoursText} h" : UiTexts.Get("No signal")) + (double.IsFinite(Starts) ? UiTexts.Fill($", {Number(Starts)} starts") : "") + (ServiceText.Length > 0 ? $", {char.ToLowerInvariant(ServiceText[0])}{ServiceText[1..]}" : "");
+    public override string Description => (double.IsFinite(Hours) ? $"{HoursText} h" : UiTexts.Get("No signal")) + (double.IsFinite(Starts) ? UiTexts.Fill($", {Number(Starts)} starts") : "") + (ServiceText.Length > 0 ? $", {UiTexts.Inside(ServiceText)}" : "");
 
     protected override Size NaturalSize => new(240, double.IsNaN(ServiceInterval) ? FontSize * 4.2 + 6 : FontSize * 5.5 + 22);
 

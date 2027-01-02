@@ -60,7 +60,10 @@ public class UiStateTimeline : UiTimeChart
     internal List<(int Track, Rect Place, string State)> Bars { get; } = [];
     private protected override bool IsPointing => _pointer is not null || TimeView?.Pointer is not null;
     protected override Size NaturalSize => new(420, 60 + 28 * Math.Max(Tracks.Count, 1));
-    public override string Description => Tracks.Count == 0 ? UiTexts.Get("No data") : string.Join(", ", Tracks.Select(t => $"{t.Name} {t.State ?? UiTexts.Get("unknown")}")) + LookingBack;
+    public override string Description => Tracks.Count == 0 ? UiTexts.Get("No data") : string.Join(", ", Tracks.Select(t => $"{t.Name} {(t.State is { } state ? Words(state) : UiTexts.Get("unknown"))}")) + LookingBack;
+
+    // The states to begin with are found by their English names.
+    private static string Words(string state) => state switch { "Off" => UiTexts.Get("Off"), "On" => UiTexts.Get("On"), "Fault" => UiTexts.Get("Fault"), _ => state };
 
     private TimelineState StateOf(string name) => (States ?? []).LastOrDefault(s => s.Name == name) ?? new() { Name = name };
     private double RowHeight => Plot.Height / Math.Max(Tracks.Count, 1);
@@ -113,7 +116,7 @@ public class UiStateTimeline : UiTimeChart
             context.DrawRectangle(look.IsIdle ? LineBrush : brush, null, place);
             Bars.Add((index, place, state));
             if (look.IsIdle || place.Width < 30 || height < 14) continue;
-            var text = Text(state, SmallSize, brush is SolidColorBrush solid ? InkOn(solid.Color) : Foreground);
+            var text = Text(Words(state), SmallSize, brush is SolidColorBrush solid ? InkOn(solid.Color) : Foreground);
             if (text.Width + 10 <= place.Width && text.Height <= height) context.DrawText(text, new Point(start + 5, middle - text.Height / 2));
         }
     }
@@ -128,9 +131,9 @@ public class UiStateTimeline : UiTimeChart
         if (piece.State is { } state)
         {
             var look = StateOf(state);
-            rows.Add((look.IsIdle ? LineBrush : BrushFor(look.Tone), track.Name, state));
+            rows.Add((look.IsIdle ? LineBrush : BrushFor(look.Tone), track.Name, Words(state)));
             rows.Add((null, UiTexts.Get("Lasted"), Length(piece.To - piece.From)));
-            rows.Add((null, UiTexts.Fill($"{state}, all shown"), $"{Length(track.TimeIn(state, Time.From, Time.To))} ({track.TimeIn(state, Time.From, Time.To) / (Time.To - Time.From):P0})"));
+            rows.Add((null, UiTexts.Fill($"{Words(state)}, all shown"), $"{Length(track.TimeIn(state, Time.From, Time.To))} ({track.TimeIn(state, Time.From, Time.To) / (Time.To - Time.From):P0})"));
         }
         else rows.Add((null, track.Name, UiTexts.Get("Not known")));
         DrawTip(context, new Point(x, Plot.Top), time.ToString("G", CultureInfo.CurrentCulture), rows);

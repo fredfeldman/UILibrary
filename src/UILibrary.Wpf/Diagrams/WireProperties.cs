@@ -25,8 +25,8 @@ public static class CircuitTypes
 {
     public static IReadOnlyList<CircuitChoice> All { get; } =
     [
-        new(CircuitType.Unspecified, UiTexts.Get("Not specified")), new(CircuitType.Power, UiTexts.Get("Power")), new(CircuitType.AcControl, "AC control"),
-        new(CircuitType.DcControl, "DC control"), new(CircuitType.Neutral, UiTexts.Get("Neutral")),
+        new(CircuitType.Unspecified, UiTexts.Get("Not specified")), new(CircuitType.Power, UiTexts.Get("Power")), new(CircuitType.AcControl, UiTexts.Get("AC control")),
+        new(CircuitType.DcControl, UiTexts.Get("DC control")), new(CircuitType.Neutral, UiTexts.Get("Neutral")),
         new(CircuitType.ProtectiveEarth, UiTexts.Get("Protective earth")), new(CircuitType.ExternallyPowered, UiTexts.Get("Externally powered")),
         new(CircuitType.DcGrounded, UiTexts.Get("Grounded DC")), new(CircuitType.ExternallyPoweredDc, UiTexts.Get("Externally powered DC")),
         new(CircuitType.ExternallyPoweredNeutral, UiTexts.Get("Externally powered, grounded")),
